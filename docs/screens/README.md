@@ -1,10 +1,12 @@
 # Overlook's screens: a plan
 
-**Status: a draft to argue with.** Written on 8 December 2026. Nothing here is decided yet.
-It goes over every screen Overlook could have. For each one it says what the screen
-answers, what it holds, what can be done there and where it leads. It names every
-decision that would have to be made or reversed first. A decision it reverses
-becomes an ADR before any of it is built, as [AGENTS.md](../../AGENTS.md) asks.
+**Status: a plan, with its fourteen decisions made.** Written on 8 December 2026, and
+gone through decision by decision with the maintainer the same day. It goes over
+every screen Overlook could have. For each one it says what the screen answers, what
+it holds, what can be done there and where it leads. The decisions are in
+[decisions.md](decisions.md); the eight that reverse or amend an earlier one are
+ADRs 0021 to 0028, proposed, each decided when it is built, as
+[AGENTS.md](../../AGENTS.md) asks.
 
 This plan reaches beyond the road in the README. The road to v0.8, the close-ups,
 is its first step. Everything after that is a proposal for later roads.
@@ -20,22 +22,23 @@ is its first step. Everything after that is a proposal for later roads.
 7. [What every screen shares](#7-what-every-screen-shares)
 8. [New words](#8-new-words)
 9. [A road to get there](#9-a-road-to-get-there)
-10. [Open questions](#10-open-questions)
+10. [Questions settled](#10-questions-settled)
 
 The screens themselves, one file for each part:
 
 | File | Holds |
 | --- | --- |
 | [overview.md](overview.md) | the overview, the chores, the timeline, people, search (⌘K) |
-| [network.md](network.md) | the Network area: map, clients, devices, ports, Wi-Fi, segments, DNS, ways in, VPN, internet, security |
-| [servers.md](servers.md) | the Servers area: hosts, guests, containers, stacks, power |
+| [network.md](network.md) | the Network area: map, clients, devices, ports, Wi-Fi, segments, DNS, VPN, internet |
+| [servers.md](servers.md) | the Servers area: hosts, guests (VMs, LXC and Docker in one list), stacks, power |
 | [storage.md](storage.md) | the Storage area: stores, disks, backups, sync |
 | [apps.md](apps.md) | the Apps area: apps and their chains, media, downloads, requests, tools |
-| [checks.md](checks.md) | the checks, problems, things no check watches |
-| [settings.md](settings.md) | sources, ties, controls, access, preferences, first start |
+| [security.md](security.md) | the Security area: ways in, certificates, what is blocked, sign-ins |
+| [checks.md](checks.md) | the checks, problems, things no check watches, Overlook's findings |
+| [settings.md](settings.md) | sources, ties, people, lookups, controls, access, preferences, first start |
 | [flows.md](flows.md) | eighteen journeys, screen by screen |
 | [controls.md](controls.md) | every control, its risk, and how it is asked for |
-| [decisions.md](decisions.md) | the fourteen decisions this plan needs settled |
+| [decisions.md](decisions.md) | the fourteen decisions, and what was chosen |
 
 ## 1. Why the page feels clunky
 
@@ -88,18 +91,22 @@ What stays, because it is what makes Overlook worth having:
 - **Every word goes through the table**, and the page speaks eleven languages.
 - **No key reaches the browser.** It is one small container.
 
-What this plan reopens, each one a decision in [decisions.md](decisions.md):
+What this plan changes, each one a decision in [decisions.md](decisions.md), recorded
+as an ADR:
 
-| Today | Proposed | Decision |
-| --- | --- | --- |
-| It only reads (ADR 0001) | A fixed list of controls for each adapter, off until granted | D1 |
-| It remembers nothing (ADR 0004) | A small memory: clients seen, names and ties, a record of controls, 30 days of readings | D2 |
-| No login | Reading as today; controls only for someone who has proven who they are | D3 |
-| Sections an adapter adds | Screens for each kind of thing, the same for every source | D4 |
-| Ties only from a source or `things:` (ADR 0018) | Also from identifiers two sources share, and suggestions the owner confirms | D5 |
-| Only tools the owner runs | Unchanged: new adapters for the sources that see the network | D6 |
-| It never alerts | Its own findings offered to the check engine as checks | D7 |
-| Config only in a file (ADR 0014) | Sources stay in the file; names, people and ties live in Overlook | D8 |
+| Today | Decided | Decision | ADR |
+| --- | --- | --- | --- |
+| It only reads (ADR 0001) | A fixed list of controls for each adapter, off until granted; agents never take one | D1, D12 | [0021](../adr/0021-overlook-changes-only-what-the-owner-grants-from-a-fixed-list.md) |
+| It remembers nothing (ADR 0004) | A small memory in SQLite: clients seen, the owner's facts, the record, readings, kept as long as the config says | D2, D14 | [0022](../adr/0022-overlook-keeps-a-small-memory-in-sqlite.md) |
+| No login | Reading open unless the owner chooses; controls only for the owner signed in, through their proxy or a password | D3 | [0023](../adr/0023-a-control-needs-the-owner-signed-in.md) |
+| Sections an adapter adds, in four areas | Screens for each kind of thing; five areas, with Security; one list of guests | D4, D10 | [0024](../adr/0024-each-area-is-laid-out-by-kinds-of-thing-in-five-areas.md) |
+| Ties only from a source or `things:` (ADR 0018) | Also from an identifier two sources share, when it names one thing on each side; suggestions the owner confirms | D5 | [0025](../adr/0025-an-identifier-two-sources-share-ties-their-things.md) |
+| Only tools the owner runs | Unchanged: new adapters for the sources that see the network; Wake-on-LAN later | D6 | [0026](../adr/0026-overlook-sees-the-network-only-through-the-tools-that-see-it.md) |
+| It never alerts | Four findings offered to the check engine as checks | D7 | [0027](../adr/0027-overlooks-own-findings-are-checks-the-check-engine-runs.md) |
+| Config only in a file (ADR 0014) | Sources stay in the file; names, people and ties live in the memory; the config wins | D8 | [0028](../adr/0028-sources-stay-in-the-config-and-the-owners-facts-in-the-memory.md) |
+
+The rest change no ADR: the page is for the owner only, always (D9); the phone gets
+a layout of its own (D11); one Overlook looks over one homelab (D13).
 
 ## 3. How to read this plan
 
@@ -114,9 +121,9 @@ can be built.
 | `v0.8` | the open road builds it: close-ups, things, ⌘K reaching every thing |
 | `more` | an adapter Overlook has would have to read more of its source |
 | `new: X` | needs an adapter for X, which Overlook doesn't have yet |
-| `tie` | needs a tie from a source or the config (D5) |
-| `memory` | needs Overlook to keep something (D2) |
-| `control` | needs Overlook to change something in a source (D1) |
+| `tie` | needs a tie from a source, the config, a shared identifier or the owner (D5, ADR 0025) |
+| `memory` | needs Overlook to keep something (D2, ADR 0022) |
+| `control` | needs Overlook to change something in a source (D1, ADR 0021) |
 
 Each screen is planned so that it still works with only its `now` and `v0.8` parts.
 Everything else fills in as its decision lands.
@@ -147,7 +154,8 @@ a page, a close-up or something that opens over them.
 
 A thing is anything the page can open on its own (CONTEXT.md, ADR 0018). Today the
 road names seven kinds. This plan names thirty. Each has an address, a close-up and a
-home in one list. Kinds marked _proposed_ are new words (see [New words](#8-new-words)).
+home in one list. Kinds marked _new_ are words these decisions added to CONTEXT.md
+(see [New words](#8-new-words)).
 
 | Kind | What it is | Lives in | Given by today | Given by later | Address |
 | --- | --- | --- | --- | --- | --- |
@@ -157,31 +165,31 @@ home in one list. Kinds marked _proposed_ are new words (see [New words](#8-new-
 | Source | one tool Overlook reads | Sources | every adapter `now` | | `#source/Proxmox` |
 | App, Tool | the config's links | Apps | the config `now` | | `#app/Photos`, `#tool/Proxmox` |
 | Host | one machine | Servers | Proxmox VE, Beszel `now`; Docker `v0.8` | Unraid, Kubernetes | `#host/Proxmox/pve` |
-| Guest | a VM or an LXC container | Servers | Proxmox VE `now` | Unraid | `#guest/Proxmox/105` |
-| Container | a guest a container engine runs | Servers | Docker `now` (rows) | Portainer `more`, Unraid | `#container/Docker/jellyfin` |
-| Stack | containers started together, as Compose or Portainer groups them | Servers | Portainer (counts) `now`; Docker labels `more` | | `#stack/Docker/media` |
+| Guest | a VM, an LXC container or a Docker container, in one list | Servers | Proxmox VE `now`; Docker `now` (rows) | Portainer `more`, Unraid, Kubernetes | `#guest/Proxmox/105`, `#guest/Docker/jellyfin` |
+| Stack _new_ | guests started together, as Compose or Portainer groups them | Servers | Portainer (counts) `now`; Docker labels `more` | | `#stack/Docker/media` |
 | UPS | the power the hosts stand on | Servers | NUT `now` (rows) | | `#ups/NUT/eco900` |
 | Store | where data is kept | Storage | Proxmox VE, PBS `now` | Unraid, Scrutiny | `#store/Proxmox/pve/tank` |
-| Disk _proposed_ | one physical drive | Storage | Proxmox VE `more` | Scrutiny, Unraid | `#disk/Proxmox/pve/WD-WX12A3456789` |
+| Disk _new_ | one physical drive | Storage | Proxmox VE `more` | Scrutiny, Unraid | `#disk/Proxmox/pve/WD-WX12A3456789` |
 | Backup run | one run that makes backups | Storage | Proxmox VE, PBS `now` | | `#backuprun/Proxmox/UPID:…` |
 | Backup | one copy of a guest or a folder | Storage | PBS `now` (newest of each guest) | | `#backup/PBS/main/vm/110` |
-| Sync folder _proposed_ | a folder kept the same on several machines | Storage | Syncthing `now` (rows) | | `#folder/Syncthing/photos` |
-| Client _proposed_ | anything that joins the network | Network | UniFi `now` (counts); AdGuard Home and Pi-hole (by address) `now` | UniFi `more`; pfSense, OPNsense, OpenWrt, MikroTik, Omada, Tailscale | `#client/UniFi/02:4a:1f:00:3c:91` |
+| Sync folder _new_ | a folder kept the same on several machines | Storage | Syncthing `now` (rows) | | `#folder/Syncthing/photos` |
+| Client _new_ | anything that joins the network | Network | UniFi `now` (counts); AdGuard Home and Pi-hole (by address) `now` | UniFi `more`; pfSense, OPNsense, OpenWrt, MikroTik, Omada, Tailscale | `#client/UniFi/02:4a:1f:00:3c:91` |
 | Device | a gateway, switch or access point | Network | UniFi `now` (rows) | pfSense, OPNsense, Omada, MikroTik | `#device/UniFi/ap-hall` |
-| Port _proposed_ | one socket on a switch | Network | UniFi `more` | | `#port/UniFi/switch-rack/7` |
-| Wi-Fi _proposed_ | one wireless network by its name | Network | UniFi `more` | Omada | `#wifi/UniFi/Home` |
-| Segment _proposed_ | a part of the network with its own addresses | Network | UniFi `more` | pfSense, OPNsense | `#segment/UniFi/IoT` |
+| Port _new_ | one socket on a switch | Network | UniFi `more` | | `#port/UniFi/switch-rack/7` |
+| Wi-Fi _new_ | one wireless network by its name | Network | UniFi `more` | Omada | `#wifi/UniFi/Home` |
+| Segment _new_ | a part of the network with its own addresses | Network | UniFi `more` | pfSense, OPNsense | `#segment/UniFi/IoT` |
 | Resolver | answers DNS lookups | Network | AdGuard Home, Pi-hole `now` | Technitium | `#resolver/AdGuard/Primary DNS` |
 | Domain | a name looked up | Network | resolvers' top lists `now`; query log `more` | | `#domain/videos.example.com` |
-| Route _proposed_ | one name a reverse proxy answers to, and where it sends it | Network | Nginx Proxy Manager, Traefik `now` (rows) | Cloudflare Tunnel | `#route/Traefik/photos@docker` |
-| Certificate | proves a name | Network | Nginx Proxy Manager, Traefik `now` | | `#certificate/Traefik/nas.example.com` |
-| Port forward | a way in through the gateway | Network | | UniFi `more`; pfSense, OPNsense | `#forward/UniFi/2222` |
-| Peer _proposed_ | one end of a VPN | Network | UniFi (counts) `now` | Tailscale, WireGuard, Headscale | `#peer/Tailscale/laptop` |
+| Route _new_ | one name a reverse proxy answers to, and where it sends it | Security | Nginx Proxy Manager, Traefik `now` (rows) | Cloudflare Tunnel | `#route/Traefik/photos@docker` |
+| Certificate | proves a name | Security | Nginx Proxy Manager, Traefik `now` | | `#certificate/Traefik/nas.example.com` |
+| Port forward | a way in through the gateway | Security | | UniFi `more`; pfSense, OPNsense | `#forward/UniFi/2222` |
+| Tunnel | a way in through a connection the homelab opens outwards, with no port open | Security | | Cloudflare Tunnel | `#tunnel/Cloudflare/home` |
+| Peer _new_ | one end of a VPN | Network | UniFi (counts) `now` | Tailscale, WireGuard, Headscale | `#peer/Tailscale/laptop` |
 | Internet link | one way out to the internet | Network | UniFi `now` | pfSense, OPNsense | `#wan/UniFi/WAN` |
 | Play | what a media server plays now | Apps | Jellyfin, Emby, Tautulli `now` | | `#play/Jellyfin/3fa2…` |
 | Download | one torrent or download | Apps | qBittorrent, Qui `now` (counts) | SABnzbd | `#download/qBittorrent/<hash>` |
 | Request | a film or a show someone asked for | Chores | Seerr `now` | | `#request/Seerr/412` |
-| Person _proposed_ | someone in the household | People | | the config `tie` or Overlook `memory` | `#person/Kim` |
+| Person _new_ | someone in the household | People | | the config `tie` or Overlook `memory` | `#person/Kim` |
 | Chore | something to do while nothing is broken | Chores | `now` | | `#chore/<source>/<id>` |
 
 A thing the config names, such as an app, a person or a domain looked up across
@@ -203,30 +211,36 @@ gives it.
 
 | Tie | From → to | Said by |
 | --- | --- | --- |
-| runs on | guest → host; container → host or guest | Proxmox VE (the node) `now`; a Docker source is its host `v0.8` |
-| is the same machine as | host ↔ host; host ↔ guest; client ↔ host or guest | `same:` in the config `v0.8`; a MAC address both sources give `tie` (D5) |
+| runs on | guest → host; a Docker guest → the host or guest Docker runs on | Proxmox VE (the node) `now`; a Docker source is its host `v0.8` |
+| is the same machine as | host ↔ host; host ↔ guest; client ↔ host or guest | `same:` in the config `v0.8`; a MAC address both sources give `tie` (ADR 0025) |
 | watches | check → thing | `check:` in the config `v0.8` |
 | connects through | client → port, access point or Wi-Fi | UniFi `more` |
 | uplinks to | device → device | UniFi `more` |
 | is on | client → segment | UniFi, DHCP `more` |
-| looks up through | client → resolver | the resolver gives an address, and the network source says which client holds it now `tie` (D5) |
-| sends to | route → container | Traefik's Docker provider `more`; Nginx Proxy Manager's forward host, when the config ties it `tie` |
-| belongs to | container → stack | Compose's labels `more` |
-| is made of | app → routes, containers, stores | the config `tie`; Compose's labels `more` |
+| looks up through | client → resolver | the resolver gives an address, and the memory says which client held it at the time `tie` `memory` (ADR 0025) |
+| sends to | route → guest | Traefik's Docker provider, a router `<name>@docker` and the one container whose labels declare it `more`; Nginx Proxy Manager's forward host, when the config ties it `tie` |
+| belongs to | guest → stack | Compose's project label `more` |
+| is made of | app → routes, guests, stores | the config `tie`; Compose's labels `more` |
 | keeps its disks on | guest → store | Proxmox VE `more` |
-| is backed up as | guest → backup | PBS's `vm/<id>` in a namespace the config names `tie` |
+| is backed up as | guest → backup | PBS's `vm/<id>`, in a datastore and namespace whose writer is known: Proxmox VE's storage entry for it, with the fingerprint matching, or the config `tie` (ADR 0025) |
 | draws power from | host or device → UPS | the config `tie` |
 | belongs to | client → person; an app's account → person | the config or Overlook `tie` `memory` |
 | syncs with | folder → peer | Syncthing `more` |
 
+**One rule for identifiers.** An identifier ties two things only while it names
+exactly one thing on each side. When it names more than one, nothing is tied, and the
+page says so. Anything else that looks alike, a name or an address, is a suggestion
+on [Settings › Ties](settings.md#ties), drawn as a tie only once the owner confirms
+it (ADR 0025).
+
 **The chain.** The ties of an app, followed in order, make its chain. It runs from a
-person to their data: the client, the route, the containers, the host they run on,
+person to their data: the client, the route, the guests, the host they run on,
 the stores they write to, and the backups of those. The app's close-up draws it in
 one line. When something on the chain is wrong, it lights up there
 ([apps.md](apps.md#app-close-up)).
 
 **The reach.** The ties followed the other way say what a thing holds up. A host
-holds up its guests, their containers, the apps made of them, and the people using
+holds up its guests, the guests those run, the apps made of them, and the people using
 those apps now. This is what a control's confirmation shows before it restarts
 anything ([controls.md](controls.md#what-it-will-touch)).
 
@@ -242,16 +256,19 @@ flowchart TB
   OV --> SRV["Servers /servers"]
   OV --> STO["Storage /storage"]
   OV --> APP["Apps /apps"]
+  OV --> SEC["Security /security"]
   OV --> CHK["Checks /checks"]
-  NET --> NETS["Map · Clients · Devices · Wi-Fi · Segments · DNS · Ways in · VPN · Internet · Security"]
-  SRV --> SRVS["Hosts · Guests · Containers · Stacks · Power"]
+  NET --> NETS["Map · Clients · Devices · Wi-Fi · Segments · DNS · VPN · Internet"]
+  SRV --> SRVS["Hosts · Guests · Stacks · Power"]
   STO --> STOS["Stores · Disks · Backups · Sync"]
   APP --> APPS["Apps · Media · Downloads · Requests · Tools"]
-  CHK --> CHKS["Checks · Unwatched"]
+  SEC --> SECS["Ways in · Certificates · Blocked · Sign-ins"]
+  CHK --> CHKS["Checks · Unwatched · Findings"]
   NETS --> CU(["Close-up of any thing"])
   SRVS --> CU
   STOS --> CU
   APPS --> CU
+  SECS --> CU
   CHKS --> CU
   CHO --> CU
   TL --> CU
@@ -280,14 +297,11 @@ Every screen and its address:
 | Wi-Fi | `/network/wifi` | [network.md](network.md#wi-fi) |
 | Segments | `/network/segments` | [network.md](network.md#segments) |
 | DNS | `/network/dns` | [network.md](network.md#dns) |
-| Ways in | `/network/ways-in` | [network.md](network.md#ways-in) |
 | VPN | `/network/vpn` | [network.md](network.md#vpn) |
 | Internet | `/network/internet` | [network.md](network.md#internet) |
-| Security | `/network/security` | [network.md](network.md#security) |
 | Servers | `/servers` | [servers.md](servers.md#servers) |
 | Hosts | `/servers/hosts` | [servers.md](servers.md#hosts) |
 | Guests | `/servers/guests` | [servers.md](servers.md#guests) |
-| Containers | `/servers/containers` | [servers.md](servers.md#containers) |
 | Stacks | `/servers/stacks` | [servers.md](servers.md#stacks) |
 | Power | `/servers/power` | [servers.md](servers.md#power) |
 | Storage | `/storage` | [storage.md](storage.md#storage) |
@@ -300,8 +314,14 @@ Every screen and its address:
 | Downloads | `/apps/downloads` | [apps.md](apps.md#downloads) |
 | Requests | `/apps/requests` | [apps.md](apps.md#requests) |
 | Tools | `/apps/tools` | [apps.md](apps.md#tools) |
+| Security | `/security` | [security.md](security.md#security) |
+| Ways in | `/security/ways-in` | [security.md](security.md#ways-in) |
+| Certificates | `/security/certificates` | [security.md](security.md#certificates) |
+| Blocked | `/security/blocked` | [security.md](security.md#blocked) |
+| Sign-ins | `/security/sign-ins` | [security.md](security.md#sign-ins) |
 | Checks | `/checks` | [checks.md](checks.md#checks) |
 | Unwatched | `/checks/unwatched` | [checks.md](checks.md#unwatched) |
+| Findings | `/checks/findings`, and the four findings under `/checks/` | [checks.md](checks.md#findings) |
 | Sources | `/sources` | [settings.md](settings.md#sources) |
 | Settings | `/settings` | [settings.md](settings.md#settings) |
 | Setup | `/` with no config | [settings.md](settings.md#setup) |
@@ -328,6 +348,7 @@ client over Clients.
 │ ▤ Servers  ● │                                                              │
 │ ▥ Storage  ● │                                                              │
 │ ▦ Apps     ● │                                                              │
+│ ⚿ Security ● │                                                              │
 │              │                                                              │
 │ WATCHING     │                                                              │
 │ ✓ Checks   1 │                                                              │
@@ -344,7 +365,7 @@ client over Clients.
 ```
 
 - **The sidebar only says where to go.** Overview, Chores and Timeline first, since
-  they answer "what now?". Then the four areas, each with its state's dot. Then
+  they answer "what now?". Then the five areas, each with its state's dot. Then
   Checks and People, then the apps the viewer pinned (D10), then Sources and
   Settings. The full launcher of apps and tools moves to the Apps area and to ⌘K.
   A count beside an entry is something waiting: problems, chores, failing checks.
@@ -356,7 +377,7 @@ client over Clients.
   control that is running says so until it ends.
 
 **On a phone** the sidebar becomes a bar along the bottom with five entries:
-Overview · Areas · Search · Chores · Timeline. Areas opens the four areas as large
+Overview · Areas · Search · Chores · Timeline. Areas opens the five areas as large
 rows with their states. Checks, People, Sources and Settings are in a menu at the
 top right of the overview.
 
@@ -434,7 +455,7 @@ once. ADR 0018 already sets this out. This fills it in.
 - **The columns shown** and how dense the rows are can be chosen for each list. The
   browser keeps the choice (D10).
 - **Selecting rows** gives the controls that can be used on many at once, such as
-  "Mark known" on clients or "Update" on containers (`control`).
+  "Mark known" on clients or "Update" on Docker guests (`control`).
 
 ### States, notices and tones
 
@@ -468,7 +489,8 @@ forced colours, as the page does today.
 - The snapshot is read again when it is 30 seconds old, as today (ADR 0004). An open
   close-up asks its own sources again every 5 seconds for the facts its source gives
   live, such as a client's throughput or a container's processor, and only while it
-  stays open (D14).
+  stays open (D14, ADR 0022). The sources that give clients are read every 5 minutes
+  whether anyone looks or not, so that a client that comes and goes is seen.
 - Every fact that comes from a source that didn't answer shows as last read, greyed,
   with the time, if Overlook kept it (`memory`). Otherwise it is missing, with the
   source's name and why.
@@ -479,8 +501,8 @@ forced colours, as the page does today.
   their section of the README. Network › Clients with no UniFi says that a gateway,
   a controller or a DHCP server fills it, and names the ones Overlook reads.
 - **A list never pages.** It shows its first 200 rows sorted, says how many more
-  there are, and narrows with filters. The large demo homelab is the most it is made
-  for.
+  there are, narrows with filters, and loads the rest with one button. The large
+  demo homelab is the most it is made for.
 - **Loading** shows the screen's shape in grey, never a spinner over a blank page.
 
 ### Keyboard
@@ -488,7 +510,7 @@ forced colours, as the page does today.
 | Key | Does |
 | --- | --- |
 | ⌘K or `/` | search, from anywhere |
-| `g` then `o`, `c`, `t`, `n`, `s`, `d`, `a`, `k` | go to the overview, chores, timeline, network, servers, storage (disks), apps, checks |
+| `g` then `o`, `c`, `t`, `n`, `s`, `d`, `a`, `w`, `k` | go to the overview, chores, timeline, network, servers, storage (disks), apps, security (ways in), checks |
 | ↑ ↓ or `j` `k` | move along a list; the open close-up follows |
 | Enter | open the close-up |
 | ⌘ Enter | open in its source |
@@ -505,90 +527,88 @@ beside it that says the same.
 
 ## 8. New words
 
-Each would go into CONTEXT.md, with what to avoid, once its decision lands.
+The decisions put these into [CONTEXT.md](../../CONTEXT.md), each with what it means
+and what to avoid, and the plan uses them in its sense:
 
-| Word | Means | Avoid |
-| --- | --- | --- |
-| **Screen** | anything the owner can be on: a page, a close-up, or what opens over them | view, panel |
-| **Client** | anything that joins the network, as a source sees it: a phone, a television, a host, a guest's network card | endpoint, station, device |
-| **Device** | a piece of the network's equipment: a gateway, a switch, an access point. Today's sense, made a thing | appliance, node |
-| **Port** | one socket on a switch, with what plugs into it | interface |
-| **Wi-Fi** | one wireless network the access points broadcast, by its name, such as Home | SSID, WLAN |
-| **Segment** | a part of the network with its own addresses, such as the IoT VLAN | VLAN, subnet, network (the area) |
-| **Route** | one name a reverse proxy answers to, and where it sends it | proxy host, router (Traefik's), ingress |
-| **Peer** | one end of a VPN, such as a laptop on Tailscale | node, tunnel |
-| **Disk** | one physical drive, with its own readings | drive, device |
-| **Sync folder** | a folder kept the same on several machines | share |
-| **Person** | someone in the household, with their clients and their accounts in apps | user, member |
-| **Notice** | something a source says is wrong, such as an exited container or a failed backup run, while no check alerts on it. It is never a problem | warning, alert |
-| **Unwatched** | a thing no check watches, whose state is therefore unknown | unmonitored |
-| **New** | a client first seen within the last seven days that the owner hasn't marked known (`memory`) | unknown |
-| **Known** | a client the owner has named or marked known | trusted |
-| **Chain** | an app's ties, in order, from the person to the data and its backups | path, topology, stack |
-| **Reach** | what a thing holds up: the things tied to it the other way | blast radius, impact |
-| **Control** | a change the owner asks Overlook to make in a source, from a fixed list its adapter declares, such as restarting a container | action, command, operation |
-| **Timeline** | the screen of everything the homelab did, over the hours and days | activity (Event's _avoid_), history, log |
+- **On the network**: Client, Device, Port, Wi-Fi, Segment, Route, Peer, Person,
+  New, Known.
+- **In the homelab**: Stack, Disk, Sync folder; and Guest, which now covers VMs, LXC
+  containers and Docker containers in one list.
+- **On the page**: Screen, Notice, Unwatched, Tie, Chain, Reach, Timeline; and Area,
+  which now names five.
+- **What Overlook keeps and changes**: Memory, Control, Grant, Record, Finding.
 
 ## 9. A road to get there
 
 Four roads, each usable on its own. Each one ends with the page better than it was,
 even if the next never comes.
 
-### Road 1: find it (reads only; ADR 0018 and 0019 as proposed, D4, D5, D10, D11)
+### Road 1: find it (reads only; ADRs 0018, 0019, 0024, 0025; D10, D11)
 
 1. The shell: the sidebar only for going places, the bar along the bottom on a
    phone, freshness in the top bar.
 2. The overview rebuilt: the headline, problems, notices, what needs you, what
-   changed since the browser last looked (kept by the browser), the four areas,
+   changed since the browser last looked (kept by the browser), the five areas,
    the week, pinned apps.
 3. The road to v0.8's close-ups, for every kind of thing Overlook reads today, with
    the close-up's fixed order.
 4. Things typed for the network: UniFi's clients, devices, ports, Wi-Fi and segments
-   (`more`). The resolvers' clients tied to them by address (D5).
-5. Each area laid out by kinds of thing, with the adapters' own rows moved into
-   their things' close-ups (D4).
+   (`more`). The resolvers' clients tied to them by address, for today's lookups,
+   once the owner turns lookups on (ADR 0025).
+5. Each area laid out by kinds of thing, Security added as the fifth, guests in one
+   list, with the adapters' own rows moved into their things' close-ups (ADR 0024).
 6. Checks and Unwatched; Chores; the Timeline from the sources' own events.
 7. ⌘K reaching every thing, every screen, and an address, a MAC or a domain typed.
 
-### Road 2: remember it (D2, D7, D8)
+### Road 2: remember it (ADRs 0022, 0027, 0028)
 
-1. A small memory with fixed retention, and a volume.
-2. Clients seen: first seen, last seen, new, known; presence over the week.
-3. Names, people and ties set on the page, and handed back as YAML on request.
-4. Hourly readings kept for 30 days where a source keeps none.
-5. Overlook's own findings offered to the check engine as checks.
+1. A small memory in SQLite, kept as long as the config's `memory: keep:` says, in a
+   folder Overlook can write to; the client sources read every 5 minutes.
+2. Clients seen: first seen, last seen, the addresses each held, new, known; presence
+   over the week.
+3. Names, people and ties set on the page, and handed back as YAML on request; the
+   suggestions on Settings › Ties; lookups by client, off until turned on.
+4. Hourly readings where a source keeps none, 30 days unless the config says
+   otherwise.
+5. Overlook's four findings offered to the check engine as checks.
 
-### Road 3: act on it (D1, D3, D12)
+### Road 3: act on it (ADRs 0021, 0023)
 
-1. Who is asking: a header from the owner's proxy, or Overlook's own sign-in.
+1. Who is asking: a header from the owner's proxy, or Overlook's own password.
 2. The controls' frame: the fixed lists, write keys, the reach before confirming,
    the result checked afterwards, and the record.
 3. The first controls: restart a container, start or shut down a guest, block or
    reconnect a client, pause blocking, approve a request, mark a chore done.
 4. The rest of [controls.md](controls.md), source by source.
 
-### Road 4: see all of it (D6, new adapters)
+### Road 4: see all of it (ADR 0026, new adapters)
 
 1. A gateway that sees every client and every connection: pfSense (issue #108),
    OPNsense, OpenWrt, MikroTik.
 2. The VPN: Tailscale, Headscale, WireGuard; Cloudflare Tunnel (issue #81).
 3. Disks: Scrutiny, and Proxmox VE's own SMART readings.
 4. Traffic by client and by destination: ntopng.
-5. Threats: CrowdSec, Suricata.
+5. Threats: CrowdSec, Suricata; failed sign-ins: Authelia, Authentik.
 6. Unraid (issue #83), Technitium (issue #98), Kubernetes (issue #82).
 
-## 10. Open questions
+## 10. Questions settled
 
-1. Is "Overview" still the right name for the first screen, now that each area has
-   an overview too? The plan keeps it, and calls each area's first screen by the
+1. **The first screen keeps the name Overview.** Each area's first screen takes the
    area's name.
-2. How much of a person's lookups should the owner see? A household member's DNS
-   lookups are theirs too. The plan shows a person's devices and their app use, and
-   a person's lookups only for clients the owner marks as theirs.
-3. Several homelabs, such as the house and a VPS, or a parent's flat: one Overlook
-   each, or sites inside one? The plan assumes one homelab (D13).
-4. Should a container and a VM stay one kind, guest, as CONTEXT.md has it, with two
-   lists? The plan says yes: one word, two lists, one close-up shape.
-5. Should a household screen, the apps and whether they answer, exist for a tablet
-   on the wall (D9)?
-6. Is 200 rows enough for a list? A homelab with many IoT clients can pass it.
+2. **Lookups by client are off until the owner turns them on**, on
+   [Settings › Lookups](settings.md#lookups), and then a person's only once turned
+   on for that person. A household's lookups are theirs too.
+3. **One Overlook looks over one homelab** (D13). A VPS or a parent's flat gets an
+   Overlook of its own, at its own address.
+4. **A VM, an LXC container and a Docker container are one kind, guest, in one list**
+   with a filter for each, opening one shape of close-up (ADR 0024).
+5. **There is no household screen.** The page is for the owner only, always (D9).
+6. **A list shows 200 rows**, and one button loads the rest.
+
+Still to check before building, against a scratch instance (ADR 0008):
+
+- whether UniFi fills in what each device uplinks to, which the map needs;
+- whether Proxmox VE's storage list gives a backup server's namespace and
+  fingerprint, which tying a guest to its backups needs (ADR 0025).
+
+Wake-on-LAN waits for a decision of its own (ADR 0026).

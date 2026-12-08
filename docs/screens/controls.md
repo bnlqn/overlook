@@ -1,8 +1,10 @@
 # Controls
 
-Everything here waits on D1: that Overlook may change things, from a fixed list, once
-the owner grants each source. Until then, every control in this plan is a link into
-the source, at the exact place where it is done. Tags are explained in
+Everything here follows D1, recorded as ADR 0021: Overlook may change things, from a
+fixed list, once the owner grants each source, and only for the owner signed in
+(ADR 0023). Until the controls are built, and wherever a control isn't granted, every
+control in this plan is a link into the source, at the exact place where it is
+done. Tags are explained in
 [README.md](README.md#3-how-to-read-this-plan).
 
 ## What a control is
@@ -78,14 +80,15 @@ things, change only Overlook (`memory`). They need no grant and no confirmation.
 
 ## Who may
 
-- **A grant for each source** in the config, such as `control: [restart, start,
-  stop]` on a Docker source. With no grant, the source's controls show as links into
-  it (D1).
+- **A grant for each source** in the config, by level or one by one, such as
+  `control: [restart, start, stop]` on a Docker source. With no grant, the source's
+  controls show as links into it (ADR 0021).
 - **A key that can write**, given separately from the one that reads, where the
   source allows it, so that reading keeps working with a key that can only read.
-- **Someone who has proven who they are** (D3). Reading may stay open, as today;
+- **The owner, signed in**, through their proxy's header or Overlook's own password
+  (ADR 0023). There is one owner and no roles (D9). Reading may stay open, as today;
   controls never are.
-- **Never an agent through MCP** (D12), unless that decision changes.
+- **Never an agent through MCP** (D12, ADR 0021).
 - **Never a website the owner visits**: every control is a POST carrying a token tied
   to the session, and refused from any other `Origin`, as `/setup` and `/mcp` refuse
   today.
@@ -94,11 +97,11 @@ things, change only Overlook (`memory`). They need no grant and no confirmation.
 
 | Source | Control | Level | Undo | Sits on |
 | --- | --- | --- | --- | --- |
-| **Docker**, Portainer | restart | disruptive | — | container, stack, app |
-| | start | gentle | stop | container |
-| | stop | stopping | start | container |
-| | update to the newer image (pull, recreate) | disruptive | update back, by its tag | container, stack, Chores |
-| | its log, read live | (a read, `more`) | | container |
+| **Docker**, Portainer | restart | disruptive | — | guest, stack, app |
+| | start | gentle | stop | Docker guest |
+| | stop | stopping | start | Docker guest |
+| | update to the newer image (pull, recreate) | disruptive | update back, by its tag | Docker guest, stack, Chores |
+| | its log, read live | (a read, `more`) | | Docker guest |
 | **Proxmox VE** | start | gentle | shut down | guest |
 | | shut down | stopping | start | guest |
 | | reboot | disruptive | — | guest |
@@ -146,7 +149,7 @@ things, change only Overlook (`memory`). They need no grant and no confirmation.
 | **Alertmanager** | silence a check for 15, 60 minutes | gentle, ends by itself | expire it | check, problem, host |
 | **CrowdSec** `new` | unban an address | gentle | ban again, in CrowdSec ↗ | Security |
 | **Overlook itself** | read a source again now | gentle | | source |
-| | wake a host (Wake-on-LAN, D6) | gentle | | host, client |
+| | wake a host (Wake-on-LAN): waits for a decision of its own (ADR 0026) | | | host, client |
 | **NUT**, Gatus, Uptime Kuma, Grafana, Prometheus, Checkmate, Beszel | none | | | |
 
 Some of these need more than the source's API gives today: each one is checked

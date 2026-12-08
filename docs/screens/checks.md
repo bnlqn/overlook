@@ -1,12 +1,13 @@
 # Checks, problems, and what nothing watches
 
 Overlook runs no check and sends no alert, and that stays. But "observe everything"
-means knowing what the check engines see and what they don't. Tags and the way each
+means knowing what the check engines see and what they don't, and handing them what
+only Overlook finds (ADR 0027). Tags and the way each
 screen is written are explained in [README.md](README.md#3-how-to-read-this-plan).
 
 ```
 Checks  47 · 1 down · 2 failing · 12 things unwatched
-[Checks] [Unwatched 12]
+[Checks] [Unwatched 12] [Findings 4]
 ```
 
 ## Checks
@@ -139,8 +140,8 @@ screen lists the unknowns, so that "observe everything" can be measured.
 
 ### Holds
 
-1. **A count by area and by kind**: 3 of 4 hosts watched, 2 of 8 guests, 11 of 29
-   containers, 9 of 14 apps, 0 of 6 devices `v0.8` `tie`.
+1. **A count by area and by kind**: 3 of 4 hosts watched, 13 of 37 guests, 9 of 14
+   apps, 0 of 6 devices, 4 of 12 routes `v0.8` `tie`.
 2. **Each unwatched thing**, by area then kind, with what its source says of it now.
 3. **A check to copy**, for each, written for the owner's own check engine. For an app
    with a link, a Gatus endpoint or an Uptime Kuma monitor for its address. For a
@@ -152,3 +153,57 @@ screen lists the unknowns, so that "observe everything" can be measured.
    list. A guest that is a template doesn't need a check.
 
 **On a phone** a list by area, each with its count and its things.
+
+## Findings
+
+**Address** `/checks/findings` · **From** Checks, Unwatched, Settings › About · **To**
+a check to copy for each finding, the check once the engine runs it
+
+**Answers** What does Overlook find that no check engine sees, and is my engine
+running it?
+
+Overlook sends no alert. What it finds, it offers to the check engine as checks the
+engine can run, so that the engine alerts on it as on everything else (ADR 0027).
+Each finding is an address that answers a GET with 200 while all is well and 503
+while it isn't, and takes its threshold in the address.
+
+```
+┌─────────────────────────────────────────────────────────────────────────────────┐
+│ Findings  4 · 2 run by an engine                                                │
+├───┬───────────────────────────────┬─────────────────────────┬───────────────────┤
+│   │ Address                       │ Fails while             │ Run by            │
+├───┼───────────────────────────────┼─────────────────────────┼───────────────────┤
+│ ● │ /checks/sources               │ a source doesn't answer │ Gatus · Overlook  │
+│ ● │ /checks/new-clients           │ a client is new         │ Gatus · New       │
+│ ○ │ /checks/notices/servers       │ Servers has a notice    │ no engine runs it │
+│ ○ │ /checks/room?days=14          │ a store fills in 14 d   │ no engine runs it │
+└───┴───────────────────────────────┴─────────────────────────┴───────────────────┘
+```
+
+### Holds
+
+1. **The four findings**, each with what it answers now `now` `memory`:
+   - `/checks/sources`, or `?source=Proxmox` for one: fails while a source doesn't
+     answer;
+   - `/checks/new-clients`, or `?segment=IoT` for one segment: fails while a client
+     is new, first seen within seven days and not marked known `memory`;
+   - `/checks/notices/<area>`: fails while a source says something in that area is
+     wrong, such as an exited container or a failed backup run `v0.8`;
+   - `/checks/room?days=14`: fails while a store will be full within that many days,
+     at the rate the memory has seen it fill `memory`.
+2. **Which engine runs each**, by matching the checks the engines give against these
+   addresses `now`. A finding no engine runs says so.
+3. **A check to copy** for each, written for the owner's own engine: a Gatus
+   endpoint or an Uptime Kuma monitor, with the threshold the owner chose. Overlook
+   hands it back as text to paste, and changes nothing in the engine.
+4. **What each says.** While reading is open, a finding names what it found, such as
+   "ESP-3F2A on IoT". While reading needs the owner signed in, it gives counts only,
+   such as "1 new client" (ADR 0023). A finding that needs the memory while the
+   memory is off answers 503 and says so, so that it never passes in silence.
+
+Once an engine runs a finding, it comes back to the page as any check does: in its
+area, with its stretches and its problems. Certificates about to expire are not a
+finding, since every engine already checks them, and a certificate to renew is
+already a chore.
+
+**On a phone** a list, each finding with its state and its engine.

@@ -74,39 +74,63 @@ machine as", Unwatched
    things), draws power from, belongs to (a person's clients and accounts). Each can
    be removed.
 3. **Where they are kept.** With memory, in Overlook, and handed back as YAML on
-   request (D8). Without it, this screen builds the `things:` YAML to paste into the
-   config, as the setup page hands back its files today (ADR 0014).
+   request (ADR 0028). A tie the config's `things:` gives is listed too, says so, and
+   can't be changed here: where the two disagree, the config wins. Without memory,
+   this screen builds the `things:` YAML to paste into the config, as the setup page
+   hands back its files today (ADR 0014).
 
 ### People
 
 **Address** `/settings/people` · add a person, name them, give them clients and
-accounts `tie` `memory`; choose whether the owner sees their lookups (off by default).
+accounts `tie` `memory`; once [lookups](#lookups) are on, choose whether the owner
+sees this person's (off by default). A person is someone the page shows; the page is
+never for them (D9).
+
+### Lookups
+
+**Address** `/settings/lookups` `memory` · whether the resolvers' lookups are given to
+clients, by the address each held at the time (ADR 0025).
+
+- **Off until the owner turns it on**, since a household's lookups are theirs too.
+  Off, DNS shows lookups by address, added up, as today, and no client's close-up
+  shows what it looked up.
+- **On**, a client's lookups show on Clients, on its close-up, on DNS and on a
+  domain's close-up; a person's only once the owner turns them on for that person.
+- Only the owner, signed in, can change it (ADR 0023), and each change goes in the
+  record.
 
 ### Controls
 
-**Address** `/settings/controls` `control`
+**Address** `/settings/controls` `control` (ADR 0021)
 
 1. **Each source with controls**, and the controls its adapter declares, each with its
    level: gentle, disruptive, stopping ([controls.md](controls.md#levels)).
-2. **Granted or not**, for each source. A grant comes from the config, not a switch on
-   the page. The page shows it and says what to write (D1).
+2. **Granted or not**, for each source. A grant comes from the config, by level or one
+   by one, not a switch on the page. The page shows it and says what to write
+   (ADR 0021, ADR 0028).
 3. **The key it needs**: whether the source's key can write, and where to make one
    that can do only the granted controls, when the source has such keys.
 
 ### Access
 
-**Address** `/settings/access` `D3`
+**Address** `/settings/access` (ADR 0023)
 
-1. **How the owner proves who they are**: a header from their proxy, Overlook's own
-   sign-in, or none, which means no controls.
-2. **Signed in now**: each browser signed in, since when, with a way to end it.
-3. **MCP**: on or off, from the config, and what an agent can read (ADR 0015).
+1. **How the owner proves who they are**, from the config's `access:`: a header from
+   their proxy, trusted only from the proxy's addresses, or Overlook's own password,
+   whose hash is in `.env`; or neither, and then no control can be granted.
+2. **Reading**: open, as today, or signed in everywhere (`access: reading:
+   signed-in`). Signed in, MCP takes a token and the findings give counts only.
+3. **Signed in now**: each browser signed in, since when, with a way to end it.
+4. **MCP**: on or off, from the config, and what an agent can read. An agent reads
+   and never takes a control (ADR 0015, ADR 0021).
 
 ### The record
 
 **Address** `/settings/record` `memory` `control` · every control taken: who, when,
-which thing, what it asked for, how it ended, and the state after. Kept for 90 days.
-The same lines show on the Timeline under Controls.
+which thing, what it asked for, how it ended, and the state after; every sign-in and
+sign-out; every change to lookups. Kept as long as the config's `memory: keep:` says,
+90 days unless changed (ADR 0022). The same lines show on the Timeline under
+Controls.
 
 ### Preferences
 
@@ -123,7 +147,9 @@ The same lines show on the Timeline under Controls.
 ### About
 
 **Address** `/settings/about` · Overlook's version; the config's path; how many
-sources, things and checks; whether MCP and controls are on; links to the README,
+sources, things and checks; whether MCP and controls are on; the memory: where its
+file is, its size, and how long each part is kept, from the config (ADR 0022);
+the findings and which engine runs each; links to the README,
 the releases and the ADRs. No update check: Overlook calls nowhere the owner didn't
 name.
 
@@ -145,13 +171,16 @@ hands back (ADR 0014). What changes:
    Settings › Ties, so that the first overview already has its machines tied.
 4. **A step for checks**: the things no check watches yet, with checks to copy, from
    Unwatched.
-5. **With memory** `D2`, the setup can keep its config itself, and the files become a
-   download for safekeeping. Keys still go in `.env`, never in Overlook's memory.
+5. **The files stay files.** Sources, keys and grants still go in the files it hands
+   back, which Overlook never writes (ADR 0028). With memory, the ties confirmed in
+   step 3 are kept in it, and can be handed back as `things:` later.
 
 **On a phone** one source at a time, with Next.
 
 ## Sign in
 
-**Address** `/signin` `D3` · only when the owner chose Overlook's own sign-in. A
-password or a passkey; nothing else. Reading may still need no sign-in (the owner's
-choice); controls always do. After 12 hours without use, a stopping control asks again.
+**Address** `/signin` (ADR 0023) · only when the owner chose Overlook's own sign-in.
+A password, whose hash `overlook password` prints for `.env`; a passkey may join it
+later. Reading may still need no sign-in (the owner's choice); controls always do.
+Each wrong password makes the next try wait longer. After 12 hours without use, a
+stopping control asks again.

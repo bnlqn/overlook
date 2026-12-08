@@ -2,7 +2,7 @@
 
 A page that tells a homelab's owner what is wrong, how each area of the
 homelab is, and what it did today and this week. It reads the tools the
-homelab already runs and changes nothing.
+homelab already runs, and changes only what its owner grants it to.
 
 ## Language
 
@@ -13,7 +13,8 @@ _Avoid_: Lab, infrastructure, stack
 
 **Owner**:
 Whoever runs the homelab and reads Overlook. Overlook has no accounts, so
-every viewer is an owner.
+every viewer is an owner, and the page is for no one else. A control needs
+the owner signed in.
 _Avoid_: User (the people an app serves are its users), admin
 
 **Host**:
@@ -25,10 +26,19 @@ reading.
 _Avoid_: Server (the area), node, system, box
 
 **Guest**:
-A virtual machine or container a host runs, as its source says. A guest can
-be a host too, when a source reports on it as a whole, as Beszel does for a
-VM.
-_Avoid_: Workload, instance
+A virtual machine, an LXC container or a Docker container a host runs, as
+its source says. All three are one kind, in one list. A guest can be a host
+too, when a source reports on it as a whole, as Beszel does for a VM.
+_Avoid_: Workload, instance, container (for all of them)
+
+**Stack**:
+Guests started together, as Compose or Portainer groups them.
+_Avoid_: Project, application, app (the config's)
+
+**Disk**:
+One physical drive a host holds, with its own readings, such as its
+temperature and its errors. A store sits on one or more disks.
+_Avoid_: Drive, device
 
 **Store**:
 One place the homelab keeps its data, with its room and its health, such as
@@ -46,6 +56,59 @@ _Avoid_: Snapshot (what Overlook reads at one moment), archive
 One run that makes backups, such as a night's run of Proxmox VE's backup
 job. The Storage area holds the backup runs.
 _Avoid_: Job (what starts the runs), task
+
+**Sync folder**:
+A folder kept the same on several machines, such as one Syncthing shares.
+_Avoid_: Share
+
+### On the network
+
+**Client**:
+Anything that joins the network, as a source sees it, such as a phone, a
+television, a host or a guest's network card. The Network area holds the
+clients.
+_Avoid_: Endpoint (a check's), station, device (the network's equipment)
+
+**Device**:
+A piece of the network's own equipment: a gateway, a switch or an access
+point.
+_Avoid_: Appliance, node
+
+**Port**:
+One socket on a switch, with what plugs into it.
+_Avoid_: Interface
+
+**Wi-Fi**:
+One wireless network the access points broadcast, by its name, such as
+Home.
+_Avoid_: SSID, WLAN
+
+**Segment**:
+A part of the network with its own addresses, such as the IoT VLAN.
+_Avoid_: VLAN, subnet, network (the area)
+
+**Route**:
+One name a reverse proxy answers to, and where it sends it. The Security
+area holds the routes, with the other ways in.
+_Avoid_: Proxy host, router (Traefik's word), ingress
+
+**Peer**:
+One end of a VPN, such as a laptop on Tailscale.
+_Avoid_: Node, tunnel
+
+**Person**:
+Someone in the household, with their clients and their accounts in apps.
+The page shows a person; it is never for them.
+_Avoid_: User, member
+
+**New**:
+A client first seen within the last seven days that the owner hasn't marked
+known.
+_Avoid_: Unknown, rogue
+
+**Known**:
+A client the owner has named or marked known.
+_Avoid_: Trusted
 
 ### What Overlook reads
 
@@ -93,7 +156,8 @@ _Avoid_: Incident (Checkmate's word), downtime
 
 **To-do list**:
 A source that keeps the chores the owner writes down, such as a list on
-Radicale or Nextcloud. Overlook never marks a chore done itself.
+Radicale or Nextcloud. Overlook marks a chore done only when the owner asks,
+with a control they granted.
 _Avoid_: Calendar, task list
 
 **Resolver**:
@@ -134,16 +198,39 @@ only someone who can read the log can set Overlook up.
 _Avoid_: Password, token, key, PIN
 
 **Area**:
-One of the four fixed parts of a homelab: Servers, Network, Storage and Apps.
-An area with nothing in it isn't shown.
+One of the five fixed parts of a homelab: Servers, Network, Storage, Apps
+and Security. Security holds what reaches in from outside and what tries
+to. An area with nothing in it isn't shown.
 _Avoid_: Group, section, category
 
+**Screen**:
+Anything the owner can be on: an area's overview, one of its lists, a
+close-up, or what opens over them.
+_Avoid_: View, panel
+
 **Thing**:
-Anything the page can open on its own: a host, a guest, a store, a check, an
-app, a tool or a source. It keeps the identifier its source gives it, or its
-name in the config, and relates to another thing only where a source or the
-config says so, never by a guess.
+Anything the page can open on its own, such as a host, a guest, a store, a
+client, a route, a check, an app, a tool or a source. It keeps the
+identifier its source gives it, or its name in the config, and has a tie to
+another thing only where a source or the config says so, an identifier both
+sources give names one thing on each side, or the owner confirmed it, never
+by a guess.
 _Avoid_: Entity, item, object, resource, component
+
+**Tie**:
+A fact that joins two things, such as a guest that runs on a host or a
+client that is the same machine as a guest, with where it came from.
+_Avoid_: Relationship, link (an app's), edge, dependency
+
+**Chain**:
+An app's ties, in order, from the person using it to its data and that
+data's backups.
+_Avoid_: Path, topology, stack (the guests')
+
+**Reach**:
+What a thing holds up: the things tied to it the other way, and the people
+using them now.
+_Avoid_: Blast radius, impact
 
 **Close-up**:
 What the page shows of one thing, over the page it was opened from and at an
@@ -151,6 +238,15 @@ address of its own: what it is and how it is, its charts, the things it
 relates to, its events and the way into its source. It sets the evidence side
 by side and never names a cause.
 _Avoid_: Inspector, drawer, detail (a row's)
+
+**Notice**:
+Something a source says is wrong, such as an exited container or a failed
+backup run, while no check alerts on it. It is never a problem.
+_Avoid_: Warning, alert
+
+**Unwatched**:
+A thing no check watches, whose state is therefore unknown.
+_Avoid_: Unmonitored
 
 **Problem**:
 A check that has failed long enough for its check engine to alert on it. It
@@ -176,13 +272,13 @@ area too, unknown with no checks, and up otherwise.
 _Avoid_: Warning, partial outage
 
 **State**:
-How a check, an app, a tool, a host, a guest, a store, an area or the
-homelab is: up, down or unknown, or in between, failing for a check and
-degraded for an area or the homelab. A check's is under Check, and an area's
-and the homelab's under Degraded. An app, a tool, a host, a guest or a store
-has the state of the check the config says watches it: the worst, where
-check engines share its name, and unknown with none. What a source says of
-it, such as stopped, is never its state.
+How a check, a thing, an area or the homelab is: up, down or unknown, or
+in between, failing for a check and degraded for an area or the homelab. A
+check's is under Check, and an area's and the homelab's under Degraded.
+Every other thing has the state of the check the config says watches it:
+the worst, where check engines share its name, and unknown with none. What a
+source says of it, such as stopped, is never its state; when the source says
+it is wrong, that is a notice.
 _Avoid_: Status, health
 
 **Quiet**:
@@ -212,9 +308,13 @@ shows in the library, share a tile.
 _Avoid_: Stat, metric, KPI
 
 **Event**:
-Something the homelab did this week, as a source remembers it, such as a
-night's backups or films added.
+Something the homelab did, as a source or Overlook's memory remembers it,
+such as a night's backups, films added or a client first seen.
 _Avoid_: Activity, log entry
+
+**Timeline**:
+The screen of every event, problem and control, over the hours and days.
+_Avoid_: Activity (an event's _avoid_), history, log
 
 **Chore**:
 Something the owner does while nothing is broken: one they keep on a to-do
@@ -222,8 +322,8 @@ list, an update waiting to be merged or to be installed from inside its tool,
 a battery to change, a device waiting to be adopted into the tool that
 runs it, a request waiting for approval, such as a film someone asked
 for in Seerr, or a certificate to renew.
-It is done in the source it waits in, never on the page, and is never a
-problem.
+It is done in the source it waits in, or from the page where the owner
+granted that control, and is never a problem.
 _Avoid_: Todo, task, clear (for done)
 
 **App**:
@@ -235,3 +335,32 @@ _Avoid_: Service, bookmark
 Something the owner uses to run or watch the homelab, such as Proxmox or the
 check engine. The page links to each tool like an app.
 _Avoid_: Admin app, service
+
+### What Overlook keeps and changes
+
+**Memory**:
+What Overlook keeps itself, because no source does: the clients it has
+seen, the owner's facts set on the page, the record, and readings no source
+keeps, each for as long as the config says.
+_Avoid_: Database, cache, history
+
+**Control**:
+A change the owner asks Overlook to make in a source, from a fixed list its
+adapter declares, such as restarting a container. Every control is off
+until the owner grants it.
+_Avoid_: Action, command, operation
+
+**Grant**:
+The owner's leave, in the config, for Overlook to take a source's controls,
+by level or one by one.
+_Avoid_: Permission, role
+
+**Record**:
+Every control asked for, refused, done or failed, and every sign-in, with
+who asked and when.
+_Avoid_: Audit log, history
+
+**Finding**:
+Something Overlook finds that no check engine sees, such as a new client,
+offered at an address of its own for a check engine to run as a check.
+_Avoid_: Alert, detection

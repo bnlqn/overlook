@@ -225,7 +225,7 @@ updating.
 **Starts** on the phone's home screen, Overlook installed as an app.
 
 1. **The overview**, one screen tall on a quiet day: All quiet, nothing waits, nothing
-   worth a look, four green areas.
+   worth a look, five green areas.
 2. **Since you looked**: the night's backups, a client that joined, a container that
    restarted. Each is a link, and nothing needs one.
 3. **Closed in five seconds.** That is the point of the screen.

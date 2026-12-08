@@ -3,14 +3,13 @@
 The machines, what runs on them, and the power they stand on. Tags and the way each
 screen is written are explained in [README.md](README.md#3-how-to-read-this-plan).
 
-CONTEXT.md calls a VM, an LXC container and a Docker container all guests. The plan
-keeps that word. It gives guests two lists, because the owner looks for them in two
-ways: Guests for the VMs and LXC containers a hypervisor runs, and Containers for
-what a container engine runs. Both open the same shape of close-up.
+CONTEXT.md calls a VM, an LXC container and a Docker container all guests. They
+share one list, with a filter for each, and one shape of close-up, which adds what
+only a Docker container has, such as its image and its log (ADR 0024, D4).
 
 ```
 Servers  ● up · 5 checks up
-[Overview] [Hosts 4] [Guests 8] [Containers 29] [Stacks 6] [Power 1]
+[Overview] [Hosts 4] [Guests 37] [Stacks 6] [Power 1]
 ```
 
 ## Servers
@@ -28,7 +27,7 @@ running?
 │ │ Proxmox VE 9.2 · 12 d│ │ VM 110 on pve · 3 d  │ │ Beszel · 12 d        │   │
 │ │ CPU  7 %  ▁▁▂▁▁▂▁▁   │ │ CPU  9 %  ▁▂▂▁▂▁▃▂   │ │ CPU  3 %  ▁▁▁▁▁▁▁▁   │   │
 │ │ RAM 67 %  ▅▅▆▅▅▆▆▅   │ │ RAM 57 %  ▄▄▄▅▄▄▅▄   │ │ RAM 35 %  ▃▃▃▃▃▃▃▃   │   │
-│ │ 8 guests · 1 stopped │ │ 12 containers        │ │ Disk 72 %            │   │
+│ │ 8 guests · 1 stopped │ │ 12 Docker guests     │ │ Disk 72 %            │   │
 │ │ 52 °C · UPS eco900   │ │ 1 exited             │ │ 4 stacks             │   │
 │ └──────────────────────┘ └──────────────────────┘ └──────────────────────┘   │
 ├──────────────────────────────────────────────────────────────────────────────┤
@@ -48,13 +47,13 @@ running?
 1. **Hosts**, one block each, in a fixed order (state, then name) `now` `v0.8`:
    - name, what reads it, how long it has been up;
    - processor and memory now, with a small 24-hour chart;
-   - guests or containers it runs, and how many aren't running;
+   - the guests it runs, and how many aren't running;
    - temperature `more`, and the UPS it draws power from `tie`.
    A host two sources read shows each source's reading, side by side, never merged
    (ADR 0018). A block opens the host's close-up.
-2. **Worth a look**: the area's notices `v0.8`. That covers a container that exited
-   with an error or is unhealthy, a guest a source calls stopped with an error, an
-   environment Portainer can't reach, and a UPS on battery.
+2. **Worth a look**: the area's notices `v0.8`. That covers a Docker container that
+   exited with an error or is unhealthy, a guest a source calls stopped with an
+   error, an environment Portainer can't reach, and a UPS on battery.
 3. **Power**: each UPS, in short `now`. Opens [Power](#power).
 4. **Processor and memory across hosts** `now`, as today. Disk reads and writes, network
    traffic and temperatures across hosts join them `more`.
@@ -75,7 +74,7 @@ each host's close-up
 
 A table: state; name; source or sources; what it is (hypervisor, VM read as a host,
 NAS, Pi) `now`; operating system and version `now`; up for `now`; processor, memory,
-disk and load now `now`; temperature `more`; guests and containers `now`; updates
+disk and load now `now`; temperature `more`; guests, by VM, LXC and Docker `now`; updates
 waiting `more`; the UPS `tie`.
 
 **Controls** Many at once: none. A host's controls sit in its close-up only, since
@@ -130,85 +129,91 @@ map, search
 2. **Charts**: processor, memory, load, network traffic, disk reads and writes, temperature,
    at 24 hours, 7 days, 30 days `now` `more` `memory`.
 3. **Readings side by side**, when `same:` ties two sources' hosts `v0.8`.
-4. **It holds up**: its guests, their containers, the apps made of them, its stores
+4. **It holds up**: its guests, the guests those run, the apps made of them, its stores
    `now` `tie`. This is its reach ([README.md](README.md#5-how-things-are-tied)).
 5. **Timeline**: reboots, its backup runs, stretches of the checks that watch it,
    controls taken `now` `memory`.
 6. **From each source**: everything each source gives.
 
 **Controls** Reboot, shut down `control` (Proxmox VE), both stopping controls that
-show the reach first. Wake it `control` (D6: Wake-on-LAN, when it's off).
+show the reach first. Waking it with Wake-on-LAN waits for a decision of its own
+(ADR 0026).
 
 **On a phone** Now and its two bars come first. "It holds up" is a list.
 
 ## Guests
 
-**Address** `/servers/guests` · **From** Servers, a host, a store · **To** each guest's
-close-up
+**Address** `/servers/guests` · **From** Servers, a host, a stack, a store, an app's
+chain · **To** each guest's close-up
 
-**Answers** Every VM and LXC container: what runs, what doesn't, what has no backup?
+**Answers** Everything the hosts run, VMs, LXC containers and Docker containers
+alike: what runs, what doesn't, what is unhealthy, and what has no backup or an
+update waiting?
+
+```
+┌───────────────────────────────────────────────────────────────────────────────────────┐
+│ Guests  37 · 34 running · 1 exited · 1 stopped · 1 unhealthy                          │
+│ ⌕ name, image, VMID, address   [All] [VM 3] [LXC 5] [Docker 29]   [Any host ▾]        │
+│ Not running 2 · Unhealthy 1 · No backup in 24 h 1 · Update waiting 4 · Restarting 0   │
+├───┬──────────────┬────────┬───────────┬──────────────────────┬──────────┬──────┬──────┤
+│   │ Name         │ What   │ On        │ Its source says      │ CPU  RAM │ Up   │ Back │
+├───┼──────────────┼────────┼───────────┼──────────────────────┼──────────┼──────┼──────┤
+│ ▲ │ bazarr       │ Docker │ media     │ exited (1)           │  —    —  │ —    │      │
+│ ○ │ dns-standby  │ LXC    │ pve       │ stopped              │  —    —  │ —    │ 1 d  │
+│ ● │ media        │ VM 110 │ pve       │ running              │ 9 %  57 %│ 3 d  │ 4 h  │
+│ ● │ jellyfin ⇡   │ Docker │ media     │ running · healthy    │ 4 %  12 %│ 3 d  │      │
+│ ● │ photos       │ LXC 105│ pve       │ running              │ 2 %  31 %│ 12 d │ 4 h  │
+└───┴──────────────┴────────┴───────────┴──────────────────────┴──────────┴──────┴──────┘
+```
 
 ### Holds
 
-A table: state; name; VMID; VM or LXC `now`; host `now`; what Proxmox VE says of it,
-such as running or stopped `now`; processor, memory, disk `now`; up for `now`; address
-`more`; tags `more`; newest backup and its age `now` `tie`; whether it starts at boot
-`more`.
+1. **The count**: guests, running, and those its source says are wrong `now`.
+2. **A filter for each kind**: VM, LXC and Docker, with their counts `now`. The
+   address keeps it, as `?what=docker`.
+3. **Saved views**, the same for every homelab: Not running · Unhealthy · No backup
+   in 24 h `tie` · Update waiting `more` · Restarting `more` · Templates.
+4. **Columns**:
+   - state (the watching check's, else unknown), or ▲ for a notice;
+   - name, with ⇡ when a newer image waits `more`;
+   - what it is: VM or LXC with its VMID `now`, or Docker `now`;
+   - the host it runs on `now` `v0.8`, and its stack (off by default) `more`;
+   - what its source says of it: running, stopped, healthy, unhealthy, exited with
+     its code, restarting `now`;
+   - processor and memory now `now` `more`; disk (off by default) `now`;
+   - up for `now`;
+   - newest backup and its age `now` `tie`, for a VM or an LXC container;
+   - image and tag, ports it publishes, restarts (off by default) `now` `more`, for a
+     Docker container;
+   - address and tags (off by default) `more`; whether it starts at boot (off by
+     default) `more`.
+5. **Sorting** by any column. The default is those with a notice first, then not
+   running, then by name.
 
-Saved views: Not running · No backup in 24 h · Templates.
+**Controls**, on one or many: start, shut down, reboot `control` (Proxmox VE);
+restart, stop, start, update to the newer image `control` (Docker, Portainer). A
+selection that mixes kinds offers only what every one of them allows.
 
-**Controls**, on one or many: start, shut down, reboot `control` (Proxmox VE).
+**When** a host gives no guests of a kind, its filter is left out. Past 200 rows,
+the first 200 sorted, and a button for the rest.
+
+**On a phone** each row is two lines: name and state, then what it is, the host,
+and what its source says. The filters fold into one button.
+
+**Filled by** Proxmox VE, Docker, Portainer; later Unraid, Kubernetes.
 
 ### Guest close-up
 
-**Address** `#guest/Proxmox/105` · **From** Guests, its host, a store, an app's chain,
-a problem
+**Address** `#guest/Proxmox/105`, `#guest/Docker/jellyfin` · **From** Guests, its
+host, a stack, a store, an app's chain, a problem
 
-**Holds**
-
-1. **Now**: what its source says of it, and since when `now`; processor, memory, disk
-   `now`; address and MAC `more`; the client it is on the network `tie` (D5); its
-   notices.
-2. **Charts**: processor, memory, network, disk `more`.
-3. **Ties**: its host; its disks and the stores they sit on `more`; its containers,
-   when a Docker source is the same machine `tie`; the apps it serves `tie`; the checks
-   that watch it `v0.8`.
-4. **Backups**: its backups, newest first, each with where it is, its size and whether
-   it was verified `now` `tie`; the backup runs it was part of `now`; Proxmox
-   snapshots `more`.
-5. **Timeline**: started, stopped, migrated, backed up, controls `more` `memory`.
-6. **From each source**.
-
-**Controls** Start, shut down, reboot, stop (forced) `control`. Take a Proxmox
-snapshot, back up now `control`. Open its console in Proxmox VE ↗ `now`.
-
-## Containers
-
-**Address** `/servers/containers` · **From** Servers, a host, a stack, an app's chain
-· **To** each container's close-up
-
-**Answers** Is every container running and healthy, and which have an update waiting?
-
-### Holds
-
-A table: state; name; image and tag `now`; ⇡ when a newer tag waits `more`; what the
-engine says of it: running, healthy, unhealthy, exited with its code, restarting
-`now`; host `v0.8`; stack `more`; ports it publishes `more`; processor and memory
-`more`; restarts `more`; up for `now`.
-
-Saved views: Not running · Unhealthy · Update waiting · Restarting.
-
-**Controls**, on one or many: restart, stop, start, update to the newer image
-`control` (Docker, Portainer).
-
-### Container close-up
-
-**Address** `#container/Docker/jellyfin`
+The same order for every guest. What only a Docker container has comes where it
+belongs, so that a Docker container's close-up reads like this:
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────────┐
 │ ▣ bazarr                                         ○ unwatched                 │
-│   Container · lscr.io/linuxserver/bazarr:1.5.3 · on media · stack media      │
+│   Guest · Docker · lscr.io/linuxserver/bazarr:1.5.3 · on media · stack media │
 │   [ Restart ]  [ Logs ]  [ ⋯ ]                       [ Open in Portainer ↗ ] │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │ NOW                                                                          │
@@ -229,21 +234,32 @@ Saved views: Not running · Unhealthy · Update waiting · Restarting.
 
 **Holds**
 
-1. **Now**: what the engine says, and the health check's last answers `now` `more`;
-   the image, when it was made, and the newer one `more`; ports, networks and mounts
-   `more`; the route that sends to it `tie`; its notices.
-2. **The last lines of its log**, and a way to the whole log, read live while open
-   `more` (Docker's log is a GET, so this needs no control).
-3. **Charts**: processor, memory, network, restarts `more`.
-4. **Ties**: its host, stack, the app it is part of, the route that sends to it, the
-   stores its mounts are on `tie`.
-5. **Timeline**: started, died with code, out of memory, health changes, image
-   changed `more` `memory`.
-6. **From each source**: its labels, created, command (never its environment, which
-   can hold keys).
+1. **Now**: what its source says of it, and since when `now`; processor, memory, disk
+   `now`; address and MAC `more`; the client it is on the network `tie` (D5); its
+   notices. For a Docker container also: the health check's last answers `now`
+   `more`; the image, when it was made, and the newer one `more`; ports, networks
+   and mounts `more`; the route that sends to it `tie`.
+2. **The last lines of its log**, for a Docker container, and a way to the whole log,
+   read live while open `more`. Docker's log is a GET, so this needs no control.
+3. **Charts**: processor, memory, network, disk; restarts for a Docker container
+   `more`.
+4. **Ties**: its host; the guests it runs, when a Docker source is the same machine
+   `tie`; its stack `more`; its disks, or its mounts, and the stores they sit on
+   `more` `tie`; the route that sends to it and the apps it serves `tie`; the checks
+   that watch it `v0.8`.
+5. **Backups**, for a VM or an LXC container: its backups, newest first, each with
+   where it is, its size and whether it was verified `now` `tie`; the backup runs it
+   was part of `now`; Proxmox snapshots `more`.
+6. **Timeline**: started, stopped, migrated, backed up, died with its code, out of
+   memory, health changed, image changed, controls `more` `memory`.
+7. **From each source**: everything each source gives; for a Docker container, its
+   labels, when it was created and its command, never its environment, which can
+   hold keys.
 
-**Controls** Restart, stop, start, update to the newer image (pull and recreate)
-`control`. See [controls.md](controls.md).
+**Controls** For a VM or an LXC container: start, shut down, reboot, stop (forced);
+take a Proxmox snapshot, back up now `control`; open its console in Proxmox VE ↗
+`now`. For a Docker container: restart, stop, start, update to the newer image (pull
+and recreate) `control`. See [controls.md](controls.md).
 
 ### Log
 
@@ -253,21 +269,21 @@ match an event. It reads only while open.
 
 ## Stacks
 
-**Address** `/servers/stacks` · **From** Servers, a container · **To** each stack's
+**Address** `/servers/stacks` · **From** Servers, a guest · **To** each stack's
 close-up
 
-**Answers** Which groups of containers are whole, and which have one down?
+**Answers** Which groups of guests are whole, and which have one down?
 
 ### Holds
 
-Each stack: name; host; containers running out of all `now` (Portainer) `more`
+Each stack: name; host; guests running out of all `now` (Portainer) `more`
 (Compose's labels); updates waiting `more`; the app it is `tie`.
 
 **Controls** Restart the stack, update the stack `control`.
 
 ### Stack close-up
 
-**Address** `#stack/Docker/media` · its containers as rows, their states, ports,
+**Address** `#stack/Docker/media` · its guests as rows, their states, ports,
 updates; the app or apps made of it; its timeline.
 
 ## Power

@@ -1,28 +1,31 @@
-# Decisions to settle
+# Decisions
 
-Fourteen decisions stand between this plan and building it. Each one gives the
-options, a recommendation, what it reverses, what it costs, and the screens that wait
-on it. Each, once agreed, becomes an ADR in `docs/adr/`, in their format, before any
-of its screens is built.
+Fourteen decisions stood between this plan and building it. Each one gives the
+options, what was recommended, what it reverses, what it costs, the screens that wait
+on it, and what was decided. All fourteen were gone through one by one with the
+maintainer on 8 December 2026. The eight that reverse or amend something decided
+are ADRs 0021 to 0028, proposed, each decided when it is built; the other six are
+recorded here.
 
-The first eight reverse or amend something decided. The last six are new.
-
-| | Decision | Recommended | Reverses or amends |
+| | Decision | Decided | Recorded in |
 | --- | --- | --- | --- |
-| D1 | [Does Overlook change things?](#d1-does-overlook-change-things) | A fixed list of controls for each adapter, granted by the owner | ADR 0001, 0009, 0011, 0013; the README's promise |
-| D2 | [Does Overlook remember?](#d2-does-overlook-remember) | A small memory, with fixed retention | ADR 0004 |
-| D3 | [Who can open it, and who can act?](#d3-who-can-open-it-and-who-can-act) | Reading as today; controls only for someone who has proven who they are | the README's No login |
-| D4 | [How is the page organised?](#d4-how-is-the-page-organised) | Four areas, each with screens by kind of thing | ADR 0001, 0012, 0016, 0019 |
-| D5 | [How are things tied?](#d5-how-are-things-tied) | Also by identifiers two sources share, and suggestions confirmed | ADR 0018 |
-| D6 | [Where do the facts come from?](#d6-where-do-the-facts-come-from) | Still only the owner's tools | (keeps the README's promise) |
-| D7 | [Who tells the owner?](#d7-who-tells-the-owner) | Overlook's findings offered to the engine as checks | ADR 0001 |
-| D8 | [Where do the owner's own facts live?](#d8-where-do-the-owners-own-facts-live) | Sources in the file; names, people and ties in Overlook | ADR 0014 |
-| D9 | [Who is the page for?](#d9-who-is-the-page-for) | The owner; a household screen later | |
-| D10 | [What can a viewer change?](#d10-what-can-a-viewer-change) | Preferences that move nothing | ADR 0001 (in letter) |
-| D11 | [The phone](#d11-the-phone) | A layout of its own, from the same screens | |
-| D12 | [Agents](#d12-agents) | They read; they never act | (keeps ADR 0015) |
-| D13 | [One homelab or several?](#d13-one-homelab-or-several) | One | |
-| D14 | [How fresh?](#d14-how-fresh) | 30 s for screens, 5 s for an open close-up | ADR 0004 (in part) |
+| D1 | [Does Overlook change things?](#d1-does-overlook-change-things) | A fixed list of controls for each adapter, granted by the owner | [ADR 0021](../adr/0021-overlook-changes-only-what-the-owner-grants-from-a-fixed-list.md) |
+| D2 | [Does Overlook remember?](#d2-does-overlook-remember) | A small memory, in SQLite, kept as long as the config says | [ADR 0022](../adr/0022-overlook-keeps-a-small-memory-in-sqlite.md) |
+| D3 | [Who can open it, and who can act?](#d3-who-can-open-it-and-who-can-act) | Reading open unless the owner chooses; controls through the proxy's header, else a password | [ADR 0023](../adr/0023-a-control-needs-the-owner-signed-in.md) |
+| D4 | [How is the page organised?](#d4-how-is-the-page-organised) | Screens by kind of thing; Security as a fifth area; one list of guests | [ADR 0024](../adr/0024-each-area-is-laid-out-by-kinds-of-thing-in-five-areas.md) |
+| D5 | [How are things tied?](#d5-how-are-things-tied) | Four shared identifiers, under one rule, and suggestions confirmed | [ADR 0025](../adr/0025-an-identifier-two-sources-share-ties-their-things.md) |
+| D6 | [Where do the facts come from?](#d6-where-do-the-facts-come-from) | Only the owner's tools; Wake-on-LAN not now | [ADR 0026](../adr/0026-overlook-sees-the-network-only-through-the-tools-that-see-it.md) |
+| D7 | [Who tells the owner?](#d7-who-tells-the-owner) | Four findings offered to the engine as checks | [ADR 0027](../adr/0027-overlooks-own-findings-are-checks-the-check-engine-runs.md) |
+| D8 | [Where do the owner's own facts live?](#d8-where-do-the-owners-own-facts-live) | Sources in the file; names, people and ties in the memory | [ADR 0028](../adr/0028-sources-stay-in-the-config-and-the-owners-facts-in-the-memory.md) |
+| D9 | [Who is the page for?](#d9-who-is-the-page-for) | The owner only, always | here |
+| D10 | [What can a viewer change?](#d10-what-can-a-viewer-change) | Preferences that move nothing | [ADR 0024](../adr/0024-each-area-is-laid-out-by-kinds-of-thing-in-five-areas.md) |
+| D11 | [The phone](#d11-the-phone) | A layout of its own, from the same screens | here |
+| D12 | [Agents](#d12-agents) | They read; they never act | [ADR 0021](../adr/0021-overlook-changes-only-what-the-owner-grants-from-a-fixed-list.md) |
+| D13 | [One homelab or several?](#d13-one-homelab-or-several) | One | here |
+| D14 | [How fresh?](#d14-how-fresh) | 30 s for screens, 5 s for an open close-up | [ADR 0022](../adr/0022-overlook-keeps-a-small-memory-in-sqlite.md) |
+
+Two smaller questions were settled with them: the first screen keeps the name
+Overview, and lookups by client are off until the owner turns them on.
 
 ## D1. Does Overlook change things?
 
@@ -43,6 +46,8 @@ a control centre.
 **Recommended: b.** It keeps the property that made the GET-only rule worth having:
 nothing changes that isn't on a list, which a pull request has to show and a test
 holds. That is ADR 0011's pattern, for writes.
+
+**Decided: b**, as recommended. [ADR 0021](../adr/0021-overlook-changes-only-what-the-owner-grants-from-a-fixed-list.md).
 
 **It costs**
 
@@ -93,7 +98,13 @@ sources keep, they keep.
 - **A dependency, or not.** Go's standard library has no embedded database. Files of
   JSON lines, one a day and deleted after their retention, need nothing and suffice
   at a homelab's size; bbolt is one small module; SQLite in pure Go is a large one.
-  The recommendation is files, and that is the maintainer's call (ADR 0003).
+  The recommendation was files, and that is the maintainer's call (ADR 0003).
+
+**Decided: b, in SQLite in pure Go** (`modernc.org/sqlite`), Overlook's second
+dependency, with **retention a setting in the config**: 90 days for clients, the
+record, problems and notices, and 30 days for readings, unless the config says
+otherwise. The client sources are read every 5 minutes whatever anyone looks at.
+[ADR 0022](../adr/0022-overlook-keeps-a-small-memory-in-sqlite.md).
 
 **Waits on it** first seen, new and known; presence; 30-day charts; days until full;
 the record; Done lately; ties and names set on the page (D8); "Since you looked" for
@@ -121,6 +132,11 @@ reading too. One owner, no roles.
 passkey needs code to read its format that Go's standard library doesn't have; a
 password needs a hash, which it has. Home Assistant's ingress (ADR 0019) passes the
 person signed in to it in a header, which works as b.
+
+**Decided: b, with c for an owner who has no proxy**, as recommended. Reading stays
+open unless the owner chooses otherwise in the config, and then MCP takes a token.
+Overlook's own sign-in is **a password**, hashed with PBKDF2 into `.env`; a passkey
+may join it later. [ADR 0023](../adr/0023-a-control-needs-the-owner-signed-in.md).
 
 **Waits on it** every control; Settings › Access; "Since you looked" for a person.
 
@@ -152,6 +168,12 @@ throughout.
 
 **Waits on it** every list screen; the merged lists (certificates, routes,
 resolvers); the area overviews.
+
+**Decided: b, with two changes.** **Security becomes a fifth area**, holding the ways
+in, certificates, firewall blocks, bans, failed sign-ins and new clients
+([security.md](security.md)). **Guests are one list**, VMs, LXC containers and Docker
+containers together with a filter for each, and Servers loses its Containers screen
+([servers.md](servers.md#guests)). [ADR 0024](../adr/0024-each-area-is-laid-out-by-kinds-of-thing-in-five-areas.md).
 
 ## D5. How are things tied?
 
@@ -190,6 +212,32 @@ clients; the source's own word for it is shown.
 **Waits on it** the chain; a guest's network; the map's hosts; a client's lookups;
 the reach.
 
+**Decided: b.** The maintainer left which identifiers to research. All four count,
+under one rule: **an identifier ties two things only while it names exactly one
+thing on each side; when it names more than one, nothing is tied, and the page says
+so.**
+
+- **A MAC address.** UniFi gives each client's MAC and address; Proxmox VE gives a
+  guest's cards' MACs in its configuration, one more read for each guest. A MAC on
+  two clients ties neither, and is a notice. Phones with a private MAC for each
+  Wi-Fi show as several clients, joined through their person.
+- **The address held.** A lookup goes to the client that held the address at that
+  moment, from the addresses the memory keeps. A day's count goes to a client only if
+  it held the address all day. When the gateway forwards every lookup, they all come
+  from the gateway, and the page says so.
+- **Labels, explicit only.** Compose's project label gives a container's stack. A
+  Traefik router `<name>@docker` ties to the one container whose labels declare
+  `traefik.http.routers.<name>`. A router on Traefik's default rule is only
+  suggested.
+- **A VMID, in a namespace whose writer is known.** Proxmox VE's own storage entry
+  for the backup server gives its datastore, namespace and certificate fingerprint,
+  matched against the fingerprint Overlook sees, or else the config says it. Never
+  in a namespace two clusters write to.
+
+Before building, a scratch instance checks whether UniFi fills in each device's
+uplink, and whether Proxmox VE's storage list gives the namespace and fingerprint.
+[ADR 0025](../adr/0025-an-identifier-two-sources-share-ties-their-things.md).
+
 ## D6. Where do the facts come from?
 
 Today, only from the tools the owner runs and named. The README says Overlook never
@@ -214,6 +262,9 @@ network directly.
 **It costs** that a homelab with no gateway or controller Overlook reads has no client
 list. The Clients screen says which sources would fill it.
 
+**Decided: a**, as recommended, and **Wake-on-LAN not now**: it waits for an owner
+who needs it, and a decision of its own. [ADR 0026](../adr/0026-overlook-sees-the-network-only-through-the-tools-that-see-it.md).
+
 **Waits on it** Network › Security; Talks to; open ports; most of road 4.
 
 ## D7. Who tells the owner?
@@ -234,8 +285,20 @@ notice, a store full in 12 days.
 **Recommended: b.** It adds no second way to alert, and every check engine already
 knows how to do it. Overlook answers a GET, which it already does.
 
-**It costs** a few addresses with no login, which say only "1 new client", never
-which, unless the owner turns that on.
+**It costs** a few addresses that answer without a sign-in.
+
+**Decided: b.** The maintainer left which findings to research. Four, each with its
+threshold in the address, each answering 200 while all is well and 503 while it
+isn't:
+
+- `/checks/sources`, or `?source=Proxmox`: a source doesn't answer;
+- `/checks/new-clients`, or `?segment=IoT`: a client is new;
+- `/checks/notices/<area>`: a source says something in that area is wrong;
+- `/checks/room?days=14`: a store will be full within that many days.
+
+Each names what it found while reading is open, and gives counts only while reading
+needs the owner signed in. Certificates about to expire are left out: every engine
+already checks them, and they are already a chore. [ADR 0027](../adr/0027-overlooks-own-findings-are-checks-the-check-engine-runs.md).
 
 **Waits on it** alerts on new clients, notices, stores filling up.
 
@@ -258,6 +321,8 @@ does. Sources stay in a file that can live in git; keys stay in `.env`.
 **It costs** two places for ties, which is why the config wins, and the page says
 when a tie comes from the config and can't be changed there.
 
+**Decided: b**, as recommended. [ADR 0028](../adr/0028-sources-stay-in-the-config-and-the-owners-facts-in-the-memory.md).
+
 **Waits on it** naming, known, people, and ties set from the page.
 
 ## D9. Who is the page for?
@@ -268,6 +333,10 @@ member's phone.
 
 **Recommended: a now, b later**, as its own screen at its own address, with no
 names of machines and no problems' words.
+
+**Decided: a, always.** The page is for the owner and no one else, now or later.
+There is no household screen, no accounts and no roles. A person is someone the page
+shows, never someone it is for.
 
 ## D10. What can a viewer change?
 
@@ -282,6 +351,8 @@ the last snapshot kept to work out "Since you looked".
 a list is shown and how tightly. ADR 0001's letter says "nothing can be moved", and
 this moves nothing.
 
+**Decided: b**, as recommended, kept by the browser. [ADR 0024](../adr/0024-each-area-is-laid-out-by-kinds-of-thing-in-five-areas.md).
+
 ## D11. The phone
 
 Today the phone gets the desktop page, stacked.
@@ -291,6 +362,10 @@ bar along the bottom, close-ups full screen, controls in reach of a thumb, the
 overview one screen tall on a quiet day.
 
 **Recommended: b.** Most first looks, and most looks after an alert, happen on a phone.
+
+**Decided: b**, as recommended: a bar along the bottom with Overview, Areas, Search,
+Chores and Timeline; close-ups full screen; the overview one screen tall on a quiet
+day, with four areas in a grid and Security a row under it.
 
 ## D12. Agents
 
@@ -303,6 +378,8 @@ confirms on the page.
 **Recommended: a.** An agent that reads is a help. One that acts needs the owner's
 confirmation each time, and that is the page itself.
 
+**Decided: a**, as recommended. [ADR 0021](../adr/0021-overlook-changes-only-what-the-owner-grants-from-a-fixed-list.md) says that agents never take a control.
+
 ## D13. One homelab or several?
 
 **Options** a. one, as today; b. sites inside one Overlook: the house, a VPS, a
@@ -310,6 +387,8 @@ parent's flat.
 
 **Recommended: a.** One Overlook for each place, each at its own address. UniFi's sites
 within one place stay one homelab.
+
+**Decided: a**, as recommended.
 
 ## D14. How fresh?
 
@@ -322,3 +401,5 @@ changes.
 
 **Recommended: b.** A close-up is where the smallest detail is wanted, and it asks for
 one thing's facts, not the whole homelab's.
+
+**Decided: b**, as recommended. [ADR 0022](../adr/0022-overlook-keeps-a-small-memory-in-sqlite.md).

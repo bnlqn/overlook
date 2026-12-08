@@ -7,7 +7,7 @@ people and search. Tags and the way each screen is written are explained in
 ## Overview
 
 **Address** `/` · **From** anywhere, the logo, `g o` · **To** a problem's close-up,
-a notice's thing, Chores, the four areas, the Timeline, a pinned app
+a notice's thing, Chores, the five areas, the Timeline, a pinned app
 
 **Answers**, in this order: Is anything wrong? Does anything need me? What changed
 since I last looked? How is each area?
@@ -22,7 +22,7 @@ their apps, and the library to Media.
 ```
 ┌──────────────────────────────────────────────────────────────────────────────┐
 │ ●  All quiet                                              Read 12 s ago      │
-│    2 h since the last problem · 4 areas up · 47 checks up, 1 failing         │
+│    2 h since the last problem · 5 areas up · 47 checks up, 1 failing         │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │ NEEDS YOU  7                                                   All chores →  │
 │  ⇡ 4 updates    ✎ 2 requests    ✦ 1 new client    ⚿ 1 certificate in 9 days  │
@@ -30,22 +30,23 @@ their apps, and the library to Media.
 │ WORTH A LOOK  3                      │ SINCE YOU LOOKED  yesterday 22:10     │
 │ ▲ bazarr exited (1)          Servers │ ✦ 2 clients joined: Galaxy-S24, ESP-3F│
 │ ▲ ap-garden lost its uplink  Network │ ↻ media restarted at 03:12            │
-│ ▲ notes@docker in error      Network │ ✓ 6 guests backed up at 04:56         │
+│ ▲ notes@docker in error     Security │ ✓ 6 guests backed up at 04:56         │
 │                                      │ ⇡ gatus updated 5.30.0 → 5.31.1       │
 │                                      │ ● Standby DNS down 25 min, back 13:56 │
-├───────────────────┬──────────────────┼──────────────────┬────────────────────┤
-│ NETWORK  ● up     │ SERVERS  ● up    │ STORAGE  ● up    │ APPS  ● up         │
-│ Internet 4 ms     │ 3 of 3 hosts     │ tank 72 %        │ 13 of 14 answer    │
-│ 42 clients · ✦ 1  │ 8 guests running │ 6 of 6 backed up │ 4 playing now      │
-│ 45,280 lookups    │ 25 of 29 running │ newest 04:56     │ 3 downloading      │
-│ 31 % blocked      │ busiest pve 67 % │ offsite 2 d old  │ 2 requests         │
-│ ▁▂▃▅▆▇▆▅▃ through │ ▁▁▂▂▃▂▂▁▁ cpu    │ ▅▅▅▅▅▆▆▆▆ room   │ ▁▁▂▅▇▆▃▁▁ plays    │
-├───────────────────┴──────────────────┴──────────────────┴────────────────────┤
+├───────────────┬───────────────┬──────┴────────┬───────────────┬──────────────┤
+│ NETWORK  ● up │ SERVERS  ● up │ STORAGE  ● up │ APPS  ● up    │ SECURITY ● up│
+│ Internet 4 ms │ 3 of 3 hosts  │ tank 72 %     │ 13/14 answer  │ 3 ways open  │
+│ 42 clients ✦1 │ 34 of 37 run  │ 6 of 6 backed │ 4 playing     │ ⚿ 9 days     │
+│ 45k lookups   │ 1 unhealthy   │ newest 04:56  │ 3 downloading │ ✦ 1 new      │
+│ 31 % blocked  │ pve 67 %      │ offsite 2 d   │ 2 requests    │ 1,204 blocked│
+│ ▁▂▃▅▆▇▆▅▃ in  │ ▁▁▂▂▃▂▂▁▁ cpu │ ▅▅▅▅▆▆▆ room  │ ▁▂▅▇▆▃▁ plays │ ▁▂▃▇▅▂ blocks│
+├───────────────┴───────────────┴───────────────┴───────────────┴──────────────┤
 │ THE LAST 7 DAYS                                                  Timeline →  │
 │ Network  ─────────▌─────────────────────────────────────────────────────▌    │
 │ Servers  ───────────────────────────────◆───────────────────────────────     │
 │ Storage  ◆────────◆───────▌──◆─────────◆─────────◆─────────◆────▌────◆─      │
 │ Apps     ─────────────────────────────────────◆─────────────◆──◆───◆─        │
+│ Security ───────────────────▌───────────────────────────────◆────────        │
 │          Wed       Thu       Fri       Sat       Sun       Mon      Tue      │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │ PINNED  ▣ Photos  ▣ Films  ▣ Shows  ▣ Requests  ▣ Home  ▣ Proxmox  All apps →│
@@ -80,28 +81,34 @@ their apps, and the library to Media.
    is what today's overview misses entirely.
 5. **Since you looked.** What changed since this browser last opened the overview.
    - Without memory, the browser keeps the last snapshot it drew and compares it
-     with the new one. That covers clients that appeared, containers that restarted,
+     with the new one. That covers clients that appeared, guests that restarted,
      updates that went in, and problems that came and went, as far as the sources'
      events say `now` (D10 lets the browser keep it).
-   - With memory, Overlook keeps it for each person signed in `memory` `D3`.
+   - With memory, and the owner signed in, Overlook keeps it for the owner, so that
+     it follows them from one browser to another `memory` (ADR 0023). The page is
+     for no one else (D9).
    - At most six lines, then "and 9 more" to the Timeline from that moment.
    - After a week away it says "since 1 December" and shows the most important
      first: problems, new clients, controls, then the rest.
-6. **The four areas**, each a block in the same fixed shape. The block's state and
+6. **The five areas**, each a block in the same fixed shape. The block's state and
    four lines are chosen by a rule for each area, never by the owner:
    - **Network**: the internet link's state and latency; clients online, with how
      many are new; lookups today; the share blocked.
-   - **Servers**: hosts up out of all; guests running; containers running out of all,
-     and unhealthy ones; the busiest host's memory, or the UPS when it is on battery.
+   - **Servers**: hosts up out of all; guests running out of all, VMs, LXC and Docker
+     together; the unhealthy ones; the busiest host's memory, or the UPS when it is
+     on battery.
    - **Storage**: the fullest store and its share used (with memory, the days until
      full); guests backed up within 24 hours out of all; the newest backup run; the
      age of the offsite copy.
    - **Apps**: apps that answer out of all; plays now; downloads now; requests
      waiting.
+   - **Security**: the ways in open to the internet; the days until the next
+     certificate expires; new clients `memory`; blocks at the gateway today `new`.
    A line whose source isn't there is left out, and the block closes up. Each block
    ends in one small chart of the area's main count over 24 hours. The block opens
    its area.
-7. **The last 7 days.** Today's week, one lane for each area: problems as red marks,
+7. **The last 7 days.** Today's week, one lane for each of the five areas: problems
+   as red marks,
    notices as amber ones `v0.8`, events as diamonds `now`, controls as blue squares
    `control`. Hovering shows what each mark is. A click opens the Timeline around
    that moment.
@@ -141,13 +148,15 @@ their apps, and the library to Media.
 │ ▲ ap-garden lost uplink  │
 ├────────────┬─────────────┤
 │ Network  ● │ Servers   ● │
-│ 42 clients │ 25/29 run   │
+│ 42 clients │ 34/37 run   │
 │ 4 ms       │ pve 67 %    │
 ├────────────┼─────────────┤
 │ Storage  ● │ Apps      ● │
 │ tank 72 %  │ 13/14       │
 │ 6/6 backed │ 4 playing   │
 ├────────────┴─────────────┤
+│ Security ● · 3 open · ✦ 1│
+├──────────────────────────┤
 │ Since you looked       5›│
 ├──────────────────────────┤
 │ ▣ ▣ ▣ ▣ ▣ ▣  pinned      │
@@ -156,9 +165,9 @@ their apps, and the library to Media.
 └──────────────────────────┘
 ```
 
-On a quiet day it fits on one phone screen, about 800 px tall. The areas become a 2 × 2
-grid with two lines each. The week is left out, and the Timeline has it. Pulling
-down reads again.
+On a quiet day it fits on one phone screen, about 840 px tall. Four areas become a
+2 × 2 grid with two lines each, and Security a row under it, with one. The week is
+left out, and the Timeline has it. Pulling down reads again.
 
 **Filled by** every source.
 
@@ -210,8 +219,8 @@ close-up · **To** each chore's thing, the source where it is done, a control
    `more`, pull requests waiting for a merge `now`, devices' firmware `now`, an app's
    own update `now`, and a host's packages `more`. Each says from what version to
    what, and links the release notes where the source gives them `more`.
-5. **Doing many at once.** "Update the 3 on media" updates the containers of one host
-   or one stack together, one after the other, and stops at the first that fails
+5. **Doing many at once.** "Update the 3 on media" updates the Docker guests of one
+   host or one stack together, one after the other, and stops at the first that fails
    `control`. "Mark all known" works on new clients `memory`.
 6. **Done lately**, folded at the bottom: chores done in the last seven days, from the
    record of controls and from the sources' events `memory`.
@@ -251,6 +260,7 @@ around 13:31?" crosses every area.
 │ Servers   ───────────◆─────────────────────■◆──────────────────────────      │
 │ Storage   ◆──────────────────────────────────────────────────────────        │
 │ Apps      ───────────────────────────◆────────────◆────────────────────      │
+│ Security  ──────────────────────────────────────────▲──────────────────      │
 │                                           ▲ around 13:31 ±10 min             │
 ├──────────────────────────────────────────────────────────────────────────────┤
 │ AROUND 13:31                                                                 │
@@ -275,8 +285,8 @@ around 13:31?" crosses every area.
    - notices: when each appeared and cleared `v0.8`, and how long each lasted `memory`;
    - events, as the sources remember them `now`;
    - controls: who did what and how it ended `control` `memory`;
-   - changes Overlook saw: a client joined or left, a container's image changed, a
-     guest started or stopped `memory`.
+   - changes Overlook saw: a client joined or left, a Docker guest's image changed,
+     a guest started or stopped, a way in opened `memory`.
 3. **Narrowing**: by area, by kind of thing, by source, by one thing, which is the
    same screen a close-up's Timeline section opens in full.
 4. **Lanes**: one for each area by default. They can be switched to one for each
@@ -295,7 +305,8 @@ around 13:31?" crosses every area.
 - **A source keeps less than the range.** Its lane says "Proxmox VE keeps 3 days" where
   its marks stop, so a quiet stretch is never taken for a missing one.
 - **Thousands of events**, such as a resolver's every block: only events go on the
-  timeline, never lookups, and the list shows the first 200 with a count.
+  timeline, never lookups, and the list shows the first 200, and a button for the
+  rest.
 
 **On a phone** the lanes become one line, coloured by area, above the list. The list
 is the screen. Around a moment opens as its own screen.
@@ -327,8 +338,9 @@ whose `tie` `memory`. Until then the sidebar leaves it out.
    - **Ties**: their clients, their accounts in apps (Jellyfin, Immich, Seerr,
      Nextcloud), as the config ties them.
    - **Timeline**: their clients joining and leaving, their plays and requests.
-   - Their lookups only when the owner turns that on for that person (an open
-     question in [README.md](README.md#10-open-questions)).
+   - Their lookups only once the owner has turned lookups on in
+     [Settings](settings.md#lookups), and then for that person. Lookups are off
+     until then, since a household's lookups are theirs too.
 
 ### Controls
 
@@ -376,8 +388,9 @@ close-up, its source, any control
      names it: a route that sends to it, a resolver's lookups from it.
    - A domain finds the route that answers it, the certificate that proves it and the
      lookups of it.
-3. **Narrowing with a word and a colon**: `client:`, `host:`, `guest:`, `container:`,
-   `check:`, `app:`, `route:`, `person:`, `is:down`, `is:new`, `is:unwatched`.
+3. **Narrowing with a word and a colon**: `client:`, `host:`, `guest:`, `check:`,
+   `app:`, `route:`, `person:`, `is:down`, `is:new`, `is:unwatched`, and for guests
+   `is:vm`, `is:lxc`, `is:docker`.
 4. **Results grouped**: Things, Controls, Go to. Each thing shows its glyph, its
    kind, and the fact that matched.
 5. **Keys**: Enter opens the close-up. ⌘ or Ctrl with Enter opens it in its source, as

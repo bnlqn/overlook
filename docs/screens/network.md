@@ -14,10 +14,12 @@ The area's screens sit along a row of names under its title, each with its count
 
 ```
 Network  ◐ degraded · Standby DNS down
-[Overview] [Map] [Clients 42] [Devices 6] [Wi-Fi 3] [Segments 4] [DNS] [Ways in 14] [VPN 5] [Internet] [Security]
+[Overview] [Map] [Clients 42] [Devices 6] [Wi-Fi 3] [Segments 4] [DNS] [VPN 5] [Internet]
 ```
 
-A name whose screen nothing fills is left out of the row.
+A name whose screen nothing fills is left out of the row. The ways in, the
+certificates and what tries to get in are in [Security](security.md), the fifth area
+(ADR 0024).
 
 ## Network
 
@@ -42,16 +44,16 @@ wrong?
 │                           │                   └── 7 wired clients                │
 │                           └── ▲ ap-garden (lost its uplink)  5 clients           │
 ├────────────────────────────────────────┬─────────────────────────────────────────┤
-│ WORTH A LOOK  4                        │ CHECKS  7 · 1 down · 2 failing          │
+│ WORTH A LOOK  4                        │ CHECKS  6 · 1 down · 2 failing          │
 │ ▲ ap-garden lost its uplink 14:02      │ ● Standby DNS      ▮▮▮▮▮▮▮▮▮▮▮▮ down    │
-│ ▲ notes@docker: router in error        │ ◐ Packet loss      ▮▮▮▮▮▮▮▮▮▮▮▯         │
-│ ▲ printer@file: router in error        │ ◐ Certificate expiry ▯▯▯▯▯▯▯▯▯▯▯▯       │
-│ ⚿ nas.example.com expires in 9 days    │ ● Internet  ● Router  ● Primary DNS ●VPN│
+│ ▲ WAN2 down since it started           │ ◐ Packet loss      ▮▮▮▮▮▮▮▮▮▮▮▯         │
+│ ▲ switch-rack port 9: 212 errors today │ ◐ Garden Wi-Fi     ▮▮▮▮▮▮▮▮▮▮▯▯         │
+│ ◆ 2 devices have newer firmware        │ ● Internet  ● Router  ● Primary DNS ●VPN│
 ├────────────────────┬───────────────────┴──────┬──────────────────────────────────┤
-│ WI-FI  3           │ WAYS IN  14              │ VPN  5 peers · 2 online          │
-│ Home   ● 21 · 5 GHz│ 12 routes · 2 forwards   │ laptop    ● 2 min ago            │
-│ IoT    ● 14 · 2.4  │ 2 certificates soon      │ phone-kim ● now                  │
-│ Guest  ● 6         │ 1 open to the internet   │ parents   ○ 3 d ago              │
+│ WI-FI  3           │ DEVICES  6               │ VPN  5 peers · 2 online          │
+│ Home   ● 21 · 5 GHz│ 5 connected · 1 ▲        │ laptop    ● 2 min ago            │
+│ IoT    ● 14 · 2.4  │ ⇡ 2 firmware waiting     │ phone-kim ● now                  │
+│ Guest  ● 6         │ 1 waiting to be adopted  │ parents   ○ 3 d ago              │
 └────────────────────┴──────────────────────────┴──────────────────────────────────┘
 ```
 
@@ -70,17 +72,17 @@ wrong?
 5. **Worth a look**: the area's notices `v0.8`, and its chores that are close to due.
 6. **Checks**: the area's checks, problems and failing ones first, the rest as names
    with dots `now`.
-7. **Wi-Fi, Ways in, VPN**: three short blocks that open their screens `more`.
+7. **Wi-Fi, Devices, VPN**: three short blocks that open their screens `now` `more`.
 
 **When** no source gives clients, the Clients block says what would and the Map is
-left out. With only resolvers and proxies, Network is DNS, Ways in and checks, as
-today.
+left out. With only resolvers, Network is DNS and its checks. The proxies' routes and
+certificates are in [Security](security.md).
 
 **On a phone** the blocks stack in the same order. The map becomes a few lines:
 devices, each with its count of clients.
 
-**Filled by** UniFi, AdGuard Home, Pi-hole, Nginx Proxy Manager, Traefik, the check
-engines; later the gateways, Tailscale, WireGuard.
+**Filled by** UniFi, AdGuard Home, Pi-hole, the check engines; later the gateways,
+Tailscale, WireGuard.
 
 ## Map
 
@@ -144,8 +146,9 @@ ports and counts. The drawing is one tap away, to pan and pinch.
 
 ## Clients
 
-**Address** `/network/clients` · **From** Network, the overview's new clients, a
-device's, Wi-Fi's or segment's close-up, People · **To** each client's close-up
+**Address** `/network/clients` · **From** Network, the overview's and Security's new
+clients, a device's, Wi-Fi's or segment's close-up, People · **To** each client's
+close-up
 
 **Answers** What is on my network, right now and lately, and is any of it new or
 strange?
@@ -174,7 +177,8 @@ This is the screen that answers "everything that touches the network".
 1. **The count**: online, known, new `more` `memory`.
 2. **Saved views**, the same for every homelab: New this week `memory`, Unknown (never
    named), Busiest today `more`, Poor signal (weaker than −75 dBm) `more`, Gone 30
-   days `memory`, Blocked `more`.
+   days `memory`, Blocked `more`. Each view is in the address, such as
+   `?view=new`.
 3. **Filters**: online or not; segment; how it joins (Wi-Fi, by band; wired; VPN);
    person `tie`; maker; known or new.
 4. **Columns**:
@@ -188,8 +192,9 @@ This is the screen that answers "everything that touches the network".
      the VPN `more`;
    - segment (off by default) `more`;
    - traffic today, down and up `more`;
-   - lookups today, and the share blocked, from the resolver that holds its address
-     `tie`;
+   - lookups today, and the share blocked, from the resolver, given to the client
+     that held the address at the time `tie` `memory` (ADR 0025). Shown only when the
+     owner has turned lookups on in [Settings](settings.md#lookups);
    - online since, or last seen `more`; first seen (off by default) `memory`.
 5. **Sorting** by any column. The default is new first, then online, then by name.
 
@@ -197,8 +202,9 @@ This is the screen that answers "everything that touches the network".
 `memory`; block, unblock, reconnect `control` (UniFi).
 
 **When** a client has no name anywhere, it shows its maker and the end of its MAC, such
-as "Espressif ·3F:2A", never an empty cell. Past 200 rows, the first 200 sorted and a
-count.
+as "Espressif ·3F:2A", never an empty cell. Past 200 rows, the first 200 sorted, and a
+button for the rest. One MAC on two clients ties neither to anything, and shows as a
+notice on both (ADR 0025).
 
 **On a phone** each row is two lines: name and person, then how it joins and when it
 was seen. The filters fold into one button.
@@ -261,7 +267,8 @@ smallest detail the sources give.
      the addresses it held before, each with when `memory`;
    - **online since**, how often it roamed today `more`;
    - **traffic** today and now `more`;
-   - **lookups** today, the share blocked, through which resolver `tie`;
+   - **lookups** today, the share blocked, through which resolver `tie`, when the
+     owner has turned lookups on;
    - its notices, such as the access point it joins through losing its uplink.
 3. **Charts**: traffic, lookups, signal, and when it was online (presence) `more`
    `memory`.
@@ -269,7 +276,9 @@ smallest detail the sources give.
    it is the same machine as (D5).
 5. **Looked up most, and blocked**: the domains this client looked up most today, and
    the ones blocked, from its resolver's per-client log `more`. Each domain opens its
-   close-up.
+   close-up. Lookups by client are off until the owner turns them on in
+   [Settings](settings.md#lookups), since a household's lookups are theirs too;
+   until then the section says so and shows nothing.
 6. **Talks to** `new: ntopng` or a gateway with flows: where its traffic goes, by
    destination, by country and by port.
 7. **Open ports** `new` (a scanner the owner runs, such as a weekly nmap through
@@ -281,8 +290,8 @@ smallest detail the sources give.
 
 **Controls** Name it, mark known, give to a person `memory`. Block, unblock,
 reconnect, pause its internet for an hour `control` (UniFi). Hold filtering on, or
-pause it, for this client `control` (AdGuard Home). Wake it, when it is a host that
-allows it `control` (D6). Fix its address `control` (UniFi). See
+pause it, for this client `control` (AdGuard Home). Fix its address `control`
+(UniFi). Waking it with Wake-on-LAN waits for a decision of its own (ADR 0026). See
 [controls.md](controls.md).
 
 **On a phone** the head and Now fill the first screen. Charts are one tall column.
@@ -328,10 +337,10 @@ overloaded?
   ┌──────────────────────────────────────────────────────────────────────────┐
   │ switch-rack · USW Pro 24 PoE · 6.7.31 · up 12 d · PoE 62 of 400 W        │
   │  1    3    5    7    9    11   13   15   17   19   21   23   SFP+        │
-  │ [▮▮] [▮ ] [  ] [▮▮] [▮ ] [  ] [▮ ] [  ] [  ] [  ] [  ] [  ]  [▮▮] [  ]    │
-  │ [▮ ] [▮⚡] [  ] [  ] [  ] [⚡▮] [▮ ] [  ] [  ] [  ] [  ] [  ]  [  ] [  ]    │
-  │  2    4    6    8    10   12   14   16   18   20   22   24   25   26      │
-  │ ▮▮ 2.5 G   ▮ 1 G   ⚡ PoE   ▲ errors   empty = nothing plugged in        │
+  │ [▮▮] [▮ ] [  ] [▮▮] [▮ ] [  ] [▮ ] [  ] [  ] [  ] [  ] [  ]  [▮▮] [  ]   │
+  │ [▮ ] [▮↯] [  ] [  ] [  ] [↯▮] [▮ ] [  ] [  ] [  ] [  ] [  ]  [  ] [  ]   │
+  │  2    4    6    8    10   12   14   16   18   20   22   24   25   26     │
+  │ ▮▮ 2.5 G   ▮ 1 G   ↯ PoE   ▲ errors   empty = nothing plugged in         │
   └──────────────────────────────────────────────────────────────────────────┘
   ```
 
@@ -341,8 +350,9 @@ overloaded?
   the air is, transmit power, and clients on it, with signal spread from good to
   poor. The Wi-Fi it broadcasts.
 - **A gateway: its links and segments** `more`. Each internet link, each segment with
-  its DHCP range, the VPN servers it runs, its port forwards. Its firewall's blocks
-  `new` (a gateway that gives them).
+  its DHCP range, the VPN servers it runs, its port forwards, which open in
+  [Security › Ways in](security.md#ways-in). Its firewall's blocks `new` (a gateway
+  that gives them), which open in [Security › Blocked](security.md#blocked).
 
 **Controls** Restart, locate, upgrade, and for a switch, turn PoE off and on again on a
 port `control`.
@@ -439,11 +449,14 @@ once, and each one is a row.
 2. **Lookups and blocks by hour**, added up `now`, one line for each resolver at the
    flick of a switch.
 3. **Busiest clients, domains looked up, domains blocked**: added up across resolvers
-   `now`. Each client is the client that holds the address, by name `tie`. Each
-   domain opens its close-up.
+   `now`. Each client is the client that held the address, by name `tie` (ADR 0025),
+   once the owner has turned lookups on; until then, the addresses, as today. When
+   the gateway forwards every lookup, they all come from the gateway, and the screen
+   says so: "92 % of lookups come from gateway". Each domain opens its close-up.
 4. **The latest lookups** `more`: the resolvers' query logs, newest first, as they
    come in while the screen is open. Filters: client, domain, blocked or answered,
-   resolver. This is the "smallest detail" of DNS.
+   resolver. This is the "smallest detail" of DNS, and it is off until the owner
+   turns lookups on.
 
 **Controls** Pause blocking for 1 minute, 10 minutes or an hour, ended by itself;
 block or allow a domain; refresh the lists `control` (AdGuard Home, Pi-hole).
@@ -461,56 +474,15 @@ its checks, its events.
 **Address** `#domain/videos.example.com` · **From** DNS, a client's close-up, search
 
 **Holds** lookups of it by hour, across resolvers `more`; the clients that ask for it
-`tie`; whether it is blocked, and by which list or rule `more`; the route that answers
-it, if the homelab serves it, and the certificate that proves it `now` `tie`.
+`tie`, once lookups are on; whether it is blocked, and by which list or rule `more`;
+the route that answers it, if the homelab serves it, and the certificate that proves
+it, from [Security](security.md) `now` `tie`.
 
 **Controls** Block it, allow it `control`.
 
-## Ways in
-
-**Address** `/network/ways-in` · **From** Network, an app's chain · **To** each route,
-certificate, port forward and tunnel
-
-**Answers** By which names and ports is the homelab reached, which of them from the
-internet, and is every certificate valid?
-
-Today certificates show once for each proxy, and routes as a proxy's rows. Here
-everything that lets something in sits together.
-
-### Holds
-
-1. **Routes**, from every reverse proxy `now`: the name it answers to; where it sends
-   it; the container or app that is, when a source says so `tie` (Traefik's Docker
-   provider) or the config does; whether it needs a sign-in in front `more`
-   (Traefik's middlewares, Nginx Proxy Manager's access lists); its state; errors,
-   such as a router in error `now`.
-2. **Certificates**, from every proxy at once `now`, soonest to expire first: names,
-   issuer, expiry, which routes use it.
-3. **Port forwards** `more` (UniFi) `new` (pfSense, OPNsense): outside port, inside
-   address and port, what that is.
-4. **Tunnels** `new: Cloudflare Tunnel`: each tunnel, its routes, whether it is
-   connected.
-5. **Open to the internet**: which of the above can be reached from outside, by what
-   the sources say (a port forward, a tunnel, a route on a public entry point). No
-   probe from outside is ever run.
-
-**Controls** Turn a route on or off; renew a certificate `control` (Nginx Proxy
-Manager). Traefik's routes come from its files and labels, so they stay as they are.
-
-### Route close-up
-
-**Address** `#route/Traefik/photos@docker` · its name, entry point, rules, the
-container and app it sends to, middlewares, certificate, the check that watches it,
-its errors, its response times when a check gives them, its events.
-
-### Certificate close-up
-
-**Address** `#certificate/Traefik/nas.example.com` · names, issuer, from and until,
-the routes that use it, when it was renewed, the chore to renew it.
-
 ## VPN
 
-**Address** `/network/vpn` · **From** Network, a client's close-up
+**Address** `/network/vpn` · **From** Network, a client's close-up, Security's ways in
 
 **Answers** Who is connected from outside, and since when?
 
@@ -552,26 +524,3 @@ client it is when home (D5), its events.
 ### Internet link close-up
 
 **Address** `#wan/UniFi/WAN` · its facts, charts, stretches down, speed tests, events.
-
-## Security
-
-**Address** `/network/security` · **From** Network
-
-**Answers** What is trying to get in, and has anything changed in what is open?
-
-The whole screen waits for sources Overlook doesn't read yet (`new`, D6). It is in
-the plan so that the shape is known.
-
-### Holds
-
-1. **Blocked from outside**: the gateway's firewall blocks by hour, by port and by
-   country `new: pfSense, OPNsense`.
-2. **Decisions**: addresses banned, and why `new: CrowdSec`.
-3. **Alerts from an intrusion detector**, by severity `new: Suricata` (its word,
-   shown as its word).
-4. **Sign-ins that failed** at the proxy or the identity provider `new`.
-5. **What changed in what is open**: a new port forward, a new route, a new open port
-   on a client `memory`.
-6. **New clients**, again, since they are the first thing to look at.
-
-**Controls** Unban an address `control` (CrowdSec).
