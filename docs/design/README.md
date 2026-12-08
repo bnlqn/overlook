@@ -1,276 +1,353 @@
 # Overlook's design language
 
-How the page looks, moves and behaves, from scratch. The [screens plan](../screens/README.md)
-says what each screen holds; this says how all of them are drawn, so that forty screens read
-as one page.
+How the page looks, moves and behaves. The [screens plan](../screens/README.md) says what each
+screen holds; this says how all of them are drawn, so that forty screens read as one page.
+
+The look is **carbon and ember**, taken from mockups the owner drew for an earlier project:
+a carbon canvas that keeps the homelab in focus, paper-white type for reading, quiet ash for
+detail, and a single ember saved for the one thing that matters next. On Overlook that one
+thing is what needs the owner.
 
 | File | Holds |
 | --- | --- |
-| This file | the idea, the foundations (colour, type, space, icons, motion), the mechanics, charts, access, and where each choice comes from |
+| This file | the idea, what comes from the mockups, the foundations (colour, type, space, icons, motion), the mechanics, charts, access, and where each choice comes from |
 | [pieces.md](pieces.md) | every piece the screens are built from: what it is for, how it looks, how it behaves, how it reads aloud, and how it changes on a phone |
 | [tokens.css](tokens.css) | every colour, size, font and timing, as CSS properties, in both looks |
 | [specimen.html](specimen.html) | the tokens and the pieces drawn, in both looks, at desktop and phone width |
-| [fonts/](fonts/) | IBM Plex Sans and Mono, under the OFL, for the specimen |
+| [fonts/](fonts/) | Geist and Geist Mono, under the OFL, for the specimen |
 
-None of this is on the page yet. Taking it up is a follow-up on the road (§12).
+None of this is on the page yet. Taking it up is a follow-up on the road (§13).
 
 ## Contents
 
 1. [The idea](#1-the-idea)
-2. [What the old look got wrong](#2-what-the-old-look-got-wrong)
-3. [Colour](#3-colour)
-4. [Type](#4-type)
-5. [Space, shape and layout](#5-space-shape-and-layout)
-6. [Glyphs, icons and logos](#6-glyphs-icons-and-logos)
-7. [Motion](#7-motion)
-8. [Mechanics](#8-mechanics)
-9. [Charts](#9-charts)
-10. [Words on the page](#10-words-on-the-page)
-11. [Access](#11-access)
-12. [Taking it up](#12-taking-it-up)
-13. [Where it comes from](#13-where-it-comes-from)
+2. [Taken from the mockups](#2-taken-from-the-mockups)
+3. [What the page today gets wrong](#3-what-the-page-today-gets-wrong)
+4. [Colour](#4-colour)
+5. [Type](#5-type)
+6. [Space, shape and layout](#6-space-shape-and-layout)
+7. [Glyphs, icons and the mark](#7-glyphs-icons-and-the-mark)
+8. [Motion](#8-motion)
+9. [Mechanics](#9-mechanics)
+10. [Charts](#10-charts)
+11. [Words on the page](#11-words-on-the-page)
+12. [Access](#12-access)
+13. [Taking it up](#13-taking-it-up)
+14. [Where it comes from](#14-where-it-comes-from)
 
 ## 1. The idea
 
-**Overlook is quiet while the homelab is well.** It borrows two ideas from rooms where people
-watch machines for a living.
+**Overlook is quiet while the homelab is well, and lights one ember when it isn't.**
 
-- **The dark cockpit.** On an airliner's overhead panel, a switch in its normal position shows
-  no light at all. Only what is abnormal lights up, so a single light is noticed at once. Its
-  alerts come in a fixed code: red for what needs action now, amber for what needs
-  awareness, green for normal, blue for what the crew should do, white for what
-  they have done.
-- **The high-performance control room.** The process-control standard ISA-101 and the work
-  behind it (Hollifield and others) draw the plant in greys, keep bright colour for alarms
-  alone, and show values in context rather than as bare numbers, so that an operator sees a
-  problem before reading a word.
+The mockups' own line says it: a single ember saved for the one thing that matters next. That
+is also how rooms where people watch machines for a living work. On an airliner's overhead
+panel a switch in its normal position shows no light at all, so a single light is noticed at
+once. The process-control standard ISA-101 draws the plant in greys and keeps bright colour
+for alarms alone. A page drawn in carbon, paper and ash, with ember only for a problem, is
+both at once.
 
 Overlook's own words already say this: "All quiet", a problem that is never dismissed, a
 notice that is never a problem. The design follows them.
 
-### Eight rules
+### Nine rules
 
-1. **Grey while well.** Surfaces, lines, charts and names are grey. A screen with nothing
-   wrong has almost no colour on it, and that is the reward for a well-run homelab.
-2. **Colour means state, and only state.** Red is down, amber is failing, degraded or a
-   notice, green is up, blue is something the owner can do, violet is new. Nothing else is
-   coloured: not areas, not sections, not decoration. Chart colours are the one exception,
-   and they live only inside charts (§9).
-3. **Never colour alone.** Every state is a glyph, a colour and a word together. Down is a
-   square and up is a circle, so they differ for someone who can't tell red from green, in
+1. **Carbon while well.** Surfaces, lines, charts and names are carbon, paper and ash. A
+   screen with nothing wrong has almost no colour on it, and that is the reward for a well-run
+   homelab.
+2. **Ember means needs you.** Only a problem is ember: its glyph, its word, the light in the
+   headline's corner, the one lit square of the mark. No button, link, chart series or place
+   is ember, so ember is never spent on anything else.
+3. **Colour means state, and only state.** Ember is down, yellow is failing, degraded or a
+   notice, green, kept small, is up, and blue is new. Nothing else is coloured: not areas, not
+   sections, not decoration. Chart colours are the one exception, and they live only inside
+   charts (§10).
+4. **Never colour alone.** Every state is a glyph, a colour and a word together. Down is a
+   square and up is a circle, so they differ for someone who can't tell ember from green, in
    forced colours, and in print.
-4. **Words first.** The overview opens with one sentence. Every figure has its label and its
-   unit, every chart says its range and its last value in words, and every empty screen says
-   what would fill it.
-5. **Evidence side by side, never a cause.** A close-up stacks what its sources say; it
-   doesn't guess why. The design gives facts the same shape so they can be compared.
-6. **Rows, not tiles.** Lists are tables with hairlines. A frame is kept for what is truly a
-   group. Dense, aligned and calm, like a well-set timetable.
-7. **One way to do each thing.** Every thing opens the same close-up, every list filters the
-   same way, every control asks the same way. The owner learns each once.
-8. **Honest about time.** Every screen says when it was read, and a fact from a source that
-   didn't answer is greyed with its time, never shown as if it were fresh.
+5. **Doing is ink.** The one button to press is paper on carbon, or carbon on paper. Every
+   other control is an outlined pill. A link is ink, underlined.
+6. **Words first.** The overview opens with a sentence, set large in Regular with its second
+   line in ash. Every figure has its label and its unit, every chart says its range and its
+   last value in words, and every empty screen says what would fill it.
+7. **Evidence side by side, never a cause.** A close-up stacks what its sources say; it doesn't
+   guess why. The design gives facts the same shape so they can be compared.
+8. **Tiles hold figures, rows hold things.** An area's figures and charts sit in tiles; every
+   list of things is rows with hairlines. One way to do each thing: every thing opens the same
+   close-up, every list filters the same way, every control asks the same way.
+9. **Honest about time.** Every screen says when it was read, in Geist Mono, and a fact from a
+   source that didn't answer is greyed with its time, never shown as if it were fresh.
 
-## 2. What the old look got wrong
+## 2. Taken from the mockups
+
+The mockups are a dark-and-light UI kit for a workspace of AI models: a sidebar, screens of
+figures and charts, tiles for each model, a palette of colours and a type sheet. Nearly every
+piece Overlook needs has a counterpart there, and the counterpart is used as drawn: same
+shape, same type, same spacing, with Overlook's words in it.
+
+| In the mockups | On Overlook |
+| --- | --- |
+| Carbon `#161616`, Ember `#FA681D`, Paper `#F9FBFF`, Ash `#7F7F7F` | the four brand colours, by name, in tokens.css |
+| The Ember ramp (50 to 900) and the Neutral ramp (snow to 1000) | the same two ramps, rebuilt in OKLCH around the brand's values |
+| Geist for everything, Geist Mono for numbers and labels; headlines in Regular with tight tracking | the same, §5 |
+| The workspace head: a logo in a rounded square, its name, a line beneath, a button to fold the sidebar | the sidebar's head: the mark, "Overlook", the homelab and its sources |
+| Nav groups under small labels in capitals (Spaces, Recent, Manage), counts in small rounded boxes | Areas, Watching and Pinned, with their counts |
+| The screen you're on: a lighter row with a marker at its edge | the same, with the marker in ink |
+| A screen's title with tabs beneath, a line under the chosen tab | screen head and list tabs, the line in ink |
+| The search field at the top right with ⌘K | the top bar's search |
+| Filter chips that show their label in ash and their value in paper ("Range Last 30 days ⌄") | the list bar's filters |
+| A segmented pill (All, On, Off; Daily, Weekly; Dark, Light) | segmented switch, range switch, the look in Settings |
+| A paper pill with an icon ("Add API key"), an outlined pill ("Edit prompt") | the primary and secondary buttons |
+| A tile of one figure: an icon in a box, a title and a line beneath, the figure, a change in a small pill, tick bars | an area's tile and a figure |
+| The strip of figures across the top of Usage (Spend, Tokens used, Prompts run) | the figure strip, as on Today |
+| Grey bars by day, the newest picked out | the count chart, the newest hour in ink |
+| A thin line over a dotted grid, a dot at its end | the line chart |
+| Bars of ticks ("▮▮▮▮▮▯▯▯") for shares, filled to the value | the bar list, a share, a sparkline of ticks |
+| A gauge of ticks round an arc, "92 of 100" | the gauge: a store's room, a host's processor |
+| Lollipops by weekday, one picked out | the count chart by day over a week, today picked out |
+| Range bars, fastest to slowest, per model | a check's response range, a disk's temperature range |
+| Busiest hours: a grid of grey squares with "Less ▪▪▪▪ More" | the hour strip |
+| A ring with its legend: a dot, a name, a value and a share | the share ring: a store's room by kind, lookups by type |
+| A model's tile: logo, name and maker, a green "● Live" pill, a line on what it is for, tags, figures along its foot | a source's tile on Sources, an app's tile in the Apps launcher |
+| The green "● Live" pill | the state pill: "● Reading", "● Up" |
+| Tags as outlined pills (Writing, Analysis, Long docs) | fact chips |
+| The highlight tiles: an icon in a box, a dot in each corner, a title and two lines | the empty screens and the setup steps |
+| An eyebrow in Mono capitals ("MOCKUPS", "11 / MOCKUPS") | the headline's eyebrow, group labels, table heads |
+| A headline in Regular, its second line in ash, an ember full stop | the overview's headline |
+| The ember glow in a tile's corner ("This week") | behind the headline while something is down |
+| A field of grey squares fading, a few lit | the mark; behind the sign-in and setup pages |
+| The prompt box with its modes in chips and a round button to send | the palette's field with its scopes |
+| A select ("Primary ⌄"), a toggle, a paper pill on carbon | field, select, toggle |
+| Round avatars | the person row |
+| The screen split in two, dark and light, with the switch in the middle | the specimen's two looks |
+
+### What it leaves
+
+- **Ember anywhere but a problem.** The mockups put ember on the place you're in, under the
+  chosen tab, in toggles and on a chart's newest bar. On Overlook each of those would read as
+  something wrong, so they take ink instead, and ember keeps one meaning. This is the one
+  change to how the mockups use colour, and it follows their own line: ember is saved for the
+  one thing that matters next.
+- **The models' colours.** A logo is in colour only where it names one thing (§4).
+- **The bell.** Overlook never sends an alert (§9).
+- **The density.** The mockups were drawn for a dense workspace; Overlook's body is 15 px and
+  its rows 48 and 60 px, so it reads calmly at a glance.
+
+## 3. What the page today gets wrong
 
 The page today, in its own screenshots, reads as a generic dark product page:
 
-- **Colour everywhere.** Each area has its own colour, each tile a decorative bar, the
-  charts a purple gradient, and the logos all their colours. With so much colour, a red mark
-  doesn't stand out.
+- **Colour everywhere.** Each area has its own colour, each tile a decorative bar, the charts a
+  purple gradient, and the logos all their colours. With so much colour, a problem doesn't
+  stand out.
 - **Colours that mean two things.** A yellow series ("blocked") sits beside the amber of
   failing. Red and green bars carry a check's results with nothing else to tell them apart.
-- **Flat hierarchy.** Almost every word is 13 px; a headline, a figure and a footnote differ
-  by weight alone.
-- **A hero banner** with a gradient, on a page whose first job is to say "all quiet" or name
-  a problem.
-- **Tiles for everything,** so the eye scans a grid of frames instead of reading down a
-  list.
+- **Flat hierarchy.** Almost every word is 13 px; a headline, a figure and a footnote differ by
+  weight alone.
+- **A hero banner** with a gradient, on a page whose first job is to say "all quiet" or name a
+  problem.
 
 The new look keeps what worked: the light and dark looks, forced colours and reduced motion
 done properly, the hairlines, and served fonts.
 
-## 3. Colour
+## 4. Colour
 
-All values are in [tokens.css](tokens.css). Each is written once as
-`light-dark(light, dark)`, and the page's `data-theme` picks the half.
+All values are in [tokens.css](tokens.css). Each is written once as `light-dark(light, dark)`,
+and the page's `data-theme` picks the half.
+
+### The four
+
+| Name | Value | Is |
+| --- | --- | --- |
+| Carbon | `#161616` | the dark look's canvas; the light look's ink |
+| Ember | `#FA681D` | a problem, and nothing else |
+| Paper | `#F9FBFF` | the dark look's ink; the light look's canvas |
+| Ash | `#7F7F7F` | detail: icons, ticks, the unknown glyph |
 
 ### The code
 
 | State | Glyph | Colour | Word | Comes from |
 | --- | --- | --- | --- | --- |
-| Up | ● small filled circle | green, kept quiet | Up | a check |
-| Failing, degraded | ◐ half-filled circle | amber | Failing (a check), Degraded (an area, the homelab) | a check |
-| Down | ■ filled square | red | Down | a check: a problem |
-| Unknown, unwatched | ○ hollow circle | grey | Unknown, or Unwatched where nothing watches it | a check, or none |
-| Notice | △ hollow triangle | amber | Notice, then what the source says | a source |
-| Chore | ◆ filled diamond | blue | what is to be done: Update, Renew, Approve | a source |
-| New | ✦ four-pointed star | violet | New | Overlook's memory |
+| Up | ● small filled circle | green, kept small | Up | a check |
+| Failing, degraded | ◐ half-filled circle | yellow | Failing (a check), Degraded (an area, the homelab) | a check |
+| Down | ■ filled square | ember | Down | a check: a problem |
+| Unknown, unwatched | ○ hollow circle | ash | Unknown, or Unwatched where nothing watches it | a check, or none |
+| Notice | △ hollow triangle | yellow | Notice, then what the source says | a source |
+| Chore | ◆ filled diamond | ink | what is to be done: Update, Renew, Approve | a source |
+| New | ✦ four-pointed star | blue | New | Overlook's memory |
 
-- The circles say how well something works: full, half, empty. Down leaves the circle
-  family altogether.
-- **Green is quiet.** It appears as a glyph beside a name, never as a background, never as
-  a big number. A hundred green dots read as calm grey from across the room; one red square
-  doesn't.
-- **Red is rare.** Only a problem is red. No button, link or chart series is red, so red is
-  never spent on anything else.
-- **Amber is the early warning**, and failing, degraded and a notice share it, told apart by
-  the glyph and the word. Amber had to be two hues: a pure amber can't reach 3:1 on white,
-  so the light look's amber leans orange (hue 60), the dark look's sits at 68.
-- **Blue is the only colour of doing.** A link, a button, a granted control, a chore, the
-  focus ring and a chosen row are blue, and nothing else is. If it's blue, the owner can
-  press it or act on it.
-- **Violet is new**: a client first seen this week, a finding not yet seen. It fades to grey
-  once the owner marks the client known.
+- The circles say how well something works: full, half, empty. Down leaves the circle family
+  altogether.
+- **Ember is rare.** Only a problem is ember. In the dark look the brand's own `#FA681D` clears
+  4.5:1 on every surface, so it is both the glyph and the word; the light look steps it down
+  to `#DC5408` for the glyph and `#B03E00` for the word.
+- **Yellow is the early warning**, and failing, degraded and a notice share it, told apart by
+  the glyph and the word. Its hue (88) sits 45° from ember's and it is much lighter, so the
+  two differ in lightness as well as hue for someone who sees neither.
+- **Green is small.** A glyph beside a name, or a pill where a state is the subject: a source's
+  "● Reading", a close-up's "● Up". Never a background, never a big number.
+- **A chore is ink**, since doing is ink: the glyph says what it is.
+- **Blue is new**: a client first seen this week, a finding not yet seen. It goes once the
+  owner marks the client known.
 
-Each colour has four steps:
+Each state colour has four steps:
 
 | Step | Used for | Holds |
 | --- | --- | --- |
-| mark | the glyph, a chart's lane, a row's edge | 3:1 on every surface |
-| text | the state's word | 4.5:1 on every surface and on its own tint |
-| tint | the background of the one row or headline that carries the state | under ink-1 at 12:1 or more |
-| line | the edge of a tinted area | a visible step from the tint |
+| mark | the glyph, a lane's hour, a row's edge | 3:1 on every surface |
+| text | the state's word, a pill's word | 4.5:1 on every surface and on its own tint |
+| tint | a pill's fill, a count's fill, and, fading, a row that just changed | under its text at 5:1 or more |
+| line | a pill's edge | a visible step from the tint |
 
 ### Surfaces and inks
 
-A cool graphite, hue 255 at almost no chroma, so that it reads as grey beside every state.
-
 | Token | Light | Dark | For |
 | --- | --- | --- | --- |
-| canvas | `#f1f3f5` | `#121418` | the page behind everything |
-| sunk | `#e9ebee` | `#0e1013` | the sidebar, wells, code |
-| section | `#ffffff` | `#181b1f` | a section, a list, a chart |
-| raised | `#ffffff` | `#202328` | a close-up, a peek, a dialog, the palette |
-| line-1, 2, 3 | `#dde0e4` `#c7cbd0` `#888d92` | `#2a2e33` `#3c4046` `#646970` | between rows; round sections; round what can be typed in or pressed |
-| ink-1, 2, 3 | `#181b1f` `#464b51` `#60656c` | `#eef0f3` `#b9bec4` `#9a9fa6` | names and figures; the words around them; times and sources |
+| canvas | `#f9fbff` paper | `#161616` carbon | the page behind everything |
+| sunk | `#f1f3f6` | `#111111` | wells, fields, code |
+| section | `#ffffff` | `#1c1c1c` | a section, a tile, a chart |
+| raised | `#ffffff` | `#222222` | a close-up, a peek, a menu, a dialog, the palette |
+| hover, press | `#f2f4f7` `#e9ecf0` | `#232323` `#2b2b2b` | under the pointer; pressed, chosen, the screen you're on |
+| line-1, 2, 3 | `#e6e8ec` `#d4d7dc` `#80848b` | `#2a2a2a` `#383838` `#747474` | edges and rows; chips and what opens over the page; fields |
+| ink-1, 2, 3 | `#161616` `#4b4d52` `#65686e` | `#f9fbff` `#b4b4b4` `#979797` | names and figures; the words around them; times and sources |
+| ash | `#7f7f7f` | `#7f7f7f` | icons, ticks, the unknown glyph |
 
-- **The dark look is lifted off black** (canvas at OKLCH lightness .19), so a red square
-  doesn't glare and a long evening's reading doesn't tire. Nearer surfaces are lighter, the
-  way light falls on a desk.
-- **The light look is white sections on a pale grey canvas**, the control room's grey
-  background, so a section needs no shadow to stand off it.
-- **Both looks are chosen, not flipped.** Each colour was set for its surface, in OKLCH, so
-  that steps of the same name are equally light in every hue, then written as sRGB hex.
-- **Every ink clears 4.5:1 on every surface**, hover and press included: ink-3, the faintest,
-  is 5.0:1 on the light look's hover and 4.9:1 on the dark look's press.
+- **The dark look is carbon, without a tint.** A section is one step lighter and edged with a
+  line; what opens over the page is a step lighter again. No surface is blue-grey or brown.
+- **The light look is paper with white sections**, each edged with a line, as the mockups'
+  light screens are.
+- **Both looks are chosen, not flipped.** Each colour was set for its surface in OKLCH, then
+  written as sRGB hex.
+- **Every ink clears 4.5:1 on every surface**, hover and press included: ink-3, the faintest, is
+  4.7:1 on the light look's press and 4.9:1 on the dark look's.
+- **Ash is never read.** It is for icons, ticks and the unknown glyph, at 3.4:1 or more.
 
 ### What never gets colour
 
-- **Areas.** Servers, Network, Storage, Apps and Security are told apart by name, by glyph
-  and by place, never by hue. A coloured area would compete with the states.
-- **Sections, headings, figures and tiles.** No coloured bars, no tinted headers.
+- **Areas.** Servers, Network, Storage, Apps and Security are told apart by name, by icon and by
+  place, never by hue.
+- **Sections, headings, figures and tiles.** No coloured bars, no tinted heads.
+- **Buttons, links, the place you're in, toggles and the focus ring.** They are ink.
 - **App logos in lists.** A logo is shown in colour where it names one thing at a time: in a
-  close-up's head, in the Apps area's launcher and in ⌘K. In rows the kind's glyph stands in.
-- **Gradients.** None, anywhere.
+  close-up's head, on a source's or an app's tile, and in ⌘K. In rows the kind's icon stands in.
+- **Gradients**, but one: the ember glow behind the headline while something is down.
 
 ### More contrast and forced colours
 
-`prefers-contrast: more` steps ink-3 up to ink-2 and each line up one. Forced colours replace
-every token with the system's colours: states become CanvasText and lean on their glyphs and
-words, which is why those never go missing; blue's meaning goes to the system's link and
-highlight colours.
+`prefers-contrast: more` steps ink-3 and ash up to ink-2 and each line up one. Forced colours
+replace every token with the system's colours: states become CanvasText and lean on their
+glyphs and words, which is why those never go missing; ink's meaning, that the owner can act,
+goes to the system's button and highlight colours.
 
-## 4. Type
+## 5. Type
 
 ### Two faces
 
-**IBM Plex Sans** for words and figures; **IBM Plex Mono** for anything copied exactly:
-addresses, MACs, identifiers, keys, paths and YAML. Both under the SIL Open Font License,
+**Geist** for words and figures; **Geist Mono** for numbers that line up (times, counts,
+sizes, changes), for what is copied exactly (addresses, MACs, identifiers, keys, paths,
+YAML), and for the short labels set in capitals. Both are under the SIL Open Font License,
 served from Overlook itself.
 
-Why Plex, in place of Inter:
+Why Geist, as the mockups chose it:
 
-- **It has a voice of its own.** Inter is the face of a thousand product pages, and the old
-  look's sameness started there. Plex was drawn as IBM's house face, with something of the
-  company's machines in it: plain, a little mechanical, and clear at small sizes.
-- **It narrows.** Plex Sans is variable in width as well as weight (75 to 100 %), so a figure
-  can be set semi-condensed and a dense column narrowed without a second family.
-- **It has a matching mono.** Plex Mono shares Plex Sans's proportions and tells 0 from O
-  and 1 from l and I, which matters in an address.
-- **It is smaller.** Latin, Latin Extended and Cyrillic come to 158 KB for the variable Sans
-  and 51 KB for two weights of Mono, against 352 KB for Inter today.
+- **It is built for screens first.** Open shapes and steady spacing keep long names, tables and
+  small chart labels easy to read, from a phone to a wall-sized display.
+- **It has a matching mono.** Geist Mono shares Geist's proportions, so a time beside a name
+  sits on the same line, and it tells 0 from O and 1 from l and I, which matters in an address.
+- **One family does every weight**, from 100 to 900, in one variable file per script.
+- **It is small.** Latin, Latin Extended and Cyrillic come to 61 KB for Geist and 51 KB for
+  Geist Mono, against 352 KB for Inter today.
 - **It speaks the page's languages.** Latin and Cyrillic cover English, German, Spanish,
   French, Italian, Polish, Portuguese and Russian. Japanese, Korean and Chinese take the
-  system's own sans after Plex, so Latin words in them stay in Plex, with lines 2 px
-  taller.
-
-Atkinson Hyperlegible Next was weighed for its legibility; its Cyrillic coverage wasn't
-clear, and it has no width axis. JetBrains Mono beside Inter was weighed too: it would keep
-the old look's face.
+  system's own sans after Geist, so Latin words in them stay in Geist, with taller lines.
 
 ### The scale
 
-From a 14 px body, stepping by about 1.2, with line heights on the 4 px grid.
+From a 15 px body, with line heights on the 4 px grid.
 
 | Token | Set | For |
 | --- | --- | --- |
-| micro | 400 11/14 | axis labels, key hints; never a sentence |
-| meta | 400 12/16 | times, sources, counts beside a name |
-| label | 500 12/16 | column heads, chips, a field's label |
-| small | 400 13/18 | a row's second line |
-| body | 400 14/20 | reading |
-| name | 500 14/20 | a thing's name in a row |
-| title | 600 15/20 | a section's title |
-| heading | 600 20/28 | a screen's or a close-up's title (18/24 on a phone) |
-| headline | 500 28/36 | the overview's one sentence (24/30 on a phone) |
-| figure | 500 28/32, semi-condensed | a figure on its own |
-| figure-small | 500 18/24, semi-condensed | a figure in a row or an area's block |
+| display | 400 64/64, tracking −0.045em | the sign-in and setup pages' one line |
+| headline | 400 40/44, −0.04em | the overview's sentence (30/34 on a phone) |
+| heading | 500 24/32, −0.02em | a screen's or a close-up's title (20/28 on a phone) |
+| figure | 400 32/36, −0.045em | a figure on its own (26/32 on a phone) |
+| figure-small | 500 20/24, −0.02em | a figure in a strip or a row |
+| title | 500 15/20, −0.01em | a section's or a tile's title |
+| body | 400 15/22 | sentences: a dialog, an empty screen, help |
+| name | 500 14/20 | a thing's name in a row, a nav entry, a button |
+| cell | 400 14/20 | a table's cells |
+| small | 400 13/18 | a row's second line, a tile's subtitle |
+| label | 500 13/16 | a chip, a field's label, a small button |
+| meta | Mono 400 12/16 | times, counts, sizes beside a name |
+| micro | Mono 400 11/14 | axis labels, key hints |
+| eyebrow | Mono 500 11/14, capitals, +0.08em | a group's label, a table's head, the headline's eyebrow |
 | code | Mono 400 13/20 | addresses, YAML, logs |
 
-- **Weights: 400 to read, 500 to name, 600 to head.** Nothing bolder: 700 shouts.
-- **Figures are tabular** (`font-variant-numeric: tabular-nums`) wherever they line up or
-  change in place, so a number that ticks from 9 to 10 doesn't shift its neighbours.
-- **A unit is smaller than its number,** in ink-3: **412** GB. A change is in the meta size
-  beside it, with an arrow and a word, never colour alone.
-- **Sentence case everywhere.** No capitals for labels or headings: they don't exist in
-  Japanese, Korean or Chinese, and German nouns would lose their meaning.
-- **No italics.** Plex's italic isn't served. Emphasis is weight or placement.
-- **Mono is for what is copied,** not for what is read. A host's name is its name, in Sans; its
-  address is in Mono.
+- **Headlines and figures are Regular with tight tracking;** names and titles are Medium;
+  nothing is bolder than 600.
+- **Numbers line up.** A figure on its own is Geist with tabular digits; a number in a row (a
+  time, a size, a count) is Geist Mono, so a column of them aligns and a number that ticks from
+  9 to 10 doesn't shift its neighbours.
+- **A unit is smaller than its number,** in ink-3: **62**%. A change sits in a small pill beside
+  it, in Mono, with ↑ or ↓ and its word, and in ink, never green or ember: a change in a count
+  is not a state.
+- **Capitals only for eyebrows,** and only by CSS (`text-transform`). The words stay in
+  sentence case in `web/i18n/`, so a translation and a screen reader see the word, not the
+  capitals. Japanese, Korean and Chinese have no capitals, and their eyebrows simply stay as
+  they are.
+- **No italics.** Geist's italic isn't served. Emphasis is weight, ink or placement.
+- **Arrows are icons.** The served subsets carry ↑ and ↓ but not → or ↗, so "All" and "Open in
+  UniFi" take a drawn arrow from the icon set.
 
-## 5. Space, shape and layout
+## 6. Space, shape and layout
 
-- **A 4 px grid.** Space steps 2, 4, 8, 12, 16, 20, 24, 32, 40, 48, 64.
-- **Rows are 40 px,** 32 in the compact density the owner may choose, and 48 wherever the
-  pointer is a finger. Every target is at least 24 px (WCAG 2.5.8), 44 on touch.
-- **Small corners:** 3 px for a glyph's square and a key hint, 6 for a button, a field and a
-  chip, 10 for a section and a close-up, 14 for a dialog and the palette.
-- **Lines over frames.** Rows are separated by line-1. A section is a surface with a line-2
-  edge; inside it, no more frames.
-- **Shadows only on what opens over the page:** a peek, a menu, a close-up, a dialog, the
-  palette, a toast. The dark look also lightens them; the light look needs the shadow,
-  since both are white.
+- **A 4 px grid.** Space steps 2, 4, 8, 12, 16, 20, 24, 32, 40, 48, 64. Sections and tiles sit
+  16 px apart; a screen's edge is 32 px from its content, 16 on a phone.
+- **Rows are 48 px,** 60 with a second line; 40 and 52 in the compact density the owner may
+  choose; 52 and 64 wherever the pointer is a finger. Every target is at least 24 px (WCAG
+  2.5.8), 44 on touch.
+- **Round for what is pressed, 12 for what holds:** buttons, chips, pills, toggles and segmented
+  switches are fully round; a section, a tile, a peek and a menu have 12 px corners; a close-up,
+  a dialog and the palette 16; a field, an icon box and a nav entry 8; a count and a key hint 6;
+  a cell 4.
+- **Lines over shadows.** A section or a tile is a surface with a line-1 edge; inside it, rows
+  are separated by line-1, and nothing is framed again. The corners of a tile that says
+  something about the whole homelab carry a dot each, as in the mockups.
+- **Shadows only on what opens over the page:** a peek, a menu, a moment, a close-up, a dialog,
+  the palette, a toast.
 
 ### The frame
 
 | Width | Frame |
 | --- | --- |
-| 1100 px and wider | sidebar 232 px; the screen up to 1200 px; a close-up 600 px over its right side, the list still in view on the left |
-| 720 to 1100 px | the sidebar narrows to a 56 px rail of glyphs with their counts; a close-up takes the full width of the screen |
+| 1100 px and wider | sidebar 248 px; the screen up to 1200 px; a close-up 600 px over its right side, the list still in view on the left |
+| 720 to 1100 px | the sidebar folds to a 64 px rail of icons with their state glyphs and counts; a close-up takes the full width of the screen |
 | under 720 px | a bar of five along the bottom; a close-up fills the screen; tables keep their name column and the one or two that matter, the rest go to the row's second line |
 
-The top bar is 52 px; the bottom bar 56 px plus the phone's safe area.
+The top bar is 56 px; the bottom bar 60 px plus the phone's safe area.
 
-## 6. Glyphs, icons and logos
+## 7. Glyphs, icons and the mark
 
 - **State glyphs** are drawn, not typed: inline SVG on a 12 px square (16 in a head, 10 in the
   sidebar), filled with `currentColor` so forced colours keep them. Their words are always in
   the markup for a screen reader.
-- **Icons** are a single stroke set: 16 px, 1.5 px strokes, round joins, drawn on a 24 px grid
-  and scaled. Lucide (ISC licence) is the base, embedded as one SVG sprite, so nothing loads
-  from elsewhere. About forty are needed: one per area and per kind of thing, and those for
-  search, open in source, copy, close, expand, more, filter, sort, the chevrons, the
-  controls and the keys.
-- **Kind glyphs** tell a host from a guest, a client, a store or a route at a glance: each
-  kind has one icon, used in rows, the palette, peeks and ties.
-- **App logos** come from the icons Overlook already ships (dashboard-icons). In colour
-  only where they name one thing (§3).
+- **Icons** are a single stroke set: 16 to 18 px, 1.6 px strokes, round joins, drawn on a 24 px
+  grid. Lucide (ISC licence) is the base, embedded as one SVG sprite, so nothing loads from
+  elsewhere. Where the mockups put an icon in a box (a tile's head, an empty screen), the box is
+  28 px, `radius-3`, edged with line-1, the icon in ink-2.
+- **Kind icons** tell a host from a guest, a client, a store or a route at a glance: each kind
+  has one icon, used in rows, the palette, peeks and ties.
+- **App logos** come from the icons Overlook already ships (dashboard-icons). In colour only
+  where they name one thing (§4).
+- **The mark** is a field of nine squares, three by three, fading towards one corner as the
+  mockups' pixel fields fade. While a problem is open the square in that corner is lit in
+  ember; while the homelab is degraded it is yellow; while all is quiet it is ash like the rest.
+  The tab's icon is the same mark, so a background tab says how the homelab is.
 - **No emoji** as icons.
 
-## 7. Motion
+## 8. Motion
 
-Motion explains a change; it never decorates. Nothing loops, nothing pulses, nothing flashes.
+Motion explains a change; it never decorates. Nothing loops, nothing pulses, nothing flashes:
+not even the ember glow.
 
 | Token | Time | For |
 | --- | --- | --- |
@@ -278,202 +355,215 @@ Motion explains a change; it never decorates. Nothing loops, nothing pulses, not
 | time-2 | 150 ms | a toggle, a chip, a peek appearing |
 | time-3 | 220 ms | a close-up, the palette, a dialog |
 | time-4 | 320 ms | a change across the whole screen |
-| arrival | 1600 ms | how long a row that just changed state keeps its tint, fading |
+| arrival | 1600 ms | how long a row that just changed state keeps its wash, fading |
 | peek delay | 400 ms | hover intent before a peek opens |
 
-- **Things arrive decelerating** (`ease-out`) and **leave accelerating** (`ease-in`), and
-  leaving is a third quicker than arriving.
-- **A close-up slides in from the right** by 8 px as it fades in, so the eye sees where it
-  came from; the list behind doesn't move.
-- **A row that changes state** takes its state's tint and lets it fade over 1.6 s, once. It
-  is how the owner sees what just changed without the page shouting.
+- **Things arrive decelerating** (`ease-out`) and **leave accelerating** (`ease-in`), and leaving
+  is a third quicker than arriving.
+- **A close-up slides in from the right** by 8 px as it fades in, so the eye sees where it came
+  from; the list behind doesn't move.
+- **A row that changes state** takes its state's tint and lets it fade over 1.6 s, once. It is
+  how the owner sees what just changed without the page shouting.
 - **No live pulse.** A pulsing dot is a loop. Freshness is written: "Read 12 s ago".
 - **Loading is still.** The screen's shape in grey, without a shimmer.
 - **Reduced motion:** nothing slides or grows; colours may still change, briefly.
 
-## 8. Mechanics
+## 9. Mechanics
 
 How the page behaves, everywhere. [pieces.md](pieces.md) has each piece's own behaviour.
 
 ### Getting the owner's attention
 
-- **The headline.** The overview's first line is a sentence: "All quiet for 12 days", "1
-  problem needs you", "2 failing, nothing down". It takes its state's tint only while
-  something is down or degraded.
-- **The tab.** The page's title and its icon carry the homelab's state, so a background
-  tab says it: "■ 1 problem · Overlook". The icon is the state's glyph in its colour.
-- **The arrival.** A row that changes state takes its tint for 1.6 s (§7).
-- **Never more.** Overlook doesn't alert, so it sends no notifications, plays no sound and
-  never moves the page under the owner's hand. A new problem is added to the top of the
-  list without scrolling what the owner is reading.
+- **The headline.** The overview's first words are a sentence in two tones: "1 problem needs
+  you." in ink, then "Photos, down since 14:02." in ash. While something is down, the full
+  stop is ember, the headline's tile has the ember glow in its corner, and the lane of the last
+  24 hours beside it lights the hours it was down. All quiet, it says "All quiet for 12 days."
+  on the canvas, with nothing round it.
+- **The tab.** The page's title and its icon carry the homelab's state, so a background tab
+  says it: "■ 1 problem · Overlook", and the mark with its corner lit.
+- **The arrival.** A row that changes state takes its wash for 1.6 s (§8).
+- **Never more.** Overlook never sends an alert, so it sends no notifications, has no bell, plays no
+  sound and never moves the page under the owner's hand. A new problem is added to the top of
+  the list without scrolling what the owner is reading.
 
 ### Finding
 
 - **The sidebar says where to go,** with each area's state glyph and a count of what waits.
 - **The trail** at the top says where the owner is, each step a link.
 - **⌘K or /** opens the palette from anywhere: recent things first, then matches grouped by
-  kind (things, screens, controls), each with its glyph, its state and its kind. Typing an
-  address, a MAC or a name finds the thing; `>` narrows to controls.
+  kind (things, screens, controls), each with its icon, its state and its kind. Scope chips
+  under the field narrow it, as the mockups' prompt box chooses its mode. Typing an address, a
+  MAC or a name finds the thing; `>` narrows to controls.
 - **`g` then a letter** goes to a screen; `?` lists every key.
 
 ### Lists
 
-- **A list is a table** with a sticky head; columns sort, chips filter, a field searches, and
-  a count says "38 of 112". Filters go in the address so a list can be bookmarked.
+- **A list is a table** with a sticky head in Mono capitals; columns sort, filter chips narrow,
+  a field searches, and a count says "38 of 112". Filters go in the address so a list can be
+  bookmarked.
 - **Saved views** are fixed chips above the list, the same for every homelab.
-- **Peek before opening.** Hovering a name for 400 ms, or a long press on a phone, shows a
-  peek; it closes when the pointer leaves it and its name for 150 ms.
-- **Walk the list.** ↑ ↓ or j k move along it, Enter opens the close-up, and the open
-  close-up follows the row.
+- **Peek before opening.** Hovering a name for 400 ms, or a long press on a phone, shows a peek;
+  it closes when the pointer leaves it and its name for 150 ms.
+- **Walk the list.** ↑ ↓ or j k move along it, Enter opens the close-up, and the open close-up
+  follows the row.
 - **Select many** with a checkbox at the row's start or Shift-click; a bar appears with the
   controls that work on many.
 
 ### A close-up
 
-- Opens over the right of the list on a desktop, fills the screen on a phone. Its sections
-  are stacked, never behind tabs; a row of section names jumps down it.
-- **One moment across it.** Hovering any chart draws the same moment on all of them and
-  lists that moment's events.
+- Opens over the right of the list on a desktop, fills the screen on a phone. Its sections are
+  stacked, never behind tabs; a row of section names jumps down it.
+- **One moment across it.** Hovering any chart draws the same moment on all of them and lists
+  that moment's events.
 - **Close-up over close-up** replaces it; the browser's back returns. Esc closes.
 
 ### Controls
 
-- **A control is a blue button,** shown only where it is granted and the owner is signed in.
+- **A control is a pill,** shown only where it is granted and the owner is signed in.
   Ungranted, it isn't shown at all; signed out, it says "Sign in to restart".
-- **It asks first,** in a dialog that says in words what will change, on what, and what it
-  holds up ("Restarting immich-server stops Photos for about 30 s; 2 people are using it").
-  The button repeats the verb: "Restart immich-server", never "OK".
-- **The answer comes back** as a toast: what was asked, what the source said, how long it
-  took, and Undo where the source can take it back. While it runs, the band says so. Every
-  control goes into the record.
-- **No red buttons.** Red is down. A control that stops something is still blue; the dialog
+- **It asks first,** in a dialog that says in words what will change, on what, and what it holds
+  up ("Restarting immich-server stops Photos for about 30 s; 2 people are using it"). The
+  button repeats the verb: "Restart immich-server", never "OK".
+- **The answer comes back** as a toast: what was asked, what the source said, how long it took,
+  and Undo where the source can take it back. While it runs, the band says so. Every control
+  goes into the record.
+- **No ember buttons.** Ember is down. A control that stops something is still ink; the dialog
   carries the weight in words.
 
 ### Freshness
 
-- The top bar says "Read 12 s ago". When a source didn't answer it turns amber and says how
-  many are missing, and the band says which areas miss what.
+- The top bar says "Read 12 s ago" in Mono. When a source didn't answer it turns yellow and says
+  how many are missing, and the band says which areas miss what.
 - A fact from a source that didn't answer is shown in ink-3 with its time, if the memory kept
   it, or as missing, with the source's name and why.
 
 ### Nothing, too much, and waiting
 
 - **Nothing wrong** is a sentence and the quiet time, not an empty frame.
-- **Nothing to show** names the kinds of source that would fill the screen.
-- **Too much**: a list shows its first 200 rows, says how many more, and loads the rest with
-  one button. Charts fold series past six into Other.
-- **Waiting** shows the screen's shape in grey; a section that takes long says which source
-  it waits on.
+- **Nothing to show** names the kinds of source that would fill the screen, in a tile with an
+  icon in a box and a dot in each corner.
+- **Too much**: a list shows its first 200 rows, says how many more, and loads the rest with one
+  button. Charts fold series past three into Other.
+- **Waiting** shows the screen's shape in grey; a section that takes long says which source it
+  waits on.
 
 ### On a phone
 
 A bar of five along the bottom; a close-up fills the screen and a swipe back closes it; a long
-press peeks; every target is 44 px; tables keep their name and one or two columns; charts
-keep their axis and drop alternate ticks.
+press peeks; every target is 44 px; tables keep their name and one or two columns; charts keep
+their axis and drop alternate ticks.
 
-## 9. Charts
+## 10. Charts
 
-Charts follow the same rules as the rest: grey until they have something to say.
+Charts follow the mockups: grey until they have something to say.
 
-- **One series is grey.** A host's processor is an ink-2 line with a faint fill beneath. A
-  page of charts reads as calm grey.
-- **Problems are drawn behind.** The stretches a check engine remembers are shaded behind
-  the line, red for a problem and amber for failing, so cause and effect sit side by side
-  without Overlook naming either.
-- **Series get colour only when two or more share a chart,** from the six chart colours in
-  their fixed order: azure, olive, rose, indigo, teal, copper. Their hues sit between the
-  state colours, and a series is never a state.
-- **A part of a whole** (blocked lookups among all lookups) is the part in series 1 over the
-  whole in grey.
-- **How much** uses one hue, azure, light to dark; an order (a tier, a speed) starts at its
-  third step so the lightest still shows.
+- **One series is grey.** A count is grey bars by the hour, the part that matters a lighter grey
+  in front, and the newest hour brightest, in ink. A measure is a thin ink-2 line over a dotted
+  grid, with a dot at its end. A page of charts reads as calm grey.
+- **Problems are drawn behind.** The stretches a check engine remembers are washed behind the
+  line in ember's tint, and failing in yellow's, with a 1 px line where each starts, so cause
+  and effect sit side by side without Overlook naming either.
+- **Series get colour only when two or more share a chart,** from three chart colours in their
+  fixed order: azure, rose and periwinkle. Their hues keep clear of ember, yellow and green, and
+  a series is never a state. A fourth and more fold into Other, in ash, or the chart becomes
+  small multiples.
+- **A part of a whole** (blocked lookups among all lookups) is the part in the lighter grey in
+  front of the whole.
+- **How much** is six greys, more being further from the surface, as in the mockups' busiest
+  hours; an order (a tier, a speed) starts at the third step so the faintest still shows.
+- **Ticks for shares.** A share or a ranked value is a bar of ticks, filled to the value in ink
+  with the rest in line-2, as the mockups draw every share.
 - **One axis, always.** Two measures of different scale are two charts.
-- **Thin marks:** 1.5 px lines, 2 px between bars, 4 px rounded ends on bars, 8 px markers.
-- **Recessive frame:** gridlines in line-1, axis labels in ink-3 at the micro size, and at
-  most four gridlines.
-- **A legend for two or more series,** and up to four named at their ends.
-- **Every chart says itself in words:** its range, its highest and its last value, for a
-  screen reader and as a caption; a table is one click away.
-- **Every chart answers a hover:** a crosshair and the values at that moment, and on a
-  close-up, the same moment on every chart.
+- **Thin marks:** 1.5 px lines, 2 px between bars, 2 px rounded tops, 8 px markers.
+- **Recessive frame:** gridlines dotted in line-1, axis labels in Mono at the micro size in
+  ink-3, and at most four gridlines.
+- **A legend for two or more series,** as the mockups set theirs: a dot, the name, the value and
+  its share, one per line. Up to three are also named at their ends.
+- **Every chart says itself in words:** its range, its highest and its last value, for a screen
+  reader and as a caption; a table is one click away.
+- **Every chart answers a hover:** a crosshair and the values at that moment, and on a close-up,
+  the same moment on every chart.
 
 ### The colours, checked
 
-The six chart colours were chosen among orderings that pass the categorical checks of the
-data-viz method (Machado and others' colour-blindness simulation, OKLab ΔE ×100), in both
-looks, against each look's section surface:
+The three chart colours were chosen among orderings that pass the categorical checks of the
+data-viz method (Machado and others' colour-blindness simulation, OKLab ΔE ×100), in both looks,
+against each look's section surface, with every pair touching:
 
-| Check | Light (on `#ffffff`) | Dark (on `#181b1f`) |
+| Check | Light (on `#ffffff`) | Dark (on `#1c1c1c`) |
 | --- | --- | --- |
-| Lightness band | all six in 0.43 to 0.78 | all six in 0.48 to 0.70 |
-| Chroma floor | all six ≥ 0.10 | all six ≥ 0.10 |
-| Neighbours, colour-blind | worst ΔE 11.1 (target 8) | worst ΔE 11.2 |
-| Neighbours, full colour | worst ΔE 21.2 (floor 15) | worst ΔE 18.0 |
-| First three, every pair | worst ΔE 9.5 colour-blind, 21.2 full colour | 10.3 and 21.0 |
-| Contrast with the surface | all six ≥ 3:1 | all six ≥ 3:1 |
+| Colours | azure `#0a7ca4`, rose `#9c2a47`, periwinkle `#9095fd` | azure `#22a9dc`, rose `#ce677a`, periwinkle `#5c5db1` |
+| Lightness band | all three in 0.43 to 0.78 | all three in 0.48 to 0.70 |
+| Chroma floor | all three ≥ 0.10 | all three ≥ 0.10 |
+| Every pair, colour-blind | worst ΔE 14.2 (target 8) | worst ΔE 14.1 |
+| Every pair, full colour | worst ΔE 25.5 (floor 15) | worst ΔE 22.0 |
+| Contrast with the surface | periwinkle 2.7:1, so each chart names its series in words beside it | periwinkle 3.0:1, the same |
 
-The azure ramp passes the ordinal checks from step 3 in both looks (light end 2.1:1 on white,
-3.0:1 on the dark section).
+The six greys step evenly in contrast with the section surface: 1.1, 1.4, 2.0, 3.3, 6.5 and
+13.7:1 in the dark look, 1.2, 1.4, 2.0, 3.3, 6.4 and 13.8:1 in the light.
 
-## 10. Words on the page
+## 11. Words on the page
 
-The page's words follow [CONTEXT.md](../../CONTEXT.md) and go through `web/i18n/` (ADR 0006).
-How they read:
+The page's words follow [CONTEXT.md](../../CONTEXT.md) and go through `web/i18n/` (ADR 0006). How
+they read:
 
-- **Say what happened, then where it came from:** "Photos is down since 14:02 · Gatus",
-  never "Error: check failed".
+- **Say what happened, then where it came from:** "Photos is down since 14:02 · Gatus", never
+  "Error: check failed".
 - **Numbers before words** in a figure; a sentence where a number would need explaining.
 - **Name the source,** never blame the owner: "AdGuard Home didn't answer at 14:02".
 - **No exclamation marks,** no "Oops", no "Successfully".
 - **A button says its verb and its object:** "Restart immich-server", "Mark known".
-- **Times are the owner's own:** "14:02", "yesterday 23:40", "3 days ago", the absolute time
-  on hover and in the close-up.
+- **Times are the owner's own:** "14:02", "yesterday 23:40", "3 days ago", the absolute time on
+  hover and in the close-up.
+- **The headline ends with a full stop,** since it is a sentence; the full stop is the one place
+  ember touches a word that isn't "down".
 
-## 11. Access
+## 12. Access
 
 | What | How |
 | --- | --- |
 | Contrast | text 4.5:1 and marks and borders 3:1 on every surface, in both looks (WCAG 1.4.3, 1.4.11) |
 | Never colour alone | glyph, colour and word for every state (WCAG 1.4.1) |
 | Targets | 24 px everywhere, 44 on touch (WCAG 2.5.8) |
-| Focus | a 2 px blue ring 2 px outside the focused piece, on every focusable piece, never removed |
-| Keyboard | every piece reachable and usable by keys; the keys in §8; focus returns to the row a close-up was opened from |
-| Screen reader | a state's word with its glyph; a chart's range, highest and last value in words; a map with a list beside it; live regions for a control's answer and for a new problem, polite |
+| Focus | a 2 px ink ring 2 px outside the focused piece, on every focusable piece, never removed |
+| Keyboard | every piece reachable and usable by keys; the keys in §9; focus returns to the row a close-up was opened from |
+| Screen reader | a state's word with its glyph; a chart's range, highest and last value in words; a map with a list beside it; live regions for a control's answer and for a new problem, polite; eyebrows in sentence case in the markup |
 | Zoom and reflow | readable at 200 % and at 320 px wide, with no sideways scroll but tables' own |
 | Motion | reduced motion honoured; nothing flashes (WCAG 2.3.1) |
-| Forced colours and more contrast | §3 |
-| Language | `lang` on the page; Plex for Latin and Cyrillic, the system's sans for Japanese, Korean and Chinese |
+| Forced colours and more contrast | §4 |
+| Language | `lang` on the page; Geist for Latin and Cyrillic, the system's sans for Japanese, Korean and Chinese |
 
-## 12. Taking it up
+## 13. Taking it up
 
 Beyond the open step of the road, as follow-ups:
 
-1. Replace the `--m-` properties in `web/style.css` with tokens.css, piece by piece, and
-   move the Plex fonts to `web/fonts/` in place of Inter. The README's section on
-   custom.css changes with them, since an owner's custom.css names the old properties.
-2. Draw the state glyphs and the icon sprite.
-3. Rebuild the overview, then a list and a close-up, then the rest, each looked at in a
-   browser with the demo's three homelabs, at desktop and phone width, light and dark.
+1. Replace the `--m-` properties in `web/style.css` with tokens.css, piece by piece, and move
+   the Geist fonts to `web/fonts/` in place of Inter. The README's section on custom.css changes
+   with them, since an owner's custom.css names the old properties.
+2. Draw the state glyphs, the mark and the icon sprite.
+3. Rebuild the overview, then a list and a close-up, then the rest, each looked at in a browser
+   with the demo's three homelabs, at desktop and phone width, light and dark.
 
-## 13. Where it comes from
+## 14. Where it comes from
 
-- The dark cockpit and the flight deck's alert colours: Airbus's design of the A320 family's
-  overhead panel and its alert display.
+- The owner's mockups for an earlier project, a UI kit for a workspace of AI models, in dark and
+  light: the four colours and their ramps, Geist and the type sheet, and the pieces in §2. They
+  aren't published.
+- [Geist](https://github.com/vercel/geist-font), by the Geist Project, under the OFL.
+- The dark cockpit: the overhead panel of the Airbus A320 family, where only what is abnormal
+  lights up.
 - [ISA-101.01](https://www.isa.org/standards-and-publications/isa-standards/isa-101-standards),
-  the standard for human-machine interfaces in process control, and Hollifield, Oliver,
-  Nimmo and Habibi, *The High Performance HMI Handbook* (2008): grey first, colour for
-  alarms, values in context.
+  the standard for human-machine interfaces in process control, and Hollifield, Oliver, Nimmo
+  and Habibi, *The High Performance HMI Handbook* (2008): grey first, colour for alarms, values
+  in context.
 - [WCAG 2.2](https://www.w3.org/TR/WCAG22/): 1.4.1 use of colour, 1.4.3 and 1.4.11 contrast,
   2.3.1 flashes, 2.5.8 target size.
 - [Carbon's status indicators](https://carbondesignsystem.com/patterns/status-indicator-pattern/):
   shape, colour and word for every state.
-- [Radix Colors](https://www.radix-ui.com/colors/docs/palette-composition/understanding-the-scale):
-  colour steps named by what they are for.
 - [OKLab](https://bottosson.github.io/posts/oklab/), Björn Ottosson: the colour space every
   colour was built in.
 - Machado, Oliveira and Fernandes, *A physiologically-based model for simulation of colour
-  vision deficiency* (2009): the colour-blind simulation the chart colours were checked
-  against.
+  vision deficiency* (2009): the colour-blind simulation the chart colours were checked against.
 - [Material 3's easing and duration](https://m3.material.io/styles/motion/easing-and-duration):
   decelerate in, accelerate out, short times for small changes.
-- [IBM Plex](https://github.com/IBM/plex) and [Lucide](https://lucide.dev).
+- [Lucide](https://lucide.dev), for the icons.

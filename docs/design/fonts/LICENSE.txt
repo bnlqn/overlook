@@ -1,8 +1,9 @@
-IBM Plex Sans and IBM Plex Mono, subset to Latin, Latin Extended and Cyrillic
-by Fontsource (fontsource.org) from IBM's releases. Both are under the licence below.
+Geist and Geist Mono, subset to Latin, Latin Extended and Cyrillic by
+Fontsource (fontsource.org) from the Geist Project's releases
+(https://github.com/vercel/geist-font). Both are under the licence below.
 
-IBM Plex Sans: Copyright 2019 IBM Corp. All rights reserved.
-IBM Plex Mono: Copyright 2017 IBM Corp. All rights reserved.
+Geist: Copyright 2024 The Geist Project Authors.
+Geist Mono: Copyright 2024 The Geist Project Authors.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

@@ -371,7 +371,7 @@ client over Clients.
   A count beside an entry is something waiting: problems, chores, failing checks.
 - **The bar along the top** holds where the owner is (Network › Clients), how fresh
   the snapshot is, and search. When a source didn't answer, "Read 12 s ago" turns
-  amber and says how many sources are missing. It opens Sources.
+  yellow and says how many sources are missing. It opens Sources.
 - **A band under the bar** shows only while something is wrong with Overlook's own
   view. A source that didn't answer says which areas are missing what it gives. A
   control that is running says so until it ends.
@@ -461,19 +461,20 @@ once. ADR 0018 already sets this out. This fills it in.
 
 | Shows as | Means | From |
 | --- | --- | --- |
-| ● green | up | a check |
-| ◐ amber | failing (a check), degraded (an area, the homelab) | a check |
-| ■ red | down, a problem | a check |
-| ○ grey | unknown, nothing watches it | a check, or none |
-| △ amber outline | a notice: a source says something is wrong, and no check alerts on it | a source |
-| ◆ blue | a chore waits | a source |
-| ✦ violet | new: first seen within seven days (`memory`) | Overlook |
+| ■ ember | down, a problem | a check |
+| ◐ yellow | failing (a check), degraded (an area, the homelab) | a check |
+| △ yellow outline | a notice: a source says something is wrong, and no check alerts on it | a source |
+| ● green, kept small | up | a check |
+| ○ ash | unknown, nothing watches it | a check, or none |
+| ◆ ink | a chore waits | a source |
+| ✦ blue | new: first seen within seven days (`memory`) | Overlook |
 
 Down is a square, so that it never shares a shape with up for someone who can't tell
-red from green. The glyph always comes with its word for a screen reader, and stays
+ember from green. The glyph always comes with its word for a screen reader, and stays
 different in forced colours, as the page does today. Nothing else on the page takes
-these colours: areas have none of their own. The [design language](../design/README.md)
-draws them, with every other piece.
+these colours: areas have none of their own, and ember marks a problem and nothing
+else, never a button, a tab or a chart's series. The
+[design language](../design/README.md) draws them, with every other piece.
 
 ### Time
 

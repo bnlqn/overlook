@@ -153,8 +153,8 @@ guest side by side.
 
 ## F9. The power goes
 
-**Starts** on the overview, red: "▲ eco900 on battery" is a notice, unless a check
-watches the UPS, which makes it a problem.
+**Starts** on the overview, in yellow: "△ eco900 on battery" is a notice, unless a
+check watches the UPS, which makes it a problem, in ember.
 
 1. **Servers › Power**: on battery since 21:14, 34 minutes left at this load, charge
    92 %.

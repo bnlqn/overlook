@@ -108,16 +108,16 @@ their apps, and the library to Media.
    ends in one small chart of the area's main count over 24 hours. The block opens
    its area.
 7. **The last 7 days.** Today's week, one lane for each of the five areas: problems
-   as red marks,
-   notices as amber ones `v0.8`, events as diamonds `now`, controls as blue squares
-   `control`. Hovering shows what each mark is. A click opens the Timeline around
+   as ember marks, notices as yellow ones `v0.8`, events as diamonds `now`, controls
+   as ink squares `control`. Hovering shows what each mark is. A click opens the Timeline around
    that moment.
 8. **Pinned.** The apps and tools the viewer pinned, as icons with their state's dot.
    A click opens the app. There are at most eight. "All apps" goes to Apps.
 
 ### When
 
-- **There are problems.** The headline turns red or amber and says how many. Problems
+- **There are problems.** The headline's full stop turns ember, or yellow for a check
+  that is only failing, and the headline says how many. Problems
   come straight under it, before Needs you. Since you looked moves below the areas.
 - **More than five problems.** The first five show, then "and 6 more", which opens
   [Checks](checks.md#checks) filtered to problems.
