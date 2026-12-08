@@ -106,7 +106,9 @@ as an ADR:
 | Config only in a file (ADR 0014) | Sources stay in the file; names, people and ties live in the memory; the config wins | D8 | [0028](../adr/0028-sources-stay-in-the-config-and-the-owners-facts-in-the-memory.md) |
 
 The rest change no ADR: the page is for the owner only, always (D9); the phone gets
-a layout of its own (D11); one Overlook looks over one homelab (D13).
+a layout of its own (D11); one Overlook looks over one homelab (D13). How every screen
+is drawn is decided apart, in the [design language](../design/README.md)
+([ADR 0029](../adr/0029-the-page-is-drawn-in-carbon-and-ember-from-docs-design.md)).
 
 ## 3. How to read this plan
 

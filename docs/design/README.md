@@ -1,5 +1,10 @@
 # Overlook's design language
 
+**Status: decided.** Agreed with the maintainer on 8 December 2026, in
+[ADR 0029](../adr/0029-the-page-is-drawn-in-carbon-and-ember-from-docs-design.md). Work that redraws the page draws with these tokens and
+pieces; a piece or a value they lack is added here in the same pull request, and a change to
+a colour's meaning, a face or one of the rules in §1 is agreed with the maintainer first.
+
 How the page looks, moves and behaves. The [screens plan](../screens/README.md) says what each
 screen holds; this says how all of them are drawn, so that forty screens read as one page.
 
