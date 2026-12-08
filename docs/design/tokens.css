@@ -221,11 +221,12 @@
   --o-shadow-2: 0 2px 6px var(--o-shadow-color), 0 24px 64px var(--o-shadow-color); /* a close-up, a dialog, the palette */
   --o-scrim: light-dark(rgb(22 22 22 / 0.24), rgb(0 0 0 / 0.6));
 
-  /* Type. Geist for words and figures; Geist Mono for numbers that line up
-     (times, counts, sizes), for what is copied exactly (addresses, MACs,
-     identifiers, YAML), and for the short labels set in capitals. Both are
-     served from fonts/ under the OFL. Japanese, Korean and Chinese fall back
-     to the system's own sans, below. */
+  /* Type. Geist for every word and every number: its tabular figures line
+     up a column of times or sizes, so numbers need no other face. Geist Mono
+     only for what a machine wrote and a person copies exactly: addresses,
+     MACs, identifiers, paths, config and logs. Both are served from fonts/
+     under the OFL. Japanese, Korean and Chinese fall back to the system's own
+     sans, below. */
   --o-font-sans: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --o-font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
@@ -244,16 +245,16 @@
   --o-type-cell: 400 14px / 20px var(--o-font-sans); /* a table's cells */
   --o-type-small: 400 13px / 18px var(--o-font-sans); /* a row's second line, a tile's subtitle */
   --o-type-label: 500 13px / 16px var(--o-font-sans); /* a chip, a field's label, a small button */
-  --o-type-meta: 400 12px / 16px var(--o-font-mono); /* times, counts, sizes beside a name */
-  --o-type-micro: 400 11px / 14px var(--o-font-mono); /* axis labels, key hints */
-  --o-type-eyebrow: 500 11px / 14px var(--o-font-mono); /* a group's label, a table's head, set in capitals */
-  --o-type-code: 400 13px / 20px var(--o-font-mono);
+  --o-type-meta: 400 12px / 16px var(--o-font-sans); /* times, counts, sizes beside a name */
+  --o-type-micro: 400 11px / 14px var(--o-font-sans); /* axis labels, key hints */
+  --o-type-eyebrow: 500 11px / 14px var(--o-font-sans); /* a group's label, a table's head, set in capitals */
+  --o-type-code: 400 13px / 20px var(--o-font-mono); /* addresses, MACs, identifiers, YAML, logs */
   --o-type-code-small: 400 12px / 16px var(--o-font-mono);
   --o-track-display: -0.045em; /* display and figure */
   --o-track-headline: -0.04em;
   --o-track-heading: -0.02em; /* heading and figure-small */
   --o-track-title: -0.01em;
-  --o-track-eyebrow: 0.08em;
+  --o-track-eyebrow: 0.06em;
   --o-figures: tabular-nums lining-nums;
 
   /* Space, on a 4 px grid. */

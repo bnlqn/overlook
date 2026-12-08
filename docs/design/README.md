@@ -74,8 +74,8 @@ notice that is never a problem. The design follows them.
 8. **Tiles hold figures, rows hold things.** An area's figures and charts sit in tiles; every
    list of things is rows with hairlines. One way to do each thing: every thing opens the same
    close-up, every list filters the same way, every control asks the same way.
-9. **Honest about time.** Every screen says when it was read, in Geist Mono, and a fact from a
-   source that didn't answer is greyed with its time, never shown as if it were fresh.
+9. **Honest about time.** Every screen says when it was read, and a fact from a source that
+   didn't answer is greyed with its time, never shown as if it were fresh.
 
 ## 2. Taken from the mockups
 
@@ -88,7 +88,7 @@ shape, same type, same spacing, with Overlook's words in it.
 | --- | --- |
 | Carbon `#161616`, Ember `#FA681D`, Paper `#F9FBFF`, Ash `#7F7F7F` | the four brand colours, by name, in tokens.css |
 | The Ember ramp (50 to 900) and the Neutral ramp (snow to 1000) | the same two ramps, rebuilt in OKLCH around the brand's values |
-| Geist for everything, Geist Mono for numbers and labels; headlines in Regular with tight tracking | the same, §5 |
+| Geist for everything, Geist Mono for numbers and labels; headlines in Regular with tight tracking | Geist and its headlines the same, §5; Mono only for what a machine wrote |
 | The workspace head: a logo in a rounded square, its name, a line beneath, a button to fold the sidebar | the sidebar's head: the mark, "Overlook", the homelab and its sources |
 | Nav groups under small labels in capitals (Spaces, Recent, Manage), counts in small rounded boxes | Areas, Watching and Pinned, with their counts |
 | The screen you're on: a lighter row with a marker at its edge | the same, with the marker in ink |
@@ -111,8 +111,8 @@ shape, same type, same spacing, with Overlook's words in it.
 | The green "● Live" pill | the state pill: "● Reading", "● Up" |
 | Tags as outlined pills (Writing, Analysis, Long docs) | fact chips |
 | The highlight tiles: an icon in a box, a dot in each corner, a title and two lines | the empty screens and the setup steps |
-| An eyebrow in Mono capitals ("MOCKUPS", "11 / MOCKUPS") | the headline's eyebrow, group labels, table heads |
-| A headline in Regular, its second line in ash, an ember full stop | the overview's headline |
+| An eyebrow in small capitals ("MOCKUPS", "11 / MOCKUPS") | the headline's eyebrow, group labels, table heads, in Geist |
+| A headline in Regular, a line in ash beneath it, an ember full stop | the overview's headline, its second sentence a heading in ash |
 | The ember glow in a tile's corner ("This week") | behind the headline while something is down |
 | A field of grey squares fading, a few lit | the mark; behind the sign-in and setup pages |
 | The prompt box with its modes in chips and a round button to send | the palette's field with its scopes |
@@ -127,6 +127,10 @@ shape, same type, same spacing, with Overlook's words in it.
   something wrong, so they take ink instead, and ember keeps one meaning. This is the one
   change to how the mockups use colour, and it follows their own line: ember is saved for the
   one thing that matters next.
+- **Mono for numbers and labels.** The mockups set times, counts, eyebrows and axis labels in
+  Geist Mono. Spread over every screen, that much Mono reads as a terminal, and Geist's own
+  tabular figures line a column up just as well, so Overlook keeps Mono for what a machine
+  wrote: addresses, MACs, identifiers, config and logs.
 - **The models' colours.** A logo is in colour only where it names one thing (§4).
 - **The bell.** Overlook never sends an alert (§9).
 - **The density.** The mockups were drawn for a dense workspace; Overlook's body is 15 px and
@@ -242,17 +246,20 @@ goes to the system's button and highlight colours.
 
 ### Two faces
 
-**Geist** for words and figures; **Geist Mono** for numbers that line up (times, counts,
-sizes, changes), for what is copied exactly (addresses, MACs, identifiers, keys, paths,
-YAML), and for the short labels set in capitals. Both are under the SIL Open Font License,
-served from Overlook itself.
+**Geist** for every word and every number. **Geist Mono** only for what a machine wrote
+and a person copies or compares character by character: addresses, MACs, identifiers,
+image tags, paths, YAML and logs. Both are under the SIL Open Font License, served from
+Overlook itself.
 
 Why Geist, as the mockups chose it:
 
 - **It is built for screens first.** Open shapes and steady spacing keep long names, tables and
   small chart labels easy to read, from a phone to a wall-sized display.
-- **It has a matching mono.** Geist Mono shares Geist's proportions, so a time beside a name
-  sits on the same line, and it tells 0 from O and 1 from l and I, which matters in an address.
+- **Its figures line up.** Geist's tabular figures give every digit the same width, so a
+  column of times or sizes aligns without a second face.
+- **It has a matching mono.** Geist Mono shares Geist's proportions, so an address sits on the
+  same line as the name beside it, and it tells 0 from O and 1 from l and I, which matters in
+  an address and a MAC.
 - **One family does every weight**, from 100 to 900, in one variable file per script.
 - **It is small.** Latin, Latin Extended and Cyrillic come to 61 KB for Geist and 51 KB for
   Geist Mono, against 352 KB for Inter today.
@@ -277,18 +284,20 @@ From a 15 px body, with line heights on the 4 px grid.
 | cell | 400 14/20 | a table's cells |
 | small | 400 13/18 | a row's second line, a tile's subtitle |
 | label | 500 13/16 | a chip, a field's label, a small button |
-| meta | Mono 400 12/16 | times, counts, sizes beside a name |
-| micro | Mono 400 11/14 | axis labels, key hints |
-| eyebrow | Mono 500 11/14, capitals, +0.08em | a group's label, a table's head, the headline's eyebrow |
-| code | Mono 400 13/20 | addresses, YAML, logs |
+| meta | 400 12/16 | times, counts, sizes beside a name |
+| micro | 400 11/14 | axis labels, key hints, the phone bar's labels |
+| eyebrow | 500 11/14, capitals, +0.06em | a group's label, a table's head, the headline's eyebrow |
+| code | Mono 400 13/20 | addresses, MACs, identifiers, YAML, logs |
 
 - **Headlines and figures are Regular with tight tracking;** names and titles are Medium;
   nothing is bolder than 600.
-- **Numbers line up.** A figure on its own is Geist with tabular digits; a number in a row (a
-  time, a size, a count) is Geist Mono, so a column of them aligns and a number that ticks from
-  9 to 10 doesn't shift its neighbours.
+- **Numbers line up.** Every number is Geist with tabular figures (`--o-figures`), so a column
+  of times or sizes aligns and a number that ticks from 9 to 10 doesn't shift its neighbours.
+- **Mono is for what a machine wrote.** An address, a MAC, an image tag, a path, a line of YAML
+  or of a log, and nothing else: a host's or a domain's name is a name, in Geist, and so is a
+  time or a count.
 - **A unit is smaller than its number,** in ink-3: **62**%. A change sits in a small pill beside
-  it, in Mono, with ↑ or ↓ and its word, and in ink, never green or ember: a change in a count
+  it, with ↑ or ↓ and its word, and in ink, never green or ember: a change in a count
   is not a state.
 - **Capitals only for eyebrows,** and only by CSS (`text-transform`). The words stay in
   sentence case in `web/i18n/`, so a translation and a screen reader see the word, not the
@@ -374,8 +383,9 @@ How the page behaves, everywhere. [pieces.md](pieces.md) has each piece's own be
 
 ### Getting the owner's attention
 
-- **The headline.** The overview's first words are a sentence in two tones: "1 problem needs
-  you." in ink, then "Photos, down since 14:02." in ash. While something is down, the full
+- **The headline.** The overview's first words are a sentence and what it is about: "1 problem
+  needs you." in ink at the headline size, then "Photos, down since 14:02." beneath it, a
+  heading in ash. While something is down, the full
   stop is ember, the headline's tile has the ember glow in its corner, and the lane of the last
   24 hours beside it lights the hours it was down. All quiet, it says "All quiet for 12 days."
   on the canvas, with nothing round it.
@@ -398,7 +408,7 @@ How the page behaves, everywhere. [pieces.md](pieces.md) has each piece's own be
 
 ### Lists
 
-- **A list is a table** with a sticky head in Mono capitals; columns sort, filter chips narrow,
+- **A list is a table** with a sticky head in small capitals; columns sort, filter chips narrow,
   a field searches, and a count says "38 of 112". Filters go in the address so a list can be
   bookmarked.
 - **Saved views** are fixed chips above the list, the same for every homelab.
@@ -432,7 +442,7 @@ How the page behaves, everywhere. [pieces.md](pieces.md) has each piece's own be
 
 ### Freshness
 
-- The top bar says "Read 12 s ago" in Mono. When a source didn't answer it turns yellow and says
+- The top bar says "Read 12 s ago". When a source didn't answer it turns yellow and says
   how many are missing, and the band says which areas miss what.
 - A fact from a source that didn't answer is shown in ink-3 with its time, if the memory kept
   it, or as missing, with the source's name and why.
@@ -475,7 +485,7 @@ Charts follow the mockups: grey until they have something to say.
   with the rest in line-2, as the mockups draw every share.
 - **One axis, always.** Two measures of different scale are two charts.
 - **Thin marks:** 1.5 px lines, 2 px between bars, 2 px rounded tops, 8 px markers.
-- **Recessive frame:** gridlines dotted in line-1, axis labels in Mono at the micro size in
+- **Recessive frame:** gridlines dotted in line-1, axis labels at the micro size in
   ink-3, and at most four gridlines.
 - **A legend for two or more series,** as the mockups set theirs: a dot, the name, the value and
   its share, one per line. Up to three are also named at their ends.

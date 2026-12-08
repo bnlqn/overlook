@@ -199,7 +199,7 @@ setup step's answer. Drawn from the mockups' "● Live" pill.
 **For** a short label over what follows: a sidebar group, a table's head, the headline's
 first line, a section of a close-up, the specimen's chapters.
 
-- **Looks:** `eyebrow` (Geist Mono 500, 11 px), in capitals by `text-transform` with
+- **Looks:** `eyebrow` (Geist 500, 11 px), in capitals by `text-transform` with
   `track-eyebrow`, in `ink-3`. In Japanese, Korean and Chinese it is set without capitals or
   tracking, in `label`.
 - **Reads aloud:** the word as written in `web/i18n/`, in sentence case.
@@ -286,9 +286,10 @@ filter.
   - **An eyebrow** in `ink-3`: the homelab's name and the time read ("Home lab · read
     14:02:31").
   - **The sentence** in `headline` `ink-1`, Regular with `track-headline`, its full stop
-    standing apart: "1 problem needs you." Its second line, in `ink-3`, says the counts:
-    "Photos, down since 14:02." A third line in `meta` `ink-3` lists the rest, each count in
-    `ink-1`: "**3** chores · **2** notices · **112** clients".
+    standing apart: "1 problem needs you." Beneath it, 8 px down, what it is about, a heading
+    in `heading` `ink-3` with `track-heading`: "Photos, down since 14:02." A last line in
+    `meta` `ink-3` lists the rest, each count in `ink-1`: "**3** chores · **2** notices ·
+    **112** clients".
   - **While a problem is open**, the headline sits in a tile: `section`, a line-1 edge,
     `radius-4`, 32 px inside; the full stop is `down`; `ember-glow` spreads from the tile's
     top-left corner, and a 3 px `down` square sits in its top-right corner, the other three
@@ -300,7 +301,8 @@ filter.
     and nothing round it.
 - **Behaves:** a change of state brings the arrival wash.
 - **Reads aloud:** the page's first heading; changes announced politely.
-- **Phone:** `headline` drops to 30/34; the lane goes under the sentence.
+- **Phone:** `headline` drops to 30/34 and the heading beneath it to 20/28; the lane goes
+  under the sentence.
 - **On:** the overview.
 
 ### Problem row

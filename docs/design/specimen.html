@@ -199,7 +199,7 @@ input.inp::placeholder{color:var(--o-ink-3)}
 .hl.quiet{background:none;border-color:transparent;padding:12px 0}
 .hl .eb{margin-bottom:18px;display:flex;gap:8px;align-items:center}
 .hl h2,.hl h1{font:var(--o-type-headline);letter-spacing:var(--o-track-headline);text-wrap:balance}
-.hl h2 .dim,.hl h1 .dim{display:block}
+.hl h2 .dim,.hl h1 .dim{display:block;margin-top:8px;font:var(--o-type-heading);letter-spacing:var(--o-track-heading)}
 .hl.between .stop{color:var(--o-between)}
 .hl.quiet .stop{color:var(--o-ink-1)}
 .hl .meta{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:20px;font:var(--o-type-meta);color:var(--o-ink-3)}
@@ -314,6 +314,7 @@ input.inp::placeholder{color:var(--o-ink-3)}
   .body{padding:16px;gap:12px}
   .hl{grid-template-columns:minmax(0,1fr);padding:20px;gap:20px}
   .hl h2{font:400 30px/34px var(--o-font-sans);letter-spacing:var(--o-track-headline)}
+  .hl h2 .dim{margin-top:6px;font:500 20px/28px var(--o-font-sans)}
   .lane24{width:auto}
   .row .act,.row .opt{display:none}
   .tiles{grid-template-columns:minmax(0,1fr)}
@@ -756,10 +757,10 @@ dialog[open]{animation:grow var(--o-time-2) var(--o-ease-out)}
 </section>
 
 <section class="ch" id="type" data-n="03" data-t="Type">
-  <header class="ch-h"><div><p class="eb"><b>03</b> / Type</p><h2>Geist, and Geist Mono<span class="stop">.</span> <span class="dim">Regular, tightly tracked.</span></h2></div><p>Headlines and figures in Regular with tight tracking, names and titles in Medium, nothing bolder than 600. Numbers that line up, labels in capitals and anything copied exactly are in Geist Mono. Served from Overlook: 61 KB for Geist and 51 KB for Geist Mono, Latin and Cyrillic included.</p></header>
+  <header class="ch-h"><div><p class="eb"><b>03</b> / Type</p><h2>Geist, and Geist Mono<span class="stop">.</span> <span class="dim">Regular, tightly tracked.</span></h2></div><p>Headlines and figures in Regular with tight tracking, names and titles in Medium, nothing bolder than 600. Numbers are Geist too, its tabular figures lining up a column; Geist Mono is kept for what a machine wrote: addresses, MACs, identifiers, config and logs. Served from Overlook: 61 KB for Geist and 51 KB for Geist Mono, Latin and Cyrillic included.</p></header>
   <div class="grid2">
-    <div class="plate"><div class="face"><span class="aa">Aa</span><div><h4>Geist</h4><p>Words and figures · 100 to 900 · OFL</p></div><div class="weights"><span style="font-weight:300">Light</span><span style="font-weight:400">Regular</span><span style="font-weight:500">Medium</span><span style="font-weight:600">Semibold</span></div><p class="chars">ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 ÄÖÜ çéñ łź ÆØ Ёё Жж ↑↓ · – — %</p></div></div>
-    <div class="plate"><div class="face m"><span class="aa">0O</span><div><h4>Geist Mono</h4><p>Numbers, labels, addresses · OFL</p></div><p class="chars">192.0.2.61 02:4a:1f:00:3c:91 14:02:31 1lI 0O 48,210 ↑ 12 %</p></div></div>
+    <div class="plate"><div class="face"><span class="aa">Aa</span><div><h4>Geist</h4><p>Every word and every number · 100 to 900 · OFL</p></div><div class="weights"><span style="font-weight:300">Light</span><span style="font-weight:400">Regular</span><span style="font-weight:500">Medium</span><span style="font-weight:600">Semibold</span></div><p class="chars">ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 ÄÖÜ çéñ łź ÆØ Ёё Жж ↑↓ · – — %</p></div></div>
+    <div class="plate"><div class="face m"><span class="aa">0O</span><div><h4>Geist Mono</h4><p>What a machine wrote · OFL</p></div><p class="chars">192.0.2.61 02:4a:1f:00:3c:91 2001:db8::4a immich-server:v1.122 1lI 0O</p></div></div>
   </div>
   <div class="plate"><p class="eb">The scale</p><div class="tscale" id="typeScale"></div></div>
 </section>
@@ -805,7 +806,7 @@ dialog[open]{animation:grow var(--o-time-2) var(--o-ease-out)}
 </section>
 
 <section class="ch" id="lists" data-n="08" data-t="Lists">
-  <header class="ch-h"><div><p class="eb"><b>08</b> / Lists</p><h2>Every list, the same way<span class="stop">.</span> <span class="dim">Filter, sort, walk, open.</span></h2></div><p>Saved views above, then a search and the mockups' filter chips, label in ash and value in ink. Rows with hairlines; numbers in Mono, right-aligned. j and k walk the list and the close-up follows.</p></header>
+  <header class="ch-h"><div><p class="eb"><b>08</b> / Lists</p><h2>Every list, the same way<span class="stop">.</span> <span class="dim">Filter, sort, walk, open.</span></h2></div><p>Saved views above, then a search and the mockups' filter chips, label in ash and value in ink. Rows with hairlines; numbers in tabular figures, right-aligned. j and k walk the list and the close-up follows.</p></header>
   <div class="tabs" id="tabs"></div>
   <div class="shead"><div><p class="eb">Network</p><h3>Clients</h3><p>112 clients on 4 segments, 3 new this week</p></div><div class="seg" role="radiogroup" aria-label="Range"><button role="radio" aria-checked="true">24 h</button><button role="radio" aria-checked="false">7 d</button><button role="radio" aria-checked="false">30 d</button></div></div>
   <div class="sec" id="clientList"></div>
@@ -900,7 +901,7 @@ dialog[open]{animation:grow var(--o-time-2) var(--o-ease-out)}
   <header class="ch-h"><div><p class="eb"><b>15</b> / Motion</p><h2>Motion explains a change<span class="stop">.</span> <span class="dim">It never decorates.</span></h2></div><p>Feedback in 90 ms, a change of state in 150 to 220, a large surface in 320 at most. Things arrive decelerating and leave accelerating. Nothing loops, pulses or flashes, not even the glow.</p></header>
   <div class="grid2">
     <div class="plate"><p class="eb">A row that changes state keeps its wash for 1.6 s, once</p><div class="sec"><div class="row two" id="arrRow"></div></div><div class="btns"><button class="btn" id="playArr">Play the arrival</button><button class="btn" id="playCu">Open a close-up</button></div></div>
-    <div class="plate"><p class="eb">Timings</p><table class="code-tbl"><tbody><tr><td class="mono">90 ms</td><td>hover, press</td></tr><tr><td class="mono">150 ms</td><td>toggle, chip, peek, toast</td></tr><tr><td class="mono">220 ms</td><td>close-up, palette, dialog</td></tr><tr><td class="mono">320 ms</td><td>a change across the screen</td></tr><tr><td class="mono">400 ms</td><td>hover before a peek opens</td></tr><tr><td class="mono">1600 ms</td><td>a changed row's wash, fading</td></tr></tbody></table></div>
+    <div class="plate"><p class="eb">Timings</p><table class="code-tbl"><tbody><tr><td>90 ms</td><td>hover, press</td></tr><tr><td>150 ms</td><td>toggle, chip, peek, toast</td></tr><tr><td>220 ms</td><td>close-up, palette, dialog</td></tr><tr><td>320 ms</td><td>a change across the screen</td></tr><tr><td>400 ms</td><td>hover before a peek opens</td></tr><tr><td>1600 ms</td><td>a changed row's wash, fading</td></tr></tbody></table></div>
   </div>
 </section>
 
@@ -1224,7 +1225,7 @@ $("#codeTbl tbody").innerHTML = [
   return `<tr><td>${sl(s, w)}</td><td>${p ? pill(s, p) : '<span class="cap">—</span>'}</td><td>${m}</td><td>${f}</td><td><span class="steps">${steps.map((k) => `<i style="background:var(--o-${k})" title="${k}"></i>`).join("")}</span></td></tr>`;
 }).join("");
 
-const TS = [["display", "400 64/64 · −0.045em", "Overlook", "letter-spacing:var(--o-track-display)"], ["headline", "400 40/44 · −0.04em", "1 problem needs you.", "letter-spacing:var(--o-track-headline)"], ["heading", "500 24/32 · −0.02em", "kids-tablet", "letter-spacing:var(--o-track-heading)"], ["figure", "400 32/36 · −0.045em", "48,210", "letter-spacing:var(--o-track-display)"], ["figure-small", "500 20/24", "62 %", "letter-spacing:var(--o-track-heading)"], ["title", "500 15/20", "Most blocked today", "letter-spacing:var(--o-track-title)"], ["body", "400 15/22", "A gateway, a controller or a DHCP server fills this list.", ""], ["name", "500 14/20", "living-room-tv", ""], ["small", "400 13/18", "since 14:02 · Gatus · 2 people using it", ""], ["label", "500 13/16", "Joins through", ""], ["meta", "Mono 400 12/16", "Proxmox Backup Server · 03:14", ""], ["micro", "Mono 400 11/14", "00:00  06:00  12:00", ""], ["eyebrow", "Mono 500 11/14 · +0.08em", "Watching", "letter-spacing:var(--o-track-eyebrow);text-transform:uppercase"], ["code", "Mono 400 13/20", "192.0.2.61  02:4a:1f:00:3c:91", ""]];
+const TS = [["display", "400 64/64 · −0.045em", "Overlook", "letter-spacing:var(--o-track-display)"], ["headline", "400 40/44 · −0.04em", "1 problem needs you.", "letter-spacing:var(--o-track-headline)"], ["heading", "500 24/32 · −0.02em", "kids-tablet", "letter-spacing:var(--o-track-heading)"], ["figure", "400 32/36 · −0.045em", "48,210", "letter-spacing:var(--o-track-display)"], ["figure-small", "500 20/24", "62 %", "letter-spacing:var(--o-track-heading)"], ["title", "500 15/20", "Most blocked today", "letter-spacing:var(--o-track-title)"], ["body", "400 15/22", "A gateway, a controller or a DHCP server fills this list.", ""], ["name", "500 14/20", "living-room-tv", ""], ["small", "400 13/18", "since 14:02 · Gatus · 2 people using it", ""], ["label", "500 13/16", "Joins through", ""], ["meta", "400 12/16", "Proxmox Backup Server · 03:14", ""], ["micro", "400 11/14", "00:00  06:00  12:00", ""], ["eyebrow", "500 11/14 · +0.06em", "Watching", "letter-spacing:var(--o-track-eyebrow);text-transform:uppercase"], ["code", "Mono 400 13/20", "192.0.2.61  02:4a:1f:00:3c:91", ""]];
 $("#typeScale").innerHTML = TS.map(([k, spec, t, x]) => `<span class="k"><b>${k}</b>${spec}</span><span class="s" style="font:var(--o-type-${k});${x}">${esc(t)}</span>`).join("");
 $("#spaceScale").innerHTML = [2, 4, 8, 12, 16, 20, 24, 32, 40, 48, 64].map((p) => `<div class="sp-row"><span style="text-align:right">${p}</span><i style="width:${p * 3}px"></i></div>`).join("");
 $("#marks3").innerHTML = ["quiet", "between", "down"].map((s) => `<span class="mkbox" style="width:64px;height:64px;border-radius:12px">${mark(s, 40)}</span>`).join("") + ["quiet", "between", "down"].map((s) => mark(s, 20)).join("") + ["quiet", "between", "down"].map((s) => mark(s, 13)).join("");
@@ -1252,7 +1253,7 @@ $("#clientList").innerHTML = `<div class="lbar" style="border-bottom:0;padding-b
 <div class="selbar"><b>2 selected</b><button class="btn sm">Mark known</button><button class="btn sm">Name…</button><button class="lnk" style="margin-left:auto;font:var(--o-type-label)">Clear</button></div>
 <div class="scroll">${clientTable(true, false)}</div><div class="more"><span>105 more</span><button class="btn sm">Show all</button></div>`;
 const tickbar = (share, n = 24, cls = "") => `<span class="tickbar ${cls}" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i class="${i < Math.round(share * n) ? "on" : ""}"></i>`).join("")}</span>`;
-$("#blist").innerHTML = [["ads.example.net", 2140], ["track.example.org", 1610], ["telemetry.example.com", 1180], ["metrics.example.io", 740], ["pixel.example.net", 420]].map(([d, v]) => `<span class="n mono" style="font:var(--o-type-code)">${d}</span>${tickbar(v / 2140, 20)}<span class="v">${v.toLocaleString("en-GB")}</span><span class="s">${Math.round((v / 10140) * 100)} %</span>`).join("");
+$("#blist").innerHTML = [["ads.example.net", 2140], ["track.example.org", 1610], ["telemetry.example.com", 1180], ["metrics.example.io", 740], ["pixel.example.net", 420]].map(([d, v]) => `<span class="n">${d}</span>${tickbar(v / 2140, 20)}<span class="v">${v.toLocaleString("en-GB")}</span><span class="s">${Math.round((v / 10140) * 100)} %</span>`).join("");
 $("#guestRows").innerHTML = [["guest", "immich-server", "down", "Photos · Docker", "3.9 GB"], ["guest", "jellyfin", "up", "Films · Docker", "1.1 GB"], ["guest", "nextcloud", "between", "Files · Docker", "820 MB"], ["guest", "adguard", "up", "Kids' DNS · LXC", "120 MB"]].map(([k, n, s, t, v]) => `<div class="row">${g(s, 12, WORD[s])}<span style="color:var(--o-ink-3);display:flex">${ic(k)}</span><div class="tx"><div class="t1">${n}${s === "down" ? ' <span class="w-down" style="font-weight:400">down</span>' : ""}</div><div class="t2">${t}</div></div><span class="m">${v}</span></div>`).join("");
 
 const tn = (k, n, s, cls = "") => `<span class="tn ${cls}">${ic(k)}${esc(n)}${s ? g(s, 10, WORD[s]) : ""}</span>`;
