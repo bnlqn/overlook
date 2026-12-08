@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overlook design language</title>
+<meta name="claude:search" content="A design system specimen for Overlook, a page that tells a homelab's owner what is wrong. It shows the overview screen working, the state colour code, surfaces, type, spacing, charts, lists, close-ups, dialogs and controls, in light and dark and at phone width. Graphite greys with colour only for state, like a control room or a dark cockpit; a style guide or UI kit.">
+<link rel="stylesheet" href="tokens.css">
+<style>
+/* VOICE work: a reference sheet for whoever builds the page; calm, exact, nothing said twice
+   IDEA the page drawn as itself, like a control room's binder: each piece shown working
+   PICTURE the overview screen with one problem, full width at the top, then the pieces
+   COLOUR graphite greys from tokens.css; colour only in the state code and inside charts
+   TYPE IBM Plex Sans for words and figures, IBM Plex Mono for what is copied
+   LAYOUT modest title over the overview; sections in a 1240 px column; one column on a phone */
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--o-canvas);color:var(--o-ink-1);font:400 16px/1.55 var(--o-font-sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--o-act-text);text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--o-focus);outline-offset:2px}
+h1,h2,h3,h4,p{margin:0}
+button{font:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+.intro{padding-block:40px 28px;display:grid;gap:20px}
+.intro h1{font:600 clamp(32px,4.4vw,48px)/1.05 var(--o-font-sans);letter-spacing:-0.02em;text-wrap:balance}
+.lede{font-size:18px;color:var(--o-ink-2);max-width:60ch}
+.note{font:var(--o-type-meta);color:var(--o-ink-3)}
+.jump{position:sticky;top:0;z-index:5;background:var(--o-canvas);border-block:1px solid var(--o-line-1)}
+.jump .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.jump a{flex:none;font:var(--o-type-name);color:var(--o-ink-2);padding:12px 10px}
+.jump a:hover{color:var(--o-ink-1);text-decoration:none}
+@media (max-width:900px){.jump{position:static}}
+section.part{padding-block:56px 8px;display:grid;gap:20px}
+.part>header{display:grid;gap:6px;max-width:72ch}
+.part h2{font:600 28px/1.15 var(--o-font-sans);letter-spacing:-0.015em}
+.part>header p{color:var(--o-ink-2)}
+.part h3.sub{font:var(--o-type-title);margin-top:12px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:20px;align-items:start}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px;align-items:start}
+.cap{font:var(--o-type-meta);color:var(--o-ink-3);margin-top:8px}
+.plate{background:var(--o-section);border:1px solid var(--o-line-2);border-radius:var(--o-radius-3);padding:20px;display:grid;gap:14px;align-content:start}
+.plate>h4{font:var(--o-type-label);color:var(--o-ink-3)}
+.scroll{overflow-x:auto}
+
+/* State glyphs and labels */
+svg.g{flex:none;display:block}
+.g-up{color:var(--o-up)}
+.g-between{color:var(--o-between)}
+.g-down{color:var(--o-down)}
+.g-unknown{color:var(--o-unknown)}
+.g-notice{color:var(--o-notice)}
+.g-chore{color:var(--o-chore)}
+.g-new{color:var(--o-new)}
+.sl{display:inline-flex;align-items:center;gap:6px;font:var(--o-type-small);white-space:nowrap;color:var(--o-ink-2)}
+.sl.between,.sl.notice{color:var(--o-between-text)}
+.sl.down{color:var(--o-down-text)}
+.sl.unknown{color:var(--o-unknown-text)}
+.sl.chore{color:var(--o-chore-text)}
+.sl.new{color:var(--o-new-text)}
+svg.i{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+
+/* The frame: the page drawn as itself */
+.frame{container-type:inline-size;background:var(--o-canvas);color:var(--o-ink-1);border:1px solid var(--o-line-2);border-radius:var(--o-radius-4);overflow:hidden;box-shadow:var(--o-shadow-2)}
+.shell{display:grid;grid-template-columns:var(--o-sidebar) minmax(0,1fr)}
+.side{background:var(--o-sunk);border-right:1px solid var(--o-line-1);padding:12px 8px;display:flex;flex-direction:column;gap:1px}
+.brand{display:flex;align-items:center;gap:8px;padding:6px 10px 12px;font:600 15px/20px var(--o-font-sans)}
+.grp{font:var(--o-type-label);color:var(--o-ink-3);padding:14px 10px 4px}
+.nav{display:flex;align-items:center;gap:10px;height:32px;padding:0 10px;border-radius:var(--o-radius-2);color:var(--o-ink-2);font:var(--o-type-name);cursor:default}
+.nav svg.i{color:var(--o-ink-3)}
+.nav:hover{background:var(--o-hover)}
+.nav.on{background:var(--o-press);color:var(--o-ink-1)}
+.nav.on svg.i{color:var(--o-ink-1)}
+.nav .end{margin-left:auto;display:flex;align-items:center}
+.foot{margin-top:auto;padding-top:12px}
+.ct{font:var(--o-type-label);font-variant-numeric:tabular-nums;background:var(--o-press);color:var(--o-ink-2);border-radius:var(--o-radius-round);padding:1px 7px}
+.ct.p{background:var(--o-down-tint);color:var(--o-down-text)}
+.main{display:flex;flex-direction:column;min-width:0}
+.top{height:var(--o-topbar);flex:none;display:flex;align-items:center;gap:16px;padding:0 20px;border-bottom:1px solid var(--o-line-1)}
+.trail{font:var(--o-type-small);color:var(--o-ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trail b{font-weight:500;color:var(--o-ink-1)}
+.fresh{margin-left:auto;display:flex;align-items:center;gap:6px;font:var(--o-type-meta);color:var(--o-ink-3);white-space:nowrap}
+.fresh i{width:6px;height:6px;border-radius:50%;background:var(--o-ink-3)}
+.sbtn{display:flex;align-items:center;gap:8px;height:32px;padding:0 6px 0 10px;border:1px solid var(--o-line-2);border-radius:var(--o-radius-2);background:var(--o-section);color:var(--o-ink-3);font:var(--o-type-small);width:220px;cursor:pointer}
+.kbd{font:var(--o-type-micro);color:var(--o-ink-3);background:var(--o-sunk);border:1px solid var(--o-line-2);border-radius:var(--o-radius-1);padding:1px 5px;white-space:nowrap}
+.sbtn .kbd{margin-left:auto}
+.body{padding:24px;display:grid;gap:20px;align-content:start}
+.bbar{display:none;justify-content:space-around;height:var(--o-bottombar);border-top:1px solid var(--o-line-1);background:var(--o-section)}
+.bbar span{display:grid;justify-items:center;align-content:center;gap:2px;font:var(--o-type-micro);color:var(--o-ink-3);position:relative;min-width:56px}
+.bbar span.on{color:var(--o-ink-1)}
+.bbar svg.i{width:20px;height:20px}
+.bbar em{position:absolute;top:6px;left:calc(50% + 6px);font:600 10px/14px var(--o-font-sans);font-style:normal;background:var(--o-press);color:var(--o-ink-2);border-radius:7px;padding:0 4px}
+.bbar em.p{background:var(--o-down-tint);color:var(--o-down-text)}
+.ph-only{display:none}
+
+/* Headline */
+.hl{display:flex;gap:14px;align-items:flex-start;padding:18px 20px;border-radius:var(--o-radius-3)}
+.hl.between{background:var(--o-between-tint);border:1px solid var(--o-between-line)}
+.hl.down{background:var(--o-down-tint);border:1px solid var(--o-down-line)}
+.hl svg.g{margin-top:10px}
+.hl h2{font:var(--o-type-headline);letter-spacing:-0.01em}
+.hl p{font:var(--o-type-small);color:var(--o-ink-2);margin-top:2px}
+
+/* Sections and rows */
+.sec{background:var(--o-section);border:1px solid var(--o-line-2);border-radius:var(--o-radius-3);overflow:hidden}
+.sec-h{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-bottom:1px solid var(--o-line-1)}
+.sec-h h3{font:var(--o-type-title)}
+.sec-h .n{font:var(--o-type-meta);color:var(--o-ink-3)}
+.sec-h .go{margin-left:auto;font:var(--o-type-small);color:var(--o-act-text);white-space:nowrap}
+.row{display:flex;align-items:center;gap:12px;min-height:44px;padding:8px 16px;border-top:1px solid var(--o-line-1)}
+.sec-h+.row,.rows>.row:first-child{border-top:0}
+.row.prob{min-height:60px;box-shadow:inset 3px 0 0 var(--o-down)}
+.row.fail{min-height:52px;box-shadow:inset 3px 0 0 var(--o-between)}
+.row.ev{min-height:36px;padding-block:6px}
+.row:hover{background:var(--o-hover)}
+.tx{flex:1;min-width:0}
+.t1{font:var(--o-type-name);color:var(--o-ink-1)}
+.t1.b{font:var(--o-type-body)}
+.t2{font:var(--o-type-small);color:var(--o-ink-2)}
+.t2 .w{color:var(--o-between-text)}
+.dw{font:var(--o-type-small);color:var(--o-down-text)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.meta{font:var(--o-type-meta);color:var(--o-ink-3);white-space:nowrap}
+.tm{font:var(--o-type-meta);color:var(--o-ink-3);font-variant-numeric:tabular-nums;width:40px;flex:none}
+.chev{color:var(--o-ink-3)}
+
+/* Area blocks and figures */
+.areas{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.blk{background:var(--o-section);border:1px solid var(--o-line-2);border-radius:var(--o-radius-3);padding:14px 14px 12px;display:grid;gap:12px;align-content:start}
+.blk.between{box-shadow:inset 0 3px 0 var(--o-between)}
+.blk.down{box-shadow:inset 0 3px 0 var(--o-down)}
+.blk-h{display:flex;align-items:center;gap:8px;font:var(--o-type-title)}
+.blk-h svg.i{color:var(--o-ink-3)}
+.blk-h .sl{margin-left:auto;font:var(--o-type-meta)}
+.figs{display:flex;gap:6px 18px;flex-wrap:wrap}
+.fg{display:grid;gap:0}
+.fg .v{font:var(--o-type-figure-small);font-variant-numeric:tabular-nums;white-space:nowrap}
+.fg .v small{font:var(--o-type-meta);color:var(--o-ink-3);margin-left:2px}
+.fg .l{font:var(--o-type-meta);color:var(--o-ink-3);display:flex;align-items:center;gap:4px}
+.blk .nt{display:flex;gap:6px;align-items:center;font:var(--o-type-meta);color:var(--o-ink-2)}
+.spark{display:block;width:100%;height:24px}
+.fbig{display:grid;gap:2px;padding:14px 16px;border-left:1px solid var(--o-line-1)}
+.fbig:first-child{border-left:0}
+.fbig .l{font:var(--o-type-label);color:var(--o-ink-2)}
+.fbig .v{font:var(--o-type-figure);font-variant-numeric:tabular-nums;white-space:nowrap}
+.fbig .v small{font:var(--o-type-meta);color:var(--o-ink-3);margin-left:3px}
+.fbig .c{font:var(--o-type-meta);color:var(--o-ink-3)}
+.frow{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));border-bottom:1px solid var(--o-line-1)}
+.ov2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
+.stackc{display:grid;gap:20px}
+
+/* Buttons and fields */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:var(--o-control);padding:0 12px;border-radius:var(--o-radius-2);font:var(--o-type-name);border:1px solid var(--o-line-3);background:var(--o-section);color:var(--o-ink-1);cursor:pointer;white-space:nowrap;transition:background var(--o-time-1) var(--o-ease-out)}
+.btn:hover{background:var(--o-hover)}
+.btn.pri{background:var(--o-blue-fill);border-color:transparent;color:var(--o-ink-on-fill)}
+.btn.pri:hover{background:var(--o-blue-fill-hover)}
+.btn.q{border-color:transparent;background:transparent;color:var(--o-act-text)}
+.btn.q:hover{background:var(--o-blue-tint)}
+.btn.sm{height:28px;padding:0 10px;font:var(--o-type-small);font-weight:500}
+.btn[disabled]{color:var(--o-ink-3);background:var(--o-sunk);border-color:var(--o-line-2);cursor:not-allowed}
+.ib{width:32px;height:32px;display:inline-grid;place-items:center;border-radius:var(--o-radius-2);border:0;background:transparent;color:var(--o-ink-2);cursor:pointer}
+.ib:hover{background:var(--o-hover);color:var(--o-ink-1)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.fld{display:grid;gap:6px}
+.fld label{font:var(--o-type-label);color:var(--o-ink-2)}
+.fld input{height:var(--o-control);padding:0 10px;border:1px solid var(--o-line-3);border-radius:var(--o-radius-2);background:var(--o-section);color:var(--o-ink-1);font:var(--o-type-body);width:100%}
+.fld input:focus{outline:2px solid var(--o-focus);outline-offset:2px}
+.fld .h{font:var(--o-type-meta);color:var(--o-ink-3)}
+.fld.err input{border-color:var(--o-down)}
+.fld.err .h{color:var(--o-red-text);display:flex;gap:6px;align-items:center}
+.seg{display:inline-flex;padding:2px;gap:2px;background:var(--o-sunk);border:1px solid var(--o-line-2);border-radius:var(--o-radius-2)}
+.seg button{height:24px;padding:0 10px;border:1px solid transparent;border-radius:4px;background:transparent;color:var(--o-ink-2);font:var(--o-type-label);cursor:pointer}
+.seg button[aria-checked=true]{background:light-dark(var(--o-section),var(--o-press));border-color:var(--o-line-2);color:var(--o-ink-1)}
+.tg{display:flex;align-items:center;justify-content:space-between;gap:12px;font:var(--o-type-small);cursor:pointer}
+.tg input:not(.cb){appearance:none;width:32px;height:18px;border-radius:9px;background:var(--o-line-3);position:relative;margin:0;cursor:pointer;transition:background var(--o-time-2) var(--o-ease-out)}
+.tg input:not(.cb)::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--o-section);transition:transform var(--o-time-2) var(--o-ease-out)}
+.tg input:not(.cb):checked{background:var(--o-blue-fill)}
+.tg input:not(.cb):checked::after{transform:translateX(14px)}
+.cb{appearance:none;width:16px;height:16px;border:1px solid var(--o-line-3);border-radius:var(--o-radius-1);background:var(--o-section);margin:0;display:inline-grid;place-items:center;cursor:pointer;flex:none}
+.cb:checked{background:var(--o-blue-fill);border-color:var(--o-blue-fill)}
+.cb:checked::after{content:"";width:8px;height:4px;border:2px solid var(--o-ink-on-fill);border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border:1px solid var(--o-line-2);border-radius:var(--o-radius-2);font:var(--o-type-label);color:var(--o-ink-2);background:var(--o-section);white-space:nowrap;cursor:pointer}
+.chip.fact{height:22px;padding:0 7px;cursor:default}
+.chip.set{background:var(--o-chosen);border-color:var(--o-blue-line);color:var(--o-blue-text)}
+.chip .c{color:var(--o-ink-3);font-variant-numeric:tabular-nums}
+.chip.set .c{color:inherit}
+.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chips.views{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}
+.code{font:var(--o-type-code);background:var(--o-sunk);border:1px solid var(--o-line-1);border-radius:var(--o-radius-2);padding:12px 14px;overflow-x:auto;white-space:pre;color:var(--o-ink-1);position:relative}
+.code .k{color:var(--o-ink-3)}
+.copy{position:absolute;top:6px;right:6px}
+.mono{font:var(--o-type-code-small)}
+
+/* Tables and lists */
+.tbl{width:100%;border-collapse:collapse;font:var(--o-type-small)}
+.tbl th{font:var(--o-type-label);color:var(--o-ink-3);text-align:left;height:36px;padding:0 12px;border-bottom:1px solid var(--o-line-2);white-space:nowrap;background:var(--o-section)}
+.tbl th.s{color:var(--o-ink-1)}
+.tbl th.num{text-align:right}
+.tbl td{height:var(--o-row);padding:0 12px;border-top:1px solid var(--o-line-1);white-space:nowrap;color:var(--o-ink-2)}
+.tbl tr:first-child td{border-top:0}
+.tbl tbody tr:hover td{background:var(--o-hover)}
+.tbl tr.sel td{background:var(--o-chosen)}
+.tbl tr.walk td{box-shadow:inset 0 2px 0 var(--o-focus),inset 0 -2px 0 var(--o-focus)}
+.tbl tr.walk td:first-child{box-shadow:inset 2px 2px 0 var(--o-focus),inset 0 -2px 0 var(--o-focus)}
+.tbl tr.walk td:last-child{box-shadow:inset -2px 2px 0 var(--o-focus),inset 0 -2px 0 var(--o-focus)}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.nm{display:flex;align-items:center;gap:8px;color:var(--o-ink-1);font:var(--o-type-name)}
+.nm svg.i{color:var(--o-ink-3)}
+.pk{cursor:pointer}
+.pk:hover{text-decoration:underline;text-decoration-color:var(--o-line-3);text-underline-offset:3px}
+.gone{color:var(--o-ink-3)}
+.lbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--o-line-1)}
+.search{display:flex;align-items:center;gap:8px;height:32px;padding:0 6px 0 10px;border:1px solid var(--o-line-3);border-radius:var(--o-radius-2);background:var(--o-section);color:var(--o-ink-3);font:var(--o-type-small);width:240px}
+.search .kbd{margin-left:auto}
+.cnt{margin-left:auto;font:var(--o-type-meta);color:var(--o-ink-2);white-space:nowrap}
+.selbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 16px;background:var(--o-chosen);border-bottom:1px solid var(--o-blue-line);font:var(--o-type-small);color:var(--o-blue-text)}
+.more{display:flex;justify-content:center;padding:8px;border-top:1px solid var(--o-line-1)}
+.sig{display:inline-flex;align-items:flex-end;gap:2px;height:12px;margin-right:6px;vertical-align:-1px}
+.sig i{width:3px;background:var(--o-line-2);border-radius:1px}
+.sig i.on{background:var(--o-ink-2)}
+.blist{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:12px 16px;font:var(--o-type-small)}
+.blist .b{height:8px}
+.blist .b i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--o-ink-3)}
+.blist .v{font-variant-numeric:tabular-nums;color:var(--o-ink-2);text-align:right}
+
+/* A close-up */
+.stage{position:relative;height:640px;overflow:hidden;background:var(--o-canvas);color:var(--o-ink-1)}
+.stage .behind{padding:16px;opacity:1}
+.cu{position:absolute;top:0;right:0;bottom:0;width:min(600px,90%);background:var(--o-raised);box-shadow:var(--o-shadow-2);border-left:1px solid var(--o-line-2);display:flex;flex-direction:column;overflow:hidden}
+.cu-h{padding:12px 16px 14px;display:grid;gap:10px;border-bottom:1px solid var(--o-line-1)}
+.cu-tr{display:flex;align-items:center;gap:4px;font:var(--o-type-meta);color:var(--o-ink-3)}
+.cu-tr .sp{margin-left:auto;display:flex}
+.cu-nm{display:flex;gap:12px;align-items:center}
+.cu-nm .lg{width:36px;height:36px;border-radius:var(--o-radius-2);background:var(--o-sunk);display:grid;place-items:center;color:var(--o-ink-2);flex:none}
+.cu-nm h3{font:var(--o-type-heading);display:flex;align-items:center;gap:8px}
+.cu-facts{display:flex;flex-wrap:wrap;gap:4px 14px;font:var(--o-type-small);color:var(--o-ink-2)}
+.cu-jump{display:flex;gap:16px;padding:0 16px;height:36px;align-items:center;border-bottom:1px solid var(--o-line-1);font:var(--o-type-label);color:var(--o-ink-2);white-space:nowrap;overflow-x:auto}
+.cu-jump b{color:var(--o-ink-1);font-weight:500}
+.cu-b{overflow:auto;padding:16px;display:grid;gap:18px;align-content:start}
+.cu-b h4{font:var(--o-type-label);color:var(--o-ink-3);margin-bottom:6px}
+.facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 18px;font:var(--o-type-small)}
+.facts dt{color:var(--o-ink-3)}
+.facts dd{margin:0;color:var(--o-ink-1)}
+.cu-f{font:var(--o-type-meta);color:var(--o-ink-3);border-top:1px solid var(--o-line-1);padding:10px 16px}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:20px}
+.look{color-scheme:light;background:var(--o-canvas);color:var(--o-ink-1);border:1px solid var(--o-line-2);border-radius:var(--o-radius-4);overflow:hidden}
+.look.dk{color-scheme:dark}
+.look>.cap{margin:0;padding:10px 16px;border-bottom:1px solid var(--o-line-1);background:var(--o-section)}
+
+/* Charts */
+.fig{position:relative;height:200px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig.sm{height:150px}
+.ax{font:var(--o-type-micro);fill:var(--o-ink-3)}
+.lb{font:var(--o-type-meta);fill:var(--o-ink-2)}
+.leg{display:flex;gap:16px;flex-wrap:wrap;font:var(--o-type-meta);color:var(--o-ink-2)}
+.leg span{display:inline-flex;align-items:center;gap:6px}
+.leg i{width:10px;height:2px;border-radius:1px}
+.leg i.sq{height:8px;width:8px;border-radius:2px}
+.chart-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.chart-h h4{font:var(--o-type-title);color:var(--o-ink-1)}
+.chart-h .seg{margin-left:auto}
+.says{font:var(--o-type-meta);color:var(--o-ink-3)}
+.moment{position:absolute;pointer-events:none;background:var(--o-raised);box-shadow:var(--o-shadow-1);border:1px solid var(--o-line-2);border-radius:var(--o-radius-2);padding:8px 10px;font:var(--o-type-meta);color:var(--o-ink-2);display:none;z-index:2;min-width:132px}
+.moment b{display:block;font:var(--o-type-label);color:var(--o-ink-1);margin-bottom:2px}
+.moment span{display:flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
+.moment span i{width:8px;height:8px;border-radius:2px}
+.moment span em{margin-left:auto;font-style:normal;color:var(--o-ink-1);padding-left:10px}
+.lanes{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;align-items:center;font:var(--o-type-meta);color:var(--o-ink-2)}
+.lane{display:flex;height:12px;border-radius:2px;overflow:hidden;background:var(--o-line-1);gap:0}
+.lane i{display:block;height:100%}
+.lane .u{background:transparent}
+.lane .b{background:var(--o-between);min-width:3px}
+.lane .d{background:var(--o-down);min-width:3px}
+.lane .x{background:var(--o-canvas)}
+.days{display:flex;justify-content:space-between;font:var(--o-type-micro);color:var(--o-ink-3)}
+.strip{display:flex;gap:2px;height:20px}
+.strip i{flex:1;min-width:1px;max-width:5px;border-radius:1px;background:var(--o-line-2)}
+.strip i.b{background:var(--o-between)}
+.strip i.d{background:var(--o-down)}
+.bgrid{display:grid;grid-template-columns:auto repeat(14,14px);gap:2px 2px;align-items:center;font:var(--o-type-meta);color:var(--o-ink-2)}
+.bgrid .n{padding-right:10px;white-space:nowrap}
+.bgrid i{width:14px;height:14px;border-radius:2px;display:grid;place-items:center}
+.bgrid i.ok{background:var(--o-line-2)}
+.bgrid i.ok::after{content:"";width:4px;height:4px;border-radius:50%;background:var(--o-up)}
+.bgrid i.no{background:var(--o-down)}
+.bgrid i.none{border:1px solid var(--o-line-1)}
+.meter{display:grid;gap:6px}
+.meter .top2{display:flex;align-items:baseline;gap:8px;font:var(--o-type-small)}
+.meter .top2 b{font-weight:500}
+.meter .top2 span{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--o-ink-2);white-space:nowrap}
+.meter .top2 span small{color:var(--o-ink-3);font-size:12px;margin-left:4px}
+.bar6{height:6px;border-radius:3px;background:var(--o-line-1);overflow:hidden}
+.bar6 i{display:block;height:100%;background:var(--o-ink-2);border-radius:3px}
+.bar6.between i{background:var(--o-between)}
+.hstrip{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:2px}
+.hstrip i{height:24px;border-radius:2px}
+.seq{display:flex;gap:2px}
+.seq i{flex:1;height:20px;border-radius:2px}
+
+/* The network */
+.swf{display:grid;grid-template-columns:repeat(13,28px);gap:6px 4px;padding:14px;background:var(--o-sunk);border-radius:var(--o-radius-2);width:max-content}
+.port{width:28px;display:grid;gap:3px;justify-items:center}
+.port i{width:28px;height:22px;border-radius:3px;border:1px solid var(--o-line-2);position:relative;display:block}
+.port i.l{background:var(--o-press);border-color:var(--o-line-2)}
+.port i.l::after{content:"";position:absolute;left:3px;right:3px;bottom:2px;height:3px;border-radius:1px;background:var(--sp)}
+.port i.dn{border:1.5px dashed var(--o-down)}
+.port b{font:var(--o-type-micro);color:var(--o-ink-3);font-weight:400}
+.port .poe{position:absolute;top:1px;right:2px;font:600 9px/10px var(--o-font-sans);color:var(--o-ink-2)}
+.amap{display:grid;grid-template-columns:repeat(16,14px);gap:2px;width:max-content}
+.amap i{width:14px;height:14px;border-radius:2px;border:1px solid transparent;display:grid;place-items:center}
+.amap i.h{background:var(--o-ink-3)}
+.amap i.k{background:var(--o-press)}
+.amap i.k::after{content:"";width:4px;height:4px;border-radius:50%;background:var(--o-ink-3)}
+.amap i{border-color:var(--o-line-1)}
+.amap i.r{border-color:var(--o-line-3)}
+.amap i.h,.amap i.k,.amap i.nw{border-color:transparent}
+.amap i.nw{background:var(--o-new)}
+.tie{position:relative;display:grid;grid-template-columns:1fr auto 1fr;gap:28px 40px;align-items:center;padding:8px 0}
+.tie svg.ln{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tg-col{display:grid;gap:8px;justify-items:start}
+.tg-col.r{justify-items:end}
+.tg-col h5{font:var(--o-type-micro);color:var(--o-ink-3);margin:0}
+.tn{position:relative;display:inline-flex;align-items:center;gap:8px;padding:6px 10px;background:var(--o-raised);border:1px solid var(--o-line-2);border-radius:var(--o-radius-2);font:var(--o-type-small);color:var(--o-ink-1);white-space:nowrap}
+.tn svg.i{color:var(--o-ink-3)}
+.tn.me{border-color:var(--o-line-3);font:var(--o-type-name);padding:10px 14px;box-shadow:var(--o-shadow-1)}
+.tcenter{display:grid;gap:28px;justify-items:center}
+.tside{display:flex;align-items:center;gap:10px}
+.tside h5{font:var(--o-type-micro);color:var(--o-ink-3);margin:0}
+.chain{display:flex;align-items:center;width:max-content;padding-bottom:4px}
+.chain .tn{padding:5px 8px;gap:6px}
+.chain .tn+.lk{width:14px;height:0;border-top:1.5px solid var(--o-line-3)}
+.chain .lk.dn{border-top:1.5px dashed var(--o-down)}
+.tree{display:grid;grid-template-columns:auto 34px auto 34px auto;align-items:center;row-gap:8px;width:max-content}
+.tree .kids{display:grid;gap:8px}
+.tree .stem{height:0;border-top:1.5px solid var(--o-line-3)}
+.tree .fan{align-self:stretch;position:relative}
+.tree .fan::before{content:"";position:absolute;left:50%;top:16px;bottom:16px;border-left:1.5px solid var(--o-line-3)}
+.tree .fan::after{content:"";position:absolute;left:0;width:50%;top:50%;border-top:1.5px solid var(--o-line-3)}
+.tree .kids .tn::before{content:"";position:absolute;right:100%;top:50%;width:17px;border-top:1.5px solid var(--o-line-3)}
+.tree .kids .tn.dn::before{border-top:1.5px dashed var(--o-down)}
+.tree .tn .c{color:var(--o-ink-3)}
+
+/* Over the page */
+.peek{width:280px;background:var(--o-raised);border:1px solid var(--o-line-2);border-radius:var(--o-radius-3);box-shadow:var(--o-shadow-1);padding:12px 14px;display:grid;gap:8px;font:var(--o-type-small);color:var(--o-ink-2)}
+.peek .pn{display:flex;align-items:center;gap:8px;font:var(--o-type-name);color:var(--o-ink-1)}
+.peek .pf{display:grid;grid-template-columns:auto 1fr;gap:2px 12px}
+.peek .pf dt{color:var(--o-ink-3)}
+.peek .pf dd{margin:0;color:var(--o-ink-1)}
+.peek .po{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--o-line-1);padding-top:8px;font:var(--o-type-meta);color:var(--o-ink-3)}
+#peek{position:fixed;z-index:60;display:none}
+.pal{width:min(640px,100%);background:var(--o-raised);border:1px solid var(--o-line-2);border-radius:var(--o-radius-4);box-shadow:var(--o-shadow-2);overflow:hidden;color:var(--o-ink-1)}
+.pal-f{display:flex;align-items:center;gap:10px;height:52px;padding:0 14px;border-bottom:1px solid var(--o-line-1);color:var(--o-ink-3)}
+.pal-f input{flex:1;border:0;background:transparent;font:400 16px/24px var(--o-font-sans);color:var(--o-ink-1);outline:0;min-width:0}
+.pal-r{max-height:360px;overflow:auto;padding:6px}
+.pal-g{font:var(--o-type-label);color:var(--o-ink-3);padding:10px 10px 4px}
+.pal-i{display:flex;align-items:center;gap:10px;height:40px;padding:0 10px;border-radius:var(--o-radius-2);font:var(--o-type-body);color:var(--o-ink-2);cursor:pointer}
+.pal-i svg.i{color:var(--o-ink-3)}
+.pal-i mark{background:none;color:var(--o-ink-1);font-weight:600}
+.pal-i .k{margin-left:auto;display:flex;align-items:center;gap:8px;font:var(--o-type-meta);color:var(--o-ink-3)}
+.pal-i.on{background:var(--o-press);color:var(--o-ink-1)}
+.pal-ft{display:flex;gap:14px;flex-wrap:wrap;padding:8px 14px;border-top:1px solid var(--o-line-1);font:var(--o-type-meta);color:var(--o-ink-3)}
+.pal-ft span{display:inline-flex;gap:5px;align-items:center}
+.menu{width:220px;background:var(--o-raised);border:1px solid var(--o-line-2);border-radius:var(--o-radius-2);box-shadow:var(--o-shadow-1);padding:4px;font:var(--o-type-small)}
+.menu div{display:flex;align-items:center;gap:10px;height:32px;padding:0 8px;border-radius:4px;color:var(--o-ink-1)}
+.menu div:hover{background:var(--o-hover)}
+.menu svg.i{color:var(--o-ink-3)}
+.menu .kbd{margin-left:auto}
+.menu hr{border:0;border-top:1px solid var(--o-line-1);margin:4px 0}
+.dlg{width:min(440px,100%);background:var(--o-raised);border:1px solid var(--o-line-2);border-radius:var(--o-radius-4);box-shadow:var(--o-shadow-2);padding:20px;display:grid;gap:12px;color:var(--o-ink-1)}
+.dlg h3{font:var(--o-type-title);font-size:17px;line-height:24px}
+.dlg p{font:var(--o-type-body);color:var(--o-ink-2)}
+.dlg ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;font:var(--o-type-small)}
+.dlg li{display:flex;gap:8px;align-items:center}
+.dlg .via{font:var(--o-type-meta);color:var(--o-ink-3)}
+.dlg .acts{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:6px}
+.toast{width:min(360px,100%);background:var(--o-raised);border:1px solid var(--o-line-2);border-radius:var(--o-radius-3);box-shadow:var(--o-shadow-2);padding:12px 14px;display:flex;gap:10px;align-items:flex-start;font:var(--o-type-small);color:var(--o-ink-1)}
+.toast svg.g{margin-top:4px}
+.toast .tx p{color:var(--o-ink-3);font:var(--o-type-meta)}
+dialog{border:0;padding:0;background:transparent;max-width:calc(100vw - 32px);color:var(--o-ink-1)}
+dialog::backdrop{background:var(--o-scrim)}
+dialog[open]{animation:arrive var(--o-time-3) var(--o-ease-out)}
+#pal[open]{margin-top:16vh}
+#toasts{position:fixed;right:16px;bottom:16px;display:grid;gap:8px;z-index:70}
+#toasts .toast{animation:rise var(--o-time-2) var(--o-ease-out)}
+
+/* Waiting */
+.sk{display:grid;gap:10px;padding:16px}
+.sk i{display:block;height:10px;border-radius:5px;background:var(--o-line-1)}
+.sk i.h{height:14px;width:40%;background:var(--o-press)}
+.empty{display:grid;gap:10px;justify-items:start;padding:20px;font:var(--o-type-body);color:var(--o-ink-2)}
+.empty svg.i{width:24px;height:24px;color:var(--o-ink-3)}
+
+/* Tokens */
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}
+.swc{border:1px solid var(--o-line-2);border-radius:var(--o-radius-2);overflow:hidden;background:var(--o-section)}
+.swc .c{height:44px;border-bottom:1px solid var(--o-line-1)}
+.swc .t{padding:6px 8px;font:var(--o-type-meta);color:var(--o-ink-2)}
+.swc .t b{display:block;font:var(--o-type-label);color:var(--o-ink-1)}
+.code-tbl{width:100%;border-collapse:collapse;font:var(--o-type-small)}
+.code-tbl th{font:var(--o-type-label);color:var(--o-ink-3);text-align:left;padding:8px 12px;border-bottom:1px solid var(--o-line-2)}
+.code-tbl td{padding:10px 12px;border-top:1px solid var(--o-line-1);vertical-align:middle;color:var(--o-ink-2)}
+.code-tbl td:first-child{color:var(--o-ink-1)}
+.steps{display:flex;gap:4px}
+.steps i{width:22px;height:22px;border-radius:4px;border:1px solid var(--o-line-1)}
+.ts{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 20px;align-items:baseline}
+.ts .k{font:var(--o-type-meta);color:var(--o-ink-3)}
+.sp-row{display:flex;align-items:center;gap:12px;font:var(--o-type-meta);color:var(--o-ink-3)}
+.sp-row i{height:12px;background:var(--o-blue-mark);border-radius:2px;opacity:.85}
+.rad{display:flex;gap:16px;flex-wrap:wrap}
+.rad div{width:72px;height:56px;border:1.5px solid var(--o-line-3);background:var(--o-section);display:grid;place-items:end center;padding-bottom:4px;font:var(--o-type-micro);color:var(--o-ink-3)}
+.dens{display:grid;gap:8px}
+.dens div{display:flex;align-items:center;gap:10px;padding:0 12px;border:1px solid var(--o-line-2);border-radius:var(--o-radius-2);font:var(--o-type-small);background:var(--o-section)}
+.cjk{display:grid;gap:4px;font:var(--o-type-body)}
+.arrive{animation:tint var(--o-time-arrival) var(--o-ease-out)}
+@keyframes tint{from{background:var(--o-down-tint)}to{background:transparent}}
+@keyframes arrive{from{opacity:0;transform:translateX(var(--o-travel))}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(var(--o-travel))}to{opacity:1;transform:none}}
+.cu.slide{animation:arrive var(--o-time-3) var(--o-ease-out)}
+.phones{display:flex;gap:24px;flex-wrap:wrap}
+.frame.ph{width:min(390px,100%);height:760px;border-radius:28px;border-width:6px;border-color:var(--o-line-2)}
+.frame.ph .shell{height:100%}
+
+/* The frame narrows by its own width, so the same markup is the desktop, the rail and the phone */
+@container (max-width:980px){
+.shell{grid-template-columns:56px minmax(0,1fr)}
+.side .nml,.side .grp,.brand b,.nav .end .ct{display:none}
+.nav{justify-content:center;padding:0;position:relative}
+.nav .end{position:absolute;right:6px;top:4px}
+.brand{justify-content:center;padding-inline:0}
+.ov2{grid-template-columns:minmax(0,1fr)}
+}
+@container (max-width:640px){
+.shell{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+.side{display:none}
+.bbar{display:flex}
+.main{overflow:auto}
+.top{padding:0 12px;gap:10px}
+.sbtn{width:auto;border:0;background:transparent;padding:0 4px}
+.sbtn .t,.sbtn .kbd,.fresh .w{display:none}
+.ph-only{display:inline-grid}
+.body{padding:16px;gap:16px}
+.hl{padding:14px}
+.hl h2{font:500 24px/30px var(--o-font-sans)}
+.row .act,.row .meta.opt{display:none}
+.areas{grid-template-columns:minmax(0,1fr);gap:0;background:var(--o-section);border:1px solid var(--o-line-2);border-radius:var(--o-radius-3);overflow:hidden}
+.blk{border:0;border-radius:0;border-top:1px solid var(--o-line-1);grid-template-columns:minmax(0,1fr) auto;padding:12px 14px;gap:4px}
+.blk:first-child{border-top:0}
+.blk .figs{grid-column:1/-1}
+.blk .figs .fg:nth-child(n+2),.blk .spark,.blk .nt{display:none}
+.blk .fg{display:flex;gap:6px;align-items:baseline}
+.blk .fg .v{font:500 15px/20px var(--o-font-sans)}
+.blk.between{box-shadow:inset 3px 0 0 var(--o-between)}
+.blk.down{box-shadow:inset 3px 0 0 var(--o-down)}
+.frow{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fbig:nth-child(3){border-left:0}
+.fbig .v{font:500 semi-condensed 22px/28px var(--o-font-sans)}
+}
+@media (max-width:600px){
+.part h2{font-size:24px}
+.ts{grid-template-columns:minmax(0,1fr)}
+.tie{grid-template-columns:minmax(0,1fr);justify-items:start}
+.chain{flex-direction:column;align-items:flex-start;width:auto}
+.chain .tn+.lk,.chain .lk.dn{width:0;height:12px;border-top:0;border-left:1.5px solid var(--o-line-3);margin-left:16px}
+.chain .lk.dn{border-left:1.5px dashed var(--o-down)}
+.tbl .opt{display:none}
+.tie svg.ln{display:none}
+.tg-col.r{justify-items:start}
+
+}
+@media (prefers-reduced-motion:reduce){
+dialog[open],#toasts .toast,.cu.slide{animation:none}
+}
+</style>
+</head>
+<body>
+<header class="wrap intro">
+  <h1>Overlook's design language</h1>
+  <p class="lede">Grey while the homelab is well, and colour only where something needs its owner. Every piece the screens need, drawn with the tokens in <code class="mono">tokens.css</code>.</p>
+  <div class="frame" id="desk"></div>
+  <p class="note">The overview with one problem. Every name, address and number on this page is invented. Hover a name, press <span class="kbd">⌘K</span> or <span class="kbd">/</span>, or press a blue button to try the pieces.</p>
+</header>
+
+<nav class="jump" aria-label="Parts of this page"><div class="wrap">
+  <a href="#code">The code</a><a href="#looks">Both looks</a><a href="#colour">Colour</a><a href="#type">Type</a><a href="#space">Space</a><a href="#marks">Marks</a><a href="#rows">Rows</a><a href="#lists">Lists</a><a href="#closeup">Close-up</a><a href="#charts">Charts</a><a href="#network">Network</a><a href="#over">Over the page</a><a href="#controls">Controls</a><a href="#waiting">Waiting</a><a href="#motion">Motion</a><a href="#phone">Phone</a>
+</div></nav>
+
+<main class="wrap">
+<section class="part" id="code">
+  <header><h2>The code</h2><p>A state is always its glyph, its colour and its word together. Down is a square so that it never shares a shape with up, for someone who can't tell red from green. Nothing else on the page takes these colours.</p></header>
+  <div class="sec scroll"><table class="code-tbl" id="codeTbl"><thead><tr><th>Glyph and word</th><th>Means</th><th>Comes from</th><th>Mark, text, tint, line</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section class="part" id="looks">
+  <header><h2>Both looks</h2><p>A client's close-up over the list it was opened from. Each look was chosen for its own surface, not flipped from the other: white sections on a pale grey canvas by day, graphite lifted off black by night.</p></header>
+  <div class="pair"><div class="look"><p class="cap">Light</p><div class="stage" data-cu></div></div><div class="look dk"><p class="cap">Dark</p><div class="stage" data-cu></div></div></div>
+</section>
+
+<section class="part" id="colour">
+  <header><h2>Colour</h2><p>Surfaces and inks are a cool graphite at almost no chroma. The figure under each ink is its contrast on the section surface, worked out live in your look.</p></header>
+  <h3 class="sub">Surfaces, lines and inks</h3>
+  <div class="sw" id="swN"></div>
+  <h3 class="sub">States and doing</h3>
+  <div class="sw" id="swS"></div>
+  <h3 class="sub">Chart colours, in their order</h3>
+  <div class="grid2">
+    <div class="plate"><h4>Series 1 to 6, then Other</h4><div class="steps" id="swC" style="gap:6px"></div><p class="says">Azure, olive, rose, indigo, teal, copper: between the state hues, never a state. Their order passes the colour-blind checks in both looks: worst neighbours ΔE 11.1 light, 11.2 dark; the first three pass with every pair touching.</p></div>
+    <div class="plate"><h4>How much: one hue, six steps</h4><div class="seq" id="swQ"></div><p class="says">More is always further from the surface: darker by day, lighter by night. An order starts at step 3.</p></div>
+  </div>
+</section>
+
+<section class="part" id="type">
+  <header><h2>Type</h2><p>IBM Plex Sans for words and figures, narrowed for figures; IBM Plex Mono for what is copied exactly. From a 14 px body, about 1.2 a step, lines on the 4 px grid.</p></header>
+  <div class="plate"><div class="ts" id="typeScale"></div></div>
+  <div class="grid3">
+    <div class="plate"><h4>Figures</h4><div class="fg"><span class="v" style="font:var(--o-type-figure);font-variant-numeric:tabular-nums">48,210<small style="font:var(--o-type-meta);color:var(--o-ink-3);margin-left:3px">lookups</small></span><span class="says">↑ 6 % on yesterday · semi-condensed, tabular</span></div></div>
+    <div class="plate"><h4>What is copied</h4><div class="mono" style="display:grid;gap:4px;font:var(--o-type-code)"><span>192.0.2.61</span><span>02:4a:1f:00:3c:91</span><span>#client/UniFi/02:4a:1f:00:3c:91</span><span>vmid 104 · O0 Il1</span></div></div>
+    <div class="plate"><h4>Japanese, Korean, Chinese</h4><div class="cjk"><span lang="ja">問題が1件あります · Photos</span><span lang="ko">문제 1건 · Photos</span><span lang="zh">1 个问题 · Photos</span></div><p class="says">The system's own sans after Plex, lines 2 px taller.</p></div>
+  </div>
+</section>
+
+<section class="part" id="space">
+  <header><h2>Space, shape and density</h2><p>A 4 px grid, small corners, lines over frames. Rows are 40 px, 32 when the owner chooses compact, 48 under a finger.</p></header>
+  <div class="grid3">
+    <div class="plate"><h4>Space</h4><div id="spaceScale" style="display:grid;gap:6px"></div></div>
+    <div class="plate"><h4>Corners</h4><div class="rad"><div style="border-radius:3px">3 · glyph</div><div style="border-radius:6px">6 · button</div><div style="border-radius:10px">10 · section</div><div style="border-radius:14px">14 · dialog</div></div></div>
+    <div class="plate"><h4>Rows</h4><div class="dens"><div style="height:32px">Compact · 32</div><div style="height:40px">Comfortable · 40</div><div style="height:48px">Touch · 48</div></div></div>
+  </div>
+</section>
+
+<section class="part" id="marks">
+  <header><h2>Marks</h2><p>The small pieces every screen uses: states, counts, chips, key hints, times and freshness.</p></header>
+  <div class="grid3">
+    <div class="plate"><h4>State labels</h4><div id="stLabels" style="display:grid;gap:8px"></div></div>
+    <div class="plate"><h4>Counts and chips</h4><div class="chips"><span class="ct p">1</span><span class="ct">3</span><span class="ct">99+</span></div><div class="chips"><span class="chip fact">IoT</span><span class="chip fact">5 GHz</span><span class="chip fact">Docker</span></div><div class="chips"><button class="chip set" aria-pressed="true">Segment: IoT <span class="c">✕</span></button><button class="chip" aria-pressed="false">Wi-Fi</button></div></div>
+    <div class="plate"><h4>Keys, time, freshness</h4><div class="chips"><span class="kbd">⌘K</span><span class="kbd">/</span><span class="kbd">g n</span><span class="kbd">Esc</span><span class="kbd">?</span></div><div class="chips" style="font:var(--o-type-meta);color:var(--o-ink-3)"><time datetime="2026-12-08T14:02">14:02</time><span>yesterday 23:40</span><span>Tue 08:15</span><span>3 h 12 min</span></div><div class="fresh" style="margin:0"><i></i>Read 12 s ago</div><div class="fresh" style="margin:0;color:var(--o-amber-text)" id="freshAmber"></div></div>
+  </div>
+</section>
+
+<section class="part" id="rows">
+  <header><h2>What needs the owner, and what happened</h2><p>A problem has an edge and a reach; failing has a thinner weight; a notice and a chore are plain rows, never problems. Events read down a fixed time column.</p></header>
+  <div class="grid2">
+    <div class="sec rows" id="needRows"></div>
+    <div class="sec rows" id="evRows"></div>
+  </div>
+</section>
+
+<section class="part" id="lists">
+  <header><h2>Lists</h2><p>Every list is a table: saved views, a search field and filters above, a count, sortable heads, rows to walk with j and k. Select rows to get the controls that work on many.</p></header>
+  <div class="sec" id="clientList"></div>
+  <div class="grid2">
+    <div class="sec"><div class="sec-h"><h3>Most blocked today</h3><span class="n">of 48,210 lookups</span><a class="go" href="#lists">All →</a></div><div class="blist" id="blist"></div></div>
+    <div class="sec"><div class="sec-h"><h3>Guests</h3><span class="n">on pve-01</span><a class="go" href="#lists">All 14 →</a></div><div class="rows" id="guestRows"></div></div>
+  </div>
+</section>
+
+<section class="part" id="closeup">
+  <header><h2>A close-up's ties</h2><p>What a thing runs on, connects through, serves and belongs to, one step out; and an app's chain from a person to its backups, broken where it breaks. A thing's state glyph is the drawing's only colour.</p></header>
+  <div class="plate"><h4>Ties of immich-server</h4><div class="tie" id="tie"></div></div>
+  <div class="plate"><h4>Chain of Photos</h4><div class="scroll"><div class="chain" id="chain"></div></div></div>
+</section>
+
+<section class="part" id="charts">
+  <header><h2>Charts</h2><p>Grey for one series, problems shaded behind, chart colours only when series share a chart. One axis, thin marks, a sentence under each. Hover any chart.</p></header>
+  <div class="grid2">
+    <div class="plate"><div class="chart-h"><h4>Memory of immich-server</h4><div class="seg" role="radiogroup" aria-label="Range"><button role="radio" aria-checked="true">24 h</button><button role="radio" aria-checked="false">7 d</button><button role="radio" aria-checked="false">30 d</button></div></div><div class="fig" id="chMem"></div><p class="says" id="saysMem"></p></div>
+    <div class="plate"><div class="chart-h"><h4>Lookups by the hour</h4></div><div class="leg"><span><i class="sq" style="background:var(--o-series-whole)"></i>All lookups</span><span><i class="sq" style="background:var(--o-series-1)"></i>Blocked</span></div><div class="fig" id="chLook"></div><p class="says">Today. 48,210 lookups, 10,140 blocked (21 %); busiest 09:00.</p></div>
+    <div class="plate"><div class="chart-h"><h4>Traffic, in and out</h4></div><div class="leg"><span><i style="background:var(--o-series-1)"></i>In</span><span><i style="background:var(--o-series-2)"></i>Out</span></div><div class="fig" id="chNet"></div><p class="says" id="saysNet"></p></div>
+    <div class="plate"><div class="chart-h"><h4>Lanes, this week</h4></div><div class="lanes" id="lanes"></div><p class="says">Grey is up. Apps was down on Thursday for 40 min and is degraded now.</p></div>
+    <div class="plate"><h4>Results of Photos, last 90</h4><div class="strip" id="strip"></div><p class="says">Passing in grey, failing in amber, alerted in red; newest at the right.</p><h4 style="margin-top:6px">Backups, last 14 nights</h4><div class="scroll"><div class="bgrid" id="bgrid"></div></div></div>
+    <div class="plate"><h4>Room</h4><div id="meters" style="display:grid;gap:14px"></div><h4 style="margin-top:6px">Lookups by the hour, this week</h4><div class="hstrip" id="hstrip"></div><div class="days"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div></div>
+  </div>
+</section>
+
+<section class="part" id="network">
+  <header><h2>The network</h2><p>How it hangs together, a switch's front as it sits in the rack, and a segment's addresses. A poor signal is not a state and takes no colour.</p></header>
+  <div class="plate scroll"><h4>Map</h4><div class="tree" id="tree"></div></div>
+  <div class="grid2">
+    <div class="plate"><h4>Front of switch-rack</h4><div class="scroll"><div class="swf" id="swf"></div></div><div class="leg" id="spLeg"></div></div>
+    <div class="plate"><h4>Addresses of Home, 192.0.2.0/24</h4><div class="scroll"><div class="amap" id="amap"></div></div><div class="leg"><span><i class="sq" style="background:var(--o-ink-3)"></i>Held</span><span><i class="sq" style="background:var(--o-press);outline:1px solid var(--o-line-2)"></i>Kept</span><span><i class="sq" style="outline:1px solid var(--o-line-3)"></i>Free, in the DHCP range</span><span><i class="sq" style="outline:1px solid var(--o-line-1)"></i>Free</span><span><i class="sq" style="background:var(--o-new)"></i>New</span></div></div>
+  </div>
+</section>
+
+<section class="part" id="over">
+  <header><h2>Over the page</h2><p>A peek, the palette, a menu, a control's question and its answer. Only these cast shadows.</p></header>
+  <div class="grid2">
+    <div class="stackc"><div id="peekStatic"></div><div class="menu" role="menu" id="menu"></div></div>
+    <div class="pal" id="palStatic"></div>
+    <div class="dlg" id="dlgStatic"></div>
+    <div class="stackc"><div class="toast" id="toastOk"></div><div class="toast" id="toastNo"></div></div>
+  </div>
+</section>
+
+<section class="part" id="controls">
+  <header><h2>Controls and fields</h2><p>Blue is the only colour of doing. One primary per screen at most; no red buttons, since red is down.</p></header>
+  <div class="grid3">
+    <div class="plate"><h4>Buttons</h4><div class="btns"><button class="btn pri" data-ctl>Restart immich-server</button><button class="btn">Mark known</button><button class="btn q">Open in Portainer ↗</button></div><div class="btns"><button class="btn" disabled title="Needs the restart control granted">Restart</button><button class="btn" aria-busy="true" disabled>Restarting…</button></div><div class="btns" id="ibs"></div></div>
+    <div class="plate"><h4>Choices</h4><div class="seg" role="radiogroup" aria-label="Look"><button role="radio" aria-checked="false">Light</button><button role="radio" aria-checked="true">System</button><button role="radio" aria-checked="false">Dark</button></div><label class="tg">Compact rows<input type="checkbox" id="tgCompact"></label><label class="tg">Show addresses in lists<input type="checkbox" checked id="tgAddr"></label><label class="tg" style="justify-content:flex-start"><input class="cb" type="checkbox" checked id="cb1">Restart when it stops answering</label></div>
+    <div class="plate"><h4>Fields</h4><div class="fld"><label for="f1">Name for this client</label><input id="f1" value="kids-tablet"><span class="h">Kept in Overlook's memory, not in UniFi.</span></div><div class="fld err"><label for="f2">Address</label><input id="f2" value="https://pve.example"><span class="h" id="f2h"></span></div></div>
+  </div>
+  <div class="grid2">
+    <div class="plate"><h4>Copy block</h4><div class="code" id="yaml"><button class="btn q sm copy" data-copy>Copy</button><span class="k">sources:</span>
+  <span class="k">adguard:</span>
+    - <span class="k">name:</span> Kids' DNS
+      <span class="k">url:</span> http://dns.example.com
+      <span class="k">user:</span> overlook
+      <span class="k">password:</span> ${ADGUARD_PASSWORD}</div></div>
+    <div class="plate"><div class="chart-h"><h4>Log lines of immich-server</h4><label class="tg" style="margin-left:auto;gap:8px">Follow<input type="checkbox" checked id="tgFollow"></label></div><div class="code" id="logs" style="white-space:pre;font:var(--o-type-code-small)"></div></div>
+  </div>
+</section>
+
+<section class="part" id="waiting">
+  <header><h2>Screens in waiting</h2><p>All quiet is a sentence, not an empty frame. Nothing to show names what would fill it. Loading is the screen's shape, still.</p></header>
+  <div class="grid3">
+    <div class="sec"><div class="sec-h"><h3>Chores</h3></div><div class="row"><span class="sl" id="quiet"></span></div></div>
+    <div class="sec"><div class="empty"><svg class="i" viewBox="0 0 24 24"><use href="#i-phone"/></svg><span>A gateway, a controller or a DHCP server fills this list. Overlook reads UniFi Network for it.</span><button class="btn q sm" style="margin-left:-10px">How to add one →</button></div></div>
+    <div class="sec"><div class="sk"><i class="h"></i><i style="width:90%"></i><i style="width:70%"></i><i style="width:82%"></i><i style="width:60%"></i></div><p class="cap" style="padding:0 16px 14px;margin:0">Waiting on UniFi…</p></div>
+    <div class="sec"><div class="sec-h"><h3>DNS</h3><span class="n">read 14:02</span></div><div class="frow" style="border:0"><div class="fbig"><span class="l">Lookups</span><span class="v gone">48,210</span><span class="c">read 14:02</span></div><div class="fbig"><span class="l">Blocked</span><span class="c" style="padding-top:8px">— AdGuard Home didn't answer</span></div></div></div>
+    <div class="sec"><div class="sec-h"><h3>immich-server</h3></div><div class="row"><span class="t2" style="flex:1">Docker guest on docker-01</span><button class="btn q sm">Sign in to restart</button></div></div>
+    <div class="sec"><div class="sec-h"><h3>Sign in</h3></div><div style="padding:16px;display:grid;gap:12px"><div class="fld"><label for="pw">Password</label><input id="pw" type="password" value="••••••••"></div><button class="btn pri">Sign in</button></div></div>
+  </div>
+</section>
+
+<section class="part" id="motion">
+  <header><h2>Motion</h2><p>Feedback in 90 ms, a change of state in 150 to 220, a large surface in 320 at most. Things arrive decelerating and leave accelerating. Nothing loops, pulses or flashes.</p></header>
+  <div class="grid2">
+    <div class="plate"><h4>A row that changes state keeps its tint for 1.6 s, once</h4><div class="sec rows"><div class="row prob" id="arrRow"></div></div><div class="btns"><button class="btn" id="playArr">Play the arrival</button><button class="btn" id="playCu">Open a close-up</button></div></div>
+    <div class="plate"><h4>Timings</h4><table class="code-tbl"><tbody><tr><td>90 ms</td><td>hover, press</td></tr><tr><td>150 ms</td><td>toggle, chip, peek, toast</td></tr><tr><td>220 ms</td><td>close-up, palette, dialog</td></tr><tr><td>320 ms</td><td>a change across the screen</td></tr><tr><td>400 ms</td><td>hover before a peek opens</td></tr></tbody></table></div>
+  </div>
+</section>
+
+<section class="part" id="phone">
+  <header><h2>On a phone</h2><p>The same markup at 390 px: a bar of five along the bottom, the areas as rows, figures two across, a close-up filling the screen.</p></header>
+  <div class="phones"><div class="frame ph" id="ph1"></div><div class="frame ph" id="ph2"></div></div>
+</section>
+<p class="note" style="padding-block:40px">Overlook · docs/design · the tokens are in tokens.css, the reasons in README.md, every piece in pieces.md.</p>
+</main>
+
+<div id="peek" role="tooltip"></div>
+<div id="toasts" role="status" aria-live="polite"></div>
+<dialog id="pal" aria-label="Search"></dialog>
+<dialog id="ctl" aria-labelledby="ctlT"></dialog>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-overview" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-chores" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-timeline" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-network" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M12 7v5M12 12l-5.5 5.5M12 12l5.5 5.5"/></symbol>
+  <symbol id="i-servers" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="16" height="6.5" rx="1.5"/><path d="M8 7.25h.01M8 16.75h.01"/></symbol>
+  <symbol id="i-storage" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.5"/><path d="M4.5 5.5v13c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-13M4.5 12c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5"/></symbol>
+  <symbol id="i-apps" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></symbol>
+  <symbol id="i-security" viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 7.8-7.5 9.5-4.3-1.7-7.5-4.9-7.5-9.5V6z"/></symbol>
+  <symbol id="i-checks" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-people" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.6 3.1-5.5 7-5.5s7 1.9 7 5.5"/></symbol>
+  <symbol id="i-sources" viewBox="0 0 24 24"><path d="M9 3v5M15 3v5M6.5 8h11v3a5.5 5.5 0 0 1-11 0zM12 16.5V21"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h2.8M11.2 7H20M4 17h8.8M17.2 17H20"/><circle cx="9" cy="7" r="2.2"/><circle cx="15" cy="17" r="2.2"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.4-4.4"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-8.5 8.5M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-6 6M4 20l6-6"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v9.5a1 1 0 0 0 1 1h3.5"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="2.6"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 17.5h2"/></symbol>
+  <symbol id="i-guest" viewBox="0 0 24 24"><path d="M12 3l7.5 4.2v9.6L12 21l-7.5-4.2V7.2zM12 12l7.5-4.8M12 12v9M12 12L4.5 7.2"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.8 15.8a5 5 0 0 1 6.4 0M12 19h.01"/></symbol>
+  <symbol id="i-switch" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="8" rx="1.5"/><path d="M7 12h.01M10 12h.01M13 12h.01M16.5 12h1"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.6 2.6 14.4 0 17M12 3.5c-2.6 2.6-2.6 14.4 0 17"/></symbol>
+  <symbol id="i-stack" viewBox="0 0 24 24"><path d="M12 4l8 4-8 4-8-4zM4 12l8 4 8-4M4 16l8 4 8-4"/></symbol>
+  <symbol id="i-backup" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/><path d="M12 8v4l2.5 1.5"/></symbol>
+  <symbol id="i-gateway" viewBox="0 0 24 24"><rect x="3" y="12" width="18" height="7" rx="1.5"/><path d="M7 15.5h.01M10 15.5h.01M17 9a5 5 0 0 0-10 0M14.5 9a2.5 2.5 0 0 0-5 0"/></symbol>
+  <symbol id="i-tv" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="1.5"/><path d="M8 20h8"/></symbol>
+  <symbol id="i-printer" viewBox="0 0 24 24"><path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M7 14h10v6H7z"/></symbol>
+  <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="10" rx="1.5"/><path d="M3 19h18"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 5h16l-6 7.5V19l-4-2v-4.5z"/></symbol>
+  <symbol id="i-restart" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v4h-4"/></symbol>
+  <symbol id="i-block" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></symbol>
+</svg>
+
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+let seed = 11;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+/* Glyphs: one drawing per state, on a 12 px square, filled with currentColor so forced colours keep them. */
+const GL = {
+  up: '<circle cx="6" cy="6" r="4.5" fill="currentColor"/>',
+  between: '<circle cx="6" cy="6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 1.8a4.2 4.2 0 0 1 0 8.4z" fill="currentColor"/>',
+  down: '<rect x="1.6" y="1.6" width="8.8" height="8.8" rx="1.2" fill="currentColor"/>',
+  unknown: '<circle cx="6" cy="6" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/>',
+  notice: '<path d="M6 1.7 10.9 10.2H1.1Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>',
+  chore: '<path d="M6 .9 11.1 6 6 11.1.9 6Z" fill="currentColor"/>',
+  new: '<path d="M6 .6 7.4 4.6 11.4 6 7.4 7.4 6 11.4 4.6 7.4.6 6 4.6 4.6Z" fill="currentColor"/>',
+};
+const WORD = { up: "Up", between: "Degraded", down: "Down", unknown: "Unknown", notice: "Notice", chore: "Chore", new: "New" };
+const g = (s, n = 12, label) => `<svg class="g g-${s}" width="${n}" height="${n}" viewBox="0 0 12 12" ${label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true"'}>${GL[s]}</svg>`;
+const sl = (s, word) => `<span class="sl ${s}">${g(s)}${esc(word ?? WORD[s])}</span>`;
+const ic = (n, cls = "") => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+
+/* The invented homelab */
+const AREAS = [
+  { k: "network", n: "Network", st: "up", f: [["112", "", "clients"], ["3", "", "new", "new"]] },
+  { k: "servers", n: "Servers", st: "up", f: [["4", "", "hosts"], ["38", "", "guests"]] },
+  { k: "storage", n: "Storage", st: "up", f: [["62", "%", "used"], ["18", "/19", "backups"]], nt: "Backup of vm-104 failed" },
+  { k: "apps", n: "Apps", st: "between", f: [["23", "", "apps"], ["4", "", "playing"]] },
+  { k: "security", n: "Security", st: "up", f: [["14", "", "ways in"], ["9", " d", "next renewal"]] },
+];
+const series = (n, base, amp, f) => Array.from({ length: n }, (_, i) => Math.max(0, f ? f(i) : base + amp * (Math.sin(i / 3) * 0.5 + rnd() - 0.5)));
+const sparkPath = (v, W = 160, H = 24) => {
+  const mx = Math.max(...v) || 1;
+  return v.map((y, i) => `${i ? "L" : "M"}${((i * W) / (v.length - 1)).toFixed(1)},${(H - 2 - (y / mx) * (H - 4)).toFixed(1)}`).join("");
+};
+const spark = (v, stretch) => {
+  const n = v.length, W = 160, H = 24, mx = Math.max(...v) || 1, lx = W, ly = H - 2 - (v[n - 1] / mx) * (H - 4);
+  const st = stretch ? `<rect x="${(stretch[0] * W) / (n - 1)}" y="0" width="${((stretch[1] - stretch[0]) * W) / (n - 1)}" height="${H}" fill="var(--o-red-tint)"/>` : "";
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${st}<path d="${sparkPath(v)}" fill="none" stroke="var(--o-ink-3)" stroke-width="1.5" vector-effect="non-scaling-stroke"/><circle cx="${lx - 2}" cy="${ly}" r="2" fill="var(--o-ink-2)"/></svg>`;
+};
+
+const sidebar = (on) => {
+  const nav = (k, n, end = "", cls = "") => `<div class="nav${on === k ? " on" : ""} ${cls}" title="${esc(n)}">${ic(k)}<span class="nml">${esc(n)}</span><span class="end">${end}</span></div>`;
+  return `<nav class="side" aria-label="Overlook">
+    <div class="brand">${g("between", 12, "Homelab degraded")}<b>Overlook</b></div>
+    ${nav("overview", "Overview", '<span class="ct p">1</span>')}${nav("chores", "Chores", '<span class="ct">3</span>')}${nav("timeline", "Timeline")}
+    <div class="grp">Areas</div>
+    ${AREAS.map((a) => nav(a.k, a.n, g(a.st, 10, `${a.n} ${WORD[a.st]}`))).join("")}
+    <div class="grp">Watching</div>
+    ${nav("checks", "Checks", '<span class="ct">1</span>')}${nav("people", "People")}
+    <div class="grp">Pinned</div>
+    ${nav("apps", "Photos", g("down", 10, "Photos down"))}${nav("tv", "Films", g("up", 10, "Films up"))}${nav("servers", "Proxmox", g("up", 10, "Proxmox up"))}
+    <div class="foot">${nav("sources", "Sources", '<span class="ct">22</span>')}${nav("settings", "Settings")}</div>
+  </nav>`;
+};
+const topbar = (trail, back) => `<div class="top">
+  ${back ? `<span class="ph-only">${ic("back")}</span>` : ""}<span class="trail">${trail}</span>
+  <span class="fresh"><i></i><span class="w">Read</span> 12 s<span class="w"> ago</span></span>
+  <button class="sbtn" data-pal aria-label="Search">${ic("search")}<span class="t">Search</span><span class="kbd">⌘K</span></button>
+</div>`;
+const bbar = (on) => `<div class="bbar">${[["overview", "Overview", '<em class="p">1</em>'], ["apps", "Areas"], ["search", "Search"], ["chores", "Chores", "<em>3</em>"], ["timeline", "Timeline"]]
+  .map(([k, n, b]) => `<span class="${on === k ? "on" : ""}">${ic(k)}${b ?? ""}${n}</span>`).join("")}</div>`;
+
+const PROB = `<div class="row prob">${g("down", 16, "Problem")}<div class="tx"><div class="t1"><span class="pk" data-peek="photos">Photos</span> <span class="dw">down</span></div><div class="t2">since 14:02 · 18 min · Gatus · 2 people using it</div></div><button class="btn sm act">Around 14:02</button>${ic("chev", "chev")}</div>`;
+const FAIL = `<div class="row fail">${g("between", 16, "Failing")}<div class="tx"><div class="t1">Nextcloud WebDAV</div><div class="t2"><span class="w">failing 2 of 3</span> · since 14:15 · Uptime Kuma</div></div>${ic("chev", "chev")}</div>`;
+const NOTICES = [["Backup of vm-104 failed", "Proxmox Backup Server", "03:14"], ["watchtower exited with code 1", "Portainer", "11:47"]];
+const CHORES = [["Update Jellyfin to 10.11.2", "Portainer", "Update"], ["Renew vault.example.com, 9 days left", "Nginx Proxy Manager", "Open ↗"], ["Approve a film Sam asked for", "Seerr", "Approve"]];
+const noticeRow = ([t, src, tm]) => `<div class="row">${g("notice", 12, "Notice")}<div class="tx"><div class="t1 b">${esc(t)}</div><div class="meta">${esc(src)} · ${esc(tm)}</div></div></div>`;
+const choreRow = ([t, src, b]) => `<div class="row">${g("chore", 12, "Chore")}<div class="tx"><div class="t1 b">${esc(t)}</div><div class="meta">${esc(src)}</div></div><button class="btn sm act ${b.includes("↗") ? "q" : ""}" ${b === "Update" ? "data-ctl" : ""}>${esc(b)}</button></div>`;
+/* Today's lookups by the hour, scaled so they add up to the figures shown: 48,210, of which 10,140 blocked. */
+const fitTo = (v, total, at) => { const out = v.slice(); out[at] += total - out.reduce((a, b) => a + b, 0); return out; };
+const lookBase = [600, 420, 300, 260, 240, 380, 1500, 3400, 4600, 5200, 4400, 3900, 4100, 3600, 3200];
+const lookups = fitTo(lookBase.map((x) => Math.round((x * 48210) / 36100)), 48210, 9);
+const blockedOf = (v) => fitTo(v.map((x, i) => Math.round(x * (0.21 + (((i * 7) % 5) - 2) / 100))), 10140, 9);
+
+const overview = () => `<div class="shell">${sidebar("overview")}<div class="main">${topbar("<b>Overview</b>")}<div class="body">
+  <div class="hl between">${g("between", 16, "Homelab degraded")}<div><h2>1 problem needs you</h2><p>Photos down since 14:02 · 1 check failing · 2 notices · 3 chores</p></div></div>
+  <div class="sec"><div class="sec-h"><h3>Needs you</h3><span class="n">1 problem, 1 failing</span></div>${PROB}${FAIL}</div>
+  <div class="areas">${AREAS.map((a) => `<div class="blk ${a.st}"><div class="blk-h">${ic(a.k)}<span>${a.n}</span>${sl(a.st)}</div>
+    <div class="figs">${a.f.map(([v, u, l, x]) => `<div class="fg"><span class="v">${v}<small>${u}</small></span><span class="l">${x ? g(x, 10) : ""}${l}</span></div>`).join("")}</div>
+    ${a.nt ? `<div class="nt">${g("notice", 10, "Notice")}${a.nt}</div>` : spark(series(24, 10, 6), a.st === "between" ? [21, 23] : null)}</div>`).join("")}</div>
+  <div class="ov2"><div class="sec"><div class="sec-h"><h3>Today</h3><span class="n">since midnight</span><a class="go" href="#timeline">Timeline →</a></div>
+    <div class="frow"><div class="fbig"><span class="l">Lookups</span><span class="v">48,210</span><span class="c">↑ 6 % on yesterday</span></div><div class="fbig"><span class="l">Blocked</span><span class="v">21<small>%</small></span><span class="c">10,140 lookups</span></div><div class="fbig"><span class="l">Plays</span><span class="v">14</span><span class="c">3 people</span></div><div class="fbig"><span class="l">Photos added</span><span class="v">212</span><span class="c">↓ 40 % on yesterday</span></div></div>
+    <div style="padding:12px 16px 14px"><div class="fig sm" data-chart="look"></div></div></div>
+    <div class="stackc"><div class="sec"><div class="sec-h"><h3>Notices</h3><span class="n">2</span></div>${NOTICES.map(noticeRow).join("")}</div>
+    <div class="sec"><div class="sec-h"><h3>Chores</h3><span class="n">3</span><a class="go" href="#rows">All →</a></div>${CHORES.map(choreRow).join("")}</div></div></div>
+</div></div>${bbar("overview")}</div>`;
+
+const CLIENTS = [
+  { n: "kids-tablet", k: "phone", st: "up", who: "Noor", via: "Wi-Fi Home", sig: 2, ip: "192.0.2.61", seen: "now", tr: "1.2 GB", nw: 1 },
+  { n: "living-room-tv", k: "tv", st: "up", who: "", via: "switch-rack · 7", sig: 0, ip: "192.0.2.40", seen: "now", tr: "38.4 GB" },
+  { n: "pve-01", k: "servers", st: "up", who: "", via: "switch-rack · 1", sig: 0, ip: "192.0.2.10", seen: "now", tr: "112 GB" },
+  { n: "doorbell", k: "phone", st: "unknown", who: "", via: "Wi-Fi Things", sig: 1, ip: "198.51.100.23", seen: "now", tr: "640 MB" },
+  { n: "sam-laptop", k: "laptop", st: "up", who: "Sam", via: "Wi-Fi Home", sig: 4, ip: "192.0.2.77", seen: "4 min", tr: "6.1 GB" },
+  { n: "02:4a:1f:00:3c:91", k: "phone", st: "unknown", who: "", via: "Wi-Fi Guests", sig: 3, ip: "203.0.113.14", seen: "now", tr: "92 MB", nw: 1, mac: 1 },
+  { n: "printer", k: "printer", st: "unknown", who: "", via: "Wi-Fi Things", sig: 3, ip: "198.51.100.9", seen: "2 h", tr: "4 MB" },
+];
+const sig = (n) => (n ? `<span class="sig" aria-label="${["", "poor", "fair", "good", "good"][n]} signal">${[1, 2, 3, 4].map((b) => `<i class="${b <= n ? "on" : ""}" style="height:${b * 3}px"></i>`).join("")}</span>` : "");
+const clientTable = (sel, compact) => `<table class="tbl"><caption class="vh">Clients, 7 of 112, sorted by last seen</caption><thead><tr>${sel ? '<th style="width:28px"><input class="cb" type="checkbox" aria-label="Select all"></th>' : ""}<th>Name</th>${compact ? "" : '<th class="opt">Person</th>'}<th>Joins through</th>${compact ? "" : '<th class="opt">Address</th>'}<th class="num s">Seen ↓</th>${compact ? "" : '<th class="num opt">Today</th>'}</tr></thead><tbody>
+  ${CLIENTS.map((c, i) => `<tr class="${sel && (i === 3 || i === 6) ? "sel" : ""}${sel && i === 0 ? " walk" : ""}">${sel ? `<td><input class="cb" type="checkbox" ${i === 3 || i === 6 ? "checked" : ""} aria-label="Select ${esc(c.n)}"></td>` : ""}<td><span class="nm">${g(c.st, 12, WORD[c.st])}${ic(c.k)}<span class="pk ${c.mac ? "mono" : ""}" data-peek="${i}">${esc(c.n)}</span>${c.nw ? g("new", 12, "New") : ""}</span></td>${compact ? "" : `<td class="opt">${esc(c.who || "—")}</td>`}<td>${sig(c.sig)}${esc(c.via)}</td>${compact ? "" : `<td class="mono opt">${esc(c.ip)}</td>`}<td class="num">${esc(c.seen)}</td>${compact ? "" : `<td class="num opt">${esc(c.tr)}</td>`}</tr>`).join("")}
+</tbody></table>`;
+
+const closeup = () => `<div class="behind">${clientTable(false, true)}</div><aside class="cu" aria-label="kids-tablet">
+  <div class="cu-h"><div class="cu-tr">Network › Clients ›<span class="sp"><button class="ib" aria-label="Fill the screen">${ic("expand")}</button><button class="ib" aria-label="Copy its address">${ic("copy")}</button><button class="ib" aria-label="Close">${ic("close")}</button></span></div>
+  <div class="cu-nm"><span class="lg">${ic("phone")}</span><div><h3>kids-tablet ${g("new", 12, "New")}</h3><span class="sl">${g("up")}Up · Kids' DNS</span></div></div>
+  <div class="cu-facts"><span>Client</span><span>Noor</span><span>Wi-Fi Home</span><span class="mono">192.0.2.61</span><span>online 3 h</span></div>
+  <div class="btns"><button class="btn sm" data-ctl>${ic("block")}Block</button><button class="btn sm">Reconnect</button><button class="ib" aria-label="More controls">${ic("more")}</button><button class="btn q sm" style="margin-left:auto">Open in UniFi ↗</button></div></div>
+  <div class="cu-jump"><b>Now</b><span>Charts</span><span>Ties</span><span>Timeline</span><span>From each source</span></div>
+  <div class="cu-b"><div><h4>Now</h4><dl class="facts"><dt>First seen</dt><dd>Wed 2 Dec, 18:40 · 6 days ago</dd><dt>Joins through</dt><dd>${sig(2)}ap-hall · 5 GHz · −71 dBm</dd><dt>Segment</dt><dd>Kids</dd><dt>MAC</dt><dd class="mono">02:4a:1f:00:3c:91</dd><dt>Lookups today</dt><dd>1,912 · 31 % blocked</dd></dl></div>
+  <div><h4>Traffic, 24 h</h4><div class="fig sm" data-chart="cuNet"></div></div>
+  <div><h4>Timeline</h4><div class="rows">${[["14:02", "Joined ap-hall from ap-garden"], ["09:12", "Blocked 214 lookups to ads.example.net"], ["Wed", "First seen on Wi-Fi Home"]].map(([t, e]) => `<div class="row ev" style="padding-inline:0"><span class="tm">${t}</span><span class="t2" style="color:var(--o-ink-1)">${e}</span></div>`).join("")}</div></div></div>
+  <div class="cu-f">read from UniFi and Kids' DNS at 14:02:31 · <span class="mono">#client/UniFi/02:4a:1f:00:3c:91</span></div></aside>`;
+
+/* Charts drawn at their real size, again whenever their box changes */
+const observers = [];
+const barPath = (x, y, w, h, r) => (h <= 0 ? "" : `M${x},${y + h}V${y + Math.min(r, h)}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + Math.min(r, h)}V${y + h}Z`);
+function chart(el, o) {
+  const tip = document.createElement("div");
+  tip.className = "moment";
+  const draw = () => {
+    const W = el.clientWidth, H = el.clientHeight;
+    if (!W) return;
+    const m = { l: 44, r: o.end ? 44 : 10, t: 8, b: 22 }, iw = W - m.l - m.r, ih = H - m.t - m.b, n = o.s[0].v.length;
+    const bars = o.kind === "bars", bw = bars ? iw / n : 0;
+    const X = (i) => (bars ? m.l + i * bw + bw / 2 : m.l + (i * iw) / (n - 1)), Y = (v) => m.t + ih - (v / o.max) * ih;
+    let s = "";
+    for (const st of o.stretch || []) s += `<rect x="${X(st[0])}" y="${m.t}" width="${X(st[1]) - X(st[0])}" height="${ih}" fill="var(--o-${st[2] === "down" ? "red" : "amber"}-tint)"/><line x1="${X(st[0])}" x2="${X(st[0])}" y1="${m.t}" y2="${m.t + ih}" stroke="var(--o-${st[2]})"/>`;
+    for (const t of o.ticks) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--o-grid)"/><text class="ax" x="${m.l - 8}" y="${Y(t) + 4}" text-anchor="end">${o.fmt(t)}</text>`;
+    const every = W < 520 ? o.every * 2 : o.every;
+    for (let i = 0; i < n; i += every) s += `<text class="ax" x="${X(i)}" y="${H - 6}" text-anchor="middle">${o.x(i)}</text>`;
+    if (bars) {
+      const w = Math.max(2, bw - 2);
+      for (const ser of o.s) ser.v.forEach((v, i) => { s += `<path d="${barPath(X(i) - w / 2, Y(v), w, m.t + ih - Y(v), Math.min(4, w / 2))}" fill="${ser.c}"/>`; });
+    } else {
+      for (const ser of o.s) {
+        const d = ser.v.map((v, i) => `${i ? "L" : "M"}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join("");
+        if (o.area) s += `<path d="${d}L${X(n - 1)},${m.t + ih}L${X(0)},${m.t + ih}Z" fill="${ser.c}" opacity=".07"/>`;
+        s += `<path d="${d}" fill="none" stroke="${ser.c}" stroke-width="1.5" stroke-linejoin="round"/>`;
+        if (o.end) s += `<text class="lb" x="${X(n - 1) + 6}" y="${Y(ser.v[n - 1]) + 4}">${esc(ser.name)}</text>`;
+      }
+    }
+    s += `<line class="xh" x1="0" x2="0" y1="${m.t}" y2="${m.t + ih}" stroke="var(--o-ink-3)" visibility="hidden"/>`;
+    el.innerHTML = `<svg role="img" aria-label="${esc(o.label)}">${s}</svg>`;
+    el.appendChild(tip);
+    el._g = { m, iw, n, X, bars, bw };
+  };
+  const ro = new ResizeObserver(draw);
+  ro.observe(el);
+  observers.push(ro);
+  el.addEventListener("pointermove", (e) => {
+    const k = el._g;
+    if (!k) return;
+    const r = el.getBoundingClientRect(), px = e.clientX - r.left;
+    const i = Math.max(0, Math.min(k.n - 1, Math.round(k.bars ? (px - k.m.l - k.bw / 2) / k.bw : ((px - k.m.l) / k.iw) * (k.n - 1))));
+    const xh = $(".xh", el);
+    xh.setAttribute("x1", k.X(i)); xh.setAttribute("x2", k.X(i)); xh.setAttribute("visibility", "visible");
+    tip.innerHTML = `<b>${esc(o.x(i, true))}</b>${o.s.slice().reverse().map((ser) => `<span><i style="background:${ser.c}"></i>${esc(ser.name)}<em>${esc(o.fmt(ser.v[i], true))}</em></span>`).join("")}`;
+    tip.style.display = "block";
+    const left = k.X(i) + 12 + tip.offsetWidth > r.width ? k.X(i) - tip.offsetWidth - 12 : k.X(i) + 12;
+    tip.style.left = `${left}px`; tip.style.top = "4px";
+  });
+  el.addEventListener("pointerleave", () => { tip.style.display = "none"; const xh = $(".xh", el); if (xh) xh.setAttribute("visibility", "hidden"); });
+}
+const hh = (i) => `${String(i).padStart(2, "0")}:00`;
+const xDay = (i) => (i === 24 ? "14:20" : hh((i + 15) % 24));
+const mem = series(25, 0, 0, (i) => (i < 17 ? 1.3 + rnd() * 0.15 : Math.min(3.9, 1.3 + (i - 17) * 0.55 + rnd() * 0.1)));
+const netIn = series(25, 0, 0, (i) => 40 + 30 * rnd() + (i >= 3 && i <= 8 ? 220 + 150 * Math.sin(((i - 3) / 5) * Math.PI) : i >= 17 ? 70 + 50 * rnd() : 0));
+const netOut = netIn.map((v) => v * (0.18 + rnd() * 0.12));
+const look = lookups, lookB = blockedOf(lookups);
+const charts = {
+  mem: { label: "Memory of immich-server, 24 hours", s: [{ name: "Memory", c: "var(--o-ink-2)", v: mem }], max: 4, ticks: [0, 1, 2, 3, 4], fmt: (v, t) => (t ? `${v.toFixed(2)} GB` : `${v} GB`), x: xDay, every: 4, area: true, stretch: [[23.1, 24, "down"]] },
+  look: { kind: "bars", label: "Lookups by the hour today, all and blocked", s: [{ name: "All lookups", c: "var(--o-series-whole)", v: look }, { name: "Blocked", c: "var(--o-series-1)", v: lookB }], max: 8000, ticks: [0, 4000, 8000], fmt: (v) => (v >= 1000 ? `${(v / 1000).toFixed(v % 1000 ? 1 : 0)}k` : `${v}`), x: (i) => hh(i), every: 3 },
+  net: { label: "Traffic in and out on the gateway, 24 hours", s: [{ name: "In", c: "var(--o-series-1)", v: netIn }, { name: "Out", c: "var(--o-series-2)", v: netOut }], max: 500, ticks: [0, 250, 500], fmt: (v, t) => (t ? `${Math.round(v)} Mb/s` : `${v}`), x: xDay, every: 4, end: true },
+  cuNet: { label: "Traffic of kids-tablet, 24 hours", s: [{ name: "Traffic", c: "var(--o-ink-2)", v: series(25, 8, 10) }], max: 30, ticks: [0, 15, 30], fmt: (v, t) => (t ? `${v.toFixed(1)} Mb/s` : `${v}`), x: xDay, every: 6, area: true },
+};
+
+/* Fill the page */
+$("#desk").innerHTML = overview();
+$("#ph1").innerHTML = overview();
+$("#ph2").innerHTML = `<div class="shell"><div class="main">${topbar("<b>kids-tablet</b>", true)}<div class="stage" style="height:auto;flex:1">${closeup()}</div></div>${bbar("apps")}</div>`;
+$$("#ph2 .behind").forEach((b) => b.remove());
+$$("#ph2 .cu").forEach((c) => { c.style.position = "static"; c.style.width = "100%"; c.style.boxShadow = "none"; c.style.border = "0"; });
+$$("[data-cu]").forEach((s) => { s.innerHTML = closeup(); });
+$("#codeTbl tbody").innerHTML = [
+  ["up", "Up", "up: its check passed", "a check", "green"],
+  ["between", "Failing · Degraded", "failing for a check, degraded for an area or the homelab", "a check", "amber"],
+  ["down", "Down", "a problem: its check engine alerted", "a check", "red"],
+  ["unknown", "Unknown · Unwatched", "no result yet, or nothing watches it", "a check, or none", "grey"],
+  ["notice", "Notice", "a source says something is wrong; no check alerts", "a source", "amber"],
+  ["chore", "Chore", "something to do while nothing is broken", "a source", "blue"],
+  ["new", "New", "first seen within seven days, not yet known", "Overlook's memory", "violet"],
+].map(([s, w, m, f, c]) => { const v = { green: "green", amber: "amber", red: "red", grey: "", blue: "blue", violet: "violet" }[c]; return `<tr><td>${sl(s, w)}</td><td>${m}</td><td>${f}</td><td>${v ? `<span class="steps">${["mark", "text", "tint", "line"].map((k) => `<i style="background:var(--o-${v}-${k})" title="${v}-${k}"></i>`).join("")}</span>` : '<span class="steps"><i style="background:var(--o-line-3)"></i><i style="background:var(--o-ink-3)"></i><i style="background:var(--o-section)"></i><i style="background:var(--o-line-2)"></i></span>'}</td></tr>`; }).join("");
+
+const swatch = (v, name, note) => `<div class="swc"><div class="c" style="background:var(--o-${v})" data-sw="${v}"></div><div class="t"><b>${name}</b><span data-cr="${v}">${note ?? ""}</span></div></div>`;
+$("#swN").innerHTML = [["canvas", "canvas"], ["sunk", "sunk"], ["section", "section"], ["raised", "raised"], ["hover", "hover"], ["press", "press"], ["line-1", "line-1"], ["line-2", "line-2"], ["line-3", "line-3"], ["ink-3", "ink-3"], ["ink-2", "ink-2"], ["ink-1", "ink-1"]].map(([v, n]) => swatch(v, n)).join("");
+$("#swS").innerHTML = [["red-mark", "down"], ["amber-mark", "between, notice"], ["green-mark", "up"], ["blue-mark", "act, chore"], ["blue-fill", "button"], ["violet-mark", "new"], ["red-text", "down's word"], ["amber-text", "amber's word"], ["blue-text", "a link"], ["red-tint", "a problem's row"], ["amber-tint", "degraded headline"], ["blue-tint", "chosen"]].map(([v, n]) => swatch(v, n)).join("");
+$("#swC").innerHTML = [1, 2, 3, 4, 5, 6, "other"].map((k) => `<i style="flex:1;height:36px;border-radius:4px;background:var(--o-series-${k})" title="series ${k}"></i>`).join("");
+$("#swQ").innerHTML = [1, 2, 3, 4, 5, 6].map((k) => `<i style="background:var(--o-seq-${k})"></i>`).join("");
+const lum = (rgb) => { const c = rgb.match(/[\d.]+/g).slice(0, 3).map((x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+const contrastOf = () => {
+  const ref = getComputedStyle($("#swN .swc")).backgroundColor;
+  $$("[data-sw]").forEach((el) => { const a = lum(getComputedStyle(el).backgroundColor), b = lum(ref); const r = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); $(`[data-cr="${el.dataset.sw}"]`).textContent = `${r.toFixed(2)}:1 on section`; });
+};
+contrastOf();
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", contrastOf);
+const themeMo = new MutationObserver(contrastOf);
+themeMo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+$("#typeScale").innerHTML = [["headline", "500 28/36", "1 problem needs you"], ["heading", "600 20/28", "kids-tablet"], ["title", "600 15/20", "Most blocked today"], ["name", "500 14/20", "living-room-tv"], ["body", "400 14/20", "A gateway, a controller or a DHCP server fills this list."], ["small", "400 13/18", "since 14:02 · 18 min · Gatus"], ["label", "500 12/16", "Joins through"], ["meta", "400 12/16", "Proxmox Backup Server · 03:14"], ["micro", "400 11/14", "00:00  06:00  12:00"], ["code", "Mono 400 13/20", "192.0.2.61  02:4a:1f:00:3c:91"]]
+  .map(([k, spec, t]) => `<span class="k">${k} · ${spec}</span><span style="font:var(--o-type-${k})">${esc(t)}</span>`).join("");
+$("#spaceScale").innerHTML = [2, 4, 8, 12, 16, 20, 24, 32, 40, 48, 64].map((p) => `<div class="sp-row"><span style="width:24px;text-align:right">${p}</span><i style="width:${p * 2.5}px"></i></div>`).join("");
+$("#stLabels").innerHTML = [["up", "Up"], ["between", "Failing 2 of 3"], ["between", "Degraded"], ["down", "Down since 14:02"], ["unknown", "Unwatched"], ["notice", "Notice · backup failed"], ["chore", "Update waiting"], ["new", "New this week"]].map(([s, w]) => sl(s, w)).join("");
+$("#freshAmber").innerHTML = `${g("notice", 12)}2 sources missing`;
+$("#needRows").innerHTML = `<div class="sec-h"><h3>Needs you</h3></div>${PROB}${FAIL}${noticeRow(NOTICES[0])}${choreRow(CHORES[0])}<div class="row">${g("new", 12, "New")}<div class="tx"><div class="t1 b">3 clients first seen this week</div><div class="meta">Finding · /checks/new-clients</div></div><button class="btn q sm act">Copy check address</button></div>`;
+$("#evRows").innerHTML = `<div class="sec-h"><h3>Today</h3><span class="n">Tuesday 8 December</span></div>${[["14:02", "down", "", "<b>Photos</b> went down", "Gatus"], ["13:58", "", "restart", "<b>immich-server</b> restarted by its owner", "Overlook"], ["11:47", "notice", "", "<b>watchtower</b> exited with code 1", "Portainer"], ["09:30", "", "phone", "<b>02:4a:1f:00:3c:91</b> first seen on Wi-Fi Guests", "Overlook"], ["03:14", "notice", "", "Backup of <b>vm-104</b> failed", "Proxmox Backup Server"], ["02:00", "", "backup", "Night's backups: 18 of 19 done", "Proxmox Backup Server"]].map(([t, s, i, e, src]) => `<div class="row ev"><span class="tm">${t}</span>${s ? g(s, 12, WORD[s]) : ic(i, "chev")}<span class="tx t2" style="color:var(--o-ink-1)">${e.replace(/<b>/g, '<b style="font-weight:500">')}</span><span class="meta opt">${src}</span></div>`).join("")}`;
+
+$("#clientList").innerHTML = `<div class="lbar" style="border-bottom:0;padding-bottom:0"><div class="chips views">${[["new", "New this week", 3, 1], ["", "Unknown", 5], ["", "Busiest today"], ["", "Poor signal", 2], ["", "Gone 30 days", 11]].map(([s, n, c, on]) => `<button class="chip${on ? " set" : ""}" aria-pressed="${on ? "true" : "false"}">${s ? g(s, 10) : ""}${n}${c ? ` <span class="c">${c}</span>` : ""}</button>`).join("")}</div></div>
+<div class="lbar"><div class="search">${ic("search")}Search clients<span class="kbd">/</span></div><button class="chip">${ic("filter")}State</button><button class="chip set" aria-pressed="true">Segment: Home, Kids <span class="c">✕</span></button><button class="chip">Wi-Fi</button><span class="cnt">7 of 112 · <a href="#lists">Clear</a></span></div>
+<div class="selbar"><b style="font-weight:500">2 selected</b><button class="btn sm">Mark known</button><button class="btn sm">Name…</button><button class="btn q sm" style="margin-left:auto">Clear</button></div>
+<div class="scroll">${clientTable(true, false)}</div><div class="more"><button class="btn q sm">105 more · Show all</button></div>`;
+$("#blist").innerHTML = [["ads.example.net", 2140], ["track.example.org", 1610], ["telemetry.example.com", 1180], ["metrics.example.io", 740], ["pixel.example.net", 420]].map(([d, v]) => `<span class="mono">${d}</span><span class="b" style="width:100%"><i style="width:${(v / 2140) * 100}%"></i></span><span class="v">${v.toLocaleString("en-GB")}</span>`).join("");
+$("#guestRows").innerHTML = [["guest", "immich-server", "down", "docker-01 · Photos", "3.9 GB"], ["guest", "jellyfin", "up", "docker-01 · Films", "1.1 GB"], ["guest", "vm-104", "up", "VM · 4 cores", "2.0 GB"], ["guest", "adguard", "up", "LXC · Kids' DNS", "120 MB"]].map(([k, n, s, t, v]) => `<div class="row">${g(s, 12, WORD[s])}${ic(k, "chev")}<div class="tx"><div class="t1">${n}</div><div class="t2">${t}</div></div><span class="meta" style="font-variant-numeric:tabular-nums">${v}</span></div>`).join("");
+
+const tn = (k, n, s, cls = "") => `<span class="tn ${cls}">${ic(k)}${esc(n)}${s ? g(s, 10, WORD[s]) : ""}</span>`;
+$("#tie").innerHTML = `<svg class="ln" aria-hidden="true"></svg><div class="tg-col"><h5>Runs on</h5>${tn("guest", "docker-01", "up")}${tn("servers", "pve-01", "up")}</div>
+<div class="tcenter"><div class="tside"><h5>Belongs to</h5>${tn("stack", "immich", "")}</div>${tn("guest", "immich-server", "down", "me")}<div class="tside"><h5>Connects through</h5>${tn("network", "Servers segment", "up")}</div></div>
+<div class="tg-col r"><h5>Serves</h5>${tn("apps", "Photos", "down")}${tn("globe", "photos.example.com", "up")}</div>`;
+const drawTies = () => {
+  const box = $("#tie"), svg = $("svg.ln", box), me = $(".tn.me", box);
+  if (!me || getComputedStyle(svg).display === "none") return;
+  const b = box.getBoundingClientRect(), c = me.getBoundingClientRect(), cx = c.left + c.width / 2 - b.left, cy = c.top + c.height / 2 - b.top;
+  svg.innerHTML = $$(".tn:not(.me)", box).map((t) => { const r = t.getBoundingClientRect(), x = r.left + r.width / 2 - b.left, y = r.top + r.height / 2 - b.top; const ex = x < cx - 20 ? r.right - b.left : x > cx + 20 ? r.left - b.left : x, ey = Math.abs(x - cx) <= 20 ? (y < cy ? r.bottom - b.top : r.top - b.top) : y; const sx = Math.abs(x - cx) <= 20 ? cx : x < cx ? c.left - b.left : c.right - b.left, sy = Math.abs(x - cx) <= 20 ? (y < cy ? c.top - b.top : c.bottom - b.top) : cy; return `<path d="M${sx},${sy}C${(sx + ex) / 2},${sy} ${(sx + ex) / 2},${ey} ${ex},${ey}" fill="none" stroke="var(--o-line-3)" stroke-width="1.5"/>`; }).join("");
+};
+const tieRo = new ResizeObserver(drawTies);
+tieRo.observe($("#tie"));
+document.fonts?.ready.then(drawTies);
+observers.push(tieRo);
+$("#chain").innerHTML = [["people", "Noor", ""], ["globe", "photos.example.com", "up"], ["apps", "Photos", "down", 1], ["guest", "immich-server", "down"], ["guest", "docker-01", "up"], ["servers", "pve-01", "up"], ["storage", "tank", "up"], ["backup", "nightly to pbs-01", "notice"]].map(([k, n, s, dn], i) => `${i ? `<span class="lk${dn ? " dn" : ""}"></span>` : ""}${tn(k, n, s)}`).join("");
+
+for (const [id, key] of [["#chMem", "mem"], ["#chLook", "look"], ["#chNet", "net"]]) chart($(id), charts[key]);
+const peakAt = (v) => v.indexOf(Math.max(...v));
+$("#saysMem").textContent = `24 hours. From ${mem[0].toFixed(1)} GB it climbed after ${xDay(17)} to ${Math.max(...mem).toFixed(1)} GB at ${xDay(peakAt(mem))}, its limit being 4 GB. Shaded: Photos down since 14:02.`;
+$("#saysNet").textContent = `24 hours on the gateway. In peaked at ${Math.round(Math.max(...netIn))} Mb/s at ${xDay(peakAt(netIn))}; out stayed under ${Math.ceil(Math.max(...netOut) / 10) * 10} Mb/s.`;
+$$("[data-chart]").forEach((el) => chart(el, charts[el.dataset.chart]));
+
+const lane = (segs) => `<div class="lane">${segs.map(([w, c]) => `<i class="${c}" style="width:${w}%"></i>`).join("")}</div>`;
+$("#lanes").innerHTML = `<span></span><div class="days"><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span><span>Mon</span><span>Today</span></div>` + [["Network", [[100, "u"]]], ["Servers", [[62, "u"], [1.2, "b"], [36.8, "u"]]], ["Storage", [[100, "u"]]], ["Apps", [[22, "u"], [0.4, "d"], [77.4, "u"], [0.2, "b"]]], ["Security", [[100, "u"]]]].map(([n, s]) => `<span>${n}</span>${lane(s)}`).join("");
+$("#strip").innerHTML = Array.from({ length: 90 }, (_, i) => `<i class="${i === 61 ? "b" : i >= 87 ? "d" : i === 86 ? "b" : ""}" title="${i >= 87 ? "alerted" : i === 61 || i === 86 ? "failed" : "passed"}"></i>`).join("");
+const nights = ["24", "25", "26", "27", "28", "29", "30", "1", "2", "3", "4", "5", "6", "7"];
+$("#bgrid").innerHTML = `<span></span>${nights.map((d, i) => `<span style="font:var(--o-type-micro);color:var(--o-ink-3);text-align:center">${i % 2 ? "" : d}</span>`).join("")}` + [["vm-101", []], ["vm-104", [13, 9]], ["immich", []], ["jellyfin", [], [0, 1]], ["nextcloud", []], ["adguard", []]].map(([n, fail, none = []]) => `<span class="n">${n}</span>${nights.map((_, i) => `<i class="${fail.includes(i) ? "no" : none.includes(i) ? "none" : "ok"}"></i>`).join("")}`).join("");
+$("#meters").innerHTML = [["tank", "ZFS · nas-01", 1.8, 4, "TB", ""], ["fast", "LVM · pve-01", 410, 500, "GB", "between"], ["pbs-01", "datastore", 5.1, 6, "TB", ""]].map(([n, k, u, t, unit, st]) => `<div class="meter"><div class="top2">${st ? g(st, 12, "Failing") : ""}<b>${n}</b><span class="meta" style="margin:0">${k}</span><span>${u} of ${t} ${unit}<small>${Math.round((u / t) * 100)} %</small></span></div><div class="bar6 ${st}"><i style="width:${(u / t) * 100}%"></i></div></div>`).join("") + '<p class="says">Grey however full; amber only because a check on fast is failing.</p>';
+const hours = [2, 1, 1, 1, 1, 2, 3, 5, 6, 6, 5, 5, 5, 4, 4, 4, 4, 5, 5, 6, 6, 5, 4, 3];
+$("#hstrip").innerHTML = hours.map((h, i) => `<i style="background:var(--o-seq-${h})" title="${hh(i)}"></i>`).join("");
+
+$("#tree").innerHTML = `${tn("gateway", "gateway", "up")}<span class="stem"></span>${tn("switch", "switch-rack", "up")}<span class="fan"></span><div class="kids">${tn("wifi", "ap-hall · 14 on Wi-Fi", "up")}${tn("wifi", "ap-garden · 6 on Wi-Fi", "up")}${tn("servers", "pve-01", "up")}${tn("storage", "nas-01", "up")}${tn("tv", "living-room-tv · port 7", "up")}<span class="tn dn">${ic("printer")}port 12 · nothing answers${g("down", 10, "Down")}</span></div>`;
+const speeds = [["10 Mb/s", 2], ["100 Mb/s", 3], ["1 Gb/s", 4], ["2.5 Gb/s", 5], ["10 Gb/s", 6]];
+const ports = Array.from({ length: 26 }, (_, i) => { const p = i + 1; const linked = [1, 2, 3, 5, 7, 8, 9, 11, 14, 17, 18, 21, 25].includes(p); const sp = p > 24 ? 6 : [1, 2].includes(p) ? 5 : p === 9 ? 3 : p === 21 ? 2 : 4; return { p, linked, dn: p === 12, poe: [5, 8, 14].includes(p), sp }; });
+const portOrder = [...ports.filter((x) => x.p % 2 === 1 && x.p <= 24), ports[24], ...ports.filter((x) => x.p % 2 === 0 && x.p <= 24), ports[25]];
+$("#swf").innerHTML = portOrder.map((x) => `<span class="port" title="Port ${x.p}${x.linked ? `, ${speeds.find((q) => q[1] === x.sp)?.[0] ?? ""}` : x.dn ? ", nothing answers" : ", empty"}"><i class="${x.linked ? "l" : ""}${x.dn ? " dn" : ""}" style="--sp:var(--o-seq-${x.sp})">${x.poe ? '<span class="poe">↯</span>' : ""}</i><b>${x.p}</b></span>`).join("");
+$("#spLeg").innerHTML = speeds.map(([n, s]) => `<span><i class="sq" style="background:var(--o-seq-${s})"></i>${n}</span>`).join("") + `<span>↯ PoE</span><span>${g("down", 10)}nothing answers on 12</span>`;
+$("#amap").innerHTML = Array.from({ length: 256 }, (_, i) => { const held = (i >= 10 && i <= 14) || i === 40 || i === 61 || i === 77 || (i > 100 && i < 180 && rnd() < 0.35); const kept = [1, 10, 11, 12, 40].includes(i); const nw = i === 61; const inRange = i >= 100 && i <= 199; return `<i class="${nw ? "nw" : kept ? "k" : held ? "h" : inRange ? "r" : ""}" title="192.0.2.${i}"></i>`; }).join("");
+
+const PEEKS = { photos: { k: "apps", n: "Photos", s: "down", w: "Down since 14:02 · Gatus", f: [["Kind", "App"], ["Runs on", "immich-server"], ["Address", "photos.example.com"]] } };
+CLIENTS.forEach((c, i) => { PEEKS[i] = { k: c.k, n: c.n, s: c.st, w: `${WORD[c.st]}${c.st === "unknown" ? " · nothing watches it" : " · Kids' DNS"}`, f: [["Kind", "Client"], ["Joins through", c.via], ["Address", c.ip]] }; });
+const peekHtml = (p) => `<div class="peek"><div class="pn">${ic(p.k)}${esc(p.n)}</div><span class="sl ${p.s}">${g(p.s)}${esc(p.w)}</span><dl class="pf">${p.f.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("")}</dl><div class="po"><span>Close-up</span><span class="kbd">Enter</span></div></div>`;
+$("#peekStatic").innerHTML = peekHtml(PEEKS[0]);
+$("#menu").innerHTML = `<div role="menuitem">${ic("restart")}Restart<span class="kbd">r</span></div><div role="menuitem">${ic("block")}Stop</div><div role="menuitem">${ic("copy")}Copy its address<span class="kbd">c</span></div><hr><div role="menuitem">${ic("timeline")}Around this moment</div><div role="menuitem">${ic("ext")}Open in Portainer<span class="kbd">⌘↵</span></div>`;
+
+const THINGS = [["phone", "kids-tablet", "Client", "up"], ["apps", "Photos", "App", "down"], ["guest", "immich-server", "Guest", "down"], ["servers", "pve-01", "Host", "up"], ["storage", "tank", "Store", "up"], ["wifi", "Wi-Fi Home", "Wi-Fi", "up"], ["globe", "photos.example.com", "Route", "up"], ["printer", "printer", "Client", "unknown"]];
+const SCREENS = [["network", "Network › Clients", "Screen"], ["storage", "Storage › Backups", "Screen"], ["timeline", "Timeline", "Screen"]];
+const CTLS = [["restart", "Restart immich-server", "Control"], ["block", "Block kids-tablet", "Control"]];
+const hi = (n, q) => { if (!q) return esc(n); const i = n.toLowerCase().indexOf(q.toLowerCase()); return i < 0 ? esc(n) : `${esc(n.slice(0, i))}<mark>${esc(n.slice(i, i + q.length))}</mark>${esc(n.slice(i + q.length))}`; };
+const palBody = (q = "") => {
+  const m = (a) => a.filter((x) => !q || x[1].toLowerCase().includes(q.toLowerCase()));
+  const grp = (t, a) => (a.length ? `<div class="pal-g">${t}</div>${a.map((x) => `<div class="pal-i" role="option">${ic(x[0])}<span>${hi(x[1], q)}</span><span class="k">${x[3] ? g(x[3], 10, WORD[x[3]]) : ""}${x[2]}</span></div>`).join("")}` : "");
+  const html = q ? grp("Things", m(THINGS)) + grp("Screens", m(SCREENS)) + grp("Controls", m(CTLS)) : grp("Recent", THINGS.slice(0, 3)) + grp("Screens", SCREENS) + grp("Controls", CTLS.slice(0, 1));
+  return html || `<div class="pal-g">Nothing matches “${esc(q)}”</div>`;
+};
+const palHtml = (q, live) => `<div class="pal"><div class="pal-f">${ic("search")}<input ${live ? 'id="palQ"' : ""} value="${esc(q)}" placeholder="Search things, screens, controls" aria-label="Search"><span class="kbd">Esc</span></div><div class="pal-r" role="listbox">${palBody(q)}</div><div class="pal-ft"><span><span class="kbd">↑↓</span>move</span><span><span class="kbd">↵</span>open</span><span><span class="kbd">⌘↵</span>open in its source</span><span><span class="kbd">&gt;</span>controls</span></div></div>`;
+$("#palStatic").outerHTML = `<div id="palStatic">${palHtml("imm", false)}</div>`;
+$$("#palStatic .pal-i")[0]?.classList.add("on");
+const dlgHtml = (live) => `<div class="dlg"><h3 ${live ? 'id="ctlT"' : ""}>Restart immich-server?</h3><p>It stops for about 30 s. Photos is down while it restarts.</p><ul><li>${g("between", 12)}Photos, 2 people using it now</li><li>${g("up", 12)}docker-01 and its 11 other guests carry on</li></ul><span class="via">Through Portainer · recorded with your sign-in</span><div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" data-go>Restart immich-server</button></div></div>`;
+$("#dlgStatic").outerHTML = dlgHtml(false);
+const toastHtml = (ok) => `${g(ok ? "up" : "down", 12, ok ? "Done" : "Failed")}<div class="tx"><div>${ok ? "immich-server restarted" : "Jellyfin wasn't updated"}</div><p>${ok ? "Portainer answered in 3.1 s" : "Portainer said: image not found (404)"}</p></div>${ok ? '<button class="btn q sm">Undo</button>' : `<button class="ib" aria-label="Close">${ic("close")}</button>`}`;
+$("#toastOk").innerHTML = toastHtml(true);
+$("#toastNo").innerHTML = toastHtml(false);
+$("#ibs").innerHTML = [["close", "Close"], ["expand", "Fill the screen"], ["copy", "Copy"], ["more", "More"], ["ext", "Open in its source"]].map(([k, n]) => `<button class="ib" aria-label="${n}" title="${n}">${ic(k)}</button>`).join("");
+$("#f2h").innerHTML = `${g("down", 12)}pve.example didn't answer on port 8006`;
+$("#quiet").innerHTML = `${g("up")}No chores waiting`;
+const LOG = [["14:02:11", "", "GET /api/server/ping 200 2ms"], ["14:02:14", "e", "JavaScript heap out of memory"], ["14:02:14", "e", "worker 3 exited with code 134"], ["14:02:15", "", "restarting worker 3"], ["14:02:19", "", "GET /api/server/ping 503 1ms"]];
+$("#logs").innerHTML = LOG.map(([t, e, l]) => `<span style="color:var(--o-ink-3)">${t}</span>  ${e ? `<svg class="g g-notice" width="10" height="10" viewBox="0 0 12 12" style="display:inline;vertical-align:-1px" aria-label="Error">${GL.notice}</svg> ` : "  "}${esc(l)}`).join("\n");
+$("#arrRow").innerHTML = PROB.replace('<div class="row prob">', "").replace(/<\/div>$/, "");
+
+/* Live: the palette, the control's question and answer, the peek, the motion */
+const pal = $("#pal"), ctl = $("#ctl");
+const openPal = () => { pal.innerHTML = palHtml("", true); pal.showModal(); const q = $("#palQ"); q.focus(); q.addEventListener("input", () => { $(".pal-r", pal).innerHTML = palBody(q.value); $(".pal-i", pal)?.classList.add("on"); }); $(".pal-i", pal)?.classList.add("on"); };
+pal.addEventListener("click", (e) => { if (e.target === pal) pal.close(); });
+document.addEventListener("keydown", (e) => {
+  const typing = /INPUT|TEXTAREA/.test(document.activeElement?.tagName ?? "");
+  if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !typing)) { e.preventDefault(); if (!pal.open) openPal(); }
+});
+const toast = (ok) => { const t = document.createElement("div"); t.className = "toast"; t.innerHTML = toastHtml(ok); $("#toasts").appendChild(t); setTimeout(() => t.remove(), 6000); };
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.matches("[data-pal]")) openPal();
+  else if (b.matches("[data-ctl]")) { ctl.innerHTML = dlgHtml(true); ctl.showModal(); $("[data-close]", ctl).focus(); }
+  else if (b.closest("#ctl") && b.matches("[data-close]")) ctl.close();
+  else if (b.closest("#ctl") && b.matches("[data-go]")) { ctl.close(); toast(true); }
+  else if (b.matches("[data-copy]")) { const txt = $("#yaml").innerText.replace(/^Copy\n?/, ""); navigator.clipboard?.writeText(txt).then(() => { b.textContent = "Copied"; setTimeout(() => { b.textContent = "Copy"; }, 2000); }, () => { b.textContent = "Select and copy"; }); }
+  else if (b.closest(".seg")) { $$("button", b.closest(".seg")).forEach((x) => x.setAttribute("aria-checked", x === b ? "true" : "false")); }
+  else if (b.matches(".chip:not(.fact)")) { const on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", on); b.classList.toggle("set", on); }
+});
+const peekBox = $("#peek");
+let peekTimer = 0, hideTimer = 0;
+document.addEventListener("pointerover", (e) => {
+  const t = e.target.closest(".pk");
+  if (t && PEEKS[t.dataset.peek]) {
+    clearTimeout(hideTimer); clearTimeout(peekTimer);
+    peekTimer = setTimeout(() => {
+      peekBox.innerHTML = peekHtml(PEEKS[t.dataset.peek]);
+      const r = t.getBoundingClientRect(); peekBox.style.display = "block";
+      const w = peekBox.offsetWidth, h = peekBox.offsetHeight;
+      peekBox.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, r.left))}px`;
+      peekBox.style.top = `${r.bottom + 6 + h > innerHeight ? r.top - h - 6 : r.bottom + 6}px`;
+    }, 400);
+  } else if (!e.target.closest("#peek")) { clearTimeout(peekTimer); hideTimer = setTimeout(() => { peekBox.style.display = "none"; }, 150); }
+});
+$("#playArr").addEventListener("click", () => { const r = $("#arrRow"); r.classList.remove("arrive"); void r.offsetWidth; r.classList.add("arrive"); });
+$("#playCu").addEventListener("click", () => { const c = $(".look .cu"); c.classList.remove("slide"); void c.offsetWidth; c.classList.add("slide"); c.closest(".look").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" }); });
+$("#tgCompact").addEventListener("change", (e) => { document.documentElement.dataset.density = e.target.checked ? "compact" : ""; });
+}
+</script>
+</body>
+</html>

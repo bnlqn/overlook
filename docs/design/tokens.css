@@ -1,0 +1,410 @@
+/* Overlook's design tokens: every colour, size, font and timing the page is
+   drawn with, and nothing else. docs/design/README.md says why each one is
+   what it is; docs/design/pieces.md says where each is used.
+
+   One rule shapes all of it: the page is grey while the homelab is well, and
+   colour appears only where something needs the owner. A colour therefore
+   always means the same thing: red is down, amber is failing, degraded or a
+   notice, green is up, blue is something the owner can do, and violet is new.
+   Areas have no colour of their own.
+
+   Each colour is written once, as light-dark(light, dark). The page sets
+   data-theme to light or dark (js/theme.js), which sets color-scheme, which
+   picks the half. Without data-theme the system's look is followed.
+
+   The colours were built in OKLCH, so that steps of the same name are equally
+   light across hues, then written as sRGB hex. The recipe for each group is
+   in its comment. Text clears 4.5:1 against every surface it sits on, marks
+   and control borders 3:1 (WCAG 1.4.3 and 1.4.11), and the chart colours pass
+   the categorical checks in both looks (docs/design/README.md, Charts). */
+
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("fonts/ibm-plex-sans-latin-wdth-normal.woff2") format("woff2");
+  font-weight: 100 700;
+  font-stretch: 75% 100%;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("fonts/ibm-plex-sans-latin-ext-wdth-normal.woff2") format("woff2");
+  font-weight: 100 700;
+  font-stretch: 75% 100%;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("fonts/ibm-plex-sans-cyrillic-wdth-normal.woff2") format("woff2");
+  font-weight: 100 700;
+  font-stretch: 75% 100%;
+  font-display: swap;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("fonts/ibm-plex-mono-latin-ext-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("fonts/ibm-plex-mono-cyrillic-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+:root {
+  color-scheme: light dark;
+
+  /* Surfaces. A cool graphite, hue 255 at almost no chroma, so that it reads
+     as grey beside any state. The dark look is lifted off black (canvas
+     L .19) so a red mark doesn't glare on it; the light look puts white
+     sections on a pale grey canvas, so sections need no shadow. Lighter means
+     nearer in the dark look; in the light look sections and what opens over
+     them are both white, and a shadow tells them apart. */
+  --o-canvas: light-dark(#f1f3f5, #121418); /* the page behind everything */
+  --o-sunk: light-dark(#e9ebee, #0e1013); /* the sidebar, wells, code */
+  --o-section: light-dark(#ffffff, #181b1f); /* a section, a list, a chart */
+  --o-raised: light-dark(#ffffff, #202328); /* a close-up, a peek, a dialog, the palette */
+  --o-hover: light-dark(#eaedf1, #22262a); /* a row under the pointer */
+  --o-press: light-dark(#e0e3e8, #2d3136); /* a row being pressed, a chosen segment */
+
+  /* Lines. line-1 separates rows, line-2 outlines sections and chips, line-3
+     outlines anything the owner can type in or press (3:1, WCAG 1.4.11). */
+  --o-line-1: light-dark(#dde0e4, #2a2e33);
+  --o-line-2: light-dark(#c7cbd0, #3c4046);
+  --o-line-3: light-dark(#888d92, #646970);
+
+  /* Inks. ink-1 for names and figures, ink-2 for the words around them, ink-3
+     for what is said once and read rarely: times, sources, axis labels. Each
+     clears 4.5:1 on every surface, the hover and press colours included. */
+  --o-ink-1: light-dark(#181b1f, #eef0f3);
+  --o-ink-2: light-dark(#464b51, #b9bec4);
+  --o-ink-3: light-dark(#60656c, #9a9fa6);
+  --o-ink-on-fill: #ffffff; /* words on a blue button */
+
+  /* State colours, from a flight deck's alert code: red for what is down,
+     amber for what may be about to be, green, kept quiet, for up. Each has four
+     steps: mark for the glyph, a chart's lane and a row's edge (3:1 on every
+     surface); text for the state's word (4.5:1); tint for the background of
+     the one row or headline that carries it; line for that background's edge.
+     Recipe, light then dark: mark L .56/.68, text L .50/.76, tint L .965/.275,
+     line L .86/.42, chroma falling towards the ends. */
+  --o-red-mark: light-dark(#d02c2a, #f75e54); /* hue 27 */
+  --o-red-text: light-dark(#b32322, #fe8c80);
+  --o-red-tint: light-dark(#ffefed, #3d1d1a);
+  --o-red-line: light-dark(#fcc0b8, #7a342e);
+  --o-amber-mark: light-dark(#ce7303, #fca942); /* hue 60 light, 68 dark: a pure amber can't clear 3:1 on white */
+  --o-amber-text: light-dark(#944e00, #ffb764);
+  --o-amber-tint: light-dark(#fff4de, #37240e);
+  --o-amber-line: light-dark(#f0cb8d, #724c1e);
+  --o-green-mark: light-dark(#21914e, #58b575); /* hue 152 */
+  --o-green-text: light-dark(#1b6c3a, #79cd91);
+  --o-green-tint: light-dark(#e8f9eb, #192b1e);
+  --o-green-line: light-dark(#b5ddbe, #2d583a);
+
+  /* Blue means the owner can do something here: a link, a button, a control,
+     a chore, the focus ring, what is chosen. Nothing else on the page is
+     blue. fill is a button's background; white on it clears 4.5:1. */
+  --o-blue-mark: light-dark(#2d69de, #6496f4); /* hue 262 */
+  --o-blue-text: light-dark(#1e59cd, #87b1fd);
+  --o-blue-tint: light-dark(#e9f1ff, #1a2b49);
+  --o-blue-line: light-dark(#acc5f2, #365ba1);
+  --o-blue-fill: light-dark(#1f5ed9, #396ed6);
+  --o-blue-fill-hover: light-dark(#1a50bb, #3065cc); /* a pressed-in step darker in both looks, so white stays above 4.5:1 */
+
+  /* Violet means new: a client first seen this week, a finding not yet read. */
+  --o-violet-mark: light-dark(#a341be, #c978e2); /* hue 318 */
+  --o-violet-text: light-dark(#8e32a7, #da9ced);
+  --o-violet-tint: light-dark(#f9edfd, #34203a);
+  --o-violet-line: light-dark(#e1c0ec, #6e3f7c);
+
+  /* The states, by Overlook's words. A state is always drawn as its glyph,
+     its colour and its word together (pieces.md, State), never colour alone. */
+  --o-up: var(--o-green-mark);
+  --o-up-text: var(--o-green-text);
+  --o-between: var(--o-amber-mark); /* failing for a check, degraded for an area or the homelab */
+  --o-between-text: var(--o-amber-text);
+  --o-between-tint: var(--o-amber-tint);
+  --o-between-line: var(--o-amber-line);
+  --o-down: var(--o-red-mark);
+  --o-down-text: var(--o-red-text);
+  --o-down-tint: var(--o-red-tint);
+  --o-down-line: var(--o-red-line);
+  --o-unknown: var(--o-line-3);
+  --o-unknown-text: var(--o-ink-3);
+  --o-notice: var(--o-amber-mark);
+  --o-notice-text: var(--o-amber-text);
+  --o-chore: var(--o-blue-mark);
+  --o-chore-text: var(--o-blue-text);
+  --o-new: var(--o-violet-mark);
+  --o-new-text: var(--o-violet-text);
+  --o-new-tint: var(--o-violet-tint);
+  --o-act: var(--o-blue-mark);
+  --o-act-text: var(--o-blue-text);
+  --o-chosen: var(--o-blue-tint); /* a chosen row, chip or segment */
+  --o-focus: var(--o-blue-mark);
+
+  /* Chart colours, for telling series apart and nothing else. Their hues sit
+     between the state colours (azure 232, olive 118, rose 355, indigo 285,
+     teal 188, copper 45), and their order is what keeps neighbours apart for
+     colour-blind readers: take them in order, never skip, never cycle. The
+     first three pass with every pair touching, so a chart of up to three
+     series may be any form; past six, the rest fold into Other. */
+  --o-series-1: light-dark(#008cbc, #37a4d5);
+  --o-series-2: light-dark(#809024, #91a33b);
+  --o-series-3: light-dark(#d1528b, #de669a);
+  --o-series-4: light-dark(#6353c5, #847ce2);
+  --o-series-5: light-dark(#05948c, #1ba79f);
+  --o-series-6: light-dark(#d16022, #db703b);
+  --o-series-other: var(--o-ink-3);
+  --o-series-whole: var(--o-line-2); /* the whole a series is part of, such as lookups behind the blocked ones */
+
+  /* One hue for how much, light to dark in the light look and dark to light
+     in the dark one: more is always further from the surface. A magnitude
+     uses all six; an order (a tier, a bucket) starts at step 3. */
+  --o-seq-1: light-dark(#dcf3ff, #0e3243);
+  --o-seq-2: light-dark(#aad9f2, #164e67);
+  --o-seq-3: light-dark(#73bbe1, #1e6c8e);
+  --o-seq-4: light-dark(#2f9ecf, #268bb6);
+  --o-seq-5: light-dark(#067fab, #3fabdc);
+  --o-seq-6: light-dark(#076082, #7dd0fa);
+
+  --o-grid: var(--o-line-1);
+  --o-axis: var(--o-line-2);
+
+  /* Shadows, only on what opens over the page. */
+  --o-shadow-color: light-dark(rgb(24 27 31 / 0.1), rgb(0 0 0 / 0.5));
+  --o-shadow-1: 0 1px 2px var(--o-shadow-color), 0 4px 12px var(--o-shadow-color); /* a peek, a menu */
+  --o-shadow-2: 0 2px 4px var(--o-shadow-color), 0 16px 40px var(--o-shadow-color); /* a close-up, a dialog, the palette */
+  --o-scrim: light-dark(rgb(24 27 31 / 0.28), rgb(0 0 0 / 0.55));
+
+  /* Type. IBM Plex Sans for words, figures in its own tabular digits, and
+     narrowed (font-stretch) where columns are tight; IBM Plex Mono for what
+     is copied exactly: addresses, MACs, identifiers, keys and YAML. Both are
+     served from fonts/ under the OFL. Japanese, Korean and Chinese fall back
+     to the system's own sans, below. */
+  --o-font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --o-font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* The scale steps by about 1.2 from a 14 px body. Line heights sit on the
+     4 px grid. Weights: 400 to read, 500 to name, 600 to head. */
+  --o-type-micro: 400 11px / 14px var(--o-font-sans); /* axis labels, key hints */
+  --o-type-meta: 400 12px / 16px var(--o-font-sans); /* times, sources, counts beside a name */
+  --o-type-label: 500 12px / 16px var(--o-font-sans); /* a column head, a chip, a field's label */
+  --o-type-small: 400 13px / 18px var(--o-font-sans); /* a row's second line */
+  --o-type-body: 400 14px / 20px var(--o-font-sans);
+  --o-type-name: 500 14px / 20px var(--o-font-sans); /* a thing's name in a row */
+  --o-type-title: 600 15px / 20px var(--o-font-sans); /* a section's title */
+  --o-type-heading: 600 20px / 28px var(--o-font-sans); /* a screen's or a close-up's title */
+  --o-type-headline: 500 28px / 36px var(--o-font-sans); /* the overview's one sentence */
+  --o-type-figure: 500 semi-condensed 28px / 32px var(--o-font-sans); /* a figure on its own */
+  --o-type-figure-small: 500 semi-condensed 18px / 24px var(--o-font-sans); /* a figure in a row or a block */
+  --o-type-code: 400 13px / 20px var(--o-font-mono);
+  --o-type-code-small: 400 12px / 16px var(--o-font-mono);
+  --o-figures: tabular-nums lining-nums;
+
+  /* Space, on a 4 px grid. */
+  --o-space-0: 2px;
+  --o-space-1: 4px;
+  --o-space-2: 8px;
+  --o-space-3: 12px;
+  --o-space-4: 16px;
+  --o-space-5: 20px;
+  --o-space-6: 24px;
+  --o-space-8: 32px;
+  --o-space-10: 40px;
+  --o-space-12: 48px;
+  --o-space-16: 64px;
+
+  /* Corners: small, so the page reads as an instrument rather than a toy. */
+  --o-radius-1: 3px; /* a glyph's square, a key hint */
+  --o-radius-2: 6px; /* a button, a field, a chip, a row's hover */
+  --o-radius-3: 10px; /* a section, a close-up, a peek */
+  --o-radius-4: 14px; /* a dialog, the palette */
+  --o-radius-round: 999px;
+
+  /* Rows and targets. A row is 40 px, 32 px in the compact density the owner
+     may choose, and never under 44 px where the pointer is a finger. Any
+     target is at least 24 px (WCAG 2.5.8). */
+  --o-row: 40px;
+  --o-target: 24px;
+  --o-control: 32px; /* a button's or a field's height */
+
+  /* Layout. */
+  --o-sidebar: 232px;
+  --o-topbar: 52px;
+  --o-bottombar: 56px;
+  --o-content-max: 1200px;
+  --o-closeup: min(600px, 100vw); /* the close-up's width beside a list */
+  --o-gutter: var(--o-space-6);
+
+  /* Motion. Feedback within 100 ms, a change of state in 150 to 250, a large
+     surface in no more than 320. Things arrive decelerating and leave
+     accelerating. Nothing loops, and nothing flashes. */
+  --o-ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --o-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --o-ease-move: cubic-bezier(0.3, 0, 0, 1);
+  --o-time-1: 90ms; /* a hover, a press */
+  --o-time-2: 150ms; /* a toggle, a peek appearing, a chip */
+  --o-time-3: 220ms; /* a close-up, the palette, a dialog */
+  --o-time-4: 320ms; /* a screen-wide change */
+  --o-time-arrival: 1600ms; /* how long a row that just changed state keeps its highlight */
+  --o-delay-peek: 400ms; /* hover intent before a peek opens */
+  --o-travel: 8px; /* how far something slides as it arrives */
+
+  /* Layers, lowest first. */
+  --o-layer-sticky: 10;
+  --o-layer-bars: 20;
+  --o-layer-closeup: 30;
+  --o-layer-peek: 40;
+  --o-layer-palette: 50;
+  --o-layer-dialog: 60;
+  --o-layer-toast: 70;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* The compact density the owner may choose in Settings. */
+:root[data-density="compact"] {
+  --o-row: 32px;
+  --o-gutter: var(--o-space-4);
+}
+/* A finger needs a bigger target than a pointer, whatever the density. */
+@media (pointer: coarse) {
+  :root {
+    --o-row: 48px;
+    --o-control: 44px;
+    --o-target: 44px;
+  }
+}
+@media (max-width: 720px) {
+  :root {
+    --o-type-headline: 500 24px / 30px var(--o-font-sans);
+    --o-type-heading: 600 18px / 24px var(--o-font-sans);
+    --o-gutter: var(--o-space-4);
+  }
+}
+
+/* Japanese, Korean and Chinese: Plex has none of their characters, so each
+   takes its system's own sans after Plex (Latin words keep Plex), with taller
+   lines, since their characters fill the whole em. */
+:root:lang(ja) {
+  --o-font-sans:
+    "IBM Plex Sans", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, "Noto Sans JP", sans-serif;
+}
+:root:lang(ko) {
+  --o-font-sans: "IBM Plex Sans", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+}
+:root:lang(zh) {
+  --o-font-sans: "IBM Plex Sans", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+}
+:root:is(:lang(ja), :lang(ko), :lang(zh)) {
+  --o-type-small: 400 13px / 20px var(--o-font-sans);
+  --o-type-body: 400 14px / 22px var(--o-font-sans);
+  --o-type-name: 500 14px / 22px var(--o-font-sans);
+}
+
+/* Less motion: nothing slides or grows. A colour may still change, briefly,
+   since that is not movement. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --o-time-3: 0ms;
+    --o-time-4: 0ms;
+    --o-time-arrival: 0ms;
+    --o-travel: 0px;
+  }
+}
+
+/* More contrast: the faint ink and the lines step up. */
+@media (prefers-contrast: more) {
+  :root {
+    --o-ink-3: var(--o-ink-2);
+    --o-line-1: var(--o-line-2);
+    --o-line-2: var(--o-line-3);
+  }
+}
+
+/* Forced colours: the system's palette replaces ours, so every state leans
+   on its glyph and its word, which is why they never go without them. Blue's
+   meaning, that the owner can act, goes to the system's link and highlight
+   colours. */
+@media (forced-colors: active) {
+  :root {
+    --o-canvas: Canvas;
+    --o-sunk: Canvas;
+    --o-section: Canvas;
+    --o-raised: Canvas;
+    --o-hover: Canvas;
+    --o-press: Canvas;
+    --o-line-1: GrayText;
+    --o-line-2: CanvasText;
+    --o-line-3: CanvasText;
+    --o-ink-1: CanvasText;
+    --o-ink-2: CanvasText;
+    --o-ink-3: CanvasText;
+    --o-ink-on-fill: ButtonText;
+    --o-red-mark: CanvasText;
+    --o-red-text: CanvasText;
+    --o-red-tint: Canvas;
+    --o-red-line: CanvasText;
+    --o-amber-mark: CanvasText;
+    --o-amber-text: CanvasText;
+    --o-amber-tint: Canvas;
+    --o-amber-line: CanvasText;
+    --o-green-mark: CanvasText;
+    --o-green-text: CanvasText;
+    --o-green-tint: Canvas;
+    --o-green-line: CanvasText;
+    --o-violet-mark: CanvasText;
+    --o-violet-text: CanvasText;
+    --o-violet-tint: Canvas;
+    --o-violet-line: CanvasText;
+    --o-blue-mark: Highlight;
+    --o-blue-text: LinkText;
+    --o-blue-tint: Highlight;
+    --o-blue-line: Highlight;
+    --o-blue-fill: ButtonFace;
+    --o-blue-fill-hover: ButtonFace;
+    --o-unknown: GrayText;
+    --o-unknown-text: GrayText;
+    --o-series-1: CanvasText;
+    --o-series-2: CanvasText;
+    --o-series-3: CanvasText;
+    --o-series-4: CanvasText;
+    --o-series-5: CanvasText;
+    --o-series-6: CanvasText;
+    --o-series-other: GrayText;
+    --o-series-whole: GrayText;
+    --o-shadow-color: transparent;
+    --o-scrim: transparent;
+  }
+}

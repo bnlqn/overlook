@@ -463,14 +463,17 @@ once. ADR 0018 already sets this out. This fills it in.
 | --- | --- | --- |
 | ● green | up | a check |
 | ◐ amber | failing (a check), degraded (an area, the homelab) | a check |
-| ● red | down, a problem | a check |
+| ■ red | down, a problem | a check |
 | ○ grey | unknown, nothing watches it | a check, or none |
-| ▲ amber outline | a notice: a source says something is wrong, and no check alerts on it | a source |
+| △ amber outline | a notice: a source says something is wrong, and no check alerts on it | a source |
 | ◆ blue | a chore waits | a source |
 | ✦ violet | new: first seen within seven days (`memory`) | Overlook |
 
-The glyph always comes with its word for a screen reader, and stays different in
-forced colours, as the page does today.
+Down is a square, so that it never shares a shape with up for someone who can't tell
+red from green. The glyph always comes with its word for a screen reader, and stays
+different in forced colours, as the page does today. Nothing else on the page takes
+these colours: areas have none of their own. The [design language](../design/README.md)
+draws them, with every other piece.
 
 ### Time
 

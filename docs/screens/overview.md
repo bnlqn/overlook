@@ -308,8 +308,8 @@ around 13:31?" crosses every area.
   timeline, never lookups, and the list shows the first 200, and a button for the
   rest.
 
-**On a phone** the lanes become one line, coloured by area, above the list. The list
-is the screen. Around a moment opens as its own screen.
+**On a phone** the lanes become one line, of the worst state at each hour, above the
+list. The list is the screen. Around a moment opens as its own screen.
 
 **Filled by** every source's events, the check engines' stretches, and Overlook's own
 record `memory`.
