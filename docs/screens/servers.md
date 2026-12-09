@@ -174,7 +174,7 @@ update waiting?
 3. **Saved views**, the same for every homelab: Not running · Unhealthy · No backup
    in 24 h `tie` · Update waiting `more` · Restarting `more` · Templates.
 4. **Columns**:
-   - state (the watching check's, else unknown), or ▲ for a notice;
+   - state (the watching check's, else unknown), or the notice icon for a notice;
    - name, with ⇡ when a newer image waits `more`;
    - what it is: VM or LXC with its VMID `now`, or Docker `now`;
    - the host it runs on `now` `v0.8`, and its stack (off by default) `more`;

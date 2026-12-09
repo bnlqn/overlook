@@ -146,6 +146,14 @@ Everything else fills in as its decision lands.
 >
 > **Filled by** the sources that give its facts.
 
+### Sketches
+
+The screens are sketched in plain text, so a sketch writes each state with a character:
+● up, ◐ failing or degraded, ■ or ● down, ○ unknown, ▲ or △ a notice, ◆ a chore or an
+event, ✦ new, ↑ and ↓ a direction. They are shorthand only. The page draws every one as
+an icon, in the [design language](../design/README.md)'s line (the table under
+[States, notices and tones](#states-notices-and-tones)), and types none of them.
+
 ### Words
 
 This plan uses the words of [CONTEXT.md](../../CONTEXT.md). New words it needs are
@@ -419,7 +427,7 @@ once. ADR 0018 already sets this out. This fills it in.
 └──────────────────────────────────────────────────────────────────────────────┘
 ```
 
-- **The head** says what it is: its logo or glyph, its name, its kind, its state
+- **The head** says what it is: its logo or kind icon, its name, its kind, its state
   with the check that gives it, and three to five facts that tell it apart. Its
   controls sit there, the most used first and the rest under ⋯. "Open in <source>"
   always sits at the right.
@@ -433,10 +441,10 @@ once. ADR 0018 already sets this out. This fills it in.
 - **From each source** lists every fact each source gives about it, including the
   ones only that source has. These are what used to be an adapter's own rows.
 - **Where it shows.** On a desktop it opens over the right 60 % of the screen, and
-  the list it came from stays in view on the left. ↑ and ↓, or j and k, move along
-  the list and the close-up follows. That is how the owner goes through forty
-  clients in a minute. ⤢ makes it fill the screen. ⧉ copies its address. Esc or ✕
-  closes it. On a phone it fills the screen, and swiping back closes it.
+  the list it came from stays in view on the left. The arrow keys, or j and k, move
+  along the list and the close-up follows. That is how the owner goes through forty
+  clients in a minute. An icon button makes it fill the screen, another copies its
+  address, and Esc or the close icon closes it. On a phone it fills the screen, and swiping back closes it.
 - **Close-up over close-up.** A link inside a close-up replaces it, and the browser's
   back button returns. The trail of the last five shows in the head.
 
@@ -463,17 +471,18 @@ once. ADR 0018 already sets this out. This fills it in.
 
 | Shows as | Means | From |
 | --- | --- | --- |
-| ■ ember | down, a problem | a check |
-| ◐ yellow | failing (a check), degraded (an area, the homelab) | a check |
-| △ yellow outline | a notice: a source says something is wrong, and no check alerts on it | a source |
-| ● green, kept small | up | a check |
-| ○ ash | unknown, nothing watches it | a check, or none |
-| ◆ ink | a chore waits | a source |
-| ✦ blue | new: first seen within seven days (`memory`) | Overlook |
+| a ! cut out of a filled octagon, ember | down, a problem | a check |
+| a ! in a circle, yellow | failing (a check), degraded (an area, the homelab) | a check |
+| a ! in a triangle, yellow | a notice: a source says something is wrong, and no check alerts on it | a source |
+| a check in a circle, green, kept small | up | a check |
+| a ? in a circle, ash | unknown, nothing watches it | a check, or none |
+| a check in a rounded square, ink | a chore waits | a source |
+| a four-pointed sparkle, blue | new: first seen within seven days (`memory`) | Overlook |
 
-Down is a square, so that it never shares a shape with up for someone who can't tell
-ember from green. The glyph always comes with its word for a screen reader, and stays
-different in forced colours, as the page does today. Nothing else on the page takes
+Each is an icon, never a typed character. A "!" says something is wrong and its outline
+says how. Down is the one filled icon and the one octagon, so that it never shares a
+shape with up for someone who can't tell ember from green. The icon always comes with
+its word for a screen reader, and stays different in forced colours. Nothing else on the page takes
 these colours: areas have none of their own, and ember marks a problem and nothing
 else, never a button, a tab or a chart's series. The
 [design language](../design/README.md) draws them, with every other piece.
@@ -517,7 +526,7 @@ else, never a button, a tab or a chart's series. The
 | --- | --- |
 | ⌘K or `/` | search, from anywhere |
 | `g` then `o`, `c`, `t`, `n`, `s`, `d`, `a`, `w`, `k` | go to the overview, chores, timeline, network, servers, storage (disks), apps, security (ways in), checks |
-| ↑ ↓ or `j` `k` | move along a list; the open close-up follows |
+| the arrow keys, or `j` `k` | move along a list; the open close-up follows |
 | Enter | open the close-up |
 | ⌘ Enter | open in its source |
 | `.` | the controls of the row or close-up in view |

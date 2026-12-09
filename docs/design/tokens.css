@@ -111,13 +111,13 @@
   /* Inks. ink-1 for names and figures, ink-2 for the words around them, ink-3
      for what is read rarely: times, sources, axis labels. Each clears 4.5:1
      on every surface, hover and press included. ash is for detail that isn't
-     read: icons, the unknown glyph, ticks; it clears 3:1. */
+     read: icons, the unknown state's icon, ticks; it clears 3:1. */
   --o-ink-1: light-dark(#161616, #f9fbff);
   --o-ink-2: light-dark(#4b4d52, #b4b4b4);
   --o-ink-3: light-dark(#65686e, #979797);
   --o-ink-ash: light-dark(#7f7f7f, #7f7f7f);
 
-  /* Ember: a problem. mark for the glyph, a lane's hour and a row's edge (3:1
+  /* Ember: a problem. mark for the icon, a lane's hour and a row's edge (3:1
      on every surface); text for the word down (4.5:1); tint for the wash
      behind the headline and the problem row; line for that wash's edge. In
      the dark look the brand's own ember clears 4.5:1 as text, so mark and
@@ -135,7 +135,7 @@
   --o-yellow-tint: light-dark(#fff7dd, #312810);
   --o-yellow-line: light-dark(#f0d98a, #5a4818);
 
-  /* Green: up. Small, always: a glyph, or a pill where a state is the
+  /* Green: up. Small, always: an icon, or a pill where a state is the
      subject (a source reading, a close-up's head). */
   --o-green-mark: light-dark(#1b9150, #3ccb7f);
   --o-green-text: light-dark(#137440, #55d68f);
@@ -148,7 +148,7 @@
   --o-blue-tint: light-dark(#edf4ff, #1b2c44);
   --o-blue-line: light-dark(#bcd3fb, #2e4d7a);
 
-  /* The states, by Overlook's words. A state is always drawn as its glyph,
+  /* The states, by Overlook's words. A state is always drawn as its icon,
      its colour and its word together (pieces.md, State), never colour alone. */
   --o-up: var(--o-green-mark);
   --o-up-text: var(--o-green-text);
@@ -271,7 +271,7 @@
   --o-space-16: 64px;
 
   /* Corners. Buttons, chips and pills are round; boxes are 12. */
-  --o-radius-1: 4px; /* a cell, a swatch, a glyph's square */
+  --o-radius-1: 4px; /* a cell, a swatch, a lane's hour */
   --o-radius-2: 6px; /* a count, a key hint */
   --o-radius-3: 8px; /* a field, an icon box, a nav entry, a menu's row */
   --o-radius-4: 12px; /* a section, a tile, a peek, a menu, a toast */
@@ -400,7 +400,7 @@
 }
 
 /* Forced colours: the system's palette replaces ours, so every state leans
-   on its glyph and its word, which is why they never go without them. Ink's
+   on its icon and its word, which is why they never go without them. Ink's
    meaning, that the owner can act, goes to the system's button and highlight
    colours. */
 @media (forced-colors: active) {

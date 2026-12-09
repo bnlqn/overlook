@@ -22,7 +22,7 @@ named by the state: `down`, `down-text`, `down-tint`, `down-line`.
 | Group | Pieces |
 | --- | --- |
 | [The frame](#the-frame) | sidebar · top bar · band · bottom bar · screen head · list tabs |
-| [Marks](#marks) | mark · state · state pill · count · eyebrow · icon box · chip · change · kind glyph and logo · key hint · time · freshness |
+| [Marks](#marks) | mark · state · state pill · count · eyebrow · icon box · chip · change · kind icon and logo · key hint · time · freshness |
 | [What needs the owner](#what-needs-the-owner) | headline · problem row · failing row · notice row · chore row · finding row |
 | [What the homelab is and did](#what-the-homelab-is-and-did) | area tile · figure · figure strip · source tile · event row · person row |
 | [Lists](#lists) | section · table · row · list bar · saved views · selection bar · more rows · bar list |
@@ -48,7 +48,7 @@ named by the state: `down`, `down-text`, `down-tint`, `down-line`.
     homelab's name in `small` `ink-3` beneath; at the right an icon button folds the sidebar to
     the rail.
   - **Groups**, each under an eyebrow in `ink-3`: the first has no eyebrow (Overview, Chores,
-    Timeline); then Areas (the five, each with its state glyph at the right while it isn't
+    Timeline); then Areas (the five, each with its state icon at the right while it isn't
     up); Watching (Checks, People); Pinned (the apps the owner pinned, with their logo and
     state). Sources and Settings sit at the foot, above the sign-in.
   - **An entry** is 36 px, `radius-3`: a 16 px icon in `ink-3`, its name in `name` `ink-2`, and
@@ -61,7 +61,7 @@ named by the state: `down`, `down-text`, `down-tint`, `down-line`.
 - **Reads aloud:** a navigation landmark, "Overlook"; each entry its name, its state and its
   count: "Network, degraded, 1 failing"; the current one "current page".
 - **Phone:** becomes the bottom bar. From 720 to 1100 px it folds to a 64 px rail: the mark,
-  then each entry's icon with its state glyph at its corner and its count beneath, the names in
+  then each entry's icon with its state icon at its corner and its count beneath, the names in
   a tooltip.
 - **On:** every screen.
 
@@ -79,7 +79,7 @@ named by the state: `down`, `down-text`, `down-tint`, `down-line`.
 - **Behaves:** stays at the top while the screen scrolls; gains `shadow-1` only once something
   is under it.
 - **Reads aloud:** a banner landmark; the trail as a breadcrumb navigation.
-- **Phone:** a back chevron with the parent's name, the freshness as its glyph and "12 s", and
+- **Phone:** a back chevron with the parent's name, the freshness as its icon and "12 s", and
   the search as a 40 px icon button.
 - **On:** every screen.
 
@@ -88,8 +88,8 @@ named by the state: `down`, `down-text`, `down-tint`, `down-line`.
 **For** something wrong with Overlook's own view, or a control running. Only then.
 
 - **Looks:** under the top bar, full width, 40 px, its words in `small`.
-  - **A source that didn't answer:** `yellow-tint` with a `yellow-line` edge beneath: △ in
-    `notice`, its name in `name` `ink-1`, what it costs in `ink-2` ("AdGuard Home didn't
+  - **A source that didn't answer:** `yellow-tint` with a `yellow-line` edge beneath: the notice
+    icon, its name in `name` `ink-1`, what it costs in `ink-2` ("AdGuard Home didn't
     answer at 14:02; DNS shows its last reading"), and "Sources" as a link at the right.
   - **A control running:** `sunk` with a line-1 edge: a still 2 px bar along its foot filling
     in `ink-1`, and "Restarting immich-server…" in `ink-1`.
@@ -162,25 +162,28 @@ Wi-Fi, Segments, DNS, VPN, Internet.
 **For** how a thing is: up, failing, degraded, down, unknown; and the marks for a notice, a
 chore and new (README §4).
 
-- **Looks:** the glyph, drawn as SVG on a 12 px square: ● up in `up`, ◐ failing or degraded in
-  `between`, ■ down in `down`, ○ unknown in `unknown`, △ notice in `notice`, ◆ chore in
-  `chore`, ✦ new in `new`. Three sizes: 10 px in the sidebar, 12 in rows, 16 in heads. With its
-  word, it is a state label: the glyph, 6 px, the word in `small` in its state's text colour,
-  except up, whose word stays `ink-2` so that green stays small.
-- **Behaves:** the glyph never animates. A changed state brings the arrival wash to its row
+- **Looks:** an icon in the icon set's line, drawn as SVG on a 16 px grid with a 1.5 stroke:
+  up a check in a circle, in `up`; failing or degraded a "!" in a circle, in `between`; down a
+  "!" cut out of a filled octagon, in `down`; unknown a "?" in a circle, in `unknown`; a notice
+  a "!" in a triangle, in `notice`; a chore a check in a rounded square, as Chores in the
+  sidebar, in `chore`; new a four-pointed sparkle, in `new`. A "!" says something is wrong and
+  its outline says how; down is the one filled icon. Two sizes: 16 px where it leads a row on
+  its own, 12 beside a word, a kind icon, in a pill or in the sidebar. With its word, it is a state label: the icon, 6 px,
+  the word in `small` in its state's text colour, except up, whose word stays `ink-2` so that
+  green stays small.
+- **Behaves:** the icon never animates. A changed state brings the arrival wash to its row
   (README §8).
-- **Reads aloud:** always its word, even where only the glyph shows: "down".
+- **Reads aloud:** always its word, even where only the icon shows: "down".
 - **On:** everywhere.
 
 ### State pill
 
 **For** a state where the state is the subject: a source in Sources, a close-up's head, a
-setup step's answer. Drawn from the mockups' "● Live" pill.
+setup step's answer. Drawn from the mockups' green "Live" pill.
 
 - **Looks:** 22 px, `radius-round`, 8 px either side: the state's `-tint` behind, its `-line`
-  as the edge, its glyph at 8 px and its word in `label` in its `-text`: "● Up", "● Reading",
-  "◐ Failing", "■ Down", "○ Unknown". Up is the one place green fills anything, and it is this
-  small.
+  as the edge, its icon at 12 px and its word in `label` in its `-text`: Up, Reading, Failing,
+  Down, Unknown. Up is the one place green fills anything, and it is this small.
 - **Reads aloud:** its word.
 - **On:** Sources, a close-up's head, a source's tile, setup.
 
@@ -223,7 +226,7 @@ filter.
   - **A filter chip**, as the mockups' "Range Last 30 days ⌄": a 32 px pill with a line-2
     edge; the column's name in `label` `ink-3`, then its value in `label` `ink-1`, then a 12 px
     chevron in `ink-ash`. Unset, it shows the name and "Any". Set, it takes `chosen` behind and
-    `chosen-line` as its edge, and an ✕ in place of the chevron clears it.
+    `chosen-line` as its edge, and a close icon in place of the chevron clears it.
 - **Behaves:** a filter chip opens a menu of the column's values with their counts, and sets
   the filter in the address; Backspace in the list's search field clears the last one.
 - **Reads aloud:** a filter chip is a button with its menu: "Segment, IoT, menu".
@@ -232,13 +235,13 @@ filter.
 
 **For** how a figure moved, on yesterday or on last week.
 
-- **Looks:** a 22 px pill, `radius-round`, a line-1 edge, nothing behind: ↑ or ↓ and the change
-  in `meta` `ink-2` ("↑ 12 %"), and beside the pill, its word in `small` `ink-3` ("on
+- **Looks:** a 22 px pill, `radius-round`, a line-1 edge, nothing behind: an arrow up or down, 12 px,
+  and the change in `meta` `ink-2` ("12 %"), and beside the pill, its word in `small` `ink-3` ("on
   yesterday"). Never green or ember: a change in a count is not a state.
 - **Reads aloud:** "up 12 % on yesterday".
 - **On:** a figure, an area's tile.
 
-### Kind glyph and logo
+### Kind icon and logo
 
 **For** telling at a glance what kind of thing a row is.
 
@@ -269,8 +272,8 @@ filter.
 
 **For** how old the snapshot is.
 
-- **Looks:** in the top bar: "Read 12 s ago" in `meta` `ink-3`. When a source didn't answer, △
-  in `notice` comes before it and the words become "2 sources missing" in `notice-text`.
+- **Looks:** in the top bar: "Read 12 s ago" in `meta` `ink-3`. When a source didn't answer, the
+  notice icon comes before it and the words become "2 sources missing" in `notice-text`.
 - **Behaves:** updates every second without moving its neighbours; opens Sources.
 - **Reads aloud:** only when a source goes missing, politely.
 
@@ -309,11 +312,11 @@ filter.
 
 **For** a problem: a check its engine alerted on.
 
-- **Looks:** `row-two` (60 px) on `section`. ■ at 16 px; the check's name in `name` `ink-1`
+- **Looks:** `row-two` (60 px) on `section`. The down icon at 16 px; the check's name in `name` `ink-1`
   and, after it, "down" in `name` `down-text`; a second line in `small` `ink-3`: since when and
   for how long in `meta` ("since 14:02 · 18 min"), its check engine, and the reach ("Photos · 2
   people using it"). At the right: "Around 14:02" as an outlined pill and a chevron in
-  `ink-ash`. No wash and no edge: the glyph and the word are enough.
+  `ink-ash`. No wash and no edge: the icon and the word are enough.
 - **Behaves:** opens the problem's close-up. Never dismissed: it leaves when the check passes,
   and goes to the timeline.
 - **Reads aloud:** "Problem: Photos down since 14:02, 18 minutes, Gatus".
@@ -324,7 +327,7 @@ filter.
 
 **For** a check that fails while its engine hasn't alerted: the early warning.
 
-- **Looks:** as a problem row at `row` (48 px), with ◐ in `between` and "failing 2 of 3" in
+- **Looks:** as a problem row at `row` (48 px), with the failing icon and "failing 2 of 3" in
   `between-text`, and no reach line.
 - **On:** the overview, under the problems; Checks.
 
@@ -332,7 +335,7 @@ filter.
 
 **For** something a source says is wrong, with no check alerting on it.
 
-- **Looks:** `row`. △ in `notice`; what the source says in `body` `ink-1` ("backup of vm-104
+- **Looks:** `row`. The notice icon; what the source says in `body` `ink-1` ("backup of vm-104
   failed"); its source and time in `meta` `ink-3`. Grouped under its area on the overview.
 - **Behaves:** opens the thing it is about. Leaves when the source stops saying it.
 - **Reads aloud:** "Notice from Proxmox Backup Server: backup of vm-104 failed, 03:14".
@@ -342,7 +345,7 @@ filter.
 
 **For** something the owner does while nothing is broken.
 
-- **Looks:** `row`. ◆ in `chore`; what to do in `body` `ink-1` ("Update Jellyfin to 10.11.2");
+- **Looks:** `row`. The chore icon; what to do in `body` `ink-1` ("Update Jellyfin to 10.11.2");
   where it waits in `meta` `ink-3`; at the right, the granted control as an outlined pill
   ("Update"), or "Open in Portainer" with a drawn arrow leaving the corner.
 - **Behaves:** a done chore leaves with its row closing over `time-3`, after the toast.
@@ -352,7 +355,7 @@ filter.
 
 **For** something Overlook finds that no check engine sees.
 
-- **Looks:** as a notice row, with ✦ in `new` while unseen, then the glyph of what it found; at
+- **Looks:** as a notice row, with the new icon while unseen, then the icon of what it found; at
   the right, "Copy check address" as an outlined pill.
 - **On:** Checks › Findings.
 
@@ -373,7 +376,7 @@ mockups' tile of one figure.
     `small` `ink-3` beneath, and at the right, level with it, a sparkline of ticks: 12 bars, 4 px
     wide, 2 px apart, 32 px at most, in `series-whole`, the newest in `ink-1`.
   - **Its foot**, under a line-1 rule: one line in `small` `ink-3` with a count or the change
-    ("3 new clients this week"), or a notice in one line with its △.
+    ("3 new clients this week"), or a notice in one line with its icon.
 - **Behaves:** the whole tile opens the area; a figure opens the list it counts.
 - **Reads aloud:** "Network, degraded: 41 % of lookups blocked, 3 new clients this week".
 - **Phone:** the tiles stack, full width, their ticks kept.
@@ -409,7 +412,7 @@ from the mockups' model tiles.
 - **Looks:** `section`, a line-1 edge, `radius-4`, 20 px inside.
   - **Its head:** the tool's logo on its square, 40 px; its name in `title` `ink-1` with its
     kind in `small` `ink-3` beneath ("Proxmox VE · hosts and guests"); at the right, the state
-    pill ("● Reading", "△ 1 missing", "○ Off").
+    pill, its icon before its word ("Reading", "1 missing", "Off").
   - **A line** in `small` `ink-2` on what it gives ("14 guests, 2 hosts, 3 stores").
   - **Fact chips:** the areas it fills.
   - **Its foot**, under a line-1 rule: three figures in `meta`, each a label in `ink-3` over a
@@ -424,8 +427,8 @@ from the mockups' model tiles.
 
 - **Looks:** 40 px. Its time in `meta` `ink-3` in a fixed 48 px column; the kind's icon in
   `ink-3`; the event in `small` `ink-1` with its things as links (underlined on hover); its
-  source in `meta` `ink-3` at the right. A problem or a control takes its glyph in place of the
-  icon.
+  source in `meta` `ink-3` at the right. A problem or a control takes its state's icon in place of
+  the kind's.
 - **Behaves:** grouped under day headings in eyebrows; "Around this moment" from its menu.
 - **On:** the timeline, a close-up's Timeline, the overview's Today.
 
@@ -459,7 +462,7 @@ from the mockups' model tiles.
 
 - **Looks:** a sticky head of eyebrows in `ink-3` on `section`, 36 px, line-1 beneath. Rows at
   `row`, line-1 between. Numbers right-aligned in `meta`; identifiers in `code`; the name
-  column first, always. A sorted column's head is `ink-1` with ↑ or ↓.
+  column first, always. A sorted column's head is `ink-1` with an arrow up or down.
 - **Behaves:** clicking a head sorts; again reverses. The row under the pointer gets `hover`;
   the row walked to by j and k gets a 2 px `focus` ring inside its edge, and its close-up
   follows. Columns can be shown or hidden, and the density chosen, from ⋯ in the head; the
@@ -474,8 +477,8 @@ from the mockups' model tiles.
 
 **For** one thing in a table.
 
-- **Looks:** the state glyph; the kind glyph; the name in `name` `ink-1` with a second line in
-  `small` `ink-3` where the list has one; then its columns in `cell`. A new thing has ✦ after
+- **Looks:** the state icon; the kind icon; the name in `name` `ink-1` with a second line in
+  `small` `ink-3` where the list has one; then its columns in `cell`. A new thing has the new icon after
   its name; a greyed fact from a source that didn't answer is `ink-3`, its time in a tooltip.
 - **Behaves:** the whole row opens the close-up; the name peeks after `delay-peek`; the
   checkbox, when shown, selects.
@@ -495,8 +498,8 @@ from the mockups' model tiles.
 
 **For** the fixed ways of looking at a list: "New this week", "Unknown", "Poor signal".
 
-- **Looks:** a segmented switch above the list bar, each choice with its count in `meta`; ✦ in
-  `new` before "New this week". Past four, they become filter chips.
+- **Looks:** a segmented switch above the list bar, each choice with its count in `meta`; the new
+  icon before "New this week". Past four, they become filter chips.
 - **On:** every list that has them in the plan.
 
 ### Selection bar
@@ -540,8 +543,8 @@ source's facts.
   Now, Charts, Ties, Timeline, From each source, each under an eyebrow. A foot in `meta`
   `ink-3`: "Read from UniFi and Kids' DNS at 14:02:31", and its address in `code-small`.
 - **Behaves:** slides in from the right by `travel` and fades in, `time-3`. An icon button makes
-  it fill the screen; another copies its address; Esc or ✕ closes it and focus returns to its
-  row. ↑ ↓ move along the list behind it and it follows. A link inside it replaces it; the trail
+  it fill the screen; another copies its address; Esc or the close icon closes it and focus returns to
+  its row. The arrow keys move along the list behind it and it follows. A link inside it replaces it; the trail
   of the last five shows in its head.
 - **Reads aloud:** a dialog named by the thing's name, not modal on a desktop (the list stays
   usable), modal on a phone.
@@ -552,9 +555,9 @@ source's facts.
 
 **For** what the thing is, at a glance.
 
-- **Looks:** the trail in `meta` `ink-3`; the kind glyph or logo at 40 px on its square; the
-  name in `heading` `ink-1`; the state pill with the check that gives it ("■ Down · Gatus:
-  Photos"); three to five facts as name and value pairs, the name in `small` `ink-3` and the
+- **Looks:** the trail in `meta` `ink-3`; the kind icon or logo at 40 px on its square; the
+  name in `heading` `ink-1`; the state pill with the check that gives it ("Down · Gatus:
+  Photos", its icon first); three to five facts as name and value pairs, the name in `small` `ink-3` and the
   value in `small` `ink-1` ("Client Noor · Wi-Fi Home · 192.0.2.61"); then the controls as
   outlined pills, the rest under ⋯, and "Open in UniFi" with a drawn arrow at the right,
   always.
@@ -589,10 +592,10 @@ source's facts.
 
 **For** what a thing runs on, connects through, serves and belongs to, one step out.
 
-- **Looks:** the thing in the middle (glyph, name, state glyph) on `section` with a line-3
+- **Looks:** the thing in the middle (kind icon, name, state icon) on `section` with a line-3
   edge, `radius-3`; the things tied to it around it in four groups (runs on, connects through,
   serves, belongs to), each under an eyebrow, each thing with a line-1 edge; lines in line-2, 1
-  px, over the dotted grid. Each thing's state glyph is the drawing's only colour.
+  px, over the dotted grid. Each thing's state icon is the drawing's only colour.
 - **Behaves:** each tied thing opens its close-up; "One step further" draws the next ring.
 - **Reads aloud:** a list beside it says the same, grouped.
 - **Phone:** the groups become lists.
@@ -601,8 +604,8 @@ source's facts.
 
 **For** an app's ties in order, from the person using it to its data and that data's backups.
 
-- **Looks:** a row of things left to right, each in a 36 px pill with a line-1 edge, its glyph,
-  name and state glyph, joined by 1 px line-2 lines: person › route › app › guest › host ›
+- **Looks:** a row of things left to right, each in a 36 px pill with a line-1 edge, its kind icon,
+  name and state icon, joined by 1 px line-2 lines: person › route › app › guest › host ›
   store › backup. A link that is down draws its line dashed in `down`, so the break is where it
   is.
 - **Phone:** top to bottom.
@@ -778,7 +781,7 @@ the mockups' ring with its legend.
 **For** how the network hangs together: the gateway, switches, access points and their clients.
 
 - **Looks:** a tree drawn left to right over the dotted grid: devices as 36 px pills on `section`
-  with a line-1 edge, their glyph and name, and their state glyph; clients folded into counts per
+  with a line-1 edge, their kind icon and name, and their state icon; clients folded into counts per
   port or access point ("14 on Wi-Fi Home"); lines in line-2, 1 px, 2 px for 10 Gb/s links. A
   line whose port is down is dashed in `down`. Layers (segments, Wi-Fi) colour lines by the chart
   colours with a legend, only when the owner turns one on.
@@ -828,7 +831,7 @@ the mockups' ring with its legend.
 **For** a thing's state, kind and three facts, without leaving.
 
 - **Looks:** on `raised`, a line-2 edge, `shadow-1`, `radius-4`, 280 px wide, 16 px inside: the
-  glyph and name in `name`, the state pill, its kind in `small` `ink-3`, three facts, and "Open"
+  kind icon and name in `name`, the state pill, its kind in `small` `ink-3`, three facts, and "Open"
   with Enter's key hint.
 - **Behaves:** opens after `delay-peek` of hover on a name, on focus with Space held, or on a long
   press on a phone; closes 150 ms after the pointer leaves both. Never needed to learn anything:
@@ -843,9 +846,9 @@ the mockups' ring with its legend.
   over a `scrim`. As the mockups' prompt box: a 56 px field with its search icon and the key hint
   Esc; under it, scope chips (All, Things, Screens, Controls) as a segmented switch. Then results
   in groups under eyebrows ("Recent", "Things", "Screens", "Controls"): each a 44 px row,
-  `radius-3`, with the kind glyph or logo, the name with the typed letters in `ink-1` and the
+  `radius-3`, with the kind icon or logo, the name with the typed letters in `ink-1` and the
   rest in `ink-2`, and its kind and state at the right in `meta`. The chosen row has `press`
-  behind it. A foot of key hints: ↑ ↓ to move, Enter to open, ⌘ Enter to open in its source, `>`
+  behind it. A foot of key hints: the arrow keys to move, Enter to open, ⌘ Enter to open in its source, `>`
   for controls.
 - **Behaves:** opens with ⌘K or `/`, `time-2`, growing from 98 %. Recent things before any
   typing. A control picked from it opens its dialog.
@@ -868,7 +871,7 @@ the mockups' ring with its legend.
 - **Looks:** on `raised`, a line-2 edge, `shadow-2`, `radius-5`, 440 px, 24 px inside, over a
   `scrim`. An icon box with the control's icon; the question as its title in `heading`:
   "Restart immich-server?"; what will happen in `body` `ink-2`: "It stops for about 30 s. Photos
-  is down while it restarts."; the reach as rows with glyphs ("2 people using Photos now"); the
+  is down while it restarts."; the reach as rows with state icons ("2 people using Photos now"); the
   source it goes through in `meta` `ink-3`. Buttons at the foot, right: "Cancel" outlined and the
   verb with its object as the primary: "Restart immich-server".
 - **Behaves:** opens with `time-3`; focus starts on Cancel; Enter doesn't confirm until the
@@ -882,7 +885,7 @@ the mockups' ring with its legend.
 **For** the answer to a control.
 
 - **Looks:** bottom right, on `raised`, a line-2 edge, `shadow-2`, `radius-4`, 360 px, 16 px
-  inside: the outcome's glyph (● done in `up`, ■ failed in `down`), what was asked in `name` and
+  inside: the outcome's icon (up's for done, down's for failed), what was asked in `name` and
   what the source said in `small` `ink-3` ("immich-server restarted · 3.1 s"), and Undo where the
   source can take it back, as an outlined pill.
 - **Behaves:** stays 6 s, or until the pointer leaves it; a failure stays until closed. Slides up
@@ -919,7 +922,7 @@ the mockups' ring with its legend.
 
 ### Icon button
 
-**For** a control with a well-known glyph: close, expand, copy, more, fold.
+**For** a control with a well-known icon: close, expand, copy, more, fold.
 
 - **Looks:** a 32 px square (44 on touch), `radius-3`, the 16 px icon in `ink-2`; hover `hover`
   and `ink-1`.
@@ -950,7 +953,7 @@ Settings.
 
 - **Looks:** `field` tall (36 px, 44 on touch), `sunk` with a line-1 edge, `radius-3`, 12 px
   inside, text in `body` (16 px on touch, so the phone doesn't zoom); its label above in `label`
-  `ink-2`; help beneath in `small` `ink-3`; an error beneath in `down-text` with ■, the edge
+  `ink-2`; help beneath in `small` `ink-3`; an error beneath in `down-text` with the down icon, the edge
   `down`.
 - **Behaves:** hover takes the edge to line-2; focus draws the 2 px `focus` ring outside it.
 
@@ -981,7 +984,7 @@ Settings.
 **For** the last lines of a guest's log, read live.
 
 - **Looks:** `code-small` on `sunk`, each line's time in `ink-3` and its text in `ink-1`; lines a
-  source marks as errors start with △ in `notice`, the line itself stays ink. "Follow" as a toggle
+  source marks as errors start with the notice icon, the line itself stays ink. "Follow" as a toggle
   at the top; a search field narrows the lines.
 - **Behaves:** follows the newest while Follow is on, stops when the owner scrolls up.
 - **On:** a Docker guest's close-up.
@@ -996,7 +999,7 @@ Settings.
 
 - **Looks:** on the overview, the headline "All quiet for 12 days." and nothing in its place where
   problems would be. In a list of problems or chores: one line in `small` `ink-3` ("No chores
-  waiting") with ● in `up`. Never a picture.
+  waiting") with the up icon. Never a picture.
 
 ### Nothing to show
 
@@ -1039,8 +1042,8 @@ Settings.
 
 - **Looks:** a column 560 px wide on `canvas`, over the mark's faint field. Each step a tile: an
   eyebrow with its number ("Step 2 of 3"), its title in `heading`, the fields, and "Try it" as
-  the primary button. Its answer below, as a state pill and a line: "● Reading" and what it read
-  ("Read 14 guests from pve.example.com"), or "■ Didn't answer" and why, in words a person can
+  the primary button. Its answer below, as a state pill and a line: "Reading" and what it read
+  ("Read 14 guests from pve.example.com"), or "Didn't answer", with the down icon, and why, in words a person can
   act on.
 
 ### Sign-in

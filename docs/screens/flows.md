@@ -52,7 +52,7 @@ Proxmox VE. Step 5 still shows, at the next read.
 
 ## F2. A new client joins
 
-**Starts** on the overview, under Needs you: "✦ 1 new client" `memory`.
+**Starts** on the overview, under Needs you: "1 new client", with the new icon `memory`.
 
 1. **Needs you's count opens Chores › New clients.** One row: ESP-3F2A, Espressif, on
    IoT through ap-garden, first seen 2 h ago.
@@ -72,10 +72,10 @@ snapshots. Naming it is done in UniFi.
 **Starts** on the overview: someone says the internet is slow.
 
 1. **The Network block** says Internet 4 ms, so the link is up. A click opens Network.
-2. **Internet** shows throughput now: ↓ 860 Mbit/s, nearly the link's speed. The
+2. **Internet** shows throughput now: 860 Mbit/s coming in, nearly the link's speed. The
    latency to the outside is 4 ms, as usual. The resolvers' upstreams answer in 17 ms,
    as usual. So the link isn't slow; it is full.
-3. **Clients, sorted by traffic now** `more`: media, ↓ 790 Mbit/s.
+3. **Clients, sorted by traffic now** `more`: media, 790 Mbit/s coming in.
 4. **media's close-up** (a client, the same machine as the guest media, D5) shows the
    guest, and the guest shows its containers. qBittorrent's processor is busy.
    Downloads says 3 torrents at 98 MB/s.
@@ -115,7 +115,7 @@ guest side by side.
 
 ## F6. A store fills up
 
-**Starts** with a notice on the overview: "▲ offsite 81 %, full in 12 days" `memory`.
+**Starts** with a notice on the overview: "offsite 81 %, full in 12 days" `memory`.
 
 1. **The store's close-up**: room over 30 days, rising by 8 GB a day since 1 December.
 2. **What sits on it** `more`: the backups of photos grew most.
@@ -153,7 +153,7 @@ guest side by side.
 
 ## F9. The power goes
 
-**Starts** on the overview, in yellow: "△ eco900 on battery" is a notice, unless a
+**Starts** on the overview, in yellow: "eco900 on battery" is a notice, unless a
 check watches the UPS, which makes it a problem, in ember.
 
 1. **Servers › Power**: on battery since 21:14, 34 minutes left at this load, charge

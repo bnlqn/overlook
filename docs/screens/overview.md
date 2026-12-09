@@ -55,7 +55,7 @@ their apps, and the library to Media.
 
 ### Holds
 
-1. **The headline.** The homelab's state, as a glyph and in words `now`. Under it, how
+1. **The headline.** The homelab's state, in words `now`. Under it, how
    long it has been quiet `now`, the areas' states `now` and the checks counted by
    state `now`. The band takes the state's colour, as today.
 2. **Problems**, shown only when there are some `now`. Each one is a wide row:
@@ -292,7 +292,7 @@ around 13:31?" crosses every area.
 4. **Lanes**: one for each area by default. They can be switched to one for each
    thing in view, for a close look at a few things over a day.
 5. **The list**: everything in range, grouped by day, newest first. Each line has its
-   time, glyph, words, thing (a link), area and source.
+   time, icon, words, thing (a link), area and source.
 6. **Around a moment.** Clicking a lane, or opening `?at=`, picks a moment. A band of
    ten minutes on each side shows on the lanes, and its events go to the top of the
    list. Below them, the charts of the things those events are about are drawn
@@ -391,7 +391,7 @@ close-up, its source, any control
 3. **Narrowing with a word and a colon**: `client:`, `host:`, `guest:`, `check:`,
    `app:`, `route:`, `person:`, `is:down`, `is:new`, `is:unwatched`, and for guests
    `is:vm`, `is:lxc`, `is:docker`.
-4. **Results grouped**: Things, Controls, Go to. Each thing shows its glyph, its
+4. **Results grouped**: Things, Controls, Go to. Each thing shows its kind icon, its
    kind, and the fact that matched.
 5. **Keys**: Enter opens the close-up. ⌘ or Ctrl with Enter opens it in its source, as
    ADR 0018 has it. → lists the thing's controls. Enter on a control asks to confirm

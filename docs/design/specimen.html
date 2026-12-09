@@ -93,11 +93,11 @@ a:hover{text-decoration-color:var(--o-ink-1)}
 .split input[type=range]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;z-index:5;margin:0}
 .split input[type=range]:focus-visible+.seam{outline:2px solid #f9fbff;outline-offset:2px}
 
-/* State glyphs, labels, pills, counts */
+/* State icons, labels, pills, counts */
 .sl{display:inline-flex;align-items:center;gap:6px;font:var(--o-type-small);white-space:nowrap}
 .sl.up{color:var(--o-ink-2)}.sl.between{color:var(--o-between-text)}.sl.down{color:var(--o-down-text)}.sl.unknown{color:var(--o-unknown-text)}.sl.notice{color:var(--o-notice-text)}.sl.chore{color:var(--o-ink-2)}.sl.new{color:var(--o-new-text)}
 .pill{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px 0 7px;border-radius:999px;border:1px solid;font:var(--o-type-label);white-space:nowrap;flex:none}
-.pill .g{width:8px;height:8px}
+.pill .g{width:12px;height:12px}
 .pill.up{background:var(--o-up-tint);border-color:var(--o-up-line);color:var(--o-up-text)}
 .pill.between{background:var(--o-between-tint);border-color:var(--o-between-line);color:var(--o-between-text)}
 .pill.down{background:var(--o-down-tint);border-color:var(--o-down-line);color:var(--o-down-text)}
@@ -117,6 +117,8 @@ a:hover{text-decoration-color:var(--o-ink-1)}
 .fchip:hover{background:var(--o-hover)}
 .fchip.set{background:var(--o-chosen);border-color:var(--o-chosen-line)}
 .chg{display:inline-flex;align-items:center;height:22px;padding:0 8px;border:1px solid var(--o-line-1);border-radius:999px;font:var(--o-type-meta);color:var(--o-ink-2);white-space:nowrap}
+.chg .i{width:12px;height:12px;margin-right:3px;stroke-width:1.8}
+.tbl th .srt{width:12px;height:12px;vertical-align:-2px;stroke-width:1.8}
 .chgw{display:inline-flex;align-items:center;gap:8px;font:var(--o-type-small);color:var(--o-ink-3);white-space:nowrap}
 .logo{display:grid;place-items:center;width:40px;height:40px;border-radius:var(--o-radius-3);border:1px solid var(--o-line-1);background:var(--o-sunk);flex:none;font:600 13px/1 var(--o-font-sans);letter-spacing:-0.02em}
 .logo.sm{width:24px;height:24px;font-size:9px;border-radius:var(--o-radius-2)}
@@ -742,7 +744,7 @@ dialog[open]{animation:grow var(--o-time-2) var(--o-ease-out)}
     <div class="bsw"><div class="c carbon"></div><div class="t"><b>Carbon</b><span>#161616</span><p>The dark look's canvas, the light look's ink.</p></div></div>
     <div class="bsw"><div class="c ember"></div><div class="t"><b>Ember</b><span>#FA681D</span><p>A problem. Nothing else.</p></div></div>
     <div class="bsw"><div class="c paper"></div><div class="t"><b>Paper</b><span>#F9FBFF</span><p>The dark look's ink, the light look's canvas.</p></div></div>
-    <div class="bsw"><div class="c ash"></div><div class="t"><b>Ash</b><span>#7F7F7F</span><p>Icons, ticks, the unknown glyph. Never read.</p></div></div>
+    <div class="bsw"><div class="c ash"></div><div class="t"><b>Ash</b><span>#7F7F7F</span><p>Icons and ticks. Never read.</p></div></div>
   </div>
   <div class="plate"><p class="eb">Ember, 50 to 900</p><div class="ramp" id="ramp"></div><div class="ramp-l" id="rampL"></div><p class="says">Built in OKLCH around the brand's 500. The page uses three of them for a problem: the mark, the word and the tint behind a pill.</p></div>
   <div class="grid2">
@@ -752,14 +754,14 @@ dialog[open]{animation:grow var(--o-time-2) var(--o-ease-out)}
 </section>
 
 <section class="ch" id="code" data-n="02" data-t="The code">
-  <header class="ch-h"><div><p class="eb"><b>02</b> / The code</p><h2>Seven states<span class="stop">.</span> <span class="dim">Glyph, colour and word, always together.</span></h2></div><p>The circles say how well something works: full, half, empty. Down leaves the circle family for a square, so it never shares a shape with up, for someone who can't tell ember from green, in forced colours and in print.</p></header>
-  <div class="plate scroll"><table class="code-tbl" id="codeTbl"><thead><tr><th>Glyph and word</th><th>As a pill</th><th>Means</th><th>Comes from</th><th>Mark · text · tint · line</th></tr></thead><tbody></tbody></table></div>
+  <header class="ch-h"><div><p class="eb"><b>02</b> / The code</p><h2>Seven states<span class="stop">.</span> <span class="dim">Icon, colour and word, always together.</span></h2></div><p>Each state is an icon in the line every icon is drawn in. A ! says something is wrong and its outline says how: a triangle for a notice, a circle for failing, an octagon for down. Down is the one filled icon, so it never shares a shape with up, for someone who can't tell ember from green, in forced colours and in print.</p></header>
+  <div class="plate scroll"><table class="code-tbl" id="codeTbl"><thead><tr><th>Icon and word</th><th>As a pill</th><th>Means</th><th>Comes from</th><th>Mark · text · tint · line</th></tr></thead><tbody></tbody></table></div>
 </section>
 
 <section class="ch" id="type" data-n="03" data-t="Type">
   <header class="ch-h"><div><p class="eb"><b>03</b> / Type</p><h2>Geist, and Geist Mono<span class="stop">.</span> <span class="dim">Regular, tightly tracked.</span></h2></div><p>Headlines and figures in Regular with tight tracking, names and titles in Medium, nothing bolder than 600. Numbers are Geist too, its tabular figures lining up a column; Geist Mono is kept for what a machine wrote: addresses, MACs, identifiers, config and logs. Served from Overlook: 61 KB for Geist and 51 KB for Geist Mono, Latin and Cyrillic included.</p></header>
   <div class="grid2">
-    <div class="plate"><div class="face"><span class="aa">Aa</span><div><h4>Geist</h4><p>Every word and every number · 100 to 900 · OFL</p></div><div class="weights"><span style="font-weight:300">Light</span><span style="font-weight:400">Regular</span><span style="font-weight:500">Medium</span><span style="font-weight:600">Semibold</span></div><p class="chars">ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 ÄÖÜ çéñ łź ÆØ Ёё Жж ↑↓ · – — %</p></div></div>
+    <div class="plate"><div class="face"><span class="aa">Aa</span><div><h4>Geist</h4><p>Every word and every number · 100 to 900 · OFL</p></div><div class="weights"><span style="font-weight:300">Light</span><span style="font-weight:400">Regular</span><span style="font-weight:500">Medium</span><span style="font-weight:600">Semibold</span></div><p class="chars">ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 ÄÖÜ çéñ łź ÆØ Ёё Жж · – — %</p></div></div>
     <div class="plate"><div class="face m"><span class="aa">0O</span><div><h4>Geist Mono</h4><p>What a machine wrote · OFL</p></div><p class="chars">192.0.2.61 02:4a:1f:00:3c:91 2001:db8::4a immich-server:v1.122 1lI 0O</p></div></div>
   </div>
   <div class="plate"><p class="eb">The scale</p><div class="tscale" id="typeScale"></div></div>
@@ -782,7 +784,7 @@ dialog[open]{animation:grow var(--o-time-2) var(--o-ease-out)}
     <div class="plate"><p class="eb">State pills</p><div class="wrapline" id="stPills"></div></div>
     <div class="plate"><p class="eb">Counts, eyebrows, icon boxes</p><div class="wrapline"><span class="ct">3</span><span class="ct">12</span><span class="ct">99+</span><span class="ct p">1</span><span class="eb" style="margin-left:8px">Areas</span><span class="eb">Watching</span></div><div class="wrapline" id="iboxes"></div></div>
     <div class="plate"><p class="eb">Chips</p><div class="wrapline"><span class="chip">IoT</span><span class="chip">5 GHz</span><span class="chip">Docker</span><span class="chip">Kids</span></div><div class="wrapline" id="fchips"></div></div>
-    <div class="plate"><p class="eb">Change, key hints, freshness</p><div class="wrapline"><span class="chgw"><span class="chg">↑ 12 %</span>on yesterday</span><span class="chgw"><span class="chg">↓ 40 %</span>on last week</span></div><div class="wrapline"><span class="kbd"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cmd"/></svg>K</span><span class="kbd">/</span><span class="kbd">Esc</span><span class="kbd">g n</span><span class="kbd">?</span></div><div class="wrapline"><span class="fresh">Read 12 s ago</span><span class="fresh miss" id="freshMiss"></span></div></div>
+    <div class="plate"><p class="eb">Change, key hints, freshness</p><div class="wrapline"><span class="chgw"><span class="chg"><svg class="i" viewBox="0 0 24 24" role="img" aria-label="Up"><use href="#i-rise"/></svg>12 %</span>on yesterday</span><span class="chgw"><span class="chg"><svg class="i" viewBox="0 0 24 24" role="img" aria-label="Down"><use href="#i-fall"/></svg>40 %</span>on last week</span></div><div class="wrapline"><span class="kbd"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cmd"/></svg>K</span><span class="kbd">/</span><span class="kbd">Esc</span><span class="kbd">g n</span><span class="kbd">?</span></div><div class="wrapline"><span class="fresh">Read 12 s ago</span><span class="fresh miss" id="freshMiss"></span></div></div>
     <div class="plate" style="grid-column:1/-1"><p class="eb">Icons · one stroke, 1.6 px, on a 24 px grid</p><div class="wrapline" id="icons" style="gap:6px"></div></div>
   </div>
 </section>
@@ -802,7 +804,7 @@ dialog[open]{animation:grow var(--o-time-2) var(--o-ease-out)}
   <div class="tiles" id="areaTiles"></div>
   <div class="fstrip" id="fstrip"></div>
   <div class="grid3" id="srcTiles"></div>
-  <div class="grid2"><div class="sec"><div class="sec-h"><h3>People</h3><span class="n">3 at home</span></div><div id="people"></div></div><div class="plate"><p class="eb">Figure, and its parts</p><div class="fig" style="padding:0;box-shadow:none"><span class="fl">Lookups blocked today</span><span class="fv">10,140</span><span class="chgw"><span class="chg">↑ 6 %</span>on yesterday</span></div><div class="fig-c sm" data-chart="lookSm"></div></div></div>
+  <div class="grid2"><div class="sec"><div class="sec-h"><h3>People</h3><span class="n">3 at home</span></div><div id="people"></div></div><div class="plate"><p class="eb">Figure, and its parts</p><div class="fig" style="padding:0;box-shadow:none"><span class="fl">Lookups blocked today</span><span class="fv">10,140</span><span class="chgw"><span class="chg"><svg class="i" viewBox="0 0 24 24" role="img" aria-label="Up"><use href="#i-rise"/></svg>6 %</span>on yesterday</span></div><div class="fig-c sm" data-chart="lookSm"></div></div></div>
 </section>
 
 <section class="ch" id="lists" data-n="08" data-t="Lists">
@@ -956,6 +958,8 @@ dialog[open]{animation:grow var(--o-time-2) var(--o-ease-out)}
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M8.5 7H17v8.5"/></symbol>
   <symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M6.5 9.5l5.5 5.5 5.5-5.5"/></symbol>
+  <symbol id="i-rise" viewBox="0 0 24 24"><path d="M12 19V5M6.5 10.5 12 5l5.5 5.5"/></symbol>
+  <symbol id="i-fall" viewBox="0 0 24 24"><path d="M12 5v14M6.5 13.5 12 19l5.5-5.5"/></symbol>
   <symbol id="i-cmd" viewBox="0 0 24 24"><path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3"/></symbol>
   <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
@@ -977,20 +981,25 @@ const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const params = new URLSearchParams(location.search);
 if (params.get("theme")) document.documentElement.dataset.theme = params.get("theme");
 
-/* Glyphs: one drawing per state, on a 12 px square, filled with currentColor so forced colours keep them. */
+/* State icons: one drawing per state on a 16 px square, in the line every icon is drawn in, so
+   forced colours and print keep them. A "!" says something is wrong and its outline says how:
+   a triangle for a notice, a circle for failing, an octagon for down. Down is the one filled
+   icon, its "!" cut out, so it never shares a shape or a weight with up. */
 const GL = {
-  up: '<circle cx="6" cy="6" r="4.5" fill="currentColor"/>',
-  between: '<circle cx="6" cy="6" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 1.8a4.2 4.2 0 0 1 0 8.4z" fill="currentColor"/>',
-  down: '<rect x="1.6" y="1.6" width="8.8" height="8.8" rx="1.2" fill="currentColor"/>',
-  unknown: '<circle cx="6" cy="6" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/>',
-  notice: '<path d="M6 1.7 10.9 10.2H1.1Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>',
-  chore: '<path d="M6 .9 11.1 6 6 11.1.9 6Z" fill="currentColor"/>',
-  new: '<path d="M6 .6 7.4 4.6 11.4 6 7.4 7.4 6 11.4 4.6 7.4.6 6 4.6 4.6Z" fill="currentColor"/>',
+  up: '<circle cx="8" cy="8" r="6.25"/><path d="M5.4 8.3l1.8 1.8 3.5-3.7"/>',
+  between: '<circle cx="8" cy="8" r="6.25"/><path d="M8 4.8v3.6M8 11.2h.01"/>',
+  down: '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M5.23 1.3h5.54l3.93 3.93v5.54l-3.93 3.93H5.23L1.3 10.77V5.23zM8 4.2a.8.8 0 0 1 .8.8v3.4a.8.8 0 0 1-1.6 0V5a.8.8 0 0 1 .8-.8zM8 10.2a.95.95 0 1 1 0 1.9a.95.95 0 1 1 0-1.9z"/>',
+  unknown: '<circle cx="8" cy="8" r="6.25"/><path d="M6.25 6.4a1.8 1.8 0 1 1 2.55 1.65c-.5.25-.8.6-.8 1.15v.3M8 11.3h.01"/>',
+  notice: '<path d="M8 2.1 14.4 13.4H1.6Z"/><path d="M8 6.4v3.2M8 11.4h.01"/>',
+  chore: '<rect x="2.25" y="2.25" width="11.5" height="11.5" rx="2.5"/><path d="M5.4 8.2l1.8 1.8 3.5-3.6"/>',
+  new: '<path d="M8 1.8Q9 7 14.2 8Q9 9 8 14.2Q7 9 1.8 8Q7 7 8 1.8Z"/>',
 };
 const WORD = { up: "Up", between: "Degraded", down: "Down", unknown: "Unknown", notice: "Notice", chore: "Chore", new: "New" };
-const g = (s, n = 12, label) => `<svg class="g g-${s}" width="${n}" height="${n}" viewBox="0 0 12 12" ${label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true"'}>${GL[s]}</svg>`;
+const g = (s, n = 12, label) => `<svg class="g g-${s}" width="${n}" height="${n}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" ${label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true"'}>${GL[s]}</svg>`;
 const sl = (s, word) => `<span class="sl ${s}">${g(s)}${esc(word ?? WORD[s])}</span>`;
-const pill = (s, word) => `<span class="pill ${s}">${g(s, 8)}${esc(word ?? WORD[s])}</span>`;
+const pill = (s, word) => `<span class="pill ${s}">${g(s, 12)}${esc(word ?? WORD[s])}</span>`;
+const ARW_UP = '<svg class="i" viewBox="0 0 24 24" role="img" aria-label="Up"><use href="#i-rise"/></svg>';
+const ARW_DN = '<svg class="i" viewBox="0 0 24 24" role="img" aria-label="Down"><use href="#i-fall"/></svg>';
 const ic = (n, cls = "") => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 
 /* The mark: nine squares fading from ink towards one corner; the corner is lit while something is wrong. */
@@ -1020,10 +1029,10 @@ const field = (cols, rows, lit, from = "tr") => {
 
 /* The invented homelab */
 const AREAS = [
-  { k: "network", n: "Network", sub: "112 clients on 4 segments", st: "up", v: "41", u: "%", l: "of lookups blocked", foot: [g("new", 10), "3 new clients this week"], tk: [5, 6, 5, 7, 8, 9, 8, 7, 9, 10, 9, 8] },
+  { k: "network", n: "Network", sub: "112 clients on 4 segments", st: "up", v: "41", u: "%", l: "of lookups blocked", foot: [g("new", 12), "3 new clients this week"], tk: [5, 6, 5, 7, 8, 9, 8, 7, 9, 10, 9, 8] },
   { k: "servers", n: "Servers", sub: "38 guests on 4 hosts", st: "up", v: "23", u: "%", l: "processor, all hosts", foot: ["", "37 of 38 guests running"], tk: [3, 4, 4, 5, 3, 4, 6, 5, 4, 5, 6, 5] },
-  { k: "storage", n: "Storage", sub: "3 stores, 19 backups", st: "up", v: "62", u: "%", l: "used on tank", foot: [g("notice", 10, "Notice"), "Backup of vm-104 failed"], tk: [6, 6, 6, 6, 6, 7, 7, 7, 7, 7, 7, 8] },
-  { k: "apps", n: "Apps", sub: "23 apps behind 14 routes", st: "between", v: "4", u: "", l: "people using them now", foot: [g("down", 10, "Down"), "Photos down since 14:02"], tk: [2, 3, 3, 4, 6, 5, 4, 5, 7, 6, 5, 4] },
+  { k: "storage", n: "Storage", sub: "3 stores, 19 backups", st: "up", v: "62", u: "%", l: "used on tank", foot: [g("notice", 12, "Notice"), "Backup of vm-104 failed"], tk: [6, 6, 6, 6, 6, 7, 7, 7, 7, 7, 7, 8] },
+  { k: "apps", n: "Apps", sub: "23 apps behind 14 routes", st: "between", v: "4", u: "", l: "people using them now", foot: [g("down", 12, "Down"), "Photos down since 14:02"], tk: [2, 3, 3, 4, 6, 5, 4, 5, 7, 6, 5, 4] },
   { k: "security", n: "Security", sub: "14 ways in", st: "up", v: "9", u: " d", l: "to the next renewal", foot: ["", "No new ways in this week"], tk: [9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9] },
 ];
 const ticks = (v, cls = "") => { const mx = Math.max(...v); return `<span class="tk ${cls}" aria-hidden="true">${v.map((x) => `<i style="height:${Math.max(3, (x / mx) * 32)}px"></i>`).join("")}</span>`; };
@@ -1035,11 +1044,11 @@ const sidebar = (on) => {
     <div class="sbrand"><span class="mkbox">${mark("down", 20)}</span><span class="t"><b>Overlook</b><small>Home lab</small></span><button class="ib" aria-label="Fold the sidebar">${ic("fold")}</button></div>
     ${nav("overview", "Overview", '<span class="ct p">1</span>')}${nav("chores", "Chores", '<span class="ct">3</span>')}${nav("timeline", "Timeline")}
     <div class="grp eb">Areas</div><span class="sep"></span>
-    ${AREAS.map((a) => nav(a.k, a.n, a.st === "up" ? "" : g(a.st, 10, `${a.n} ${WORD[a.st]}`))).join("")}
+    ${AREAS.map((a) => nav(a.k, a.n, a.st === "up" ? "" : g(a.st, 12, `${a.n} ${WORD[a.st]}`))).join("")}
     <div class="grp eb">Watching</div><span class="sep"></span>
     ${nav("checks", "Checks", '<span class="ct">1</span>')}${nav("people", "People")}
     <div class="grp eb">Pinned</div><span class="sep"></span>
-    ${nav("photo", "Photos", g("down", 10, "Photos down"))}${nav("film", "Films")}
+    ${nav("photo", "Photos", g("down", 12, "Photos down"))}${nav("film", "Films")}
     <div class="bottom">${nav("sources", "Sources", '<span class="ct">22</span>')}${nav("settings", "Settings")}</div>
   </nav>`;
 };
@@ -1061,8 +1070,8 @@ const PROB = `<div class="row two">${g("down", 16, "Problem")}<div class="tx"><d
 const FAIL = `<div class="row">${g("between", 16, "Failing")}<div class="tx"><div class="t1">Nextcloud WebDAV <span class="w-between" style="font-weight:400">failing 2 of 3</span></div><div class="t2"><span class="m">since 14:15</span> · Uptime Kuma</div></div>${ic("chev", "chev")}</div>`;
 const NOTICES = [["Backup of vm-104 failed", "Proxmox Backup Server", "03:14"], ["watchtower exited with code 1", "Portainer", "11:47"]];
 const CHORES = [["Update Jellyfin to 10.11.2", "Portainer", "Update"], ["Renew vault.example.com, 9 days left", "Nginx Proxy Manager", "Open"], ["Approve a film Sam asked for", "Seerr", "Approve"]];
-const noticeRow = ([t, src, tm]) => `<div class="row">${g("notice", 12, "Notice")}<div class="tx"><div class="t1 b">${esc(t)}</div><div class="m">${esc(src)} · ${esc(tm)}</div></div></div>`;
-const choreRow = ([t, src, b]) => `<div class="row">${g("chore", 12, "Chore")}<div class="tx"><div class="t1 b">${esc(t)}</div><div class="m">${esc(src)}</div></div>${b === "Open" ? `<button class="lnk act">Open ${ic("arrow")}</button>` : `<button class="btn sm act" ${b === "Update" ? "data-ctl" : ""}>${esc(b)}</button>`}</div>`;
+const noticeRow = ([t, src, tm]) => `<div class="row">${g("notice", 16, "Notice")}<div class="tx"><div class="t1 b">${esc(t)}</div><div class="m">${esc(src)} · ${esc(tm)}</div></div></div>`;
+const choreRow = ([t, src, b]) => `<div class="row">${g("chore", 16, "Chore")}<div class="tx"><div class="t1 b">${esc(t)}</div><div class="m">${esc(src)}</div></div>${b === "Open" ? `<button class="lnk act">Open ${ic("arrow")}</button>` : `<button class="btn sm act" ${b === "Update" ? "data-ctl" : ""}>${esc(b)}</button>`}</div>`;
 
 /* Today's lookups by the hour, scaled so they add up to the figures shown: 48,210, of which 10,140 blocked. */
 const fitTo = (v, total, at) => { const out = v.slice(); out[at] += total - out.reduce((a, b) => a + b, 0); return out; };
@@ -1070,8 +1079,8 @@ const lookBase = [600, 420, 300, 260, 240, 380, 1500, 3400, 4600, 5200, 4400, 39
 const lookups = fitTo(lookBase.map((x) => Math.round((x * 48210) / 36100)), 48210, 9);
 const blockedOf = (v) => fitTo(v.map((x, i) => Math.round(x * (0.21 + (((i * 7) % 5) - 2) / 100))), 10140, 9);
 const lookB = blockedOf(lookups);
-const FIGS = [["Lookups", "48,210", "", "↑ 6 %", "on yesterday"], ["Blocked", "21", "%", "", "10,140 lookups"], ["Plays", "14", "", "", "3 people"], ["Photos added", "212", "", "↓ 40 %", "on yesterday"]];
-const fstrip = () => FIGS.map(([l, v, u, c, w]) => `<div class="fig"><span class="fl">${l}</span><span class="fv">${v}<small>${u}</small></span><span class="chgw">${c ? `<span class="chg">${c}</span>` : ""}${w}</span></div>`).join("");
+const FIGS = [["Lookups", "48,210", "", "+6 %", "on yesterday"], ["Blocked", "21", "%", "", "10,140 lookups"], ["Plays", "14", "", "", "3 people"], ["Photos added", "212", "", "-40 %", "on yesterday"]];
+const fstrip = () => FIGS.map(([l, v, u, c, w]) => `<div class="fig"><span class="fl">${l}</span><span class="fv">${v}<small>${u}</small></span><span class="chgw">${c ? `<span class="chg">${c[0] === "+" ? ARW_UP : ARW_DN}${c.slice(1)}</span>` : ""}${w}</span></div>`).join("");
 
 const overview = () => `<div class="shell">${sidebar("overview")}<div class="main">${topbar(`<b>Overview</b>`)}<div class="body">
   ${HL.down}
@@ -1094,7 +1103,7 @@ const CLIENTS = [
   { n: "printer", k: "printer", st: "unknown", who: "", via: "Wi-Fi Things", sig: 3, ip: "198.51.100.9", seen: "2 h", tr: "4 MB" },
 ];
 const sig = (n) => (n ? `<span class="sig" role="img" aria-label="${["", "poor", "fair", "good", "good"][n]} signal">${[1, 2, 3, 4].map((b) => `<i class="${b <= n ? "on" : ""}" style="height:${b * 3}px"></i>`).join("")}</span>` : "");
-const clientTable = (sel, compact) => `<table class="tbl"><caption class="vh">Clients, 7 of 112, sorted by last seen</caption><thead><tr>${sel ? '<th style="width:36px"><input class="cb" type="checkbox" aria-label="Select all"></th>' : ""}<th>Name</th>${compact ? "" : '<th class="opt">Person</th>'}<th>Joins through</th>${compact ? "" : '<th class="opt">Address</th>'}<th class="num s">Seen ↓</th>${compact ? "" : '<th class="num opt">Today</th>'}</tr></thead><tbody>
+const clientTable = (sel, compact) => `<table class="tbl"><caption class="vh">Clients, 7 of 112, sorted by last seen</caption><thead><tr>${sel ? '<th style="width:36px"><input class="cb" type="checkbox" aria-label="Select all"></th>' : ""}<th>Name</th>${compact ? "" : '<th class="opt">Person</th>'}<th>Joins through</th>${compact ? "" : '<th class="opt">Address</th>'}<th class="num s">Seen ${ic("fall", "srt")}</th>${compact ? "" : '<th class="num opt">Today</th>'}</tr></thead><tbody>
   ${CLIENTS.map((c, i) => `<tr class="${sel && (i === 3 || i === 6) ? "sel" : ""}${sel && i === 0 ? " walk" : ""}">${sel ? `<td><input class="cb" type="checkbox" ${i === 3 || i === 6 ? "checked" : ""} aria-label="Select ${esc(c.n)}"></td>` : ""}<td><span class="nm">${g(c.st, 12, WORD[c.st])}${ic(c.k)}<span class="pk ${c.mac ? "mono" : ""}" data-peek="${i}">${esc(c.n)}</span>${c.nw ? g("new", 12, "New") : ""}</span></td>${compact ? "" : `<td class="opt">${esc(c.who || "—")}</td>`}<td>${sig(c.sig)}${esc(c.via)}</td>${compact ? "" : `<td class="mono opt">${esc(c.ip)}</td>`}<td class="num">${esc(c.seen)}</td>${compact ? "" : `<td class="num opt">${esc(c.tr)}</td>`}</tr>`).join("")}
 </tbody></table>`;
 
@@ -1234,13 +1243,13 @@ $("#stPills").innerHTML = [["up", "Up"], ["up", "Reading"], ["between", "Failing
 $("#fchips").innerHTML = `<button class="fchip"><span class="k">State</span><span class="v">Any</span>${ic("down")}</button><button class="fchip set" aria-pressed="true"><span class="k">Segment</span><span class="v">Kids</span>${ic("close")}</button><button class="fchip"><span class="k">Range</span><span class="v">Last 24 hours</span>${ic("down")}</button>`;
 $("#freshMiss").innerHTML = `${g("notice", 12)}2 sources missing`;
 $("#iboxes").innerHTML = ["network", "servers", "storage", "apps", "security"].map((k) => `<span class="ibox">${ic(k)}</span>`).join("") + `<span class="ibox lg">${ic("sources")}</span>` + [["PV", "Proxmox VE"], ["AG", "AdGuard Home"], ["Ga", "Gatus"]].map(([a, n]) => `<span class="logo" title="${n}">${a}</span>`).join("");
-$("#icons").innerHTML = ["overview", "chores", "timeline", "network", "servers", "storage", "apps", "security", "checks", "people", "sources", "settings", "search", "phone", "laptop", "tv", "printer", "guest", "wifi", "switch", "gateway", "globe", "stack", "backup", "dns", "key", "photo", "film", "restart", "block", "copy", "expand", "close", "more", "filter", "arrow", "chev", "down", "check", "bolt", "fold", "cmd"].map((k) => `<span class="ib" title="${k}">${ic(k)}</span>`).join("");
+$("#icons").innerHTML = ["overview", "chores", "timeline", "network", "servers", "storage", "apps", "security", "checks", "people", "sources", "settings", "search", "phone", "laptop", "tv", "printer", "guest", "wifi", "switch", "gateway", "globe", "stack", "backup", "dns", "key", "photo", "film", "restart", "block", "copy", "expand", "close", "more", "filter", "arrow", "chev", "down", "rise", "fall", "check", "bolt", "fold", "cmd"].map((k) => `<span class="ib" title="${k}">${ic(k)}</span>`).join("");
 
 $("#hl3").innerHTML = HL.down + HL.between + HL.quiet;
-$("#needRows").innerHTML = `<div class="sec-h"><h3>Needs you</h3><span class="n">problems, then failing, notices, chores, findings</span></div>${PROB}${FAIL}${noticeRow(NOTICES[0])}${choreRow(CHORES[0])}${choreRow(CHORES[1])}<div class="row">${g("new", 12, "New")}<div class="tx"><div class="t1 b">3 clients first seen this week</div><div class="m">Finding · /checks/new-clients</div></div><button class="btn sm act">Copy check address</button></div>`;
+$("#needRows").innerHTML = `<div class="sec-h"><h3>Needs you</h3><span class="n">problems, then failing, notices, chores, findings</span></div>${PROB}${FAIL}${noticeRow(NOTICES[0])}${choreRow(CHORES[0])}${choreRow(CHORES[1])}<div class="row">${g("new", 16, "New")}<div class="tx"><div class="t1 b">3 clients first seen this week</div><div class="m">Finding · /checks/new-clients</div></div><button class="btn sm act">Copy check address</button></div>`;
 $("#bandY").innerHTML = `${g("notice", 12)}<span><b>AdGuard Home</b> didn't answer at 14:02; DNS shows its last reading</span><button class="lnk">Sources</button>`;
 $("#bandRun").innerHTML = `${ic("restart")}<span>Restarting immich-server…</span>`;
-$("#evRows").innerHTML = `<div class="sec-h"><h3>Today</h3><span class="n">Tuesday 8 December</span></div>${[["14:02", "down", "", "<b>Photos</b> went down", "Gatus"], ["13:58", "", "restart", "<b>immich-server</b> restarted by its owner", "Overlook"], ["11:47", "notice", "", "<b>watchtower</b> exited with code 1", "Portainer"], ["09:30", "", "phone", "<b>02:4a:1f:00:3c:91</b> first seen on Wi-Fi Guests", "Overlook"], ["02:00", "", "backup", "Night's backups: 18 of 19 done", "Proxmox Backup Server"]].map(([t, s, i, e, src]) => `<div class="row" style="min-height:40px"><span class="m" style="width:40px">${t}</span>${s ? g(s, 12, WORD[s]) : `<span style="color:var(--o-ink-3);display:flex">${ic(i)}</span>`}<span class="t2" style="flex:1;color:var(--o-ink-1)">${e.replace(/<b>/g, '<b style="font-weight:500">')}</span><span class="m opt">${src}</span></div>`).join("")}`;
+$("#evRows").innerHTML = `<div class="sec-h"><h3>Today</h3><span class="n">Tuesday 8 December</span></div>${[["14:02", "down", "", "<b>Photos</b> went down", "Gatus"], ["13:58", "", "restart", "<b>immich-server</b> restarted by its owner", "Overlook"], ["11:47", "notice", "", "<b>watchtower</b> exited with code 1", "Portainer"], ["09:30", "", "phone", "<b>02:4a:1f:00:3c:91</b> first seen on Wi-Fi Guests", "Overlook"], ["02:00", "", "backup", "Night's backups: 18 of 19 done", "Proxmox Backup Server"]].map(([t, s, i, e, src]) => `<div class="row" style="min-height:40px"><span class="m" style="width:40px">${t}</span>${s ? g(s, 16, WORD[s]) : `<span style="color:var(--o-ink-3);display:flex">${ic(i)}</span>`}<span class="t2" style="flex:1;color:var(--o-ink-1)">${e.replace(/<b>/g, '<b style="font-weight:500">')}</span><span class="m opt">${src}</span></div>`).join("")}`;
 
 $("#areaTiles").innerHTML = AREAS.map(tile).join("");
 $("#fstrip").innerHTML = fstrip();
@@ -1248,7 +1257,7 @@ $("#srcTiles").innerHTML = [["PV", "Proxmox VE", "hosts and guests", "up", "Read
 $("#people").innerHTML = [["NO", "Noor", "on kids-tablet, watching Films", ["kids-tablet", "kids-laptop"]], ["SA", "Sam", "uploading to Photos from sam-phone", ["sam-phone", "sam-laptop"]], ["RI", "Rin", "nothing right now", ["rin-phone"]]].map(([i, n, t, c]) => `<div class="row"><span class="av">${i}</span><div class="tx"><div class="t1">${n}</div><div class="t2">${t}</div></div><span class="wrapline opt" style="gap:6px">${c.map((x) => `<span class="chip">${x}</span>`).join("")}</span></div>`).join("");
 
 $("#tabs").innerHTML = [["Map"], ["Clients", "112", 1], ["Devices", "9"], ["Wi-Fi"], ["Segments"], ["DNS"], ["VPN"], ["Internet"]].map(([n, c, on]) => `<span class="${on ? "on" : ""}">${n}${c ? `<span class="m">${c}</span>` : ""}</span>`).join("");
-$("#clientList").innerHTML = `<div class="lbar" style="border-bottom:0;padding-bottom:4px"><div class="seg" role="radiogroup" aria-label="Saved views">${[["new", "New this week", 3, 1], ["", "Unknown", 5], ["", "Busiest today"], ["", "Poor signal", 2]].map(([s, n, c, on]) => `<button role="radio" aria-checked="${on ? "true" : "false"}">${s ? g(s, 10) : ""}${n}${c ? `<span class="c">${c}</span>` : ""}</button>`).join("")}</div></div>
+$("#clientList").innerHTML = `<div class="lbar" style="border-bottom:0;padding-bottom:4px"><div class="seg" role="radiogroup" aria-label="Saved views">${[["new", "New this week", 3, 1], ["", "Unknown", 5], ["", "Busiest today"], ["", "Poor signal", 2]].map(([s, n, c, on]) => `<button role="radio" aria-checked="${on ? "true" : "false"}">${s ? g(s, 12) : ""}${n}${c ? `<span class="c">${c}</span>` : ""}</button>`).join("")}</div></div>
 <div class="lbar"><div class="search">${ic("search")}<span class="t">Search clients</span><span class="kbd">/</span></div><button class="fchip"><span class="k">State</span><span class="v">Any</span>${ic("down")}</button><button class="fchip set" aria-pressed="true"><span class="k">Segment</span><span class="v">Home, Kids</span>${ic("close")}</button><button class="fchip"><span class="k">Wi-Fi</span><span class="v">Any</span>${ic("down")}</button><span class="cnt">7 of 112 <button class="lnk">Clear</button></span></div>
 <div class="selbar"><b>2 selected</b><button class="btn sm">Mark known</button><button class="btn sm">Name…</button><button class="lnk" style="margin-left:auto;font:var(--o-type-label)">Clear</button></div>
 <div class="scroll">${clientTable(true, false)}</div><div class="more"><span>105 more</span><button class="btn sm">Show all</button></div>`;
@@ -1256,7 +1265,7 @@ const tickbar = (share, n = 24, cls = "") => `<span class="tickbar ${cls}" aria-
 $("#blist").innerHTML = [["ads.example.net", 2140], ["track.example.org", 1610], ["telemetry.example.com", 1180], ["metrics.example.io", 740], ["pixel.example.net", 420]].map(([d, v]) => `<span class="n">${d}</span>${tickbar(v / 2140, 20)}<span class="v">${v.toLocaleString("en-GB")}</span><span class="s">${Math.round((v / 10140) * 100)} %</span>`).join("");
 $("#guestRows").innerHTML = [["guest", "immich-server", "down", "Photos · Docker", "3.9 GB"], ["guest", "jellyfin", "up", "Films · Docker", "1.1 GB"], ["guest", "nextcloud", "between", "Files · Docker", "820 MB"], ["guest", "adguard", "up", "Kids' DNS · LXC", "120 MB"]].map(([k, n, s, t, v]) => `<div class="row">${g(s, 12, WORD[s])}<span style="color:var(--o-ink-3);display:flex">${ic(k)}</span><div class="tx"><div class="t1">${n}${s === "down" ? ' <span class="w-down" style="font-weight:400">down</span>' : ""}</div><div class="t2">${t}</div></div><span class="m">${v}</span></div>`).join("");
 
-const tn = (k, n, s, cls = "") => `<span class="tn ${cls}">${ic(k)}${esc(n)}${s ? g(s, 10, WORD[s]) : ""}</span>`;
+const tn = (k, n, s, cls = "") => `<span class="tn ${cls}">${ic(k)}${esc(n)}${s ? g(s, 12, WORD[s]) : ""}</span>`;
 $("#tie").innerHTML = `<svg class="ln" aria-hidden="true"></svg><div class="tg-col"><span class="eb">Runs on</span>${tn("guest", "docker-01", "up")}${tn("servers", "pve-01", "up")}</div>
 <div class="tcenter"><div class="tg-col" style="justify-items:center"><span class="eb">Belongs to</span>${tn("stack", "immich", "")}</div>${tn("guest", "immich-server", "down", "me")}<div class="tg-col" style="justify-items:center"><span class="eb">Connects through</span>${tn("network", "Servers segment", "up")}</div></div>
 <div class="tg-col r"><span class="eb">Serves</span>${tn("photo", "Photos", "down")}${tn("globe", "photos.example.com", "up")}</div>`;
@@ -1304,13 +1313,13 @@ $("#swQ").innerHTML = [1, 2, 3, 4, 5, 6].map((k) => `<i style="background:var(--
 $("#momentStatic").innerHTML = `<b>Today, 09:00</b><span><i style="background:var(--o-series-part)"></i>Blocked<em>${lookB[9].toLocaleString("en-GB")}</em></span><span><i style="background:var(--o-series-whole)"></i>All lookups<em>${lookups[9].toLocaleString("en-GB")}</em></span>`;
 $("#momentStatic").style.marginTop = "12px";
 
-$("#tree").innerHTML = `${tn("gateway", "gateway", "up")}<span class="stem"></span>${tn("switch", "switch-rack", "up")}<span class="stem"></span><div class="kids">${tn("wifi", "ap-hall · 14 on Wi-Fi", "up")}${tn("wifi", "ap-garden · 6 on Wi-Fi", "up")}${tn("servers", "pve-01", "up")}${tn("storage", "nas-01", "up")}${tn("tv", "living-room-tv · port 7", "up")}<span class="tn dn">${ic("printer")}port 12 · nothing answers${g("down", 10, "Down")}</span></div>`;
+$("#tree").innerHTML = `${tn("gateway", "gateway", "up")}<span class="stem"></span>${tn("switch", "switch-rack", "up")}<span class="stem"></span><div class="kids">${tn("wifi", "ap-hall · 14 on Wi-Fi", "up")}${tn("wifi", "ap-garden · 6 on Wi-Fi", "up")}${tn("servers", "pve-01", "up")}${tn("storage", "nas-01", "up")}${tn("tv", "living-room-tv · port 7", "up")}<span class="tn dn">${ic("printer")}port 12 · nothing answers${g("down", 12, "Down")}</span></div>`;
 const speeds = [["10 Mb/s", 1], ["100 Mb/s", 2], ["1 Gb/s", 3], ["2.5 Gb/s", 4], ["5 Gb/s", 5], ["10 Gb/s", 6]];
 const ports = Array.from({ length: 26 }, (_, i) => { const p = i + 1; const linked = [1, 2, 3, 5, 7, 8, 9, 11, 14, 17, 18, 21, 25].includes(p); const sp = p > 24 ? 6 : [1, 2].includes(p) ? 4 : p === 9 ? 2 : p === 21 ? 1 : 3; return { p, linked, dn: p === 12, poe: [5, 8, 14].includes(p), sp }; });
 const portOrder = [...ports.filter((x) => x.p % 2 === 1 && x.p <= 24), ports[24], ...ports.filter((x) => x.p % 2 === 0 && x.p <= 24), ports[25]];
 /* Speeds start at the third grey, so the slowest still shows on press */
 $("#swf").innerHTML = portOrder.map((x) => `<span class="port" title="Port ${x.p}${x.linked ? `, ${speeds.find((q) => q[1] === x.sp)?.[0] ?? ""}` : x.dn ? ", nothing answers" : ", empty"}"><i class="${x.linked ? "l" : ""}${x.dn ? " dn" : ""}" style="--sp:var(--o-seq-${Math.min(6, x.sp + 1)})">${x.poe ? ic("bolt", "poe") : ""}</i><b>${x.p}</b></span>`).join("");
-$("#spLeg").innerHTML = speeds.map(([n, s]) => `<span><i class="sq" style="background:var(--o-seq-${Math.min(6, s + 1)})"></i>${n}</span>`).join("") + `<span>${ic("bolt", "poe")} PoE</span><span>${g("down", 10)}nothing answers on 12</span>`;
+$("#spLeg").innerHTML = speeds.map(([n, s]) => `<span><i class="sq" style="background:var(--o-seq-${Math.min(6, s + 1)})"></i>${n}</span>`).join("") + `<span>${ic("bolt", "poe")} PoE</span><span>${g("down", 12)}nothing answers on 12</span>`;
 $("#amap").innerHTML = Array.from({ length: 256 }, (_, i) => { const held = (i >= 10 && i <= 14) || i === 40 || i === 61 || i === 77 || (i > 100 && i < 180 && rnd() < 0.35); const kept = [1, 10, 11, 12, 40].includes(i); const nw = i === 61; const inRange = i >= 100 && i <= 199; return `<i class="${nw ? "nw" : kept ? "k" : held ? "h" : inRange ? "r" : ""}" title="192.0.2.${i}"></i>`; }).join("");
 
 const PEEKS = { photos: { k: "photo", n: "Photos", s: "down", w: "Down", f: [["Since", "14:02 · Gatus"], ["Runs on", "immich-server"], ["Address", "photos.example.com"]] } };
@@ -1329,7 +1338,7 @@ const palBody = (q = "") => {
   const html = q ? grp("Things", m(THINGS)) + grp("Screens", m(SCREENS)) + grp("Controls", m(CTLS)) : grp("Recent", THINGS.slice(0, 3)) + grp("Screens", SCREENS) + grp("Controls", CTLS.slice(0, 1));
   return html || `<div class="pal-g">Nothing matches “${esc(q)}”</div>`;
 };
-const palHtml = (q, live) => `<div class="pal"><div class="pal-f">${ic("search")}<input ${live ? 'id="palQ"' : 'tabindex="-1"'} value="${esc(q)}" placeholder="Search things, screens, controls" aria-label="Search"><span class="kbd">Esc</span></div><div class="pal-sc"><div class="seg" role="radiogroup" aria-label="Scope"><button role="radio" aria-checked="true">All</button><button role="radio" aria-checked="false">Things</button><button role="radio" aria-checked="false">Screens</button><button role="radio" aria-checked="false">Controls</button></div></div><div class="pal-r" role="listbox">${palBody(q)}</div><div class="pal-ft"><span><span class="kbd">↑↓</span>move</span><span><span class="kbd">Enter</span>open</span><span><span class="kbd">${ic("cmd")} Enter</span>open in its source</span><span><span class="kbd">&gt;</span>controls</span></div></div>`;
+const palHtml = (q, live) => `<div class="pal"><div class="pal-f">${ic("search")}<input ${live ? 'id="palQ"' : 'tabindex="-1"'} value="${esc(q)}" placeholder="Search things, screens, controls" aria-label="Search"><span class="kbd">Esc</span></div><div class="pal-sc"><div class="seg" role="radiogroup" aria-label="Scope"><button role="radio" aria-checked="true">All</button><button role="radio" aria-checked="false">Things</button><button role="radio" aria-checked="false">Screens</button><button role="radio" aria-checked="false">Controls</button></div></div><div class="pal-r" role="listbox">${palBody(q)}</div><div class="pal-ft"><span><span class="kbd">${ic("rise")}${ic("fall")}</span>move</span><span><span class="kbd">Enter</span>open</span><span><span class="kbd">${ic("cmd")} Enter</span>open in its source</span><span><span class="kbd">&gt;</span>controls</span></div></div>`;
 $("#palStatic").innerHTML = palHtml("imm", false);
 $$("#palStatic .pal-i")[0]?.classList.add("on");
 const dlgHtml = (live) => `<div class="dlg"><span class="ibox">${ic("restart")}</span><h3 ${live ? 'id="ctlT"' : ""}>Restart immich-server?</h3><p>It stops for about 30 s. Photos is down while it restarts.</p><ul><li>${g("between", 12)}Photos, 2 people using it now</li><li>${g("up", 12)}docker-01 and its 11 other guests carry on</li></ul><span class="via">Through Portainer · recorded with your sign-in</span><div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" data-go>Restart immich-server</button></div></div>`;
@@ -1342,7 +1351,7 @@ $("#ibs").innerHTML = [["close", "Close"], ["expand", "Fill the screen"], ["copy
 $("#f2h").innerHTML = `${g("down", 12)}pve.example.com refused the token: 401`;
 $("#quiet").innerHTML = `${g("up")}No chores waiting`;
 const LOG = [["14:02:11", "", "GET /api/server/ping 200 2ms"], ["14:02:14", "e", "JavaScript heap out of memory"], ["14:02:14", "e", "worker 3 exited with code 134"], ["14:02:15", "", "restarting worker 3"], ["14:02:19", "", "GET /api/server/ping 503 1ms"]];
-$("#logs").innerHTML = LOG.map(([t, e, l]) => `<span class="k">${t}</span>  ${e ? `<svg class="g g-notice" width="10" height="10" viewBox="0 0 12 12" style="display:inline;vertical-align:-1px" role="img" aria-label="Error">${GL.notice}</svg> ` : "   "}${esc(l)}`).join("\n");
+$("#logs").innerHTML = LOG.map(([t, e, l]) => `<span class="k">${t}</span>  ${e ? `${g("notice", 12, "Error").replace('class="g g-notice"', 'class="g g-notice" style="display:inline;vertical-align:-2px"')} ` : "   "}${esc(l)}`).join("\n");
 $("#emptyT").innerHTML = `<span class="ibox lg">${ic("network")}</span><h4>Nothing reads your network yet.</h4><p>A gateway, a controller or a DHCP server fills this list. Overlook reads these for it:</p><div class="wrapline" style="gap:6px"><a class="chip" href="#waiting" style="text-decoration:none">UniFi Network</a><a class="chip" href="#waiting" style="text-decoration:none">OPNsense</a><a class="chip" href="#waiting" style="text-decoration:none">AdGuard Home</a></div><button class="btn sm">${ic("copy")}Copy the YAML to add one</button>`;
 $("#setup").innerHTML = `<p class="eb">Step 2 of 3</p><h3 style="font:var(--o-type-heading);letter-spacing:var(--o-track-heading)">Read Proxmox VE</h3><div class="fld"><label for="s1">Address</label><input class="inp" id="s1" value="https://pve.example.com:8006"></div><div class="btns"><button class="btn pri">Try it</button><span class="sl up" style="gap:8px">${pill("up", "Reading")}<span style="color:var(--o-ink-2)">Read 14 guests from pve.example.com</span></span></div>`;
 $("#arrRow").innerHTML = PROB.replace('<div class="row two">', "").replace(/<\/div>$/, "");

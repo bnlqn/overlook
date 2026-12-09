@@ -48,7 +48,7 @@ Apps  ● up · 9 of 10 checks up
      comes for most.
    - **ⓘ, or a long press on a phone, opens the app's close-up.**
    - In the list, the row opens the close-up and ↗ opens the app.
-3. **An app that doesn't answer** comes first, with its state's glyph and why.
+3. **An app that doesn't answer** comes first, with its state's icon and why.
 
 **On a phone** a grid of icons, three across, each with its dot. Happening now is one
 line above it.

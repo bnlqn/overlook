@@ -31,7 +31,7 @@ None of this is on the page yet. Taking it up is a follow-up on the road (§13).
 4. [Colour](#4-colour)
 5. [Type](#5-type)
 6. [Space, shape and layout](#6-space-shape-and-layout)
-7. [Glyphs, icons and the mark](#7-glyphs-icons-and-the-mark)
+7. [Icons and the mark](#7-icons-and-the-mark)
 8. [Motion](#8-motion)
 9. [Mechanics](#9-mechanics)
 10. [Charts](#10-charts)
@@ -59,16 +59,16 @@ notice that is never a problem. The design follows them.
 1. **Carbon while well.** Surfaces, lines, charts and names are carbon, paper and ash. A
    screen with nothing wrong has almost no colour on it, and that is the reward for a well-run
    homelab.
-2. **Ember means needs you.** Only a problem is ember: its glyph, its word, the light in the
+2. **Ember means needs you.** Only a problem is ember: its icon, its word, the light in the
    headline's corner, the one lit square of the mark. No button, link, chart series or place
    is ember, so ember is never spent on anything else.
 3. **Colour means state, and only state.** Ember is down, yellow is failing, degraded or a
    notice, green, kept small, is up, and blue is new. Nothing else is coloured: not areas, not
    sections, not decoration. Chart colours are the one exception, and they live only inside
    charts (§10).
-4. **Never colour alone.** Every state is a glyph, a colour and a word together. Down is a
-   square and up is a circle, so they differ for someone who can't tell ember from green, in
-   forced colours, and in print.
+4. **Never colour alone.** Every state is an icon, a colour and a word together. Down is a
+   filled octagon and up a check in a circle, so they differ for someone who can't tell ember
+   from green, in forced colours, and in print.
 5. **Doing is ink.** The one button to press is paper on carbon, or carbon on paper. Every
    other control is an outlined pill. A link is ink, underlined.
 6. **Words first.** The overview opens with a sentence, set large in Regular with its second
@@ -112,8 +112,8 @@ shape, same type, same spacing, with Overlook's words in it.
 | Range bars, fastest to slowest, per model | a check's response range, a disk's temperature range |
 | Busiest hours: a grid of grey squares with "Less ▪▪▪▪ More" | the hour strip |
 | A ring with its legend: a dot, a name, a value and a share | the share ring: a store's room by kind, lookups by type |
-| A model's tile: logo, name and maker, a green "● Live" pill, a line on what it is for, tags, figures along its foot | a source's tile on Sources, an app's tile in the Apps launcher |
-| The green "● Live" pill | the state pill: "● Reading", "● Up" |
+| A model's tile: logo, name and maker, a green "Live" pill, a line on what it is for, tags, figures along its foot | a source's tile on Sources, an app's tile in the Apps launcher |
+| The green "Live" pill, a dot before its word | the state pill, its icon before its word: Reading, Up |
 | Tags as outlined pills (Writing, Analysis, Long docs) | fact chips |
 | The highlight tiles: an icon in a box, a dot in each corner, a title and two lines | the empty screens and the setup steps |
 | An eyebrow in small capitals ("MOCKUPS", "11 / MOCKUPS") | the headline's eyebrow, group labels, table heads, in Geist |
@@ -170,31 +170,32 @@ and the page's `data-theme` picks the half.
 | Carbon | `#161616` | the dark look's canvas; the light look's ink |
 | Ember | `#FA681D` | a problem, and nothing else |
 | Paper | `#F9FBFF` | the dark look's ink; the light look's canvas |
-| Ash | `#7F7F7F` | detail: icons, ticks, the unknown glyph |
+| Ash | `#7F7F7F` | detail: icons and ticks |
 
 ### The code
 
-| State | Glyph | Colour | Word | Comes from |
+| State | Icon | Colour | Word | Comes from |
 | --- | --- | --- | --- | --- |
-| Up | ● small filled circle | green, kept small | Up | a check |
-| Failing, degraded | ◐ half-filled circle | yellow | Failing (a check), Degraded (an area, the homelab) | a check |
-| Down | ■ filled square | ember | Down | a check: a problem |
-| Unknown, unwatched | ○ hollow circle | ash | Unknown, or Unwatched where nothing watches it | a check, or none |
-| Notice | △ hollow triangle | yellow | Notice, then what the source says | a source |
-| Chore | ◆ filled diamond | ink | what is to be done: Update, Renew, Approve | a source |
-| New | ✦ four-pointed star | blue | New | Overlook's memory |
+| Up | a check in a circle | green, kept small | Up | a check |
+| Failing, degraded | a ! in a circle | yellow | Failing (a check), Degraded (an area, the homelab) | a check |
+| Down | a ! cut out of a filled octagon | ember | Down | a check: a problem |
+| Unknown, unwatched | a ? in a circle | ash | Unknown, or Unwatched where nothing watches it | a check, or none |
+| Notice | a ! in a triangle | yellow | Notice, then what the source says | a source |
+| Chore | a check in a rounded square, as Chores in the sidebar | ink | what is to be done: Update, Renew, Approve | a source |
+| New | a four-pointed sparkle | blue | New | Overlook's memory |
 
-- The circles say how well something works: full, half, empty. Down leaves the circle family
-  altogether.
+- **A ! says something is wrong, and its outline says how:** a triangle for a notice, a circle
+  for failing, an octagon for down. Down is the one filled icon and the one octagon, so it
+  never shares a shape or a weight with up.
 - **Ember is rare.** Only a problem is ember. In the dark look the brand's own `#FA681D` clears
-  4.5:1 on every surface, so it is both the glyph and the word; the light look steps it down
-  to `#DC5408` for the glyph and `#B03E00` for the word.
+  4.5:1 on every surface, so it is both the icon and the word; the light look steps it down
+  to `#DC5408` for the icon and `#B03E00` for the word.
 - **Yellow is the early warning**, and failing, degraded and a notice share it, told apart by
-  the glyph and the word. Its hue (88) sits 45° from ember's and it is much lighter, so the
+  the icon and the word. Its hue (88) sits 45° from ember's and it is much lighter, so the
   two differ in lightness as well as hue for someone who sees neither.
-- **Green is small.** A glyph beside a name, or a pill where a state is the subject: a source's
-  "● Reading", a close-up's "● Up". Never a background, never a big number.
-- **A chore is ink**, since doing is ink: the glyph says what it is.
+- **Green is small.** An icon beside a name, or a pill where a state is the subject: a source's
+  "Reading", a close-up's "Up". Never a background, never a big number.
+- **A chore is ink**, since doing is ink: the icon says what it is.
 - **Blue is new**: a client first seen this week, a finding not yet seen. It goes once the
   owner marks the client known.
 
@@ -202,7 +203,7 @@ Each state colour has four steps:
 
 | Step | Used for | Holds |
 | --- | --- | --- |
-| mark | the glyph, a lane's hour, a row's edge | 3:1 on every surface |
+| mark | the icon, a lane's hour, a row's edge | 3:1 on every surface |
 | text | the state's word, a pill's word | 4.5:1 on every surface and on its own tint |
 | tint | a pill's fill, a count's fill, and, fading, a row that just changed | under its text at 5:1 or more |
 | line | a pill's edge | a visible step from the tint |
@@ -218,7 +219,7 @@ Each state colour has four steps:
 | hover, press | `#f2f4f7` `#e9ecf0` | `#232323` `#2b2b2b` | under the pointer; pressed, chosen, the screen you're on |
 | line-1, 2, 3 | `#e6e8ec` `#d4d7dc` `#80848b` | `#2a2a2a` `#383838` `#747474` | edges and rows; chips and what opens over the page; fields |
 | ink-1, 2, 3 | `#161616` `#4b4d52` `#65686e` | `#f9fbff` `#b4b4b4` `#979797` | names and figures; the words around them; times and sources |
-| ash | `#7f7f7f` | `#7f7f7f` | icons, ticks, the unknown glyph |
+| ash | `#7f7f7f` | `#7f7f7f` | icons and ticks |
 
 - **The dark look is carbon, without a tint.** A section is one step lighter and edged with a
   line; what opens over the page is a step lighter again. No surface is blue-grey or brown.
@@ -228,7 +229,7 @@ Each state colour has four steps:
   written as sRGB hex.
 - **Every ink clears 4.5:1 on every surface**, hover and press included: ink-3, the faintest, is
   4.7:1 on the light look's press and 4.9:1 on the dark look's.
-- **Ash is never read.** It is for icons, ticks and the unknown glyph, at 3.4:1 or more.
+- **Ash is never read.** It is for icons and ticks, at 3.4:1 or more.
 
 ### What never gets colour
 
@@ -244,7 +245,7 @@ Each state colour has four steps:
 
 `prefers-contrast: more` steps ink-3 and ash up to ink-2 and each line up one. Forced colours
 replace every token with the system's colours: states become CanvasText and lean on their
-glyphs and words, which is why those never go missing; ink's meaning, that the owner can act,
+icons and words, which is why those never go missing; ink's meaning, that the owner can act,
 goes to the system's button and highlight colours.
 
 ## 5. Type
@@ -302,15 +303,15 @@ From a 15 px body, with line heights on the 4 px grid.
   or of a log, and nothing else: a host's or a domain's name is a name, in Geist, and so is a
   time or a count.
 - **A unit is smaller than its number,** in ink-3: **62**%. A change sits in a small pill beside
-  it, with ↑ or ↓ and its word, and in ink, never green or ember: a change in a count
+  it, with an arrow up or down and its word, and in ink, never green or ember: a change in a count
   is not a state.
 - **Capitals only for eyebrows,** and only by CSS (`text-transform`). The words stay in
   sentence case in `web/i18n/`, so a translation and a screen reader see the word, not the
   capitals. Japanese, Korean and Chinese have no capitals, and their eyebrows simply stay as
   they are.
 - **No italics.** Geist's italic isn't served. Emphasis is weight, ink or placement.
-- **Arrows are icons.** The served subsets carry ↑ and ↓ but not → or ↗, so "All" and "Open in
-  UniFi" take a drawn arrow from the icon set.
+- **Arrows are icons, every one:** a change's up and down, a sort, the arrow keys in a hint,
+  "All" and "Open in UniFi". None is typed, so none depends on what a font carries.
 
 ## 6. Space, shape and layout
 
@@ -334,16 +335,17 @@ From a 15 px body, with line heights on the 4 px grid.
 | Width | Frame |
 | --- | --- |
 | 1100 px and wider | sidebar 248 px; the screen up to 1200 px; a close-up 600 px over its right side, the list still in view on the left |
-| 720 to 1100 px | the sidebar folds to a 64 px rail of icons with their state glyphs and counts; a close-up takes the full width of the screen |
+| 720 to 1100 px | the sidebar folds to a 64 px rail of icons with their state icons and counts; a close-up takes the full width of the screen |
 | under 720 px | a bar of five along the bottom; a close-up fills the screen; tables keep their name column and the one or two that matter, the rest go to the row's second line |
 
 The top bar is 56 px; the bottom bar 60 px plus the phone's safe area.
 
-## 7. Glyphs, icons and the mark
+## 7. Icons and the mark
 
-- **State glyphs** are drawn, not typed: inline SVG on a 12 px square (16 in a head, 10 in the
-  sidebar), filled with `currentColor` so forced colours keep them. Their words are always in
-  the markup for a screen reader.
+- **State icons** are drawn in the icon set's line, never typed: inline SVG on a 16 px grid,
+  16 px where one leads a row on its own and 12 beside a word, a kind icon, in a pill or in
+  the sidebar, stroked with `currentColor` so forced colours keep them. Down alone is filled,
+  its "!" cut out. Their words are always in the markup for a screen reader.
 - **Icons** are a single stroke set: 16 to 18 px, 1.6 px strokes, round joins, drawn on a 24 px
   grid. Lucide (ISC licence) is the base, embedded as one SVG sprite, so nothing loads from
   elsewhere. Where the mockups put an icon in a box (a tile's head, an empty screen), the box is
@@ -395,7 +397,7 @@ How the page behaves, everywhere. [pieces.md](pieces.md) has each piece's own be
   24 hours beside it lights the hours it was down. All quiet, it says "All quiet for 12 days."
   on the canvas, with nothing round it.
 - **The tab.** The page's title and its icon carry the homelab's state, so a background tab
-  says it: "■ 1 problem · Overlook", and the mark with its corner lit.
+  says it: "1 problem · Overlook", and the mark with its corner lit.
 - **The arrival.** A row that changes state takes its wash for 1.6 s (§8).
 - **Never more.** Overlook never sends an alert, so it sends no notifications, has no bell, plays no
   sound and never moves the page under the owner's hand. A new problem is added to the top of
@@ -403,7 +405,7 @@ How the page behaves, everywhere. [pieces.md](pieces.md) has each piece's own be
 
 ### Finding
 
-- **The sidebar says where to go,** with each area's state glyph and a count of what waits.
+- **The sidebar says where to go,** with each area's state icon and a count of what waits.
 - **The trail** at the top says where the owner is, each step a link.
 - **⌘K or /** opens the palette from anywhere: recent things first, then matches grouped by
   kind (things, screens, controls), each with its icon, its state and its kind. Scope chips
@@ -419,7 +421,7 @@ How the page behaves, everywhere. [pieces.md](pieces.md) has each piece's own be
 - **Saved views** are fixed chips above the list, the same for every homelab.
 - **Peek before opening.** Hovering a name for 400 ms, or a long press on a phone, shows a peek;
   it closes when the pointer leaves it and its name for 150 ms.
-- **Walk the list.** ↑ ↓ or j k move along it, Enter opens the close-up, and the open close-up
+- **Walk the list.** The arrow keys, or j and k, move along it, Enter opens the close-up, and the open close-up
   follows the row.
 - **Select many** with a checkbox at the row's start or Shift-click; a bar appears with the
   controls that work on many.
@@ -538,11 +540,11 @@ they read:
 | What | How |
 | --- | --- |
 | Contrast | text 4.5:1 and marks and borders 3:1 on every surface, in both looks (WCAG 1.4.3, 1.4.11) |
-| Never colour alone | glyph, colour and word for every state (WCAG 1.4.1) |
+| Never colour alone | icon, colour and word for every state (WCAG 1.4.1) |
 | Targets | 24 px everywhere, 44 on touch (WCAG 2.5.8) |
 | Focus | a 2 px ink ring 2 px outside the focused piece, on every focusable piece, never removed |
 | Keyboard | every piece reachable and usable by keys; the keys in §9; focus returns to the row a close-up was opened from |
-| Screen reader | a state's word with its glyph; a chart's range, highest and last value in words; a map with a list beside it; live regions for a control's answer and for a new problem, polite; eyebrows in sentence case in the markup |
+| Screen reader | a state's word with its icon; a chart's range, highest and last value in words; a map with a list beside it; live regions for a control's answer and for a new problem, polite; eyebrows in sentence case in the markup |
 | Zoom and reflow | readable at 200 % and at 320 px wide, with no sideways scroll but tables' own |
 | Motion | reduced motion honoured; nothing flashes (WCAG 2.3.1) |
 | Forced colours and more contrast | §4 |
@@ -555,7 +557,7 @@ Beyond the open step of the road, as follow-ups:
 1. Replace the `--m-` properties in `web/style.css` with tokens.css, piece by piece, and move
    the Geist fonts to `web/fonts/` in place of Inter. The README's section on custom.css changes
    with them, since an owner's custom.css names the old properties.
-2. Draw the state glyphs, the mark and the icon sprite.
+2. Draw the state icons, the mark and the icon sprite.
 3. Rebuild the overview, then a list and a close-up, then the rest, each looked at in a browser
    with the demo's three homelabs, at desktop and phone width, light and dark.
 
