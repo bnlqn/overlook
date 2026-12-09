@@ -324,6 +324,11 @@ From a 15 px body, with line heights on the 4 px grid.
   switches are fully round; a section, a tile, a peek and a menu have 12 px corners; a close-up,
   a dialog and the palette 16; a field, an icon box and a nav entry 8; a count and a key hint 6;
   a cell 4.
+- **A box beside two lines is as tall as they are.** An icon box, a logo or an avatar beside a
+  title and its line beneath takes their height, so its top and bottom are theirs: a 20 px
+  title, 2 px, an 18 px line, beside a 40 px box. A close-up's head does the same with its
+  heading and its state: 32, 2 and 22 px beside a 56 px logo, 52 on a phone. The two lines
+  never drift apart to fill a taller box, and the box never floats between them.
 - **Lines over shadows.** A section or a tile is a surface with a line-1 edge; inside it, rows
   are separated by line-1, and nothing is framed again. The corners of a tile that says
   something about the whole homelab carry a dot each, as in the mockups.
@@ -349,7 +354,8 @@ The top bar is 56 px; the bottom bar 60 px plus the phone's safe area.
 - **Icons** are a single stroke set: 16 to 18 px, 1.6 px strokes, round joins, drawn on a 24 px
   grid. Lucide (ISC licence) is the base, embedded as one SVG sprite, so nothing loads from
   elsewhere. Where the mockups put an icon in a box (a tile's head, an empty screen), the box is
-  28 px, `radius-3`, edged with line-1, the icon in ink-2.
+  `radius-3`, edged with line-1, the icon in ink-2: 40 px beside a title and its line, 28 px
+  on its own.
 - **Kind icons** tell a host from a guest, a client, a store or a route at a glance: each kind
   has one icon, used in rows, the palette, peeks and ties.
 - **App logos** come from the icons Overlook already ships (dashboard-icons). In colour only

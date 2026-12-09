@@ -43,9 +43,9 @@ named by the state: `down`, `down-text`, `down-tint`, `down-line`.
 **For** saying where to go, and what waits there.
 
 - **Looks:** 248 px on `canvas`, a line-1 edge at its right, 16 px inside.
-  - **Its head**, as the mockups' workspace head: the mark (below) in a 32 px box on
+  - **Its head**, as the mockups' workspace head: the mark (below) in a 40 px box on
     `section` with a line-1 edge, `radius-3`; beside it "Overlook" in `name` `ink-1` and the
-    homelab's name in `small` `ink-3` beneath; at the right an icon button folds the sidebar to
+    homelab's name in `small` `ink-3` 2 px beneath, the two lines exactly the box's height; at the right an icon button folds the sidebar to
     the rail.
   - **Groups**, each under an eyebrow in `ink-3`: the first has no eyebrow (Overview, Chores,
     Timeline); then Areas (the five, each with its state icon at the right while it isn't
@@ -212,7 +212,8 @@ first line, a section of a close-up, the specimen's chapters.
 **For** an icon that heads a tile, an empty screen or a setup step.
 
 - **Looks:** a 28 px square, `radius-3`, a line-1 edge, nothing behind; the 16 px icon in
-  `ink-2` in its middle. At 40 px, with a 20 px icon, it heads an empty screen.
+  `ink-2` in its middle. At 40 px, with a 20 px icon, it heads an empty screen, and it sits
+  beside a title and its line, as tall as the two (README §6).
 - **Reads aloud:** nothing; the words beside it say what it is.
 
 ### Chip
@@ -369,8 +370,9 @@ filter.
 mockups' tile of one figure.
 
 - **Looks:** `section`, a line-1 edge, `radius-4`, 16 px inside, 20 px at its sides.
-  - **Its head:** the area's icon in an icon box, its name in `title` `ink-1` and what it holds
-    in `small` `ink-3` beneath ("12 guests on 2 hosts"); at the right, its state pill while it
+  - **Its head:** the area's icon in a 40 px icon box, 12 px from its name in `title` `ink-1`
+    and what it holds in `small` `ink-3` 2 px beneath ("12 guests on 2 hosts"), the two lines
+    exactly the box's height; at the right, its state pill while it
     isn't up.
   - **Its figure** in `figure` `ink-1`, its unit smaller in `ink-3` ("**41** %"), its label in
     `small` `ink-3` beneath, and at the right, level with it, a sparkline of ticks: 12 bars, 4 px
@@ -411,7 +413,8 @@ from the mockups' model tiles.
 
 - **Looks:** `section`, a line-1 edge, `radius-4`, 20 px inside.
   - **Its head:** the tool's logo on its square, 40 px; its name in `title` `ink-1` with its
-    kind in `small` `ink-3` beneath ("Proxmox VE · hosts and guests"); at the right, the state
+    kind in `small` `ink-3` 2 px beneath ("Proxmox VE · hosts and guests"), the two lines
+    exactly the logo's height; at the right, the state
     pill, its icon before its word ("Reading", "1 missing", "Off").
   - **A line** in `small` `ink-2` on what it gives ("14 guests, 2 hosts, 3 stores").
   - **Fact chips:** the areas it fills.
@@ -436,9 +439,9 @@ from the mockups' model tiles.
 
 **For** someone in the household, with what they are doing.
 
-- **Looks:** a 28 px circle with their initials in `label` `ink-2` on `press`; their name in
-  `name`; what they use now in `small` `ink-3` ("watching on the living-room TV"); their clients
-  as fact chips.
+- **Looks:** a 40 px circle, as tall as the two lines beside it, with their initials in
+  `label` `ink-2` on `press`; their name in `name`; what they use now in `small` `ink-3`
+  ("watching on the living-room TV"); their clients as fact chips.
 - **On:** People, a close-up's reach.
 
 ---
@@ -555,8 +558,9 @@ source's facts.
 
 **For** what the thing is, at a glance.
 
-- **Looks:** the trail in `meta` `ink-3`; the kind icon or logo at 40 px on its square; the
-  name in `heading` `ink-1`; the state pill with the check that gives it ("Down · Gatus:
+- **Looks:** the trail in `meta` `ink-3`; the kind icon or logo on a 56 px square,
+  `radius-4` (52 on a phone), as tall as the two lines beside it: the name in `heading`
+  `ink-1`, then 2 px beneath, the state pill with the check that gives it ("Down · Gatus:
   Photos", its icon first); three to five facts as name and value pairs, the name in `small` `ink-3` and the
   value in `small` `ink-1` ("Client Noor · Wi-Fi Home · 192.0.2.61"); then the controls as
   outlined pills, the rest under ⋯, and "Open in UniFi" with a drawn arrow at the right,

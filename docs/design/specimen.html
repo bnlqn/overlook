@@ -41,9 +41,9 @@ a:hover{text-decoration-color:var(--o-ink-1)}
 .mast{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--o-canvas) 86%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--o-line-1)}
 .mast .wrap{display:flex;align-items:center;gap:12px;height:60px}
 .lockup{display:flex;align-items:center;gap:10px;margin-right:auto;text-decoration:none}
-.mkbox{display:grid;place-items:center;width:32px;height:32px;border:1px solid var(--o-line-1);border-radius:var(--o-radius-3);background:var(--o-section);flex:none}
+.mkbox{display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--o-line-1);border-radius:var(--o-radius-3);background:var(--o-section);flex:none}
 .lockup b{display:block;font:var(--o-type-name)}
-.lockup small{display:block;font:var(--o-type-small);color:var(--o-ink-3)}
+.lockup small{display:block;margin-top:2px;font:var(--o-type-small);color:var(--o-ink-3)}
 .hero{position:relative;padding:88px 0 0;display:grid;gap:28px}
 .hero h1{font:var(--o-type-display);letter-spacing:var(--o-track-display);max-width:15ch;text-wrap:balance}
 .hero .lede{font-size:17px;line-height:26px;color:var(--o-ink-2);max-width:58ch}
@@ -123,6 +123,7 @@ a:hover{text-decoration-color:var(--o-ink-1)}
 .logo{display:grid;place-items:center;width:40px;height:40px;border-radius:var(--o-radius-3);border:1px solid var(--o-line-1);background:var(--o-sunk);flex:none;font:600 13px/1 var(--o-font-sans);letter-spacing:-0.02em}
 .logo.sm{width:24px;height:24px;font-size:9px;border-radius:var(--o-radius-2)}
 .av{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--o-press);font:var(--o-type-label);color:var(--o-ink-2);flex:none}
+.av.lg{width:40px;height:40px}
 
 /* Buttons and fields */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:var(--o-control);padding:0 14px;border-radius:999px;border:1px solid var(--o-line-2);background:none;color:var(--o-ink-1);font:var(--o-type-name);white-space:nowrap;flex:none;transition:background var(--o-time-1) var(--o-ease-out)}
@@ -224,8 +225,8 @@ input.inp::placeholder{color:var(--o-ink-3)}
 .tiles>.tile{grid-column:span 2}
 .tiles>.tile:nth-child(n+4){grid-column:span 3}
 .tile{background:var(--o-section);border:1px solid var(--o-line-1);border-radius:var(--o-radius-4);padding:16px 20px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"h h" "v k" "l k" "s s";column-gap:12px;align-content:start}
-.tile-h{grid-area:h;display:flex;align-items:center;gap:10px}
-.tile-h .nm{flex:1;display:grid}
+.tile-h{grid-area:h;display:flex;align-items:center;gap:12px}
+.tile-h .nm{flex:1;display:grid;gap:2px}
 .tile-h .nm b{font:var(--o-type-title);letter-spacing:var(--o-track-title)}
 .tile-h .nm span{font:var(--o-type-small);color:var(--o-ink-3)}
 .tile .tv{grid-area:v;font:var(--o-type-figure);letter-spacing:var(--o-track-display);margin-top:20px}
@@ -243,7 +244,7 @@ input.inp::placeholder{color:var(--o-ink-3)}
 .fig .fv{font:var(--o-type-figure);letter-spacing:var(--o-track-display)}
 .src{background:var(--o-section);border:1px solid var(--o-line-1);border-radius:var(--o-radius-4);padding:20px;display:grid;gap:14px;align-content:start}
 .src-h{display:flex;gap:12px;align-items:center}
-.src-h .nm{flex:1;display:grid}
+.src-h .nm{flex:1;display:grid;gap:2px}
 .src-h .nm b{font:var(--o-type-title);letter-spacing:var(--o-track-title)}
 .src-h .nm span{font:var(--o-type-small);color:var(--o-ink-3)}
 .src p{font:var(--o-type-small);color:var(--o-ink-2)}
@@ -256,7 +257,7 @@ input.inp::placeholder{color:var(--o-ink-3)}
 .shell{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100%}
 .side{border-right:1px solid var(--o-line-1);padding:16px;display:flex;flex-direction:column;gap:2px}
 .sbrand{display:flex;align-items:center;gap:10px;padding:0 4px 18px}
-.sbrand .t{flex:1;display:grid}
+.sbrand .t{flex:1;display:grid;gap:2px}
 .sbrand b{font:var(--o-type-name)}
 .sbrand small{font:var(--o-type-small);color:var(--o-ink-3)}
 .grp{padding:20px 12px 6px}
@@ -341,7 +342,7 @@ input.inp::placeholder{color:var(--o-ink-3)}
 .tbl tr.sel td{background:var(--o-chosen)}
 .tbl tr.walk td{box-shadow:inset 0 2px 0 -0px transparent}
 .tbl tr.walk td:first-child{box-shadow:inset 2px 0 0 var(--o-focus)}
-.nm{display:flex;align-items:center;gap:10px;color:var(--o-ink-1);font:var(--o-type-name)}
+.tbl .nm{display:flex;align-items:center;gap:10px;color:var(--o-ink-1);font:var(--o-type-name)}
 .nm .i{color:var(--o-ink-3)}
 .sig{display:inline-flex;align-items:flex-end;gap:2px;height:12px;margin-right:8px;vertical-align:-1px}
 .sig i{width:3px;border-radius:1px;background:var(--o-line-2)}
@@ -376,8 +377,10 @@ input.inp::placeholder{color:var(--o-ink-3)}
 .cu-tr{display:flex;align-items:center;gap:6px;font:var(--o-type-meta);color:var(--o-ink-3)}
 .cu-tr .sp{margin-left:auto;display:flex}
 .cu-nm{display:flex;gap:14px;align-items:center}
+.cu-nm .logo{width:56px;height:56px;border-radius:var(--o-radius-4)}
+.cu-nm .logo .i{width:24px;height:24px}
 .cu-nm h3{font:var(--o-type-heading);letter-spacing:var(--o-track-heading);display:flex;align-items:center;gap:8px}
-.cu-nm .st{display:flex;gap:8px;align-items:center;margin-top:6px;font:var(--o-type-small);color:var(--o-ink-3)}
+.cu-nm .st{display:flex;gap:8px;align-items:center;margin-top:2px;font:var(--o-type-small);color:var(--o-ink-3)}
 .cu-facts{display:flex;flex-wrap:wrap;gap:6px 18px;font:var(--o-type-small);color:var(--o-ink-1)}
 .cu-facts span em{font-style:normal;color:var(--o-ink-3);margin-right:6px}
 .btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -672,7 +675,7 @@ dialog[open]{animation:grow var(--o-time-2) var(--o-ease-out)}
   .ch .lane24{width:auto}
   /* A person's devices drop under their line rather than squeeze it. */
   #people .row{flex-wrap:wrap}
-  #people .row .opt{flex-basis:100%;padding-left:40px}
+  #people .row .opt{flex-basis:100%;padding-left:52px}
   /* The close-up stacks taller on a phone; the stage grows so the traffic chart shows. */
   .split .stage{height:980px}
   /* On a phone the map reads top to bottom, and the faceplate narrows its ports to fit. */
@@ -686,6 +689,10 @@ dialog[open]{animation:grow var(--o-time-2) var(--o-ease-out)}
   .code-tbl{min-width:760px}
   .code-tbl td:nth-child(3){min-width:220px}
   .ramp i{font-size:0}
+}
+/* On a phone the heading is 20/28, so the close-up's two lines come to 52 px and its logo follows. */
+@media (max-width:720px){
+  .cu-nm .logo{width:52px;height:52px}
 }
 @media (max-width:860px){
   .ch-h{grid-template-columns:minmax(0,1fr)}
@@ -1036,7 +1043,7 @@ const AREAS = [
   { k: "security", n: "Security", sub: "14 ways in", st: "up", v: "9", u: " d", l: "to the next renewal", foot: ["", "No new ways in this week"], tk: [9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9] },
 ];
 const ticks = (v, cls = "") => { const mx = Math.max(...v); return `<span class="tk ${cls}" aria-hidden="true">${v.map((x) => `<i style="height:${Math.max(3, (x / mx) * 32)}px"></i>`).join("")}</span>`; };
-const tile = (a) => `<div class="tile"><div class="tile-h"><span class="ibox">${ic(a.k)}</span><span class="nm"><b>${a.n}</b><span>${a.sub}</span></span>${a.st === "up" ? "" : pill(a.st)}</div><span class="tv">${a.v}<small>${a.u}</small></span><span class="tl">${a.l}</span>${ticks(a.tk)}<span class="ts">${a.foot[0]}${esc(a.foot[1])}</span></div>`;
+const tile = (a) => `<div class="tile"><div class="tile-h"><span class="ibox lg">${ic(a.k)}</span><span class="nm"><b>${a.n}</b><span>${a.sub}</span></span>${a.st === "up" ? "" : pill(a.st)}</div><span class="tv">${a.v}<small>${a.u}</small></span><span class="tl">${a.l}</span>${ticks(a.tk)}<span class="ts">${a.foot[0]}${esc(a.foot[1])}</span></div>`;
 
 const sidebar = (on) => {
   const nav = (k, n, end = "", ico = k) => `<div class="nav${on === k ? " on" : ""}" title="${esc(n)}">${ic(ico)}<span class="nml">${esc(n)}</span><span class="end">${end}</span></div>`;
@@ -1254,7 +1261,7 @@ $("#evRows").innerHTML = `<div class="sec-h"><h3>Today</h3><span class="n">Tuesd
 $("#areaTiles").innerHTML = AREAS.map(tile).join("");
 $("#fstrip").innerHTML = fstrip();
 $("#srcTiles").innerHTML = [["PV", "Proxmox VE", "hosts and guests", "up", "Reading", "14 guests, 2 hosts and 3 stores from pve.example.com.", ["Servers", "Storage"], ["210 ms", "15 s", "3 Dec"]], ["AG", "AdGuard Home", "Kids' DNS", "notice", "Didn't answer", "Lookups and blocked domains; last read at 14:02.", ["Network", "Security"], ["—", "15 s", "3 Dec"]], ["Ga", "Gatus", "check engine", "up", "Reading", "31 checks, 1 down and 1 failing.", ["Checks", "Apps"], ["48 ms", "30 s", "28 Nov"]]].map(([a, n, k, s, w, p, chips, f]) => `<div class="src"><div class="src-h"><span class="logo">${a}</span><span class="nm"><b>${n}</b><span>${k}</span></span>${pill(s, w)}</div><p>${p}</p><div class="wrapline" style="gap:6px">${chips.map((c) => `<span class="chip">${c}</span>`).join("")}</div><div class="src-f"><span><em>Read in</em>${f[0]}</span><span><em>Every</em>${f[1]}</span><span><em>Since</em>${f[2]}</span></div></div>`).join("");
-$("#people").innerHTML = [["NO", "Noor", "on kids-tablet, watching Films", ["kids-tablet", "kids-laptop"]], ["SA", "Sam", "uploading to Photos from sam-phone", ["sam-phone", "sam-laptop"]], ["RI", "Rin", "nothing right now", ["rin-phone"]]].map(([i, n, t, c]) => `<div class="row"><span class="av">${i}</span><div class="tx"><div class="t1">${n}</div><div class="t2">${t}</div></div><span class="wrapline opt" style="gap:6px">${c.map((x) => `<span class="chip">${x}</span>`).join("")}</span></div>`).join("");
+$("#people").innerHTML = [["NO", "Noor", "on kids-tablet, watching Films", ["kids-tablet", "kids-laptop"]], ["SA", "Sam", "uploading to Photos from sam-phone", ["sam-phone", "sam-laptop"]], ["RI", "Rin", "nothing right now", ["rin-phone"]]].map(([i, n, t, c]) => `<div class="row"><span class="av lg">${i}</span><div class="tx"><div class="t1">${n}</div><div class="t2">${t}</div></div><span class="wrapline opt" style="gap:6px">${c.map((x) => `<span class="chip">${x}</span>`).join("")}</span></div>`).join("");
 
 $("#tabs").innerHTML = [["Map"], ["Clients", "112", 1], ["Devices", "9"], ["Wi-Fi"], ["Segments"], ["DNS"], ["VPN"], ["Internet"]].map(([n, c, on]) => `<span class="${on ? "on" : ""}">${n}${c ? `<span class="m">${c}</span>` : ""}</span>`).join("");
 $("#clientList").innerHTML = `<div class="lbar" style="border-bottom:0;padding-bottom:4px"><div class="seg" role="radiogroup" aria-label="Saved views">${[["new", "New this week", 3, 1], ["", "Unknown", 5], ["", "Busiest today"], ["", "Poor signal", 2]].map(([s, n, c, on]) => `<button role="radio" aria-checked="${on ? "true" : "false"}">${s ? g(s, 12) : ""}${n}${c ? `<span class="c">${c}</span>` : ""}</button>`).join("")}</div></div>
