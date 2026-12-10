@@ -162,7 +162,7 @@ Wi-Fi, Segments, DNS, VPN, Internet.
 **For** how a thing is: up, failing, degraded, down, unknown; and the marks for a notice, a
 chore and new (README §4).
 
-- **Looks:** an icon in the icon set's line, drawn as SVG on a 16 px grid with a 1.5 stroke:
+- **Looks:** an icon in the icon set's line, drawn as a symbol of the sprite on a 16 px grid with a 1.5 stroke:
   up a check in a circle, in `up`; failing or degraded a "!" in a circle, in `between`; down a
   "!" cut out of a filled octagon, in `down`; unknown a "?" in a circle, in `unknown`; a notice
   a "!" in a triangle, in `notice`; a chore a check in a rounded square, as Chores in the

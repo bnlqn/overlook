@@ -7,58 +7,53 @@ import { AREAS, factColumn, narrow, RECENT, STATES, thingAddress, VIEWS, WHATS }
 import { PAGES, to } from "./pages.js";
 import { clock, code, compact, day, esc, list, ms, number, say, sayCode, span, t, weekday, when } from "./text.js";
 
-// 16 px strokes for the pages, figures and events; apps and tools show their
-// own logos.
+// The page's icons are one sprite, sprite.svg, drawn on a 24 px grid in a
+// 1.6 px stroke (docs/design/README.md section 7) and shown at 16 or 12 px.
+// An icon's name is the page's own, which adapters also use in what they
+// report (Icon in the snapshot); this is the sprite's symbol for each.
 const ICON = {
-  check: '<path d="m3 8.5 3.25 3.25L13 4.75"/>',
-  eye: '<path d="M1.5 8S3.75 3.5 8 3.5 14.5 8 14.5 8 12.25 12.5 8 12.5 1.5 8 1.5 8Z"/><circle cx="8" cy="8" r="2"/>',
-  pulse: '<path d="M1.75 8.5h2.5l1.75-4.5 3.5 8.5 1.75-4h3"/>',
-  server:
-    '<rect x="2.5" y="2.5" width="11" height="4.5" rx="1.25"/><rect x="2.5" y="9" width="11" height="4.5" rx="1.25"/><path d="M5 4.75h.01M5 11.25h.01"/>',
-  network:
-    '<circle cx="8" cy="8" r="5.75"/><path d="M2.25 8h11.5M8 2.25c1.8 1.9 1.8 9.6 0 11.5M8 2.25c-1.8 1.9-1.8 9.6 0 11.5"/>',
-  storage:
-    '<ellipse cx="8" cy="4" rx="5.25" ry="2"/><path d="M2.75 4v8c0 1.1 2.35 2 5.25 2s5.25-.9 5.25-2V4M2.75 8c0 1.1 2.35 2 5.25 2s5.25-.9 5.25-2"/>',
-  apps: '<rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1.2"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1.2"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1.2"/><rect x="9" y="9" width="4.5" height="4.5" rx="1.2"/>',
-  clock: '<circle cx="8" cy="8" r="5.75"/><path d="M8 4.5V8l2.25 1.5"/>',
-  shield: '<path d="M8 1.75 3 3.5v3.75c0 3 2 5.4 5 6.5 3-1.1 5-3.5 5-6.5V3.5Z"/>',
-  photos:
-    '<rect x="2" y="3" width="12" height="10" rx="2"/><circle cx="5.75" cy="6.5" r="1.1"/><path d="m14 10.5-3.25-3.25L4 13"/>',
-  film: '<rect x="2.5" y="2.25" width="11" height="11.5" rx="1.75"/><path d="M5.25 2.25v11.5M10.75 2.25v11.5M2.5 6h2.75M2.5 10h2.75M10.75 6h2.75M10.75 10h2.75"/>',
-  search: '<circle cx="7" cy="7" r="4.25"/><path d="m10.25 10.25 3.5 3.5"/>',
-  archive:
-    '<rect x="2" y="2.75" width="12" height="3.5" rx="1"/><path d="M3 6.25v6a1.5 1.5 0 0 0 1.5 1.5h7a1.5 1.5 0 0 0 1.5-1.5v-6M6.5 9h3"/>',
-  plug: '<path d="M5.5 1.75v3.5M10.5 1.75v3.5M3.75 5.25h8.5v2a4.25 4.25 0 0 1-8.5 0ZM8 11.5v2.75"/>',
-  stack: '<path d="m8 1.75 6 3-6 3-6-3ZM2 8l6 3 6-3M2 11.25l6 3 6-3"/>',
-  box: '<path d="m8 1.75 5.75 3v6.5L8 14.25l-5.75-3v-6.5ZM2.25 4.75 8 7.75l5.75-3M8 7.75v6.5"/>',
-  download: '<path d="M8 2.25v8M4.75 7 8 10.25 11.25 7M2.75 13.25h10.5"/>',
-  play: '<path d="M4.75 2.75v10.5L13 8Z" stroke-linejoin="round"/>',
-  cloud:
-    '<path d="M4.75 12.75h6.75a3 3 0 0 0 .35-5.98 4.25 4.25 0 0 0-8.1 1.03 2.5 2.5 0 0 0 1 4.95Z" stroke-linejoin="round"/>',
-  document: '<path d="M4 1.75h5.25l3 3v9.5H4Z" stroke-linejoin="round"/><path d="M9 1.75V5h3.25M6 8.25h4M6 10.75h4"/>',
-  refresh: '<path d="M13.25 8a5.25 5.25 0 1 1-1.54-3.71M13.25 2.5v3h-3"/>',
-  // The sidebar's fold, and the menu's three dots.
-  sidebar: '<rect x="2" y="2.75" width="12" height="10.5" rx="2"/><path d="M6.25 2.75v10.5"/>',
-  more: '<path d="M3.5 8h.01M8 8h.01M12.5 8h.01"/>',
-  // Rises and falls, and the keys' hints: the arrows, Return and Command.
-  close: '<path d="m4 4 8 8M12 4l-8 8"/>',
-  up: '<path d="M8 13.25v-10M4.75 6.5 8 3.25l3.25 3.25"/>',
-  down: '<path d="M8 2.75v10M4.75 9.5 8 12.75l3.25-3.25"/>',
-  enter: '<path d="M12.75 3.5v4.25h-9M6.75 4.75 3.5 7.75l3.25 3"/>',
-  command:
-    '<path d="M6 6h4v4H6ZM6 6V4.25A1.75 1.75 0 1 0 4.25 6ZM10 6V4.25A1.75 1.75 0 1 1 11.75 6ZM6 10v1.75A1.75 1.75 0 1 1 4.25 10ZM10 10v1.75A1.75 1.75 0 1 0 11.75 10Z"/>',
-  out: '<path d="M6 3.25h6.75V10M12.5 3.5 3.5 12.5"/>',
-  pr: '<circle cx="4.5" cy="3.75" r="1.75"/><circle cx="4.5" cy="12.25" r="1.75"/><circle cx="11.5" cy="12.25" r="1.75"/><path d="M4.5 5.5v5M11.5 10.5V6.25a2 2 0 0 0-2-2H7.5M9 2.75 7.5 4.25 9 5.75"/>',
-  chevron: '<path d="m6 3.5 4.5 4.5L6 12.5"/>',
-  pin: '<path d="M9.5 2.25 13.75 6.5 11.5 7.5 10.5 10.5 5.5 5.5 8.5 4.5ZM5.75 10.25 2.5 13.5"/>',
-  caret: '<path d="m4.5 6.5 3.5 3.5 3.5-3.5"/>',
-  // The footer's looks, and its languages.
-  monitor: '<rect x="2" y="2.75" width="12" height="8.25" rx="1.5"/><path d="M5.5 13.5h5M8 11v2.5"/>',
-  sun: '<circle cx="8" cy="8" r="2.75"/><path d="M8 1.5v1.25M8 13.25v1.25M1.5 8h1.25M13.25 8h1.25M3.4 3.4l.9.9M11.7 11.7l.9.9M3.4 12.6l.9-.9M11.7 4.3l.9-.9"/>',
-  moon: '<path d="M13.5 9.6A5.75 5.75 0 0 1 6.4 2.5a5.75 5.75 0 1 0 7.1 7.1Z"/>',
-  language:
-    '<path d="M1.75 3.75h6.5M5 2.25v1.5M6.75 3.75c-.4 2.9-2.2 5-4.75 6M3.25 6c.75 1.6 2 2.85 3.75 3.6"/><path d="m8 14 2.75-6.5L13.5 14M8.9 12h3.7"/>',
+  apps: "apps",
+  archive: "backup",
+  box: "guest",
+  caret: "down",
+  check: "checks",
+  chevron: "chev",
+  chore: "chores",
+  clock: "timeline",
+  close: "close",
+  cloud: "cloud",
+  command: "cmd",
+  document: "document",
+  down: "fall",
+  download: "download",
+  enter: "enter",
+  eye: "eye",
+  film: "film",
+  language: "language",
+  monitor: "tv",
+  moon: "moon",
+  more: "more",
+  network: "network",
+  out: "arrow",
+  photos: "photo",
+  pin: "pin",
+  play: "play",
+  plug: "sources",
+  pr: "pr",
+  pulse: "overview",
+  refresh: "restart",
+  search: "search",
+  server: "servers",
+  shield: "security",
+  sidebar: "fold",
+  stack: "stack",
+  storage: "storage",
+  sun: "sun",
+  up: "rise",
 };
+
+/** The sprite's address, beside the page's other files like icons/. */
+const SPRITE = to("sprite.svg");
 
 /**
  * A change in a count, such as "+53 this week", drawn as the design's change:
@@ -71,9 +66,9 @@ export const rise = (html) => html.replace(/\+(\d[\d.,]*)/g, (_, n) => `<span cl
 /** A key's hint, such as the arrows or Return, drawn; a letter is typed, and several make one chord. The key's word is beside it. */
 export const key = (...names) => `<kbd>${names.map((n) => (ICON[n] ? svg(n) : n)).join("")}</kbd>`;
 
-/** One of the page's icons by name; an unknown name draws the pulse. */
+/** One of the page's icons by name; an unknown name draws the overview's. */
 export const svg = (name, cls = "ic") =>
-  `<svg class="${cls}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[name] || ICON.pulse}</svg>`;
+  `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><use href="${SPRITE}#i-${ICON[name] || ICON.pulse}"/></svg>`;
 
 // How faint each of the mark's nine squares is, from the near corner, in ink,
 // to the far one.
@@ -115,26 +110,21 @@ export const tabIcon = (state) => {
   )}`;
 };
 
-// The state icons, one set of line icons on a 16 px grid, stroked with
-// currentColor so that forced colours keep them. A failing check and a
-// degraded area share the "!" in a circle: each works, but not wholly. Down
-// alone is filled, an octagon with its "!" cut out, and a "!" says something
-// is wrong while its outline says how.
-const BANG = '<path d="M8 4.75v4M8 11.25h.01"/>';
-const TICK = '<path d="m5.25 8.25 1.9 1.9 3.6-4"/>';
+// The state icons are the sprite's, on a 16 px grid like the design's and
+// stroked with currentColor so that forced colours keep them. A failing check
+// and a degraded area share the "!" in a circle: each works, but not wholly.
+// Down alone is filled, an octagon with its "!" cut out, and a "!" says
+// something is wrong while its outline says how.
 const STATE_ICON = {
-  up: `<circle cx="8" cy="8" r="6.25"/>${TICK}`,
-  failing: `<circle cx="8" cy="8" r="6.25"/>${BANG}`,
-  down: '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M5.31 1.5h5.38L14.5 5.31v5.38l-3.81 3.81H5.31L1.5 10.69V5.31ZM7.25 5.25v3.25a.75.75 0 0 0 1.5 0V5.25a.75.75 0 0 0-1.5 0ZM8 10.4a.85.85 0 1 0 0 1.7.85.85 0 0 0 0-1.7Z"/>',
-  unknown:
-    '<circle cx="8" cy="8" r="6.25"/><path d="M6.25 6.4a1.8 1.8 0 1 1 2.6 1.6c-.5.3-.85.65-.85 1.25M8 11.25h.01"/>',
-  notice: '<path d="M8 2.25 14.25 13H1.75Z"/><path d="M8 6.5v3M8 11.25h.01"/>',
-  chore: `<rect x="2" y="2" width="12" height="12" rx="3.5"/>${TICK}`,
-  new: '<path d="M8 1.75c.4 3.3 1.95 4.85 5.25 6.25-3.3 1.4-4.85 2.95-5.25 6.25-.4-3.3-1.95-4.85-5.25-6.25C6.05 6.6 7.6 5.05 8 1.75Z"/>',
+  up: "up",
+  failing: "failing",
+  degraded: "failing",
+  down: "down",
+  unknown: "unknown",
+  notice: "notice",
+  chore: "chore",
+  new: "new",
 };
-STATE_ICON.degraded = STATE_ICON.failing;
-// Chores in the sidebar and as a page's icon are the chore state's: a check in a rounded square.
-ICON.chore = STATE_ICON.chore;
 
 /** Each state's tone. A notice is yellow as a failure is; a chore is ink, as doing is. */
 export const TONE = {
@@ -154,7 +144,7 @@ export const TONE = {
  * the state, it is spoken; beside its word it is hidden.
  */
 export const stateIcon = (state, spoken = false, size = 16) =>
-  `<svg class="si${size === 12 ? " s12" : ""} tone-${TONE[state]}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${STATE_ICON[state]}</svg>${
+  `<svg class="si${size === 12 ? " s12" : ""} tone-${TONE[state]}" viewBox="0 0 16 16" aria-hidden="true"><use href="${SPRITE}#s-${STATE_ICON[state]}"/></svg>${
     spoken ? `<span class="spoken">${word(state)}</span>` : ""
   }`;
 

@@ -19,6 +19,7 @@ thing is what needs the owner.
 | [pieces.md](pieces.md) | every piece the screens are built from: what it is for, how it looks, how it behaves, how it reads aloud, and how it changes on a phone |
 | [tokens.css](tokens.css) | every colour, size, font and timing, as CSS properties, in both looks |
 | [specimen.html](specimen.html) | the tokens and the pieces drawn, in both looks, at desktop and phone width |
+| [sprite.svg](sprite.svg) | the icons, as one SVG sprite |
 | [fonts/](fonts/) | Geist and Geist Mono, under the OFL, for the specimen |
 
 The page draws all of this for the screens that exist (§13); the screens the
@@ -348,7 +349,7 @@ The top bar is 56 px; the bottom bar 60 px plus the phone's safe area.
 
 ## 7. Icons and the mark
 
-- **State icons** are drawn in the icon set's line, never typed: inline SVG on a 16 px grid,
+- **State icons** are drawn in the icon set's line, never typed: symbols of the sprite (`s-`) on a 16 px grid,
   16 px where one leads a row on its own and 12 beside a word, a kind icon, in a pill or in
   the sidebar, stroked with `currentColor` so forced colours keep them. Down alone is filled,
   its "!" cut out. Their words are always in the markup for a screen reader.
@@ -357,6 +358,14 @@ The top bar is 56 px; the bottom bar 60 px plus the phone's safe area.
   elsewhere. Where the mockups put an icon in a box (a tile's head, an empty screen), the box is
   `radius-3`, edged with line-1, the icon in ink-2: 40 px beside a title and its line, 28 px
   on its own.
+- **The sprite** is [sprite.svg](sprite.svg), the one file the page serves its icons from, a copy
+  at `web/sprite.svg` that a test keeps the same. Each icon is a `<symbol id="i-name">`, drawn
+  with fill none and no colour of its own, so the page strokes it with `currentColor`, 1.6 px,
+  round caps and joins, at 16 px or 12 beside a word (20 in a bottom bar or a large icon box).
+  The state icons are `s-` symbols. Beyond Lucide's, the set holds the drawings the page needs
+  that the mockups lacked, in the same line: eye, download, play, cloud, document, enter, pr
+  (a merge), pin, sun, moon, language. An icon the page needs and the sprite lacks is drawn in
+  that line and added here, to the specimen's own sprite and its list of icons, in the same change.
 - **Kind icons** tell a host from a guest, a client, a store or a route at a glance: each kind
   has one icon, used in rows, the palette, peeks and ties.
 - **App logos** come from the icons Overlook already ships (dashboard-icons). In colour only

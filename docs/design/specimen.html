@@ -976,6 +976,17 @@ dialog[open]{animation:grow var(--o-time-2) var(--o-ease-out)}
   <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M20.5 16l-5-5-9 8.5"/></symbol>
   <symbol id="i-dns" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="18.5" cy="18" r="1.5"/></symbol>
   <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="3.5"/><path d="M10.5 12.5 19 4M16 7l2.5 2.5"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 19h10.5a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.4 9.9 4.6 4.6 0 0 0 7 19z"/></symbol>
+  <symbol id="i-document" viewBox="0 0 24 24"><path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM14 3v4h4M8.5 12.5h7M8.5 16.5h7"/></symbol>
+  <symbol id="i-enter" viewBox="0 0 24 24"><path d="M19 5v7H5M9.5 7.5 5 12l4.5 4.5"/></symbol>
+  <symbol id="i-pr" viewBox="0 0 24 24"><circle cx="6" cy="5.5" r="2.2"/><circle cx="6" cy="18.5" r="2.2"/><circle cx="18" cy="18.5" r="2.2"/><path d="M6 7.7v8.6M18 16.3V10a3 3 0 0 0-3-3h-2.5M15 4.5 12.5 7 15 9.5"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M14 4l6 6-3.5 1.5-3 3-.5 3.5L6.5 11l3.5-.5 3-3z"/><path d="M8.5 15.5 4 20"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-language" viewBox="0 0 24 24"><path d="M3 6h10M8 4v2M11.5 6c-.6 4.3-3.4 7.4-7.5 9M5.5 9.5c1 2.4 3 4.2 5.5 5.5M12 20l4-9.5 4 9.5M13.4 17h5.2"/></symbol>
 </svg>
 
 <script>
@@ -1250,7 +1261,7 @@ $("#stPills").innerHTML = [["up", "Up"], ["up", "Reading"], ["between", "Failing
 $("#fchips").innerHTML = `<button class="fchip"><span class="k">State</span><span class="v">Any</span>${ic("down")}</button><button class="fchip set" aria-pressed="true"><span class="k">Segment</span><span class="v">Kids</span>${ic("close")}</button><button class="fchip"><span class="k">Range</span><span class="v">Last 24 hours</span>${ic("down")}</button>`;
 $("#freshMiss").innerHTML = `${g("notice", 12)}2 sources missing`;
 $("#iboxes").innerHTML = ["network", "servers", "storage", "apps", "security"].map((k) => `<span class="ibox">${ic(k)}</span>`).join("") + `<span class="ibox lg">${ic("sources")}</span>` + [["PV", "Proxmox VE"], ["AG", "AdGuard Home"], ["Ga", "Gatus"]].map(([a, n]) => `<span class="logo" title="${n}">${a}</span>`).join("");
-$("#icons").innerHTML = ["overview", "chores", "timeline", "network", "servers", "storage", "apps", "security", "checks", "people", "sources", "settings", "search", "phone", "laptop", "tv", "printer", "guest", "wifi", "switch", "gateway", "globe", "stack", "backup", "dns", "key", "photo", "film", "restart", "block", "copy", "expand", "close", "more", "filter", "arrow", "chev", "down", "rise", "fall", "check", "bolt", "fold", "cmd"].map((k) => `<span class="ib" title="${k}">${ic(k)}</span>`).join("");
+$("#icons").innerHTML = ["overview", "chores", "timeline", "network", "servers", "storage", "apps", "security", "checks", "people", "sources", "settings", "search", "phone", "laptop", "tv", "printer", "guest", "wifi", "switch", "gateway", "globe", "stack", "backup", "dns", "key", "photo", "film", "restart", "block", "copy", "expand", "close", "more", "filter", "arrow", "chev", "down", "rise", "fall", "check", "bolt", "fold", "cmd", "eye", "download", "play", "cloud", "document", "enter", "pr", "pin", "sun", "moon", "language"].map((k) => `<span class="ib" title="${k}">${ic(k)}</span>`).join("");
 
 $("#hl3").innerHTML = HL.down + HL.between + HL.quiet;
 $("#needRows").innerHTML = `<div class="sec-h"><h3>Needs you</h3><span class="n">problems, then failing, notices, chores, findings</span></div>${PROB}${FAIL}${noticeRow(NOTICES[0])}${choreRow(CHORES[0])}${choreRow(CHORES[1])}<div class="row">${g("new", 16, "New")}<div class="tx"><div class="t1 b">3 clients first seen this week</div><div class="m">Finding · /checks/new-clients</div></div><button class="btn sm act">Copy check address</button></div>`;

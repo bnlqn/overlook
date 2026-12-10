@@ -12,7 +12,7 @@ import (
 	"strings"
 )
 
-//go:embed *.html icon.svg apple-touch-icon.png manifest.json tokens.css style.css js i18n icons fonts
+//go:embed *.html icon.svg sprite.svg apple-touch-icon.png manifest.json tokens.css style.css js i18n icons fonts
 var files embed.FS
 
 // FS holds the page's files, as served.

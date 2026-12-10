@@ -6,6 +6,7 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
+import { stateIcon, svg } from "../js/draw.js";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const designTokens = read("../../docs/design/tokens.css");
@@ -140,7 +141,7 @@ test("no figure counts up and no ring counts down", () => {
 
 // Icons are 16 px, or 12 beside a word, bar the sizes pieces.md names.
 test("an icon is 16 px or 12 px, bar the box's and the bottom bar's 20", () => {
-  const off = [...code(stylesheet).matchAll(/([^{}]*\.ic\b[^{}]*)\{([^{}]*)\}/g)]
+  const off = [...code(stylesheet).matchAll(/([^{}]*\.(?:ic|si)\b[^{}]*)\{([^{}]*)\}/g)]
     .map(([, sel, body]) => [sel.trim(), body.match(/(?:^|[\s;])width: (\d+)px/)?.[1]])
     .filter(([, w]) => w && !["12", "16", "20"].includes(w));
   assert.deepEqual(off, []);
@@ -158,4 +159,59 @@ test("no font is set in raw pixels or off the weight scale", () => {
 test("machine text is set apart in one place: the code helper", () => {
   const scripts = readdirSync(new URL("../js/", import.meta.url)).filter((n) => n !== "text.js");
   for (const name of scripts) assert.doesNotMatch(read(`../js/${name}`), /class="mono"|<code>\$\{/, name);
+});
+
+// Icons (design section 7): one sprite, a 24 px grid, a 1.6 px stroke.
+const designSprite = read("../../docs/design/sprite.svg");
+const symbols = (text) =>
+  new Map([...text.matchAll(/<symbol id="([^"]+)"[^>]*>[\s\S]*?<\/symbol>/g)].map((m) => [m[1], m[0]]));
+const sprite = symbols(read("../sprite.svg"));
+
+/** The text of every file under a directory whose name ends as given. */
+const sources = (dir, ending) =>
+  readdirSync(new URL(dir, import.meta.url), { recursive: true })
+    .filter((name) => name.endsWith(ending))
+    .map((name) => read(`${dir}${name}`));
+
+test("the served sprite is the design's, and holds every symbol of the specimen's", () => {
+  assert.equal(read("../sprite.svg"), designSprite, "copy docs/design/sprite.svg to web/sprite.svg");
+  for (const [id, drawing] of symbols(read("../../docs/design/specimen.html")))
+    assert.equal(sprite.get(id), drawing, `${id} differs in the specimen`);
+});
+
+test("the sprite's icons are on a 24 px grid, its state icons on a 16 px one, in one line", () => {
+  for (const [id, drawing] of sprite) {
+    const grid = id.startsWith("s-") ? 16 : 24;
+    assert.match(drawing, new RegExp(`viewBox="0 0 ${grid} ${grid}"`), id);
+    for (const [, w] of drawing.matchAll(/stroke-width="([\d.]+)"/g))
+      assert.ok(["1.5", "2.6"].includes(w), `${id} is stroked ${w}`);
+  }
+  assert.match(code(stylesheet), /\.ic,\s*\.si \{[^}]*stroke-width: 1\.6;/);
+});
+
+test("every icon the page or an adapter names is in the sprite, drawn by its own symbol", () => {
+  const names = new Set();
+  for (const js of sources("../js/", ".js")) {
+    for (const m of js.matchAll(/\bsvg\("(\w+)"/g)) names.add(m[1]);
+    for (const m of js.matchAll(/\bicon: "(\w+)"/g)) names.add(m[1]);
+    for (const m of js.matchAll(/\bkey\(([^)]*)\)/g)) for (const n of m[1].matchAll(/"(\w{2,})"/g)) names.add(n[1]);
+  }
+  // What an adapter reports as an icon is the page's name for it too.
+  for (const go of sources("../../internal/", ".go")) for (const m of go.matchAll(/\bIcon: +"(\w+)"/g)) names.add(m[1]);
+  names.delete("new"); // a view's state, drawn by stateIcon
+  assert.ok(names.size > 25, `found ${names.size} names`);
+  for (const name of names) {
+    const id = svg(name).match(/#(i-[\w-]+)"/)[1];
+    assert.ok(sprite.has(id), `${name} draws ${id}, which the sprite lacks`);
+    if (name !== "pulse") assert.notEqual(svg(name), svg("no such icon"), `${name} falls back to the overview's`);
+  }
+  for (const state of ["up", "failing", "degraded", "down", "unknown", "notice", "chore", "new"])
+    assert.ok(sprite.has(stateIcon(state).match(/#(s-\w+)"/)[1]), state);
+});
+
+test("no icon is drawn inline: the scripts hold no path but a chart's", () => {
+  for (const js of sources("../js/", ".js")) {
+    assert.deepEqual(js.match(/<path(?! class=")/g) ?? [], [], "an icon is a use of the sprite");
+    assert.doesNotMatch(js, /stroke-width="/, "a stroke comes from the stylesheet or the sprite");
+  }
 });

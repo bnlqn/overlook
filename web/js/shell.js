@@ -288,12 +288,9 @@ function palette() {
   document.body.append(box);
   const input = box.querySelector("input");
   const results = box.querySelector(".pal-list");
-  // The checks are no area, so their pages are always there.
+  // A page of Checks, such as Unwatched, is of no area, so it is always there.
   const pages = () =>
-    PAGES.filter((p) => {
-      const area = p.area ?? p.of;
-      return !area || area === "checks" || last?.areas.find((a) => a.area === area).shown;
-    });
+    PAGES.filter((p) => !(p.area ?? p.of) || (last?.areas.find((a) => a.area === (p.area ?? p.of))?.shown ?? !p.area));
   // Each entry as HTML, and the words it's found by, as written.
   const link =
     (group) =>

@@ -69,6 +69,17 @@ kbd .ic {
   width: 12px;
   height: 12px;
 }
+/* Every icon is drawn in the sprite's one line (design section 7): a 1.6 px
+   stroke on a 24 px grid, round, in the colour of its text. A state's icon,
+   on a 16 px grid, carries its own 1.5 px in the sprite. */
+.ic,
+.si {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .ic {
   width: 16px;
   height: 16px;
