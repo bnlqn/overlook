@@ -604,7 +604,7 @@ function events(snap, checks, silence, now) {
     if (at >= weekAgo) {
       items.push({
         at,
-        mark: { icon: e.icon, tone: e.tone || "blue" },
+        mark: { icon: e.icon, tone: e.tone || "gray" },
         text: e.text,
         about: [...where(e.area), ...(e.by ? [{ name: e.by }] : [])],
       });
@@ -613,7 +613,7 @@ function events(snap, checks, silence, now) {
   for (const u of snap.updates) {
     items.push({
       at: new Date(u.at),
-      mark: { icon: "pr", tone: "green" },
+      mark: { icon: "pr", tone: "chore" },
       text: { key: "events.update", args: { name: u.name } },
       about: [{ key: "events.update_meta" }],
     });

@@ -950,8 +950,8 @@ test("this week's events are newest first, at most eight, outages and updates am
   assert.deepEqual(
     items.map((e) => [e.text.key, e.mark]),
     [
-      ["events.update", { icon: "pr", tone: "green" }],
-      ["backuprun.event_made", { icon: "archive", tone: "blue" }],
+      ["events.update", { icon: "pr", tone: "chore" }],
+      ["backuprun.event_made", { icon: "archive", tone: "gray" }],
       ["events.back", { state: "up" }],
       ["events.down", { state: "down" }],
     ],

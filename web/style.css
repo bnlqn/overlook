@@ -1,124 +1,12 @@
-/* Overlook's look: dark surfaces, hairlines, 13 px type and a colour for each
-   state. The page sits in a panel beside the sidebar. It is light where the
-   owner's system asks for light, from the second set of colours below. Geist
-   and Geist Mono are served from fonts/ (their licence, the OFL, beside them),
-   declared in tokens.css. An owner's own
-   custom.css comes after this file and may change any of it. */
+/* Overlook's look, drawn with the design's tokens (tokens.css, from
+   docs/design/): carbon and paper, hairlines, and ember for a problem and
+   nothing else. The page is light or dark by data-theme, which theme.js sets
+   from the system's look or the owner's choice. An owner's own custom.css
+   comes after this file and may change any of it. */
 :root {
-  color-scheme: dark;
-  --m-font: var(--o-font-sans);
-  --m-mono: var(--o-font-mono);
-  --m-type-large-title: 590 24px / 32px var(--m-font);
-  --m-type-title: 590 15px / 22px var(--m-font);
-  --m-type-headline: 510 13px / 20px var(--m-font);
-  --m-type-body: 400 13px / 20px var(--m-font);
-  --m-type-subhead: 400 12px / 18px var(--m-font);
-  --m-type-footnote: 400 12px / 16px var(--m-font);
-  --m-type-footnote-strong: 510 12px / 16px var(--m-font);
-  --m-type-figure-large: 510 30px / 36px var(--m-font);
-  --m-radius-card: 12px;
-  --m-radius-tile: 6px;
-  --m-tile: 24px;
-  --m-row-min: 44px;
-  --m-content-max: 1160px;
-  --m-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-
-  --m-bg: #08090a;
-  --m-panel: #101112;
-  --m-card-fill: #141516;
-  --m-raised: #1a1b1e;
-  --m-label: #f7f8f8;
-  --m-label-1: #d0d6e0;
-  --m-label-2: #8a8f98;
-  /* The faintest words, such as a hint, still 4.5:1 on the raised surface,
-     as WCAG's AA asks of text. */
-  --m-label-3: #7e838b;
-  --m-border: rgba(255, 255, 255, 0.08);
-  --m-separator: rgba(255, 255, 255, 0.05);
-  --m-fill-gray: rgba(255, 255, 255, 0.06);
-  --m-fill-hover: rgba(255, 255, 255, 0.04);
-  --m-fill-pressed: rgba(255, 255, 255, 0.08);
-  --m-accent-2: #7170ff;
-  --m-blue: #4ea7fc;
-  --m-blue-text: #4ea7fc;
-  --m-green: #4cb782;
-  --m-green-text: #4cb782;
-  --m-orange: #f2c94c;
-  --m-orange-text: #f2c94c;
-  --m-red: #eb5757;
-  --m-red-text: #f07070;
-  --m-gray: #62666d;
-  --m-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
-  /* What hovers, tracks and the hour under the pointer are shaded with, over
-     any surface: white on the dark page, black on the light one. */
-  --m-ink: #fff;
-  /* A result that passed, before the newest, which is the full green. */
-  --m-passed: color-mix(in srgb, var(--m-green) 55%, transparent);
-  /* Each area's colour, for its tile and its row in the week. */
-  --m-servers: #7170ff;
-  --m-network: #4ea7fc;
-  --m-storage: #f2994a;
-  --m-apps: #f06595;
-
-  /* The colours that tell apart the parts of one thing, such as each
-     person's photos, in this order, which a tile may start anywhere in:
-     none is green, yellow or red, which say how something is. Checked with
-     the dataviz skill's validator against the card: each beside the next,
-     the last beside the first too, told apart with every kind of colour
-     vision, and each at 3:1 or more. Each two in turn are one cool, one
-     warm. */
-  --m-series-1: #3987e5;
-  --m-series-2: #d37812;
-  --m-series-3: #9085e9;
-  --m-series-4: #d55181;
-  --m-series-5: #1b9fbf;
-  --m-series-6: #b07a3a;
-  --m-series-7: #c160c9;
-  --m-series-8: #199e70;
+  /* A result that passed is grey, not green: only what failed has colour. */
+  --passed: var(--o-line-2);
 }
-/* The light page, for a viewer whose system asks for one, or who chose it
-   in the footer, as theme.js sets data-theme: dark words on light
-   surfaces, the card the lightest, as it is on the dark page, and each
-   colour a step darker, to keep its contrast. :where() leaves it as
-   specific as :root, so that an owner's custom.css still wins over it. Words are 4.5:1 or more
-   on every surface they sit on, the sidebar too, and a state's colour or an
-   area's 3:1, as WCAG's AA asks; the series pass the same validator on the
-   white card unchanged. The logos keep their dark tiles. */
-:root:where([data-theme="light"]) {
-  color-scheme: light;
-  --m-bg: #f4f5f8;
-  --m-panel: #fbfbfc;
-  --m-card-fill: #fff;
-  --m-raised: #fff;
-  --m-label: #17181c;
-  --m-label-1: #3a3d44;
-  --m-label-2: #585c64;
-  --m-label-3: #696e78;
-  --m-border: rgba(0, 0, 0, 0.09);
-  --m-separator: rgba(0, 0, 0, 0.06);
-  --m-fill-gray: rgba(0, 0, 0, 0.06);
-  --m-fill-hover: rgba(0, 0, 0, 0.035);
-  --m-fill-pressed: rgba(0, 0, 0, 0.07);
-  --m-accent-2: #5856e8;
-  --m-blue: #2383e8;
-  --m-blue-text: #0a6bd0;
-  --m-green: #33935f;
-  --m-green-text: #2a7a53;
-  --m-orange: #b8860b;
-  --m-orange-text: #876708;
-  --m-red: #e5484d;
-  --m-red-text: #c62a2f;
-  --m-gray: #80858e;
-  --m-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
-  --m-ink: #000;
-  /* Paler would fade into the white card. */
-  --m-passed: color-mix(in srgb, var(--m-green) 90%, transparent);
-  --m-servers: #605ff5;
-  --m-network: #0b74de;
-  --m-storage: #bc600e;
-  --m-apps: #d6246a;
-}
-
 * {
   box-sizing: border-box;
 }
@@ -127,16 +15,16 @@
   display: none !important;
 }
 html {
-  background: var(--m-bg);
+  background: var(--o-canvas);
 }
 body {
   margin: 0;
   min-height: 100vh;
   display: grid;
-  grid-template-columns: 236px minmax(0, 1fr);
-  background: var(--m-bg);
-  color: var(--m-label);
-  font: var(--m-type-body);
+  grid-template-columns: var(--o-sidebar) minmax(0, 1fr);
+  background: var(--o-canvas);
+  color: var(--o-ink-1);
+  font: var(--o-type-small);
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
 }
@@ -149,7 +37,7 @@ button {
   color: inherit;
 }
 :focus-visible {
-  outline: 2px solid var(--m-accent-2);
+  outline: 2px solid var(--o-ink-1);
   outline-offset: 1px;
   border-radius: 6px;
 }
@@ -170,10 +58,10 @@ kbd {
   height: 18px;
   padding: 0 4px;
   border-radius: 4px;
-  background: var(--m-fill-gray);
-  box-shadow: inset 0 0 0 0.5px var(--m-border);
-  font: 510 11px / 1 var(--m-font);
-  color: var(--m-label-2);
+  background: var(--o-press);
+  box-shadow: inset 0 0 0 0.5px var(--o-line-1);
+  font: 510 11px / 1 var(--o-font-sans);
+  color: var(--o-ink-3);
 }
 .ic {
   width: 16px;
@@ -181,24 +69,27 @@ kbd {
   flex: none;
 }
 .tone-green {
-  --tone: var(--m-green);
-  --tone-text: var(--m-green-text);
+  --tone: var(--o-up);
+  --tone-text: var(--o-up-text);
 }
 .tone-orange {
-  --tone: var(--m-orange);
-  --tone-text: var(--m-orange-text);
+  --tone: var(--o-between);
+  --tone-text: var(--o-between-text);
 }
 .tone-red {
-  --tone: var(--m-red);
-  --tone-text: var(--m-red-text);
+  --tone: var(--o-down);
+  --tone-text: var(--o-down-text);
 }
 .tone-gray {
-  --tone: var(--m-gray);
-  --tone-text: var(--m-label-2);
+  --tone: var(--o-unknown);
+  --tone-text: var(--o-ink-3);
 }
 .tone-blue {
-  --tone: var(--m-blue);
-  --tone-text: var(--m-blue-text);
+  --tone: var(--o-new);
+  --tone-text: var(--o-new-text);
+}
+.tone-chore {
+  --tone-text: var(--o-chore);
 }
 span[class^="tone-"] {
   display: inline-grid;
@@ -216,20 +107,7 @@ span[class^="tone-"] {
   height: 7px;
   border-radius: 50%;
   flex: none;
-  background: var(--tone, var(--m-label-3));
-}
-.tone-red.dot,
-.tone-red .dot {
-  box-shadow: 0 0 0 0 var(--m-red);
-  animation: beat 1.6s var(--m-ease) infinite;
-}
-@keyframes beat {
-  70% {
-    box-shadow: 0 0 0 6px transparent;
-  }
-  100% {
-    box-shadow: 0 0 0 0 transparent;
-  }
+  background: var(--tone, var(--o-ink-3));
 }
 
 /* ── The shell: the sidebar, and the panel beside it ─────────────────────── */
@@ -242,8 +120,9 @@ span[class^="tone-"] {
   scrollbar-width: none;
   display: flex;
   flex-direction: column;
-  padding: 10px 8px 12px;
-  background: var(--m-bg);
+  padding: var(--o-space-4) var(--o-space-3) var(--o-space-3);
+  background: var(--o-canvas);
+  border-right: 1px solid var(--o-line-1);
 }
 .ws {
   display: flex;
@@ -251,21 +130,22 @@ span[class^="tone-"] {
   gap: 4px;
   padding: 2px 4px 10px;
 }
-/* Overlook's name (WORDMARK in js/draw.js), its O a cap high and in the
-   accent: the ring halfway to the words' colour, so that it reads as a
-   letter on the dark page and the light one, its edges shaded through the
-   accent. */
+/* Overlook's name (WORDMARK in js/draw.js), its O a cap high and in ink,
+   its edges shaded towards the canvas, so that it reads as a letter on the
+   dark page and the light one. */
 .ws-name {
-  --o-pale: color-mix(in oklab, var(--m-accent-2) 45%, var(--m-label));
-  --o-deep: color-mix(in oklab, var(--m-accent-2) 80%, var(--m-bg));
+  --o-pale: var(--o-ink-1);
+  --o-deep: color-mix(in oklab, var(--o-ink-1) 60%, var(--o-canvas));
   --gaze-x: 0em;
   --gaze-y: 0em;
   flex: 1;
   min-width: 0;
   padding: 4px;
   border-radius: 6px;
-  font: 590 20px / 1 var(--m-font);
-  letter-spacing: -0.045em;
+  font: var(--o-type-heading);
+  font-size: 20px;
+  line-height: 1;
+  letter-spacing: var(--o-track-heading);
   white-space: nowrap;
 }
 .ws-name .o {
@@ -280,7 +160,7 @@ span[class^="tone-"] {
   stop-color: var(--o-pale);
 }
 .o-mid {
-  stop-color: var(--m-accent-2);
+  stop-color: var(--o-ink-1);
 }
 .o-deep {
   stop-color: var(--o-deep);
@@ -308,7 +188,7 @@ span[class^="tone-"] {
   width: round(0.17em, 1px);
   height: round(0.17em, 1px);
   border-radius: 50%;
-  background: var(--m-accent-2);
+  background: var(--o-ink-1);
   opacity: 0;
   pointer-events: none;
   transform: translate(-50%, -50%) translate(var(--gaze-x), var(--gaze-y));
@@ -330,15 +210,15 @@ span[class^="tone-"] {
   border: 0;
   border-radius: 6px;
   background: none;
-  color: var(--m-label-2);
+  color: var(--o-ink-3);
   cursor: pointer;
   transition:
     background-color 0.15s,
     color 0.15s;
 }
 .icon-btn:hover {
-  background: var(--m-fill-hover);
-  color: var(--m-label);
+  background: var(--o-hover);
+  color: var(--o-ink-1);
 }
 .side nav {
   display: flex;
@@ -349,12 +229,12 @@ span[class^="tone-"] {
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 28px;
-  padding: 0 8px;
-  border-radius: 6px;
-  font: 510 13px / 1 var(--m-font);
-  color: var(--m-label-1);
-  transition: background-color 0.12s;
+  height: 36px;
+  padding: 0 var(--o-space-2);
+  border-radius: var(--o-radius-3);
+  font: var(--o-type-name);
+  color: var(--o-ink-2);
+  transition: background-color var(--o-time-1);
 }
 .nav > span:not(.app-icon):not(.count) {
   flex: 1;
@@ -364,19 +244,26 @@ span[class^="tone-"] {
   white-space: nowrap;
 }
 .nav > .ic {
-  color: var(--m-label-2);
+  color: var(--o-ink-3);
 }
 .nav:hover {
-  background: var(--m-fill-hover);
+  background: var(--o-hover);
 }
 /* The page showing, which a screen reader is told too. */
 .nav[aria-current="page"] {
-  background: var(--m-fill-pressed);
-  color: var(--m-label);
-  box-shadow: inset 0 0 0 0.5px var(--m-separator);
+  position: relative;
+  background: var(--o-press);
+  color: var(--o-ink-1);
+}
+.nav[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  inset: 8px auto 8px calc(-1 * var(--o-space-3));
+  width: 2px;
+  background: var(--o-ink-1);
 }
 .nav[aria-current="page"] > .ic {
-  color: var(--m-label);
+  color: var(--o-ink-1);
 }
 .nav .dot {
   width: 6px;
@@ -386,13 +273,14 @@ span[class^="tone-"] {
   min-width: 18px;
   height: 18px;
   padding: 0 5px;
-  border-radius: 9px;
+  border-radius: var(--o-radius-2);
   display: grid;
   place-items: center;
-  /* A deeper red than a dot's, for white figures at 4.5:1. */
-  background: color-mix(in srgb, var(--m-red) 85%, #000);
-  color: #fff;
-  font: 590 11px / 1 var(--m-font);
+  /* A count of problems is the one with colour. */
+  background: var(--o-down-tint);
+  box-shadow: inset 0 0 0 1px var(--o-down-line);
+  color: var(--o-down-text);
+  font: var(--o-type-meta);
 }
 .sec {
   margin-top: 14px;
@@ -406,25 +294,27 @@ span[class^="tone-"] {
   list-style: none;
   cursor: pointer;
   border-radius: 6px;
-  font: 510 12px / 1 var(--m-font);
-  color: var(--m-label-2);
+  font: var(--o-type-eyebrow);
+  letter-spacing: var(--o-track-eyebrow);
+  text-transform: uppercase;
+  color: var(--o-ink-3);
 }
 .sec summary::-webkit-details-marker {
   display: none;
 }
 .sec summary:hover {
-  color: var(--m-label-1);
+  color: var(--o-ink-2);
 }
 .caret {
   width: 12px;
   height: 12px;
-  transition: transform 0.2s var(--m-ease);
+  transition: transform 0.2s var(--o-ease-out);
 }
 .sec:not([open]) .caret {
   transform: rotate(-90deg);
 }
 .sec[open] > :not(summary) {
-  animation: drop 0.25s var(--m-ease) both;
+  animation: drop 0.25s var(--o-ease-out) both;
 }
 .side-foot {
   margin-top: auto;
@@ -432,8 +322,8 @@ span[class^="tone-"] {
   display: flex;
   align-items: center;
   gap: 8px;
-  font: var(--m-type-footnote);
-  color: var(--m-label-3);
+  font: var(--o-type-meta);
+  color: var(--o-ink-3);
 }
 .side-foot span {
   flex: 1;
@@ -446,10 +336,10 @@ span[class^="tone-"] {
 .ring circle {
   fill: none;
   stroke-width: 2;
-  stroke: var(--m-fill-gray);
+  stroke: var(--o-press);
 }
 .ring circle:last-child {
-  stroke: var(--m-accent-2);
+  stroke: var(--o-ink-1);
   stroke-dasharray: 37.7;
   stroke-dashoffset: 0;
   animation: countdown 60s linear forwards;
@@ -462,37 +352,32 @@ span[class^="tone-"] {
 
 .panel {
   min-width: 0;
-  min-height: calc(100vh - 16px);
-  margin: 8px 8px 8px 0;
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: var(--m-panel);
-  border: 1px solid var(--m-border);
-  border-radius: 12px;
+  background: var(--o-canvas);
 }
 .bar {
   position: sticky;
   top: 0;
-  z-index: 5;
+  z-index: var(--o-layer-bars);
   display: flex;
   align-items: center;
-  gap: 8px;
-  height: 44px;
-  padding: 0 10px 0 16px;
-  background: color-mix(in srgb, var(--m-panel) 82%, transparent);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--m-separator);
-  border-radius: 12px 12px 0 0;
+  gap: var(--o-space-2);
+  height: var(--o-topbar);
+  padding: 0 var(--o-gutter);
+  background: var(--o-canvas);
+  border-bottom: 1px solid var(--o-line-1);
 }
 .crumb {
   display: flex;
   align-items: center;
   gap: 8px;
-  font: 510 13px / 1 var(--m-font);
-  color: var(--m-label-1);
+  font: var(--o-type-name);
+  color: var(--o-ink-2);
 }
 .crumb .ic {
-  color: var(--m-label-2);
+  color: var(--o-ink-3);
 }
 .bar-end {
   margin-left: auto;
@@ -511,28 +396,26 @@ span[class^="tone-"] {
   gap: 6px;
   height: 28px;
   margin-right: 4px;
-  padding: 0 8px 0 4px;
-  border-radius: 8px;
-  background: var(--m-fill-hover);
-  box-shadow: inset 0 0 0 0.5px var(--m-border);
-  color: var(--m-label-2);
-  font: 510 12px / 1 var(--m-font);
+  padding: 0 var(--o-space-3) 0 var(--o-space-1);
+  border-radius: var(--o-radius-round);
+  box-shadow: inset 0 0 0 1px var(--o-line-2);
+  color: var(--o-ink-3);
+  font: var(--o-type-meta);
   text-decoration: none;
   white-space: nowrap;
   transition:
-    background-color 0.15s,
-    color 0.15s;
+    background-color var(--o-time-1),
+    color var(--o-time-1);
 }
 .demo-link:hover {
-  background: var(--m-fill-pressed);
-  color: var(--m-label);
+  background: var(--o-press);
+  color: var(--o-ink-1);
 }
 .demo-tag {
-  padding: 4px 6px;
-  border-radius: 5px;
-  background: color-mix(in srgb, var(--m-accent-2) 18%, transparent);
-  /* The accent, a little nearer the words', to read at 4.5:1 on its tint. */
-  color: color-mix(in srgb, var(--m-accent-2) 80%, var(--m-label));
+  padding: 4px 8px;
+  border-radius: var(--o-radius-round);
+  background: var(--o-press);
+  color: var(--o-ink-1);
 }
 .demo-short {
   display: none;
@@ -542,21 +425,21 @@ span[class^="tone-"] {
   align-items: center;
   gap: 6px;
   height: 28px;
-  padding: 0 6px 0 8px;
+  padding: 0 6px 0 var(--o-space-3);
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--o-radius-3);
   cursor: pointer;
-  background: var(--m-fill-hover);
-  box-shadow: inset 0 0 0 0.5px var(--m-border);
-  color: var(--m-label-2);
-  font: 510 12px / 1 var(--m-font);
+  background: var(--o-sunk);
+  box-shadow: inset 0 0 0 1px var(--o-line-1);
+  color: var(--o-ink-3);
+  font: var(--o-type-small);
   transition:
-    background-color 0.15s,
-    color 0.15s;
+    background-color var(--o-time-1),
+    color var(--o-time-1);
 }
 .kbd-btn:hover {
-  background: var(--m-fill-pressed);
-  color: var(--m-label);
+  background: var(--o-press);
+  color: var(--o-ink-1);
 }
 .loading .spin .ic {
   animation: turn 0.8s linear infinite;
@@ -572,26 +455,26 @@ span[class^="tone-"] {
 
 main {
   width: 100%;
-  max-width: var(--m-content-max);
+  max-width: var(--o-content-max);
   margin: 0 auto;
-  padding: 28px 32px 56px;
+  padding: var(--o-space-8) var(--o-gutter) var(--o-space-16);
 }
 /* At the panel's foot, however short the page, under a hairline as wide as
    the page's column: which Overlook this is, and the look and the language
    the viewer chose. On a phone the choices go first, and both centre. */
 .foot {
-  width: calc(100% - 64px);
-  max-width: calc(var(--m-content-max) - 64px);
+  width: calc(100% - 2 * var(--o-gutter));
+  max-width: calc(var(--o-content-max) - 2 * var(--o-gutter));
   margin: auto auto 0;
   padding: 14px 0 max(20px, env(safe-area-inset-bottom));
-  border-top: 1px solid var(--m-separator);
+  border-top: 1px solid var(--o-line-1);
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 12px 16px;
-  font: var(--m-type-footnote);
-  color: var(--m-label-3);
+  font: var(--o-type-meta);
+  color: var(--o-ink-3);
 }
 .choices {
   display: flex;
@@ -622,18 +505,17 @@ main {
   gap: 6px;
   height: 28px;
   padding: 0 9px 0 10px;
-  border-radius: 9999px;
-  background: var(--m-fill-hover);
-  box-shadow: inset 0 0 0 0.5px var(--m-border);
-  font: 510 12px / 1 var(--m-font);
-  color: var(--m-label-2);
-  transition: color 0.15s;
+  border-radius: var(--o-radius-round);
+  box-shadow: inset 0 0 0 1px var(--o-line-2);
+  font: var(--o-type-meta);
+  color: var(--o-ink-3);
+  transition: color var(--o-time-1);
 }
 .language:hover {
-  color: var(--m-label);
+  color: var(--o-ink-1);
 }
 .language:focus-within {
-  outline: 2px solid var(--m-accent-2);
+  outline: 2px solid var(--o-ink-1);
   outline-offset: 1px;
 }
 .language .ic {
@@ -654,13 +536,13 @@ main {
   font-size: 16px;
 }
 .foot a {
-  font-weight: 510;
-  color: var(--m-label-2);
+  font-weight: 500;
+  color: var(--o-ink-3);
   text-decoration: none;
-  transition: color 0.15s;
+  transition: color var(--o-time-1);
 }
 .foot a:hover {
-  color: var(--m-label-1);
+  color: var(--o-ink-2);
 }
 
 @media (max-width: 860px) {
@@ -673,21 +555,21 @@ main {
     inset: 0 auto 0 0;
     width: 264px;
     padding-top: max(10px, env(safe-area-inset-top));
-    border-right: 1px solid var(--m-border);
+    border-right: 1px solid var(--o-line-1);
     transform: translateX(-102%);
-    transition: transform 0.28s var(--m-ease);
+    transition: transform 0.28s var(--o-ease-out);
   }
   .nav-open .side {
     transform: none;
-    box-shadow: var(--m-shadow);
+    box-shadow: var(--o-shadow-2);
   }
   .nav-open .scrim {
     display: block;
     position: fixed;
     inset: 0;
     z-index: 20;
-    background: rgba(0, 0, 0, 0.5);
-    animation: fade 0.2s both;
+    background: var(--o-scrim);
+    animation: fade var(--o-time-2) both;
   }
   .panel {
     margin: 0;
@@ -732,32 +614,29 @@ main {
   max-height: min(480px, 70vh);
   margin: 12vh auto auto;
   padding: 0;
-  border: 1px solid var(--m-border);
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--m-raised) 92%, transparent);
-  backdrop-filter: blur(20px);
-  color: var(--m-label);
-  box-shadow:
-    0 24px 64px rgba(0, 0, 0, 0.6),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--o-line-2);
+  border-radius: var(--o-radius-5);
+  background: var(--o-raised);
+  color: var(--o-ink-1);
+  box-shadow: var(--o-shadow-2);
   overflow: hidden;
   flex-direction: column;
 }
 .palette[open] {
   display: flex;
-  animation: pop 0.18s var(--m-ease) both;
+  animation: pop var(--o-time-3) var(--o-ease-out) both;
 }
 .palette::backdrop {
-  background: rgba(0, 0, 0, 0.45);
-  animation: fade 0.18s both;
+  background: var(--o-scrim);
+  animation: fade var(--o-time-2) both;
 }
 .pal-in {
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 0 16px;
-  border-bottom: 1px solid var(--m-separator);
-  color: var(--m-label-2);
+  border-bottom: 1px solid var(--o-line-1);
+  color: var(--o-ink-3);
 }
 .pal-in input {
   flex: 1;
@@ -765,11 +644,11 @@ main {
   border: 0;
   outline: 0;
   background: none;
-  color: var(--m-label);
-  font: 400 15px / 1 var(--m-font);
+  color: var(--o-ink-1);
+  font: 400 15px / 1 var(--o-font-sans);
 }
 .pal-in input::placeholder {
-  color: var(--m-label-3);
+  color: var(--o-ink-3);
 }
 .pal-list {
   overflow-y: auto;
@@ -777,8 +656,10 @@ main {
 }
 .pal-group {
   margin: 8px 10px 4px;
-  font: var(--m-type-footnote-strong);
-  color: var(--m-label-3);
+  font: var(--o-type-eyebrow);
+  letter-spacing: var(--o-track-eyebrow);
+  text-transform: uppercase;
+  color: var(--o-ink-3);
 }
 .pal-item {
   display: flex;
@@ -787,10 +668,10 @@ main {
   height: 38px;
   padding: 0 10px;
   border-radius: 8px;
-  color: var(--m-label-1);
+  color: var(--o-ink-2);
 }
 .pal-item .title {
-  font: var(--m-type-headline);
+  font: var(--o-type-name);
 }
 .pal-item .detail {
   flex: 1;
@@ -798,34 +679,34 @@ main {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  font: var(--m-type-subhead);
-  color: var(--m-label-3);
+  font: var(--o-type-meta);
+  color: var(--o-ink-3);
 }
 .pal-item .ic {
-  color: var(--m-label-2);
+  color: var(--o-ink-3);
 }
 .pal-item.on {
-  background: var(--m-fill-pressed);
-  color: var(--m-label);
+  background: var(--o-press);
+  color: var(--o-ink-1);
 }
 .pal-hint {
   margin-left: auto;
   display: flex;
   gap: 3px;
-  color: var(--m-label-3);
+  color: var(--o-ink-3);
 }
 .pal-empty {
   padding: 24px;
   text-align: center;
-  color: var(--m-label-2);
+  color: var(--o-ink-3);
 }
 .palette footer {
   display: flex;
   gap: 16px;
   padding: 10px 16px;
-  border-top: 1px solid var(--m-separator);
-  font: var(--m-type-footnote);
-  color: var(--m-label-3);
+  border-top: 1px solid var(--o-line-1);
+  font: var(--o-type-meta);
+  color: var(--o-ink-3);
 }
 .palette footer span {
   display: flex;
@@ -833,24 +714,18 @@ main {
   gap: 4px;
 }
 
-/* An area's icon on a tile of its colour, lit from the top. */
+/* An area's icon in its box: a line-1 edge and the icon in ink-2. An area
+   has no colour of its own. */
 .badge {
-  --size: 22px;
+  --size: 24px;
   display: inline-grid;
   place-items: center;
   width: var(--size);
   height: var(--size);
   flex: none;
-  border-radius: 6px;
-  color: var(--tint);
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--tint) 26%, transparent),
-    color-mix(in srgb, var(--tint) 10%, transparent)
-  );
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--tint) 22%, transparent),
-    inset 0 1px 0 color-mix(in srgb, var(--tint) 30%, transparent);
+  border-radius: var(--o-radius-3);
+  color: var(--o-ink-2);
+  box-shadow: inset 0 0 0 1px var(--o-line-1);
 }
 .badge .ic {
   width: calc(var(--size) * 0.62);
@@ -867,14 +742,12 @@ main {
   width: var(--size);
   height: var(--size);
   flex: none;
-  border-radius: 6px;
+  border-radius: var(--o-radius-3);
   overflow: hidden;
   /* The glyph a link with no logo gets, light on the dark tile. */
-  color: #d0d6e0;
-  background: linear-gradient(180deg, #232428, #18191b);
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  color: var(--o-paper);
+  background: var(--o-carbon);
+  box-shadow: inset 0 0 0 1px var(--o-line-2);
 }
 .app-icon img {
   width: 66%;
@@ -909,18 +782,17 @@ main {
   position: fixed;
   left: 0;
   top: 0;
-  z-index: 60;
+  z-index: var(--o-layer-peek);
   pointer-events: none;
   min-width: 140px;
   max-width: 280px;
   padding: 8px 10px;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--m-raised) 96%, transparent);
-  border: 1px solid var(--m-border);
-  box-shadow: var(--m-shadow);
-  backdrop-filter: blur(12px);
-  font: var(--m-type-footnote);
-  color: var(--m-label-1);
+  border-radius: var(--o-radius-3);
+  background: var(--o-raised);
+  border: 1px solid var(--o-line-2);
+  box-shadow: var(--o-shadow-1);
+  font: var(--o-type-meta);
+  color: var(--o-ink-2);
   display: flex;
   flex-direction: column;
   gap: 3px;
@@ -929,8 +801,8 @@ main {
   display: none;
 }
 .tip-pop b {
-  font-weight: 590;
-  color: var(--m-label);
+  font-weight: 500;
+  color: var(--o-ink-1);
   margin-bottom: 2px;
 }
 .tip-pop .tr {
@@ -946,33 +818,34 @@ main {
   background: var(--c);
 }
 .tip-pop .tr span:last-child {
-  color: var(--m-label);
+  color: var(--o-ink-1);
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
 .tip-pop p {
   margin: 3px 0 0;
-  color: var(--m-label-2);
+  color: var(--o-ink-3);
   overflow-wrap: anywhere;
 }
 
 /* ── The overview ───────────────────────────────────────────────────────── */
 
 .block {
-  margin-top: 32px;
+  margin-top: var(--o-space-8);
   min-width: 0;
 }
 .block-title {
   display: flex;
   align-items: baseline;
-  gap: 8px;
-  margin: 0 0 12px;
-  font: var(--m-type-title);
+  gap: var(--o-space-2);
+  margin: 0 0 var(--o-space-3);
+  font: var(--o-type-title);
+  letter-spacing: var(--o-track-title);
 }
 .block-title .hint,
 .block-title .n {
-  font: var(--m-type-subhead);
-  color: var(--m-label-3);
+  font: var(--o-type-meta);
+  color: var(--o-ink-3);
 }
 .split {
   display: grid;
@@ -985,87 +858,75 @@ main {
   }
 }
 
-/* How everything is: a card lit in the state's colour, drifting slowly. */
+/* How everything is: a sentence, and what it is about beneath it. While a
+   problem is open it sits in a tile with the ember glow in its corner, the
+   one gradient on the page; degraded, the same tile without the glow; all
+   quiet, nothing round it. Nothing moves. */
 .status {
   position: relative;
-  overflow: hidden;
   isolation: isolate;
-  padding: 22px 22px 18px;
-  border-radius: 14px;
-  background: var(--m-card-fill);
-  border: 1px solid var(--m-border);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  padding: var(--o-space-2) 0 0;
 }
-.status::before,
-.status::after {
+.status.problem,
+.status.tone-orange {
+  overflow: hidden;
+  padding: var(--o-space-8);
+  border-radius: var(--o-radius-4);
+  background: var(--o-section);
+  border: 1px solid var(--o-line-1);
+}
+.status.problem::before {
   content: "";
   position: absolute;
   z-index: -1;
-  border-radius: 50%;
-  filter: blur(48px);
+  inset: 0;
+  background: radial-gradient(60% 120% at 0% 0%, var(--o-ember-glow), transparent 70%);
   pointer-events: none;
 }
-.status::before {
-  width: 420px;
-  height: 260px;
-  left: -80px;
-  top: -150px;
-  background: var(--tone);
-  opacity: 0.22;
-  animation: drift 14s ease-in-out infinite alternate;
-}
-.status::after {
-  width: 360px;
-  height: 220px;
-  right: -60px;
-  top: -140px;
-  background: var(--m-accent-2);
-  opacity: 0.14;
-  animation: drift 18s ease-in-out infinite alternate-reverse;
-}
-@keyframes drift {
-  to {
-    transform: translate(60px, 30px) scale(1.15);
+@media (max-width: 720px) {
+  .status.problem,
+  .status.tone-orange {
+    padding: var(--o-space-5);
   }
 }
 .status-row {
   display: flex;
-  align-items: center;
-  gap: 14px;
+  align-items: flex-start;
+  gap: var(--o-space-4);
 }
 .status-icon {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: var(--o-space-10);
+  height: var(--o-space-10);
   flex: none;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--tone) 14%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 30%, transparent);
+  border-radius: var(--o-radius-3);
+  box-shadow: inset 0 0 0 1px var(--o-line-1);
 }
 .status-icon .si {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
 }
 .status h1 {
   margin: 0;
-  font: var(--m-type-large-title);
-  letter-spacing: -0.012em;
+  font: var(--o-type-headline);
+  letter-spacing: var(--o-track-headline);
 }
 .status p {
-  margin: 2px 0 0;
-  font: var(--m-type-body);
-  color: var(--m-label-2);
+  margin: var(--o-space-2) 0 0;
+  font: var(--o-type-heading);
+  letter-spacing: var(--o-track-heading);
+  color: var(--o-ink-3);
 }
 /* A link in the summary, such as each check engine's where there is none,
    underlined, since it sits among words. */
 .status p a,
 .head p a {
-  color: var(--m-label-1);
+  color: var(--o-ink-2);
   text-decoration: underline;
-  text-decoration-color: var(--m-label-3);
+  text-decoration-color: var(--o-ink-3);
   text-underline-offset: 3px;
-  transition: text-decoration-color 0.15s;
+  transition: text-decoration-color var(--o-time-1);
 }
 .status p a:hover,
 .head p a:hover {
@@ -1074,38 +935,41 @@ main {
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 18px;
+  gap: var(--o-space-2);
+  margin-top: var(--o-space-5);
 }
+/* Every control but the one to press is an outlined pill. */
 .action {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  height: 30px;
-  padding: 0 11px 0 7px;
+  gap: var(--o-space-2);
+  height: var(--o-control);
+  padding: 0 var(--o-space-3) 0 var(--o-space-2);
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--o-radius-round);
   cursor: pointer;
-  background: color-mix(in srgb, var(--m-ink) 5%, transparent);
-  box-shadow: inset 0 0 0 0.5px var(--m-border);
-  font: 510 12px / 1 var(--m-font);
-  color: var(--m-label-1);
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--o-line-2);
+  font: var(--o-type-label);
+  color: var(--o-ink-1);
   transition:
-    background-color 0.15s,
-    color 0.15s;
+    background-color var(--o-time-1),
+    color var(--o-time-1);
 }
 .action > .ic {
-  color: var(--m-label-2);
+  color: var(--o-ink-3);
 }
 .action:hover {
-  background: color-mix(in srgb, var(--m-ink) 9%, transparent);
-  color: var(--m-label);
+  background: var(--o-hover);
 }
+/* The one to press: paper on carbon, or carbon on paper. */
 .action.strong {
-  background: color-mix(in srgb, var(--m-green) 14%, transparent);
-  box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--m-green) 35%, transparent);
-  color: var(--m-label);
-  padding-left: 9px;
+  background: var(--o-act-fill);
+  box-shadow: none;
+  color: var(--o-on-act);
+}
+.action.strong:hover {
+  background: var(--o-act-fill-hover);
 }
 .action kbd {
   margin-left: 2px;
@@ -1115,29 +979,33 @@ main {
 .inbox {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  border-radius: var(--o-radius-4);
+  background: var(--o-section);
+  border: 1px solid var(--o-line-1);
+  overflow: hidden;
 }
 .inbox-row {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 4px 12px;
-  padding: 12px 14px;
-  border-radius: 10px;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--m-red) 10%, var(--m-card-fill)), var(--m-card-fill) 60%);
-  border: 1px solid color-mix(in srgb, var(--m-red) 22%, transparent);
-  transition: border-color 0.15s;
+  gap: var(--o-space-1) var(--o-space-3);
+  min-height: var(--o-row-two);
+  padding: var(--o-space-3) var(--o-space-5);
+  transition: background-color var(--o-time-1);
+}
+.inbox-row + .inbox-row {
+  border-top: 1px solid var(--o-line-1);
 }
 .inbox-row:hover {
-  border-color: color-mix(in srgb, var(--m-red) 45%, transparent);
+  background: var(--o-hover);
 }
 .inbox-row .si {
-  color: var(--m-red);
+  color: var(--o-down);
 }
 .inbox-row .why {
   grid-column: 2 / -1;
-  font: 400 12px / 18px var(--m-mono);
-  color: var(--m-label-2);
+  font: var(--o-type-code-small);
+  color: var(--o-ink-3);
   overflow-wrap: anywhere;
 }
 .go {
@@ -1146,8 +1014,8 @@ main {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font: var(--m-type-footnote-strong);
-  color: var(--m-label-2);
+  font: var(--o-type-label);
+  color: var(--o-ink-3);
 }
 .go .ic {
   width: 12px;
@@ -1158,12 +1026,12 @@ main {
    to the foot, so tiles side by side line up. */
 .figures {
   display: grid;
-  gap: 10px;
+  gap: var(--o-gap);
   /* --cols tiles to a row where they fit, so rows come out even; fewer,
      each 168 px or more, where they don't. */
   grid-template-columns: repeat(
       auto-fill,
-      minmax(max(168px, calc((100% - (var(--cols, 6) - 1) * 10px) / var(--cols, 6))), 1fr)
+      minmax(max(168px, calc((100% - (var(--cols, 6) - 1) * var(--o-gap)) / var(--cols, 6))), 1fr)
     );
   /* A wide tile that doesn't fit a row's end leaves no hole there. */
   grid-auto-flow: dense;
@@ -1174,23 +1042,23 @@ main {
   flex-direction: column;
   min-width: 0;
   min-height: 150px;
-  padding: 14px 14px 12px;
-  border-radius: 12px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent 40%), var(--m-card-fill);
-  border: 1px solid var(--m-border);
+  padding: var(--o-space-4) var(--o-space-5);
+  border-radius: var(--o-radius-4);
+  background: var(--o-section);
+  border: 1px solid var(--o-line-1);
   transition:
-    border-color 0.2s,
-    background-color 0.2s;
+    border-color var(--o-time-2),
+    background-color var(--o-time-2);
 }
 .figure-tile:hover {
-  border-color: color-mix(in srgb, var(--m-ink) 14%, transparent);
+  border-color: var(--o-line-2);
 }
 .figure-tile .label {
   display: flex;
   align-items: center;
   gap: 6px;
-  font: var(--m-type-footnote-strong);
-  color: var(--tone-text, var(--m-label-2));
+  font: var(--o-type-label);
+  color: var(--tone-text, var(--o-ink-3));
 }
 .figure-tile .label .ic {
   width: 14px;
@@ -1198,21 +1066,21 @@ main {
 }
 .figure-tile .figure {
   margin-top: 10px;
-  font: var(--m-type-figure-large);
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
+  font: var(--o-type-figure);
+  letter-spacing: var(--o-track-display);
+  font-variant-numeric: var(--o-figures);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .figure-tile .figure small {
-  font: 510 13px / 1 var(--m-font);
+  font: var(--o-type-small);
   letter-spacing: 0;
-  color: var(--m-label-2);
+  color: var(--o-ink-3);
 }
 .figure-tile .sub {
-  font: var(--m-type-footnote);
-  color: var(--m-label-2);
+  font: var(--o-type-meta);
+  color: var(--o-ink-3);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -1236,8 +1104,8 @@ main {
   display: flex;
   flex-wrap: wrap;
   gap: 2px 14px;
-  font: var(--m-type-footnote);
-  color: var(--m-label-2);
+  font: var(--o-type-meta);
+  color: var(--o-ink-3);
 }
 .figure-tile .parts span {
   display: inline-flex;
@@ -1256,8 +1124,8 @@ main {
   grid-template-columns: minmax(44px, auto) 1fr minmax(32px, auto);
   align-items: center;
   gap: 8px;
-  font: var(--m-type-footnote);
-  color: var(--m-label-3);
+  font: var(--o-type-meta);
+  color: var(--o-ink-3);
   white-space: nowrap;
 }
 .figure-meter .meter {
@@ -1267,10 +1135,10 @@ main {
 .figure-meter > :last-child {
   text-align: right;
   font-variant-numeric: tabular-nums;
-  color: var(--m-label-2);
+  color: var(--o-ink-3);
 }
 .figure-tile.tone-red {
-  border-color: color-mix(in srgb, var(--m-red) 35%, transparent);
+  border-color: var(--o-down-line);
 }
 .spark {
   display: block;
@@ -1289,7 +1157,7 @@ main {
   transition: fill 0.1s;
 }
 .spark .hit:hover {
-  fill: color-mix(in srgb, var(--m-ink) 9%, transparent);
+  fill: var(--o-hover);
 }
 /* A figure's shares: one bar, each part as wide as its share, in its colour.
    With many, such as a backup's guests, they sit closer. */
@@ -1308,17 +1176,14 @@ main {
 }
 .shares i {
   min-width: 3px;
-  border-radius: 3px;
-  background: linear-gradient(90deg, var(--c), color-mix(in srgb, var(--c) 60%, transparent));
-  transition:
-    filter 0.15s,
-    transform 0.15s var(--m-ease);
+  border-radius: var(--o-radius-1);
+  background: var(--c);
+  transition: transform var(--o-time-1) var(--o-ease-out);
 }
 .shares i.tone-gray {
-  background: var(--m-fill-gray);
+  background: var(--o-press);
 }
 .shares i:hover {
-  filter: brightness(1.35);
   transform: scaleY(1.5);
 }
 /* A chart by the hour, in a card: a head with its title and what its range
@@ -1349,17 +1214,17 @@ main {
   display: flex;
   align-items: center;
   gap: 6px;
-  font: var(--m-type-footnote-strong);
-  color: var(--m-label-2);
+  font: var(--o-type-label);
+  color: var(--o-ink-3);
 }
 .chart-head .detail {
   margin-top: 2px;
-  font: var(--m-type-footnote);
-  color: var(--m-label-2);
+  font: var(--o-type-meta);
+  color: var(--o-ink-3);
 }
 .chart-head .detail b {
-  font-weight: 510;
-  color: var(--m-label-1);
+  font-weight: 500;
+  color: var(--o-ink-2);
   font-variant-numeric: tabular-nums;
 }
 .chart-top {
@@ -1370,20 +1235,20 @@ main {
   margin: -4px 0 12px;
 }
 .chart-top .figure {
-  font: 510 22px / 28px var(--m-font);
-  letter-spacing: -0.01em;
+  font: var(--o-type-figure-small);
+  letter-spacing: var(--o-track-heading);
   font-variant-numeric: tabular-nums;
 }
 .chart-top .detail {
-  font: var(--m-type-footnote);
-  color: var(--m-label-2);
+  font: var(--o-type-meta);
+  color: var(--o-ink-3);
 }
 .legend {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 14px;
-  font: var(--m-type-footnote);
-  color: var(--m-label-2);
+  font: var(--o-type-meta);
+  color: var(--o-ink-3);
 }
 .legend i {
   display: inline-block;
@@ -1400,30 +1265,28 @@ main {
   display: inline-flex;
   gap: 2px;
   padding: 2px;
-  border-radius: 9999px;
-  background: var(--m-fill-hover);
-  box-shadow: inset 0 0 0 0.5px var(--m-border);
+  border-radius: var(--o-radius-round);
+  box-shadow: inset 0 0 0 1px var(--o-line-2);
 }
 .pills button {
   height: 24px;
-  padding: 0 10px;
+  padding: 0 var(--o-space-3);
   border: 0;
-  border-radius: 9999px;
+  border-radius: var(--o-radius-round);
   cursor: pointer;
   background: none;
-  font: 510 12px / 1 var(--m-font);
-  color: var(--m-label-2);
+  font: var(--o-type-meta);
+  color: var(--o-ink-3);
   transition:
-    background-color 0.15s,
-    color 0.15s;
+    background-color var(--o-time-1),
+    color var(--o-time-1);
 }
 .pills button:hover {
-  color: var(--m-label);
+  color: var(--o-ink-1);
 }
 .pills button[aria-pressed="true"] {
-  background: color-mix(in srgb, var(--m-ink) 8%, transparent);
-  box-shadow: inset 0 0 0 0.5px var(--m-border);
-  color: var(--m-label);
+  background: var(--o-chosen);
+  color: var(--o-ink-1);
 }
 /* The chart itself: dashed lines at its scale's steps, their numbers on the
    right, the hours or days underneath, and the bars or areas between. */
@@ -1444,15 +1307,15 @@ main {
   position: absolute;
   left: 0;
   right: 0;
-  border-top: 1px dashed var(--m-separator);
+  border-top: 1px dotted var(--o-grid);
 }
 .hour-chart .scale {
   position: absolute;
   left: calc(100% + 8px);
   transform: translateY(50%);
-  font: 510 11px / 1 var(--m-font);
-  color: var(--m-label-3);
-  font-variant-numeric: tabular-nums;
+  font: var(--o-type-micro);
+  color: var(--o-ink-3);
+  font-variant-numeric: var(--o-figures);
   white-space: nowrap;
 }
 .hour-chart .axis {
@@ -1463,23 +1326,23 @@ main {
 .hour-chart .axis span {
   position: absolute;
   transform: translateX(-50%);
-  font: 510 11px / 1 var(--m-font);
-  color: var(--m-label-3);
+  font: var(--o-type-micro);
+  color: var(--o-ink-3);
   white-space: nowrap;
 }
-/* Bars: each hour's whole fading down, each part within it solid from its
-   foot. The one under the pointer stands out. */
+/* Bars: each hour's whole, each part within it from its foot. The one under
+   the pointer stands out. */
 .hour-chart .cols {
   position: absolute;
   inset: 0;
   display: flex;
-  gap: 3px;
+  gap: 2px;
 }
 .hour-chart .hour {
   position: relative;
   flex: 1;
   min-width: 0;
-  transition: opacity 0.15s;
+  transition: opacity var(--o-time-1);
 }
 .hour-chart .hour i {
   position: absolute;
@@ -1489,8 +1352,12 @@ main {
   border-radius: 2px 2px 0 0;
   background: var(--c);
 }
-.hour-chart .hour .whole {
-  background: linear-gradient(180deg, var(--c), color-mix(in srgb, var(--c) 45%, transparent));
+/* The newest hour is the brightest. */
+.hour-chart .hour:last-child .whole {
+  background: var(--o-series-now-whole);
+}
+.hour-chart .hour:last-child .whole ~ i:last-child {
+  background: var(--o-series-now);
 }
 .hour-chart .cols:hover .hour {
   opacity: 0.55;
@@ -1509,7 +1376,7 @@ main {
   touch-action: pan-y;
 }
 .hour-chart .band {
-  fill: color-mix(in srgb, var(--m-ink) 2%, transparent);
+  fill: var(--o-hover);
 }
 .hour-chart .stroke {
   fill: none;
@@ -1523,7 +1390,7 @@ main {
   opacity: 0.6;
 }
 .hour-chart .cur {
-  stroke: color-mix(in srgb, var(--m-ink) 28%, transparent);
+  stroke: var(--o-line-3);
   vector-effect: non-scaling-stroke;
   opacity: 0;
 }
@@ -1531,13 +1398,13 @@ main {
   opacity: 1;
 }
 .hour-chart .col:hover .hit {
-  fill: color-mix(in srgb, var(--m-ink) 3%, transparent);
+  fill: var(--o-hover);
 }
 /* The areas: rows that unfold into their checks. */
 .table {
-  border: 1px solid var(--m-border);
-  border-radius: 12px;
-  background: var(--m-card-fill);
+  border: 1px solid var(--o-line-1);
+  border-radius: var(--o-radius-4);
+  background: var(--o-section);
   overflow: hidden;
 }
 .trow {
@@ -1545,42 +1412,44 @@ main {
   grid-template-columns: minmax(150px, 1.4fr) 110px 100px 70px minmax(120px, 1fr);
   align-items: center;
   gap: 12px;
-  min-height: 46px;
-  padding: 0 16px;
-  font: var(--m-type-body);
+  min-height: var(--o-row);
+  padding: 0 var(--o-space-5);
+  font: var(--o-type-small);
   list-style: none;
 }
 .trow::-webkit-details-marker {
   display: none;
 }
 .thead {
-  min-height: 34px;
-  font: var(--m-type-footnote-strong);
-  color: var(--m-label-3);
-  border-bottom: 1px solid var(--m-separator);
+  min-height: 36px;
+  font: var(--o-type-eyebrow);
+  letter-spacing: var(--o-track-eyebrow);
+  text-transform: uppercase;
+  color: var(--o-ink-3);
+  border-bottom: 1px solid var(--o-line-1);
 }
 .area + .area {
-  border-top: 1px solid var(--m-separator);
+  border-top: 1px solid var(--o-line-1);
 }
 .area > summary {
   cursor: pointer;
-  transition: background-color 0.12s;
+  transition: background-color var(--o-time-1);
 }
 .area > summary:hover,
 .kid:hover {
-  background: var(--m-fill-hover);
+  background: var(--o-hover);
 }
 .tname {
   display: flex;
   align-items: center;
   gap: 10px;
   min-width: 0;
-  font: var(--m-type-headline);
+  font: var(--o-type-name);
 }
 .tname a:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
-  text-decoration-color: var(--m-label-3);
+  text-decoration-color: var(--o-ink-3);
 }
 .tname > span:last-child {
   overflow: hidden;
@@ -1591,8 +1460,8 @@ main {
   width: 12px;
   height: 12px;
   margin-left: -4px;
-  color: var(--m-label-3);
-  transition: transform 0.2s var(--m-ease);
+  color: var(--o-ink-3);
+  transition: transform 0.2s var(--o-ease-out);
 }
 .area[open] .twist {
   transform: rotate(90deg);
@@ -1601,27 +1470,31 @@ main {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font: var(--m-type-headline);
+  font: var(--o-type-name);
   color: var(--tone-text);
+}
+/* Up's word stays ink, so that green stays small. */
+.health.tone-green {
+  color: var(--o-ink-2);
 }
 .tcount {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--m-label-1);
+  color: var(--o-ink-2);
   font-variant-numeric: tabular-nums;
   min-width: 0;
 }
 .tcount.detail {
-  font: var(--m-type-footnote);
-  color: var(--m-label-3);
+  font: var(--o-type-meta);
+  color: var(--o-ink-3);
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
   display: block;
 }
 .tms {
-  color: var(--m-label-2);
+  color: var(--o-ink-3);
   font-variant-numeric: tabular-nums;
 }
 .pie {
@@ -1632,10 +1505,10 @@ main {
 .pie circle {
   fill: none;
   stroke-width: 2.5;
-  stroke: var(--m-fill-gray);
+  stroke: var(--o-press);
 }
 .pie circle + circle {
-  stroke: var(--m-green);
+  stroke: var(--o-ink-2);
   stroke-linecap: round;
 }
 .tkids {
@@ -1643,7 +1516,7 @@ main {
   padding: 2px 0 8px;
 }
 .area[open] .tkids {
-  animation: drop 0.25s var(--m-ease) both;
+  animation: drop 0.25s var(--o-ease-out) both;
 }
 .kid {
   min-height: 36px;
@@ -1651,8 +1524,8 @@ main {
 .kid .tname {
   padding-left: 28px;
   position: relative;
-  font: var(--m-type-body);
-  color: var(--m-label-1);
+  font: var(--o-type-small);
+  color: var(--o-ink-2);
 }
 .kid .tname::before {
   content: "";
@@ -1661,15 +1534,16 @@ main {
   top: -18px;
   bottom: 50%;
   width: 10px;
-  border-left: 1px solid var(--m-border);
-  border-bottom: 1px solid var(--m-border);
+  border-left: 1px solid var(--o-line-1);
+  border-bottom: 1px solid var(--o-line-1);
   border-bottom-left-radius: 6px;
 }
 .kid .health {
-  font: var(--m-type-body);
+  font: var(--o-type-small);
 }
 
-/* The last results, one tick each: the newest at the right, breathing. */
+/* The last results, one tick each: the newest at the right. A pass is grey,
+   a failure the state's colour, and a failed result stands taller. */
 .strip {
   display: flex;
   gap: 2px;
@@ -1682,32 +1556,27 @@ main {
   max-width: 5px;
   min-width: 2px;
   height: 14px;
-  border-radius: 2px;
-  background: var(--m-fill-gray);
-  transition: transform 0.15s var(--m-ease);
+  border-radius: var(--o-radius-1);
+  background: var(--o-line-1);
+  transition: transform var(--o-time-1) var(--o-ease-out);
 }
 .strip i.ok {
-  background: var(--m-passed);
+  background: var(--passed);
 }
 .strip i.bad {
-  background: var(--m-red);
+  background: var(--o-down);
+  height: 18px;
 }
 /* An area's moment when only some of its checks failed: red as tall as
    their share, and never so little that it can't be seen. */
 .strip i.part {
-  background: linear-gradient(to top, var(--m-passed) calc(100% - max(4px, var(--bad) * 100%)), var(--m-red) 0);
+  background: linear-gradient(to top, var(--passed) calc(100% - max(4px, var(--bad) * 100%)), var(--o-down) 0);
 }
 .strip i:last-child.ok {
-  background: var(--m-green);
-  animation: breathe 2.4s ease-in-out infinite;
+  background: var(--o-ink-3);
 }
 .strip i:hover {
   transform: scaleY(1.3);
-}
-@keyframes breathe {
-  50% {
-    opacity: 0.55;
-  }
 }
 
 /* This week's events, newest first. */
@@ -1721,8 +1590,8 @@ main {
   display: flex;
   gap: 12px;
   padding: 9px 0;
-  font: var(--m-type-body);
-  color: var(--m-label-1);
+  font: var(--o-type-small);
+  color: var(--o-ink-2);
 }
 .feed li:not(:last-child)::after {
   content: "";
@@ -1731,7 +1600,7 @@ main {
   top: 30px;
   bottom: -6px;
   width: 1px;
-  background: var(--m-separator);
+  background: var(--o-line-1);
 }
 .feed .mark {
   display: grid;
@@ -1745,18 +1614,18 @@ main {
   height: 15px;
 }
 .feed b {
-  font-weight: 510;
-  color: var(--m-label);
+  font-weight: 500;
+  color: var(--o-ink-1);
 }
 .feed .meta {
-  color: var(--m-label-3);
+  color: var(--o-ink-3);
   white-space: nowrap;
 }
 .feed .empty {
-  color: var(--m-label-2);
+  color: var(--o-ink-3);
 }
 
-/* The week: a bar per area, its problems in red, its events as diamonds. */
+/* The week: a lane per area, its problems in ember, its events as diamonds. */
 .timeline {
   --label: 84px;
   position: relative;
@@ -1779,9 +1648,9 @@ main {
   height: 34px;
   margin: 0 -16px 2px;
   padding: 0 16px;
-  border-bottom: 1px solid var(--m-separator);
-  font: var(--m-type-footnote);
-  color: var(--m-label-3);
+  border-bottom: 1px solid var(--o-line-1);
+  font: var(--o-type-meta);
+  color: var(--o-ink-3);
 }
 .tl-head .tl-track > span {
   position: absolute;
@@ -1790,12 +1659,12 @@ main {
   white-space: nowrap;
 }
 .tl-head b {
-  font-weight: 510;
-  color: var(--m-label-2);
+  font-weight: 500;
+  color: var(--o-ink-3);
 }
 .tl-head .today,
 .tl-head .today b {
-  color: var(--m-accent-2);
+  color: var(--o-ink-1);
 }
 .tl-grid {
   position: absolute;
@@ -1809,32 +1678,26 @@ main {
   position: absolute;
   top: 0;
   bottom: 0;
-  border-left: 1px dashed var(--m-separator);
+  border-left: 1px dotted var(--o-grid);
 }
 .tl-label {
   display: flex;
   align-items: center;
   gap: 7px;
   white-space: nowrap;
-  font: var(--m-type-footnote-strong);
-  color: var(--m-label-1);
+  font: var(--o-type-label);
+  color: var(--o-ink-2);
 }
 .tl-label .ic {
   width: 13px;
   height: 13px;
-  color: var(--tint);
+  color: var(--o-ink-3);
 }
 .tl-bar {
   position: absolute;
   inset: 5px 0;
-  border-radius: 5px;
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--m-ink) 3%, transparent) 0%,
-    color-mix(in srgb, var(--tint) 14%, color-mix(in srgb, var(--m-ink) 3%, transparent)) 65%,
-    color-mix(in srgb, var(--tint) 38%, transparent) 100%
-  );
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--m-ink) 5%, transparent);
+  border-radius: var(--o-radius-1);
+  background: var(--o-line-1);
   transform-origin: left;
 }
 @media (max-width: 600px) {
@@ -1850,18 +1713,12 @@ main {
   top: 5px;
   bottom: 5px;
   min-width: 4px;
-  border-radius: 4px;
-  background: var(--m-red);
-  opacity: 0.9;
-  box-shadow: 0 0 12px color-mix(in srgb, var(--m-red) 50%, transparent);
+  border-radius: var(--o-radius-1);
+  background: var(--o-down);
 }
+/* A problem still open runs to the edge of now, striped, and keeps still. */
 .tl-out.now {
-  background: repeating-linear-gradient(
-    -45deg,
-    var(--m-red) 0 4px,
-    color-mix(in srgb, var(--m-red) 45%, transparent) 4px 8px
-  );
-  animation: beat 1.6s var(--m-ease) infinite;
+  background: repeating-linear-gradient(-45deg, var(--o-down) 0 4px, var(--o-down-line) 4px 8px);
 }
 .tl-ms {
   position: absolute;
@@ -1871,29 +1728,29 @@ main {
   margin: -4.5px 0 0 -4.5px;
   transform: rotate(45deg);
   border-radius: 2px;
-  background: var(--m-panel);
-  box-shadow: inset 0 0 0 1.5px var(--m-blue);
+  background: var(--o-canvas);
+  box-shadow: inset 0 0 0 1.5px var(--o-ink-3);
 }
 /* Several events in the same hour, one diamond a little larger. */
 .tl-ms.many {
   width: 11px;
   height: 11px;
   margin: -5.5px 0 0 -5.5px;
-  box-shadow: inset 0 0 0 2.5px var(--m-blue);
+  box-shadow: inset 0 0 0 2.5px var(--o-ink-3);
 }
 .tl-ms.bad {
-  box-shadow: inset 0 0 0 1.5px var(--m-red);
-  background: color-mix(in srgb, var(--m-red) 30%, var(--m-panel));
+  box-shadow: inset 0 0 0 1.5px var(--o-down);
+  background: var(--o-down-tint);
 }
 
-/* The apps, each a door lit in its colour on hover. */
+/* The apps, each a door. */
 .launch {
   display: grid;
-  gap: 10px;
+  gap: var(--o-gap);
   /* As Today's: --cols to a row where they fit, fewer where they don't. */
   grid-template-columns: repeat(
       auto-fill,
-      minmax(max(150px, calc((100% - (var(--cols, 3) - 1) * 10px) / var(--cols, 3))), 1fr)
+      minmax(max(150px, calc((100% - (var(--cols, 3) - 1) * var(--o-gap)) / var(--cols, 3))), 1fr)
     );
 }
 /* Past twelve, each app is its logo, its name, its dot and its time. */
@@ -1912,32 +1769,14 @@ main {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: 12px;
-  border-radius: 12px;
-  background: var(--m-card-fill);
-  border: 1px solid var(--m-border);
-  transition: border-color 0.2s;
-}
-.app::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(120% 80% at 0% 0%, color-mix(in srgb, var(--tint) 16%, transparent), transparent 60%);
-  opacity: 0;
-  transition: opacity 0.25s;
-  pointer-events: none;
+  padding: var(--o-space-4);
+  border-radius: var(--o-radius-4);
+  background: var(--o-section);
+  border: 1px solid var(--o-line-1);
+  transition: border-color var(--o-time-2);
 }
 .app:hover {
-  border-color: color-mix(in srgb, var(--tint) 35%, transparent);
-}
-.app:hover::before {
-  opacity: 1;
-}
-.app:hover .app-icon {
-  transform: rotate(-6deg) scale(1.06);
-}
-.app .app-icon {
-  transition: transform 0.25s var(--m-ease);
+  border-color: var(--o-line-3);
 }
 .app-top {
   display: flex;
@@ -1946,11 +1785,11 @@ main {
   margin-bottom: 10px;
 }
 .app .title {
-  font: var(--m-type-headline);
+  font: var(--o-type-name);
 }
 .app .detail {
-  font: var(--m-type-footnote);
-  color: var(--m-label-2);
+  font: var(--o-type-meta);
+  color: var(--o-ink-3);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1960,8 +1799,8 @@ main {
   align-items: flex-end;
   gap: 8px;
   margin-top: 10px;
-  font: var(--m-type-footnote);
-  color: var(--m-label-3);
+  font: var(--o-type-meta);
+  color: var(--o-ink-3);
   font-variant-numeric: tabular-nums;
 }
 .app-foot > span {
@@ -1972,19 +1811,18 @@ main {
   flex: 1;
   /* It gives way to a long word such as Degraded, inside its tile. */
   min-width: 0;
-  opacity: 0.8;
 }
 
 /* The chores, in groups. */
 .chores {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--o-gap);
 }
 .group {
-  border: 1px solid var(--m-border);
-  border-radius: 12px;
-  background: var(--m-card-fill);
+  border: 1px solid var(--o-line-1);
+  border-radius: var(--o-radius-4);
+  background: var(--o-section);
   overflow: hidden;
 }
 /* Each group's title is a heading, for a screen reader to move between. */
@@ -1995,12 +1833,11 @@ main {
   height: 36px;
   margin: 0;
   padding: 0 14px;
-  background: color-mix(in srgb, var(--m-ink) 2%, transparent);
-  font: var(--m-type-headline);
-  color: var(--m-label-1);
+  font: var(--o-type-name);
+  color: var(--o-ink-2);
 }
 .group-head .n {
-  color: var(--m-label-3);
+  color: var(--o-ink-3);
   font-weight: 400;
 }
 .group-head .ic,
@@ -2013,27 +1850,27 @@ main {
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
-  padding: 9px 14px;
-  border-top: 1px solid var(--m-separator);
-  transition: background-color 0.12s;
+  padding: var(--o-space-3) var(--o-space-5);
+  border-top: 1px solid var(--o-line-1);
+  transition: background-color var(--o-time-1);
 }
 a.chore:hover {
-  background: var(--m-fill-hover);
+  background: var(--o-hover);
 }
 .chore .title {
-  font: var(--m-type-headline);
-  color: var(--m-label);
+  font: var(--o-type-name);
+  color: var(--o-ink-1);
 }
 .chore .detail {
-  font: var(--m-type-footnote);
-  color: var(--m-label-3);
+  font: var(--o-type-meta);
+  color: var(--o-ink-3);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .chore .meta {
-  font: var(--m-type-footnote);
-  color: var(--m-label-2);
+  font: var(--o-type-meta);
+  color: var(--o-ink-3);
   white-space: nowrap;
 }
 .copy {
@@ -2085,13 +1922,13 @@ a.chore:hover {
 }
 .head h1 {
   margin: 0;
-  font: var(--m-type-large-title);
+  font: var(--o-type-heading);
   letter-spacing: -0.012em;
 }
 .head p {
   margin: 4px 0 0;
-  font: var(--m-type-body);
-  color: var(--m-label-2);
+  font: var(--o-type-small);
+  color: var(--o-ink-3);
 }
 /* The state's box takes its baseline from the icon, which has none, so it
    would sit above the words after it. Set by its top instead, its words land
@@ -2104,23 +1941,23 @@ a.chore:hover {
 }
 .section-title {
   margin: 32px 0 12px;
-  font: var(--m-type-title);
+  font: var(--o-type-title);
 }
 /* The source a part came from, after its title, where another of its kind
    is read. */
 .by {
-  color: var(--m-label-2);
+  color: var(--o-ink-3);
   font-weight: 400;
 }
 .card {
   min-width: 0;
-  background: var(--m-card-fill);
-  border: 1px solid var(--m-border);
-  border-radius: var(--m-radius-card);
+  background: var(--o-section);
+  border: 1px solid var(--o-line-1);
+  border-radius: var(--o-radius-4);
 }
 .card-title {
   margin: 0 0 8px;
-  font: var(--m-type-headline);
+  font: var(--o-type-name);
 }
 /* An area page's sections flow down two columns of about the same height,
    in the snapshot's order, so each source's stay together; a section never
@@ -2151,32 +1988,32 @@ a.chore:hover {
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   column-gap: 12px;
-  min-height: var(--m-row-min);
+  min-height: var(--o-row);
   padding: 9px 14px;
 }
 .row:not(:has(.tile)) {
   grid-template-columns: minmax(0, 1fr) auto;
 }
 .row + .row {
-  border-top: 1px solid var(--m-separator);
+  border-top: 1px solid var(--o-line-1);
 }
 .title {
-  font: var(--m-type-body);
+  font: var(--o-type-small);
   overflow-wrap: anywhere;
 }
 .title.strong {
-  font: var(--m-type-headline);
+  font: var(--o-type-name);
 }
 .detail {
-  font: var(--m-type-footnote);
-  color: var(--m-label-2);
+  font: var(--o-type-meta);
+  color: var(--o-ink-3);
   overflow-wrap: anywhere;
 }
 .value {
   max-width: 40vw;
-  font: var(--m-type-body);
+  font: var(--o-type-small);
   font-variant-numeric: tabular-nums;
-  color: var(--m-label-2);
+  color: var(--o-ink-3);
   text-align: right;
   display: inline-flex;
   align-items: center;
@@ -2186,17 +2023,17 @@ a.chore:hover {
   width: 14px;
   height: 14px;
   flex: none;
-  color: var(--m-label-3);
+  color: var(--o-ink-3);
 }
 .empty {
   padding: 16px;
-  font: var(--m-type-body);
-  color: var(--m-label-2);
+  font: var(--o-type-small);
+  color: var(--o-ink-3);
 }
 .tile {
-  width: var(--m-tile);
-  height: var(--m-tile);
-  border-radius: var(--m-radius-tile);
+  width: var(--o-space-6);
+  height: var(--o-space-6);
+  border-radius: var(--o-radius-3);
   display: grid;
   place-items: center;
   color: var(--tone-text);
@@ -2212,7 +2049,7 @@ a.chore:hover {
   height: 15px;
 }
 .state {
-  font: var(--m-type-body);
+  font: var(--o-type-small);
   color: var(--tone-text);
 }
 
@@ -2234,15 +2071,15 @@ a.chore:hover {
   transition: background-color 0.12s;
 }
 .check:hover {
-  background: var(--m-fill-hover);
+  background: var(--o-hover);
 }
 .check .detail {
-  font: var(--m-type-footnote);
-  color: var(--m-red-text);
+  font: var(--o-type-meta);
+  color: var(--o-down-text);
 }
 .check .value {
   justify-content: flex-end;
-  font: var(--m-type-footnote);
+  font: var(--o-type-meta);
 }
 @media (max-width: 600px) {
   .check {
@@ -2268,7 +2105,7 @@ a.chore:hover {
   height: 4px;
   margin-top: 8px;
   border-radius: 2px;
-  background: var(--m-fill-gray);
+  background: var(--o-press);
   overflow: hidden;
 }
 .meter > span {
@@ -2329,7 +2166,7 @@ a.chore:hover {
 }
 main > *,
 .columns > * > * {
-  animation: rise 0.5s var(--m-ease) both;
+  animation: rise 0.5s var(--o-ease-out) both;
 }
 main > :nth-child(2) {
   animation-delay: 50ms;
@@ -2351,15 +2188,15 @@ main > :nth-child(n + 6) {
 .boot .area,
 .boot .feed li,
 .boot .tl-row {
-  animation: rise 0.5s var(--m-ease) both;
+  animation: rise 0.5s var(--o-ease-out) both;
   animation-delay: calc(var(--i) * 45ms + 120ms);
 }
 .boot .tl-bar {
-  animation: widen 0.8s var(--m-ease) both;
+  animation: widen 0.8s var(--o-ease-out) both;
   animation-delay: calc(var(--i) * 70ms + 250ms);
 }
 .boot .spark .line {
-  animation: draw 1.1s var(--m-ease) both 0.3s;
+  animation: draw 1.1s var(--o-ease-out) both 0.3s;
 }
 /* In forced colours the page's colours give way to the few the owner picked,
    which leave a background unpainted. What says how a check, an area or a
@@ -2465,17 +2302,17 @@ main > :nth-child(n + 6) {
 .more > summary {
   list-style: none;
   padding: 10px 14px;
-  border-top: 1px solid var(--m-separator);
-  font: var(--m-type-footnote-strong);
-  color: var(--m-label-2);
+  border-top: 1px solid var(--o-line-1);
+  font: var(--o-type-label);
+  color: var(--o-ink-3);
   cursor: pointer;
 }
 .more > summary::-webkit-details-marker {
   display: none;
 }
 .more > summary:hover {
-  color: var(--m-label);
-  background: var(--m-fill-hover);
+  color: var(--o-ink-1);
+  background: var(--o-hover);
 }
 .more > summary > :last-child,
 .more[open] > summary > :first-child {
@@ -2486,7 +2323,7 @@ main > :nth-child(n + 6) {
 }
 .more > .row,
 .more > .chore {
-  border-top: 1px solid var(--m-separator);
+  border-top: 1px solid var(--o-line-1);
 }
 
 /* ── The setup page (ADR 0014) ──────────────────────────────────────────
@@ -2509,7 +2346,7 @@ body.setup .foot {
 /* What the check engines' group asks first, and why, under its title. */
 .block-ask {
   margin: -4px 0 12px;
-  color: var(--m-label-2);
+  color: var(--o-ink-3);
 }
 /* The setup code's form is a card of its own, with nothing above it. */
 .asks.code {
@@ -2524,21 +2361,21 @@ body.setup .foot {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: var(--m-row-min);
+  min-height: var(--o-row);
   padding: 0 14px 0 10px;
   list-style: none;
   cursor: pointer;
-  font: var(--m-type-headline);
+  font: var(--o-type-name);
 }
 .adapter > summary::-webkit-details-marker {
   display: none;
 }
 .adapter > summary:hover {
-  background: var(--m-fill-hover);
-  border-radius: var(--m-radius-card);
+  background: var(--o-hover);
+  border-radius: var(--o-radius-4);
 }
 .adapter > summary .caret {
-  color: var(--m-label-3);
+  color: var(--o-ink-3);
   transform: rotate(-90deg);
   transition: transform 0.15s;
 }
@@ -2547,8 +2384,8 @@ body.setup .foot {
 }
 .adapter > summary .n {
   margin-left: auto;
-  font: var(--m-type-subhead);
-  color: var(--m-green-text);
+  font: var(--o-type-meta);
+  color: var(--o-up-text);
 }
 .added {
   margin: 0;
@@ -2560,14 +2397,14 @@ body.setup .foot {
   align-items: center;
   gap: 8px;
   min-height: 40px;
-  border-top: 1px solid var(--m-separator);
+  border-top: 1px solid var(--o-line-1);
 }
 .added .where {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--m-label-2);
+  color: var(--o-ink-3);
 }
 .added .icon-btn {
   margin-left: auto;
@@ -2576,21 +2413,21 @@ body.setup .foot {
   display: grid;
   gap: 10px;
   padding: 12px 14px 14px;
-  border-top: 1px solid var(--m-separator);
+  border-top: 1px solid var(--o-line-1);
 }
 .ask {
   display: grid;
   gap: 4px;
 }
 .ask > span {
-  font: var(--m-type-footnote-strong);
-  color: var(--m-label-2);
+  font: var(--o-type-label);
+  color: var(--o-ink-3);
 }
 .ask i {
   margin-left: 6px;
   font-style: normal;
   font-weight: 400;
-  color: var(--m-label-3);
+  color: var(--o-ink-3);
 }
 .ask input {
   height: 32px;
@@ -2598,13 +2435,13 @@ body.setup .foot {
   padding: 0 10px;
   border: 0;
   border-radius: 8px;
-  background: var(--m-fill-gray);
-  box-shadow: inset 0 0 0 0.5px var(--m-border);
-  color: var(--m-label);
-  font: var(--m-type-body);
+  background: var(--o-press);
+  box-shadow: inset 0 0 0 0.5px var(--o-line-1);
+  color: var(--o-ink-1);
+  font: var(--o-type-small);
 }
 .ask input::placeholder {
-  color: var(--m-label-3);
+  color: var(--o-ink-3);
 }
 .asks-foot {
   display: flex;
@@ -2624,12 +2461,12 @@ body.setup .foot {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font: var(--m-type-footnote);
-  color: var(--m-label-2);
+  font: var(--o-type-meta);
+  color: var(--o-ink-3);
   transition: color 0.15s;
 }
 .readme:hover {
-  color: var(--m-label);
+  color: var(--o-ink-1);
 }
 .readme .ic {
   width: 12px;
@@ -2638,24 +2475,24 @@ body.setup .foot {
 .answer {
   flex-basis: 100%;
   margin: 0;
-  font: var(--m-type-footnote);
-  color: var(--m-label-2);
+  font: var(--o-type-meta);
+  color: var(--o-ink-3);
   overflow-wrap: anywhere;
 }
 .answer:empty {
   display: none;
 }
 .answer.good {
-  color: var(--m-green-text);
+  color: var(--o-up-text);
 }
 .answer.bad {
-  color: var(--m-red-text);
+  color: var(--o-down-text);
 }
 /* The error as Overlook got it, under what to do about it. */
 .answer .detail {
   display: block;
   margin-top: 2px;
-  color: var(--m-label-3);
+  color: var(--o-ink-3);
 }
 .adapter > summary .app-icon {
   margin-right: 2px;
@@ -2669,11 +2506,11 @@ body.setup .foot {
   align-items: center;
   gap: 6px;
   padding: 8px 8px 8px 14px;
-  border-bottom: 1px solid var(--m-separator);
+  border-bottom: 1px solid var(--o-line-1);
 }
 .file-head code {
   margin-right: auto;
-  font: 510 12px / 1 var(--m-mono);
+  font: 510 12px / 1 var(--o-font-mono);
 }
 .file-head .action {
   height: 26px;
@@ -2681,26 +2518,26 @@ body.setup .foot {
 }
 .file-note {
   margin: 10px 14px 0;
-  font: var(--m-type-footnote);
-  color: var(--m-label-2);
+  font: var(--o-type-meta);
+  color: var(--o-ink-3);
 }
 .file pre {
   margin: 0;
   padding: 12px 14px;
   overflow-x: auto;
-  font: 400 12px / 18px var(--m-mono);
-  color: var(--m-label-1);
+  font: 400 12px / 18px var(--o-font-mono);
+  color: var(--o-ink-2);
 }
 .restart {
   margin: 14px 0 0;
-  color: var(--m-label-2);
+  color: var(--o-ink-3);
 }
 .restart.away {
-  color: var(--m-orange-text);
+  color: var(--o-between-text);
 }
 .restart code,
 .block-ask code,
 .file-note code {
-  font: 12px var(--m-mono);
-  color: var(--m-label-1);
+  font: 12px var(--o-font-mono);
+  color: var(--o-ink-2);
 }
