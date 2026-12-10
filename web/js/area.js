@@ -19,14 +19,13 @@ import {
   stacksTable,
   stateIcon,
   summary,
-  svg,
   TONE,
   thingsTable,
   thingView,
   word,
 } from "./draw.js";
 import { nextSort, parseThing, parseView, thingCloseup, viewQuery } from "./page.js";
-import { HERE, start } from "./shell.js";
+import { HERE, pageName, start } from "./shell.js";
 import { t } from "./text.js";
 
 // The area the page is of, and the kind of thing its list holds: the Servers
@@ -181,9 +180,13 @@ function draw(m) {
   const a = m.areas.find((x) => x.area === AREA);
   // A guests or stacks page is its list and little else.
   const alone = KIND !== "host";
-  const title = t(`area.${a.area}`);
-  document.getElementById("title").innerHTML = title;
-  document.getElementById("area-icon").innerHTML = svg(HERE.icon);
+  // An area's lists are screens of the area, so the area is their eyebrow;
+  // its first screen takes the area's own name.
+  const area = t(`area.${a.area}`);
+  const eyebrow = $("eyebrow");
+  eyebrow.hidden = !HERE.of;
+  eyebrow.textContent = HERE.of ? area : "";
+  document.getElementById("title").innerHTML = HERE.of ? pageName(HERE) : area;
   $("tabs").innerHTML =
     AREA === "servers" ? serverTabs(HERE.href, a.hosts?.rows.length, a.guests?.rows.length, a.stacks?.rows.length) : "";
   document.getElementById("checks").hidden = alone || !a.checks.length;

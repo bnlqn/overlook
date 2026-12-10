@@ -2261,27 +2261,39 @@ a.chore:hover {
 .head {
   margin: 0 0 4px;
 }
-/* The screen's head: the area's icon in its box, its name, and a line on how
-   it is. */
+/* The screen's head: the area as an eyebrow, the screen's name, and a line on
+   how it is, with the range switch and the screen's buttons at the right,
+   level with the name. There is no box beside them. */
 .screen-head {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--o-space-4);
+  column-gap: var(--o-space-4);
   margin: 0;
 }
+.screen-head > * {
+  grid-column: 1;
+}
+.screen-head .eyebrow {
+  grid-row: 1;
+  margin: 0;
+  font: var(--o-type-eyebrow);
+  letter-spacing: var(--o-track-eyebrow);
+  text-transform: uppercase;
+  color: var(--o-ink-3);
+}
 .screen-head h1 {
+  grid-row: 2;
   margin: 0;
   font: var(--o-type-heading);
   letter-spacing: var(--o-track-heading);
 }
-.screen-head p {
+.screen-head p:not(.eyebrow) {
+  grid-row: 3;
   margin: 4px 0 0;
   font: var(--o-type-small);
   color: var(--o-ink-3);
 }
-/* The state's box takes its baseline from the icon, which has none, so it
-   would sit above the words after it. Set by its top instead, its words land
-   on the line's own baseline, the box being one line high. */
 .screen-head p .state {
   display: inline-flex;
   align-items: center;
@@ -3340,18 +3352,19 @@ body.setup .foot {
 /* ── The timeline: the lanes, the moment looked around, and the list by day ── */
 
 .screen-head .pills {
-  margin-left: auto;
+  grid-column: 2;
+  grid-row: 2;
 }
 .screen-head .pills button {
   white-space: nowrap;
 }
 /* On a phone the switch wraps under the line. */
 @media (max-width: 600px) {
-  .screen-head {
-    flex-wrap: wrap;
-  }
   .screen-head .pills {
-    margin-left: 0;
+    grid-column: 1;
+    grid-row: 4;
+    justify-self: start;
+    margin-top: var(--o-space-3);
   }
 }
 #lanes {

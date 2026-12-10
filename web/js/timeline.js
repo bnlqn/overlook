@@ -81,7 +81,6 @@ function draw(m, { all = true } = {}) {
   // value that shows nothing.
   const inRange = narrowTimeline(m.timeline.items, { range }, m.now);
   const items = narrowTimeline(m.timeline.items, view, m.now);
-  $("area-icon").innerHTML = svg(HERE.icon);
   $("summary").innerHTML = t(`timeline.summary_${range}`, { n: inRange.length });
   $("range").innerHTML = ["24h", "7d"]
     .map(

@@ -105,3 +105,17 @@ test("a failed result stands taller than a passed one in forced colours", () => 
   const short = Number(code(stylesheet).match(/\.strip i \{[^}]*?height: (\d+)px/)?.[1]);
   assert.ok(tall > short, `${tall} against ${short}`);
 });
+
+test("a screen's head is its words and its buttons, with no box beside them", () => {
+  for (const name of ["area", "checks", "chores", "timeline"]) {
+    const head = read(`../${name}.html`).match(/<header class="screen-head">[\s\S]*?<\/header>/)?.[0];
+    assert.ok(head, name);
+    assert.doesNotMatch(head, /ibox/, `${name}'s head has a box that would float between its lines`);
+    assert.match(head, /<h1/, name);
+  }
+});
+
+test("a close-up has radius-5 at its left corners only, and is a phone's under 720 px", () => {
+  assert.match(code(stylesheet), /\.closeup \{[^}]*border-radius: var\(--o-radius-5\) 0 0 var\(--o-radius-5\);/);
+  assert.match(stylesheet, /@media \(max-width: 719\.98px\) \{\s*\/\* A phone: the whole screen/);
+});

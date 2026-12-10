@@ -18,7 +18,6 @@ const where = (source, href) => (href ? `${esc(t("chores.do_in", { source }))}${
 const detail = (...parts) => parts.filter(Boolean).map(esc).join(" · ");
 
 function draw({ chores, now }) {
-  $("chores-icon").innerHTML = svg("chore");
   $("summary").textContent = chores.waiting ? t("chores.waiting", { n: chores.waiting }) : t("chores.nothing");
   const mark = stateIcon("chore");
   const groups = [

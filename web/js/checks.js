@@ -48,8 +48,10 @@ function change(next, { all = true, focus = null } = {}) {
 
 function draw(m) {
   last = m;
+  // The list of what no check watches is a screen of Checks, so Checks is its eyebrow.
+  $("eyebrow").hidden = !unwatched;
+  $("eyebrow").textContent = unwatched ? t("page.checks") : "";
   $("title").textContent = t(`page.${HERE.page}`);
-  $("area-icon").innerHTML = svg(HERE.icon);
   const n = m.unwatched?.rows.length ?? 0;
   $("tabs").innerHTML = listTabs(HERE.page, n);
   $("summary").innerHTML = summary(
