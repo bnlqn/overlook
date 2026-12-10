@@ -1601,3 +1601,130 @@ export function readPins(text) {
 /** The pins with the app named pinned, or unpinned if it was; the ninth is not pinned. */
 export const togglePin = (pins, name) =>
   pins.includes(name) ? pins.filter((n) => n !== name) : pins.length < PINS ? [...pins, name] : pins;
+
+// ── Search ───────────────────────────────────────────────────────────────
+
+/** The kinds a word and a colon narrows ⌘K to, such as client: or host:. */
+export const SEARCH_KINDS = ["app", "host", "guest", "stack", "resolver", "route", ...THING_KINDS];
+
+/** The words of a message, as written: a name, or the values it carries that are text. */
+const saidPlain = (m) =>
+  !m
+    ? ""
+    : (m.name ??
+      Object.values(m.args ?? {})
+        .filter((v) => typeof v === "string")
+        .join(" "));
+
+/**
+ * Every thing a page's areas read, each with what it holds (own: its id, its
+ * source and its facts) and what it names (names: where a route sends, who a
+ * resolver answers), so that an address typed finds the thing that holds it
+ * and what names it (docs/screens/overview.md, Search). ref is what its
+ * address is made of, as thingAddress() has it.
+ */
+export function everyThing(areas) {
+  const out = [];
+  const add = (kind, r, ref, own, names = []) =>
+    out.push({
+      kind,
+      source: kind === "app" ? r.name : r.source,
+      ref,
+      name: r.name,
+      product: r.product ?? "",
+      icon: r.icon ?? null,
+      state: r.state,
+      own: own.filter(Boolean),
+      names: names.filter(Boolean),
+    });
+  for (const a of areas) {
+    for (const r of a.hosts?.rows ?? []) add("host", r, r.ref, [r.ref, r.source, saidPlain(r.detail)]);
+    for (const r of a.guests?.rows ?? [])
+      add("guest", r, r.ref, [r.ref, r.source, r.host, r.stack, saidPlain(r.detail)]);
+    for (const r of a.stacks?.rows ?? []) add("stack", r, r.name, [r.source]);
+    for (const r of a.resolvers?.rows ?? [])
+      add(
+        "resolver",
+        r,
+        r.name,
+        [r.source, ...r.facts.map((f) => `${saidPlain(f.title)} ${saidPlain(f.value)}`)],
+        r.busiest.flatMap((s) => s.rows.map((x) => saidPlain(x.title))),
+      );
+    for (const r of a.routes?.rows ?? []) add("route", r, r.name, [r.name, r.source], [r.to]);
+    for (const r of a.apps?.rows ?? []) add("app", r, r.name, [r.row.link.description, r.row.link.url]);
+    for (const l of a.lists ?? [])
+      for (const r of l.rows)
+        add(l.kind, r, r.id, [
+          r.id,
+          r.source,
+          saidPlain(r.detail),
+          ...r.facts.map((f) => saidPlain(f.value)),
+          ...r.ties.map((t) => t.id),
+        ]);
+  }
+  return out;
+}
+
+/**
+ * Whether what is typed is in a text, in any case; a certificate's wildcard,
+ * "*.example.com", holds each name under it.
+ */
+const holds = (text, typed) =>
+  text.toLowerCase().includes(typed) ||
+  text
+    .toLowerCase()
+    .split(/,\s*/)
+    .some((d) => d.startsWith("*.") && typed.endsWith(d.slice(1)) && typed.length > d.length - 1);
+
+/** A subsequence of letters, as ⌘K finds a name by a few of them; typed is already lower-cased. */
+const letters = (name, typed) => {
+  let i = 0;
+  for (const ch of name.toLowerCase()) if (ch === typed[i]) i++;
+  return i === typed.length;
+};
+
+/**
+ * The things that answer what is typed in ⌘K, the closest first: a name that
+ * has it, a thing that holds it, a thing that names it, then a name with its
+ * letters. Each says what matched, where it wasn't the name. A kind and a
+ * colon before the words narrows to that kind. Nothing typed finds nothing.
+ */
+export function searchThings(areas, typed) {
+  const narrowed = /^(\w+):\s*(.*)$/.exec(typed.trim());
+  const kind = narrowed && SEARCH_KINDS.includes(narrowed[1].toLowerCase()) ? narrowed[1].toLowerCase() : null;
+  const want = (kind ? narrowed[2] : typed).trim().toLowerCase();
+  if (!want && !kind) return [];
+  return everyThing(areas)
+    .filter((th) => !kind || th.kind === kind)
+    .map((th) => {
+      if (!want) return { ...th, rank: 0, matched: "" };
+      const own = th.own.find((x) => holds(x, want));
+      const named = th.names.find((x) => holds(x, want));
+      const rank = holds(th.name, want) ? 0 : own ? 1 : named ? 2 : letters(th.name, want) ? 3 : 4;
+      return { ...th, rank, matched: rank === 1 ? own : rank === 2 ? named : "" };
+    })
+    .filter((th) => th.rank < 4)
+    .sort((a, b) => a.rank - b.rank);
+}
+
+/** Where this browser keeps the things it opened last. */
+export const OPENED = "overlook.opened";
+
+/** How many things it keeps. */
+export const OPENS = 5;
+
+/** The things a browser opened, as text: each { kind, source, name }, or none. */
+export function readOpened(text) {
+  try {
+    const list = JSON.parse(text);
+    return Array.isArray(list)
+      ? list.filter((o) => o && ["kind", "source", "name"].every((k) => typeof o[k] === "string")).slice(0, OPENS)
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+/** The things opened with this one now the newest, once, and the sixth forgotten. */
+export const rememberOpened = (opened, one) =>
+  [one, ...opened.filter((o) => o.kind !== one.kind || o.source !== one.source || o.name !== one.name)].slice(0, OPENS);

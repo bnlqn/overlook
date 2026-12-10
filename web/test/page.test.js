@@ -21,7 +21,10 @@ import {
   parseTimeline,
   parseView,
   readLooked,
+  readOpened,
   readPins,
+  rememberOpened,
+  searchThings,
   since,
   stackCloseup,
   thingAddress,
@@ -1800,4 +1803,44 @@ test("an app is pinned and unpinned by its name, eight at most, and the browser'
   assert.deepEqual(readPins('["a","b"]'), ["a", "b"]);
   assert.deepEqual(readPins('["a",2,"a"]'), ["a"]);
   for (const bad of ["", "nope", "{}", "null"]) assert.deepEqual(readPins(bad), []);
+});
+
+test("an address or a MAC typed finds the client that holds it, then what names it", () => {
+  const areas = homelab("snapshot").areas;
+  const client = areas.find((a) => a.area === "network").lists.find((l) => l.kind === "client").rows[0];
+  const address = client.facts.find((f) => f.label.key === "unifi.fact.address").value.name;
+  const found = searchThings(areas, address);
+  assert.equal(found[0].kind, "client");
+  assert.equal(found[0].ref, client.id);
+  assert.equal(found[0].matched, address);
+  // A MAC, in any case, finds the same client.
+  assert.equal(searchThings(areas, client.id.toUpperCase())[0].ref, client.id);
+  assert.deepEqual(searchThings(areas, "no such thing 9z"), []);
+});
+
+test("a domain typed finds the route that answers it and the certificate that proves it", () => {
+  const areas = homelab("snapshot").areas;
+  const kinds = searchThings(areas, "cloud.example.com").map((f) => f.kind);
+  assert.ok(kinds.includes("route"));
+  assert.ok(kinds.includes("certificate"));
+});
+
+test("a name finds a thing of every kind, by its letters, and a kind and a colon narrows to it", () => {
+  const areas = homelab("snapshot").areas;
+  assert.ok(searchThings(areas, "pve").some((f) => f.kind === "host"));
+  assert.ok(searchThings(areas, "photos").some((f) => f.kind === "app"));
+  const clients = searchThings(areas, "client:");
+  assert.ok(clients.length > 1 && clients.every((f) => f.kind === "client"));
+  assert.ok(searchThings(areas, "host:pve").every((f) => f.kind === "host"));
+});
+
+test("the last five things opened are kept, newest first, once each", () => {
+  let kept = [];
+  for (const n of "abcdefa") kept = rememberOpened(kept, { kind: "host", source: "S", name: n });
+  assert.deepEqual(
+    kept.map((k) => k.name),
+    ["a", "f", "e", "d", "c"],
+  );
+  assert.deepEqual(readOpened("nonsense"), []);
+  assert.deepEqual(readOpened(JSON.stringify([...kept, { kind: 1 }])), kept);
 });
