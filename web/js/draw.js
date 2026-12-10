@@ -79,6 +79,26 @@ export const MARK = (state) => {
   return `<svg class="mark" viewBox="0 0 13 13" aria-hidden="true">${squares.join("")}</svg>`;
 };
 
+/**
+ * The tab's icon, as an address: the same mark as icon.svg, with its far
+ * corner lit in the homelab's state's colour, so that a tab among many shows
+ * a problem. An icon is drawn without the page's stylesheet, so the colours
+ * are written out, as tokens.css has them.
+ */
+export const tabIcon = (state) => {
+  const lit = { down: ["#dc5408", "#fa681d"], degraded: ["#a87800", "#f2c03c"], failing: ["#a87800", "#f2c03c"] }[
+    state
+  ];
+  const squares = FADE.map((o, i) => {
+    const corner = i === 8 && lit;
+    return `<rect class="${corner ? "l" : "m"}" x="${200 + (i % 3) * 215}" y="${200 + Math.floor(i / 3) * 215}" width="129" height="129" rx="21" opacity="${corner ? 1 : o}"/>`;
+  });
+  const colour = lit ? `.l{fill:${lit[1]}}@media (prefers-color-scheme:light){.l{fill:${lit[0]}}}` : "";
+  return `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 960"><style>.c{fill:#161616}.m{fill:#f9fbff}${colour}@media (prefers-color-scheme:light){.c{fill:#f9fbff}.m{fill:#161616}}</style><rect class="c" width="960" height="960" rx="200"/>${squares.join("")}</svg>`,
+  )}`;
+};
+
 // The state icons, one set of line icons on a 16 px grid, stroked with
 // currentColor so that forced colours keep them. A failing check and a
 // degraded area share the "!" in a circle: each works, but not wholly. Down

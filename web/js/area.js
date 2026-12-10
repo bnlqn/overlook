@@ -15,7 +15,6 @@ function draw(m) {
   last = m;
   const a = m.areas.find((x) => x.area === HERE.area);
   const title = t(`area.${a.area}`);
-  document.title = title;
   document.getElementById("title").innerHTML = title;
   document.getElementById("checks").hidden = !a.checks.length;
   document.querySelector("#checks .checks").innerHTML = checkRows(a.checks);

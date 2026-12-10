@@ -4,9 +4,9 @@
 
 import { choiceItems, choices, listen } from "./choices.js";
 import { REPO } from "./config.js";
-import { badge, by, key, MARK, stateIcon, svg, word } from "./draw.js";
+import { badge, by, key, MARK, stateIcon, svg, tabIcon, word } from "./draw.js";
 import { asIfNow, page } from "./page.js";
-import { drawnAt, esc, loadWords, matches, number, t, translate } from "./text.js";
+import { drawnAt, esc, loadWords, matches, number, t, tabTitle, translate } from "./text.js";
 
 /** The pages, in the sidebar's order; key goes after G to jump there. */
 export const PAGES = [
@@ -37,18 +37,17 @@ function shell() {
     `<details class="sec" id="${id}" open hidden><summary>${t(name)}${svg("caret", "ic caret")}</summary><div></div></details>`;
   const areas = PAGES.filter((p) => p.area).map(
     (p) =>
-      `<a class="nav" href="${p.href}"${p === HERE ? ' aria-current="page"' : ""} data-area="${p.area}" hidden>${svg(p.icon)}<span>${pageName(p)}</span><i class="slot"></i></a>`,
+      `<a class="nav" href="${p.href}"${p === HERE ? ' aria-current="page"' : ""} data-area="${p.area}" data-tip="${pageName(p)}" hidden>${svg(p.icon)}<span class="nm">${pageName(p)}</span><i class="slot"></i><span class="count" hidden></span></a>`,
   );
   document.documentElement.classList.add("boot");
   document.body.insertAdjacentHTML(
     "afterbegin",
     `<aside class="side" id="side">
       <div class="ws">
-        <a class="ws-name" href="./" aria-label="Overlook"><span class="ws-mark">${MARK()}</span><span aria-hidden="true">Overlook</span></a>
-        <button class="icon-btn" type="button" data-palette aria-label="${t("search.label")}">${svg("search")}</button>
+        <a class="ws-name" href="./"><span class="ws-mark">${MARK()}</span><span class="ws-text"><b>Overlook</b><small id="ws-state"></small></span></a>
       </div>
-      <nav>
-        <a class="nav" href="./"${HERE === PAGES[0] ? ' aria-current="page"' : ""}>${svg("pulse")}<span>${pageName(PAGES[0])}</span><span class="count" id="problem-count" hidden></span></a>
+      <nav aria-label="Overlook">
+        <a class="nav" href="./"${HERE === PAGES[0] ? ' aria-current="page"' : ""} data-tip="${pageName(PAGES[0])}">${svg("pulse")}<span class="nm">${pageName(PAGES[0])}</span><span class="count" id="problem-count" hidden></span></a>
         <details class="sec" open><summary>${t("side.areas")}${svg("caret", "ic caret")}</summary>${areas.join("")}</details>
         ${group("side-apps", "side.apps")}
         ${group("side-tools", "side.tools")}
@@ -58,6 +57,12 @@ function shell() {
         <span id="refreshed">${t("loading")}</span>${key("command", "K")}
       </div>
     </aside>
+    <nav class="bbar" aria-label="Overlook">
+      <a class="bb" href="./"${HERE === PAGES[0] ? ' aria-current="page"' : ""}>${svg("pulse")}${pageName(PAGES[0])}<span class="count" id="bar-count" hidden></span></a>
+      <button class="bb" type="button" data-areas aria-expanded="false" aria-controls="areas-sheet"${HERE.area ? ' aria-current="page"' : ""}>${svg("apps")}${t("side.areas")}</button>
+      <button class="bb" type="button" data-palette>${svg("search")}${t("search")}</button>
+    </nav>
+    <div class="sheet" id="areas-sheet" role="group" aria-label="${t("side.areas")}"></div>
     <div class="scrim" data-menu></div>`,
   );
   // The demo is most people's first sight of Overlook, reached from a link
@@ -69,7 +74,6 @@ function shell() {
   const panel = document.createElement("div");
   panel.className = "panel";
   panel.innerHTML = `<header class="bar">
-      <button class="icon-btn menu" type="button" data-menu aria-label="${t("menu")}">${svg("menu")}</button>
       <span class="crumb">${svg(HERE.icon)}<span>${pageName(HERE)}</span></span>
       <span class="bar-end">
         ${demo}
@@ -80,8 +84,18 @@ function shell() {
   main.before(panel);
   panel.append(main);
   panel.insertAdjacentHTML("beforeend", `<footer class="foot"><span id="powered"></span>${choices()}</footer>`);
+  // The areas open over the bottom bar, and shut again with a tap beside
+  // them or Esc.
+  const sheet = (open) => {
+    document.body.classList.toggle("nav-open", open);
+    document.querySelector("[data-areas]").setAttribute("aria-expanded", String(open));
+  };
   document.addEventListener("click", (e) => {
-    if (e.target.closest("[data-menu]")) document.body.classList.toggle("nav-open");
+    if (e.target.closest("[data-areas]")) sheet(!document.body.classList.contains("nav-open"));
+    else if (e.target.closest("[data-menu]")) sheet(false);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") sheet(false);
   });
   listen();
   palette();
@@ -93,13 +107,38 @@ function shell() {
 // An icon's state is spoken, as the count's problems are.
 function paintShell(m) {
   document.querySelector(".ws-mark").innerHTML = MARK(m.homelab.state);
+  document.getElementById("ws-state").textContent = word(m.homelab.state);
+  // The tab shows the mark in the homelab's state, and how many problems.
+  document.querySelector('link[rel="icon"]').href = tabIcon(m.homelab.state);
+  document.title = tabTitle(m.problems.length, HERE.area ? pageName(HERE) : "");
+  // An area that is up is only its name and its state, said aloud; one that
+  // isn't shows its state icon and how many problems are in it.
+  const stateOf = (area) =>
+    area.state === "up" ? `<span class="spoken">${word("up")}</span>` : stateIcon(area.state, true, 12);
+  const problems = (area) => (area.problems.length ? t("status.problems", { n: area.problems.length }) : "");
   for (const a of document.querySelectorAll(".side [data-area]")) {
     const area = m.areas.find((x) => x.area === a.dataset.area);
     a.hidden = !area.shown;
-    a.querySelector(".slot").innerHTML = stateIcon(area.state, true, 12);
+    a.querySelector(".slot").innerHTML = stateOf(area);
+    const count = a.querySelector(".count");
+    count.hidden = !area.problems.length;
+    count.innerHTML = area.problems.length
+      ? `<span aria-hidden="true">${number(area.problems.length)}</span><span class="spoken">${problems(area)}</span>`
+      : "";
   }
-  const link = ({ link: s, state }) => `<a class="nav" href="${esc(s.url)}" target="_blank" rel="noopener">
-    ${badge(s, "xs")}<span>${esc(s.name)}</span><i class="slot">${s.check ? stateIcon(state, true, 12) : ""}</i></a>`;
+  document.getElementById("areas-sheet").innerHTML = PAGES.filter((p) => p.area)
+    .map((p) => [p, m.areas.find((x) => x.area === p.area)])
+    .filter(([, area]) => area.shown)
+    .map(
+      ([p, area]) =>
+        `<a href="${p.href}"${p === HERE ? ' aria-current="page"' : ""}>${svg(p.icon)}<span class="nm">${pageName(p)}</span>${area.state === "up" ? "" : problems(area) ? `<span>${problems(area)}</span>` : ""}${stateOf(area)}</a>`,
+    )
+    .join("");
+  const link = ({
+    link: s,
+    state,
+  }) => `<a class="nav" href="${esc(s.url)}" target="_blank" rel="noopener" data-tip="${esc(s.name)}">
+    ${badge(s, "xs")}<span class="nm">${esc(s.name)}</span><i class="slot">${s.check ? stateIcon(state, true, 12) : ""}</i></a>`;
   for (const [id, links] of [
     ["side-apps", m.apps.links],
     ["side-tools", m.tools],
@@ -113,8 +152,10 @@ function paintShell(m) {
   }
   const count = document.getElementById("problem-count");
   const n = m.problems.length;
-  count.hidden = !n;
-  count.innerHTML = `<span aria-hidden="true">${number(n)}</span><span class="spoken">${t("status.problems", { n })}</span>`;
+  for (const c of [count, document.getElementById("bar-count")]) {
+    c.hidden = !n;
+    c.innerHTML = `<span aria-hidden="true">${number(n)}</span><span class="spoken">${t("status.problems", { n })}</span>`;
+  }
   // The words say which of them is the link, Overlook's name; it goes to
   // the repository.
   const foot = document.getElementById("powered");
@@ -273,6 +314,10 @@ function tooltips() {
   pop.setAttribute("role", "tooltip");
   pop.hidden = true;
   document.body.append(pop);
+  // A sidebar entry says its name in a tooltip only on the rail, where the
+  // name isn't shown.
+  const rail = matchMedia("(min-width: 720px) and (max-width: 1099.98px)");
+  const tipped = (el) => (el?.matches(".nav") && !rail.matches ? null : el);
   let on = null;
   // The element the keyboard reached, while it shows its tooltip.
   let focused = null;
@@ -287,7 +332,7 @@ function tooltips() {
     pop.style.transform = `translate(${Math.min(Math.max(8, x - w / 2), innerWidth - w - 8)}px, ${y - h - 14 < 8 ? below : y - h - 14}px)`;
   };
   const show = (e) => {
-    const el = e.target.closest?.("[data-tip]");
+    const el = tipped(e.target.closest?.("[data-tip]"));
     if (el !== on) {
       on = el;
       focused = null;
@@ -309,7 +354,9 @@ function tooltips() {
   });
   document.addEventListener("focusin", (e) => {
     const el = e.target;
-    const said = el.matches(":focus-visible") && (el.dataset.tip || el.querySelector(".strip > .spoken")?.innerHTML);
+    const said =
+      el.matches(":focus-visible") &&
+      ((tipped(el) && el.dataset.tip) || el.querySelector(".strip > .spoken")?.innerHTML);
     if (!said) return hide();
     on = null;
     focused = el;

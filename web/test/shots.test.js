@@ -266,6 +266,16 @@ async function shoot(path, [width, height], theme) {
       await new Promise((r) => setTimeout(r, 50));
     }
     await new Promise((r) => setTimeout(r, 300));
+    // The window as tall as the page, so that what sits at the window's foot,
+    // such as the phone's bottom bar, is drawn at the page's foot, as it is
+    // when the owner has scrolled there.
+    const { cssContentSize: whole } = await to("Page.getLayoutMetrics");
+    await to("Emulation.setDeviceMetricsOverride", {
+      width,
+      height: Math.ceil(whole.height),
+      deviceScaleFactor: 1,
+      mobile: width < 500,
+    });
     const { cssContentSize: size } = await to("Page.getLayoutMetrics");
     const { data } = await to("Page.captureScreenshot", {
       format: "png",

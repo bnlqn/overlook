@@ -129,31 +129,43 @@ span[class^="tone-"] {
   background: var(--o-canvas);
   border-right: 1px solid var(--o-line-1);
 }
+/* The head, as the design draws it: the mark in a box of 40 px, "Overlook"
+   beside it and, 2 px beneath, how the homelab is, the two lines as tall as
+   the box. */
 .ws {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 4px 10px;
+  padding: 0 var(--o-space-1) var(--o-space-4);
 }
-/* Overlook's name: the mark (MARK in js/draw.js), in ink, beside the name in
-   the page's own face. */
 .ws-name {
   display: flex;
-  flex: 1;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   min-width: 0;
-  padding: 4px;
-  border-radius: 6px;
-  font: var(--o-type-heading);
-  font-size: 20px;
-  line-height: 1;
-  letter-spacing: var(--o-track-heading);
+  height: 40px;
   white-space: nowrap;
 }
 .ws-mark {
-  display: inline-flex;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: var(--o-radius-3);
+  background: var(--o-section);
+  box-shadow: inset 0 0 0 1px var(--o-line-1);
   color: var(--o-ink-1);
+}
+.ws-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.ws-text b {
+  font: var(--o-type-name);
+  color: var(--o-ink-1);
+}
+.ws-text small {
+  font: var(--o-type-small);
+  color: var(--o-ink-3);
 }
 .mark {
   width: 20px;
@@ -194,7 +206,7 @@ span[class^="tone-"] {
   color: var(--o-ink-2);
   transition: background-color var(--o-time-1);
 }
-.nav > span:not(.app-icon):not(.count) {
+.nav > .nm {
   flex: 1;
   min-width: 0;
   overflow: hidden;
@@ -343,10 +355,6 @@ span[class^="tone-"] {
   align-items: center;
   gap: 4px;
 }
-.menu {
-  display: none;
-  margin-left: -6px;
-}
 /* Only in the demo: a tag that says so, and the way to the repository. */
 .demo-link {
   display: inline-flex;
@@ -409,6 +417,97 @@ span[class^="tone-"] {
 }
 .scrim {
   display: none;
+}
+.bbar,
+.sheet {
+  display: none;
+}
+.bbar {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: var(--o-layer-bars);
+  justify-content: space-around;
+  height: calc(var(--o-bottombar) + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--o-canvas);
+  border-top: 1px solid var(--o-line-1);
+}
+.bb {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  width: 72px;
+  border: 0;
+  background: none;
+  color: var(--o-ink-3);
+  font: var(--o-type-micro);
+  cursor: pointer;
+}
+.bb .ic {
+  width: 20px;
+  height: 20px;
+}
+.bb[aria-current="page"] {
+  color: var(--o-ink-1);
+}
+.bb[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 20px;
+  right: 20px;
+  height: 2px;
+  border-radius: 0 0 2px 2px;
+  background: var(--o-ink-1);
+}
+.bb .count {
+  position: absolute;
+  top: 6px;
+  left: 40px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--o-radius-2);
+  background: var(--o-down-tint);
+  box-shadow: inset 0 0 0 1px var(--o-down-line);
+  color: var(--o-down-text);
+  font: var(--o-type-micro);
+}
+/* Areas, opened from the bottom bar: each as a large row with its state. */
+.sheet {
+  position: fixed;
+  inset: auto 0 calc(var(--o-bottombar) + env(safe-area-inset-bottom));
+  z-index: var(--o-layer-bars);
+  padding: var(--o-space-2);
+  border: 1px solid var(--o-line-2);
+  border-bottom: 0;
+  border-radius: var(--o-radius-5) var(--o-radius-5) 0 0;
+  background: var(--o-raised);
+  box-shadow: var(--o-shadow-2);
+  animation: fade var(--o-time-2) both;
+}
+.sheet a {
+  display: flex;
+  align-items: center;
+  gap: var(--o-space-3);
+  height: 56px;
+  padding: 0 var(--o-space-3);
+  border-radius: var(--o-radius-3);
+  font: var(--o-type-name);
+  color: var(--o-ink-1);
+}
+.sheet a[aria-current="page"] {
+  background: var(--o-press);
+}
+.sheet a > .ic {
+  color: var(--o-ink-3);
+}
+.sheet .nm {
+  flex: 1;
 }
 
 main {
@@ -503,46 +602,69 @@ main {
   color: var(--o-ink-2);
 }
 
-@media (max-width: 860px) {
+/* From 720 to 1100 px the sidebar folds to a rail of 64 px: the mark, then
+   each entry's icon with its state at its corner and its count beside it;
+   the names are said aloud and shown in a tooltip. */
+@media (max-width: 1099.98px) {
   body {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: var(--o-rail) minmax(0, 1fr);
   }
   .side {
-    position: fixed;
-    z-index: 30;
-    inset: 0 auto 0 0;
-    width: 264px;
-    padding-top: max(10px, env(safe-area-inset-top));
-    border-right: 1px solid var(--o-line-1);
-    transform: translateX(-102%);
-    transition: transform 0.28s var(--o-ease-out);
+    align-items: center;
+    padding-inline: var(--o-space-2);
   }
-  .nav-open .side {
-    transform: none;
-    box-shadow: var(--o-shadow-2);
+  .ws {
+    padding-inline: 0;
   }
-  .nav-open .scrim {
-    display: block;
-    position: fixed;
-    inset: 0;
-    z-index: 20;
-    background: var(--o-scrim);
-    animation: fade var(--o-time-2) both;
+  .ws-text,
+  .sec summary,
+  .side-foot > :not(.ring) {
+    display: none;
   }
-  .panel {
-    margin: 0;
-    min-height: 100vh;
-    border: 0;
-    border-radius: 0;
+  .side nav,
+  .sec > div {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
   }
-  .bar {
-    border-radius: 0;
-    padding-top: env(safe-area-inset-top);
-    height: calc(44px + env(safe-area-inset-top));
+  .sec {
+    margin-top: var(--o-space-2);
+    padding-top: var(--o-space-2);
+    border-top: 1px solid var(--o-line-1);
   }
-  .menu {
-    display: inline-grid;
+  .nav {
+    position: relative;
+    justify-content: center;
+    width: 44px;
+    padding: 0;
   }
+  .nav > .nm {
+    position: absolute;
+    flex: none;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .nav .slot {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+  }
+  .nav .count {
+    position: absolute;
+    right: 0;
+    bottom: 1px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 3px;
+    font: var(--o-type-micro);
+  }
+  .nav[aria-current="page"]::before {
+    inset-inline-start: calc(-1 * var(--o-space-2));
+  }
+}
+@media (max-width: 860px) {
   .kbd-btn span,
   .kbd-btn kbd,
   .demo-long {
@@ -558,6 +680,37 @@ main {
     width: calc(100% - 32px);
   }
 }
+/* Under 720 px the sidebar gives way to the bottom bar: Overview, Areas,
+   which opens them as large rows, and Search. */
+@media (max-width: 719.98px) {
+  body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .side {
+    display: none;
+  }
+  .panel {
+    padding-bottom: calc(var(--o-bottombar) + env(safe-area-inset-bottom));
+  }
+  .bar {
+    padding-top: env(safe-area-inset-top);
+    height: calc(44px + env(safe-area-inset-top));
+  }
+  .bbar {
+    display: flex;
+  }
+  .nav-open .scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: calc(var(--o-layer-bars) - 1);
+    background: var(--o-scrim);
+    animation: fade var(--o-time-2) both;
+  }
+  .nav-open .sheet {
+    display: grid;
+  }
+}
 @media (max-width: 600px) {
   .foot {
     flex-direction: column-reverse;
@@ -568,9 +721,9 @@ main {
 /* ── ⌘K ─────────────────────────────────────────────────────────────────── */
 
 .palette {
-  width: min(620px, calc(100vw - 32px));
-  max-height: min(480px, 70vh);
-  margin: 12vh auto auto;
+  width: min(640px, calc(100vw - 32px));
+  max-height: min(560px, 70vh);
+  margin: 20vh auto auto;
   padding: 0;
   border: 1px solid var(--o-line-2);
   border-radius: var(--o-radius-5);
@@ -591,29 +744,29 @@ main {
 .pal-in {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   padding: 0 16px;
   border-bottom: 1px solid var(--o-line-1);
   color: var(--o-ink-3);
 }
 .pal-in input {
   flex: 1;
-  height: 52px;
+  height: 56px;
   border: 0;
   outline: 0;
   background: none;
   color: var(--o-ink-1);
-  font: 400 15px / 1 var(--o-font-sans);
+  font: var(--o-type-body);
 }
 .pal-in input::placeholder {
   color: var(--o-ink-3);
 }
 .pal-list {
   overflow-y: auto;
-  padding: 6px;
+  padding: 6px 8px 8px;
 }
 .pal-group {
-  margin: 8px 10px 4px;
+  margin: 12px 8px 6px;
   font: var(--o-type-eyebrow);
   letter-spacing: var(--o-track-eyebrow);
   text-transform: uppercase;
@@ -622,10 +775,10 @@ main {
 .pal-item {
   display: flex;
   align-items: center;
-  gap: 10px;
-  height: 38px;
+  gap: 12px;
+  height: 44px;
   padding: 0 10px;
-  border-radius: 8px;
+  border-radius: var(--o-radius-3);
   color: var(--o-ink-2);
 }
 .pal-item .title {
@@ -660,7 +813,8 @@ main {
 }
 .palette footer {
   display: flex;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 8px 18px;
   padding: 10px 16px;
   border-top: 1px solid var(--o-line-1);
   font: var(--o-type-meta);
@@ -669,7 +823,22 @@ main {
 .palette footer span {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
+}
+/* On a phone the palette fills the screen from the top, the field first. */
+@media (max-width: 719.98px) {
+  .palette {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    border-width: 0;
+    border-radius: 0;
+  }
+  .pal-list {
+    flex: 1;
+  }
 }
 
 /* An area's icon in its box: a line-1 edge and the icon in ink-2. An area
