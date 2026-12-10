@@ -248,6 +248,8 @@
   "chart.highest": "Höchstwert",
   "chart.processor": "Prozessor",
   "chart.memory": "Arbeitsspeicher",
+  "chart.room": "Belegter Platz",
+  "chart.began": "Verlauf ab {at:day}",
   "section.hosts": "Hosts",
   "section.resolvers": "Resolver",
   "section.routes": "Routen",

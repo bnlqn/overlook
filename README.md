@@ -89,7 +89,7 @@ on each row it reaches.
   their tests check (ADR 0011).
 - **It never runs a check or sends an alert.** Your check engine does both.
 - **It remembers only what no source keeps.** Today that is the clients it
-  has seen, in a small SQLite file in a folder you give it
+  has seen and each store's room by the hour, in a small SQLite file in a folder you give it
   ([the memory](#configuring)). It reads every other source when the page
   asks, at most every 30 seconds. The sources that give clients, such as
   UniFi, it reads every 5 minutes whether anyone looks or not, so that a
@@ -303,15 +303,23 @@ it on.
 folder of the config, or in the folder `memory: path:` names. Today it holds
 the clients Overlook has seen, from [UniFi](#unifi-network): when each was
 first and last seen, and the hours of the last week it was online. A client
-first seen in the last seven days is new. The config says how many days a
-client not seen again is kept, 90 unless you say:
+first seen in the last seven days is new. It also holds hourly readings
+where a source keeps none: each store's room, which the store's close-up
+draws as a chart that says when its history began. The config says how many
+days a client not seen again is kept, 90 unless you say, and how many days
+the readings are kept, 30 unless you say:
 
 ```yaml
 memory:
   path: /var/lib/overlook # a folder Overlook can write in; the config's own if left out
   keep:
     clients: 90           # days
+    readings: 30          # days
 ```
+
+A reading is taken whenever the page reads the store, at most one an hour, so
+an hour nobody looked in draws the last level as it was. A chart starts after
+two hours of readings.
 
 With no folder it can write in, Overlook starts and reads everything as
 before, and a client's close-up says why it has no memory. To back the

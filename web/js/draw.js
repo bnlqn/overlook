@@ -759,7 +759,7 @@ function remembered(h, memory, now) {
  * things tied to it, by kind. c is what thingCloseup() says; tool is the tool
  * that opens its source, if the config links one.
  */
-export function thingView(c, tool, now = Date.now()) {
+export function thingView(c, tool, now = Date.now(), range = Number.POSITIVE_INFINITY) {
   const { thing: h } = c;
   const own = h.kind in STORAGE_KINDS;
   const eyebrow = (id, key) => `<h3 class="eyebrow" id="cu-${id}">${t(key)}</h3>`;
@@ -788,11 +788,15 @@ export function thingView(c, tool, now = Date.now()) {
       `<section aria-labelledby="cu-now">${eyebrow("now", "closeup.now")}<dl class="facts">${facts}</dl>${meters}</section>`,
     ],
   ];
-  // The design's order: Now, Charts, Ties.
-  if (h.seen)
+  // The design's order: Now, Charts, Ties. A thing's charts are its own source's.
+  const kept = h.charts.map((x) =>
+    chart({ ...x, lacking: [], sources: [{ name: h.source, hours: x.series[0].hours }], by: undefined }, range, now),
+  );
+  const online = h.seen ? `<h4 class="eyebrow">${t("closeup.online")}</h4>${presence(h.seen.hours, now)}` : "";
+  if (h.seen || kept.length)
     sections.push([
       "charts",
-      `<section aria-labelledby="cu-charts">${eyebrow("charts", "closeup.charts")}<h4 class="eyebrow">${t("closeup.online")}</h4>${presence(h.seen.hours, now)}</section>`,
+      `<section aria-labelledby="cu-charts">${eyebrow("charts", "closeup.charts")}${online}${kept.join("")}</section>`,
     ]);
   const li = (r, detail) =>
     `<li><span class="state tone-${TONE[r.state]}">${stateIcon(r.state, true, 12)}</span><a class="title" href="${thingAddress(r.kind, r.source, r.id)}">${esc(r.name)}</a>${detail ? `<span class="detail">${detail}</span>` : ""}</li>`;
@@ -1673,6 +1677,8 @@ export function chart(c, range, now) {
           ),
         `${t("chart.busiest")} ${when(series[0].hours.indexOf(Math.max(...series[0].hours)))}`,
       ];
+  // Where its history began is as far back as it has hours, whatever range it shows.
+  sums.push(t("chart.began", { at: +hourStart(0, all, now) }));
   if (c.lacking.length) sums.push(fromSources(c));
   const pills =
     all > 24

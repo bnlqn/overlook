@@ -235,6 +235,8 @@
   "chart.highest": "最高",
   "chart.processor": "处理器",
   "chart.memory": "内存",
+  "chart.room": "已用空间",
+  "chart.began": "记录始于{at:day}",
   "section.hosts": "主机",
   "section.resolvers": "解析器",
   "section.routes": "路由",

@@ -180,7 +180,7 @@ function drawCloseup(m) {
   panel.innerHTML = c.app
     ? appCloseup(c)
     : c.thing
-      ? thingView(c, tool, m.now)
+      ? thingView(c, tool, m.now, range)
       : closeup(want.kind, c, tool, m.now, range);
   if (id === shown) panel.scrollTop = scrolled;
   if (wasHidden || (inside && id !== shown)) panel.querySelector("#cu-name").focus();

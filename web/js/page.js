@@ -946,6 +946,8 @@ export function thingLists(sections) {
         ties: r.thing.ties ?? [],
         // What Overlook's memory knows of a client, where it has one.
         seen: r.thing.seen ?? null,
+        // What the memory keeps of it by the hour, such as a store's room.
+        charts: r.thing.charts ?? [],
         row: r,
       };
       for (const m of r.meters ?? []) {

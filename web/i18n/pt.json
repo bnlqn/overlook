@@ -248,6 +248,8 @@
   "chart.highest": "Máximo",
   "chart.processor": "Processador",
   "chart.memory": "Memória",
+  "chart.room": "Espaço usado",
+  "chart.began": "Histórico desde {at:day}",
   "section.hosts": "Hosts",
   "section.resolvers": "Resolvedores",
   "section.routes": "Rotas",

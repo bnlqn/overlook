@@ -235,6 +235,8 @@
   "chart.highest": "최고",
   "chart.processor": "프로세서",
   "chart.memory": "메모리",
+  "chart.room": "사용률",
+  "chart.began": "{at:day}부터 기록",
   "section.hosts": "호스트",
   "section.resolvers": "리졸버",
   "section.routes": "라우트",

@@ -199,6 +199,9 @@ type Thing struct {
 	// Seen is what Overlook's memory knows of a client; none where there is
 	// no memory (ADR 0022).
 	Seen *Seen `json:"seen,omitempty"`
+	// Charts are what the memory keeps by the hour of it where its source
+	// keeps none, such as a store's room, over as many hours as it has.
+	Charts []Chart `json:"charts,omitempty"`
 }
 
 // NewFor is how long after it was first seen a client is new, unless the

@@ -335,3 +335,4 @@ tools:
 #   path: /var/lib/overlook
 #   keep:
 #     clients: 90                      # days a client not seen again is kept
+#     readings: 30                     # days the hourly readings, such as a store's room, are kept

@@ -32,7 +32,7 @@ func things(s Snapshot) map[string]*Thing {
 
 func memoryIn(t *testing.T) *memory.Memory {
 	t.Helper()
-	m, err := memory.Open(t.TempDir(), 90*24*time.Hour)
+	m, err := memory.Open(t.TempDir(), memory.Keep{Clients: 90 * 24 * time.Hour, Readings: 30 * 24 * time.Hour})
 	if err != nil {
 		t.Fatal(err)
 	}
