@@ -28,7 +28,10 @@ function draw({ chores, now }) {
         choreRow(mark, esc(u.name), detail(ago(new Date(u.at), now)), where(u.source, u.url), u.url),
       ),
     ],
-    [t("chores.due"), chores.due.map((c) => choreRow(mark, esc(c.name), detail(c.note), where(c.source, c.url), c.url))],
+    [
+      t("chores.due"),
+      chores.due.map((c) => choreRow(mark, esc(c.name), detail(c.note), where(c.source, c.url), c.url)),
+    ],
     [
       t("chores.week"),
       chores.week.map((c) => choreRow(mark, esc(c.name), detail(c.note, day(c.from)), where(c.source, c.url), c.url)),

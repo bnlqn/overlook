@@ -19,7 +19,8 @@ export const PAGES = [
 ];
 
 /** A page's name. */
-export const pageName = (p) => (p.area ? t(`area.${p.area}`) : p.href === "chores" ? t("chores.title") : t("page.overview"));
+export const pageName = (p) =>
+  p.area ? t(`area.${p.area}`) : p.href === "chores" ? t("chores.title") : t("page.overview");
 
 /**
  * The demo, which has no server, marks its pages (demo/main.go): it reads an
@@ -143,7 +144,9 @@ function paintShell(m) {
       ([p, area]) =>
         `<a href="${p.href}"${p === HERE ? ' aria-current="page"' : ""}>${svg(p.icon)}<span class="nm">${pageName(p)}</span>${area.state === "up" ? "" : problems(area) ? `<span>${problems(area)}</span>` : ""}${stateOf(area)}</a>`,
     )
-    .join("")}<a href="chores"${HERE.href === "chores" ? ' aria-current="page"' : ""}>${svg("chore")}<span class="nm">${pageName(PAGES[1])}</span>${waiting ? `<span>${waiting}</span>` : ""}</a>`;
+    .join(
+      "",
+    )}<a href="chores"${HERE.href === "chores" ? ' aria-current="page"' : ""}>${svg("chore")}<span class="nm">${pageName(PAGES[1])}</span>${waiting ? `<span>${waiting}</span>` : ""}</a>`;
   const link = ({
     link: s,
     state,
