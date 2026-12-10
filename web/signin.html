@@ -1,0 +1,35 @@
+<!doctype html>
+<!--
+  The sign-in page (ADR 0023), served at /signin only when the owner has set
+  a password. The server puts a token against forged requests in the meta tag
+  below; js/signin.js sends it back with the password. Its words are from
+  i18n/.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#f9fbff" media="(prefers-color-scheme: light)" data-theme="light">
+<meta name="theme-color" content="#161616" data-theme="dark">
+<meta name="signin-token" content="">
+<script src="js/theme.js"></script>
+<title data-t="signin.title"></title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="setup signin">
+<main>
+  <header class="hello">
+    <span class="hello-mark" id="hello-mark"></span>
+    <h1>Overlook</h1>
+  </header>
+  <form class="tile asks" id="signin-form">
+    <p class="answer" id="signin-answer" role="status"></p>
+    <button class="action strong" type="submit"><span data-t="signin.go"></span></button>
+  </form>
+</main>
+<script type="module" src="js/signin.js"></script>
+</body>
+</html>

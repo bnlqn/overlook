@@ -1553,6 +1553,11 @@ iPhone adds the page to its home screen without your login, so it asks
 for the icon there, and shows a letter if it gets the login page instead.
 It is Overlook's logo and nothing more.
 
+To let Overlook know you, set a password: `overlook password` asks for it
+twice and prints a line for `.env`, `OVERLOOK_PASSWORD_HASH=...`, which
+holds only a hash (in a container, run it with `-it`). Once it is there, `/signin` takes the password, and reading
+stays open to everyone, as above. Nothing in Overlook acts on it yet.
+
 ## Agents, through MCP
 
 An AI agent can read what the page shows, if you turn it on. Overlook then

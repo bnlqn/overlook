@@ -22,6 +22,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/bnlqn/overlook/internal/access"
 	"github.com/bnlqn/overlook/internal/config"
 	"github.com/bnlqn/overlook/internal/fetch"
 	"github.com/bnlqn/overlook/internal/snapshot"
@@ -115,6 +116,11 @@ func New(c config.Config, dir string) (http.Handler, error) {
 			w.Header().Set("Allow", http.MethodPost)
 			http.Error(w, "MCP is answered to POST", http.StatusMethodNotAllowed)
 		})
+	}
+	if c.PasswordHash != "" {
+		if err := signin(mux, access.New(c.PasswordHash)); err != nil {
+			return nil, err
+		}
 	}
 	return secure(mux), nil
 }

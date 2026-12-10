@@ -1,12 +1,12 @@
 ---
-status: proposed
+status: accepted
 ---
 
 # A control needs the owner signed in, through their proxy or a password
 
 Overlook knows one owner, and asks who is there only before a control (ADR 0021). It knows them in one of two ways, set in the config's `access:`. Behind a proxy that signs people in, such as Authelia or Authentik through Traefik, Caddy or nginx, it reads the name the proxy passes in a header, `Remote-User` unless the config names another, and believes that header only from the addresses the config gives for the proxy; the name must be the owner's, as the config gives it. Home Assistant's ingress passes the person signed in to it in a header too, and works the same way (ADR 0019). Without such a proxy, the owner signs in to Overlook itself with a password, whose hash, made with PBKDF2 from Go's standard library, sits in `.env` as `OVERLOOK_PASSWORD_HASH`; `overlook password` prints that line. A signed-in owner gets a session cookie, signed with a key kept in the memory (ADR 0022). Reading stays open, as today, unless `access: reading: signed-in` asks for the owner everywhere; then MCP asks for a token from `.env`, and Overlook's findings give counts only (ADR 0027). There are no accounts and no roles, and the page is never for anyone but the owner. This amends ADR 0001 and ADR 0015, and the README's No login.
 
-Proposed on 8 December 2026, for the plan in `docs/screens/`, since controls are only safe for someone who has proven who they are, while today anyone who reaches the page reads all of it. Gone through decision by decision with the maintainer (`docs/screens/decisions.md`, D3 and D9). It is decided when it is built, as the first step of the plan's third road.
+Proposed on 8 December 2026, for the plan in `docs/screens/`, since controls are only safe for someone who has proven who they are, while today anyone who reaches the page reads all of it. Gone through decision by decision with the maintainer (`docs/screens/decisions.md`, D3 and D9). Decided on 10 December 2026, as the plan's third road opened. The password came first: `overlook password`, `/signin` and the session cookie. The proxy's header, `access:` and the MCP token follow, as the plan's later steps.
 
 ## Considered options
 
@@ -25,4 +25,6 @@ Proposed on 8 December 2026, for the plan in `docs/screens/`, since controls are
 - Signing in with the password is a POST to `/signin`, which takes a token against forged requests, checks `Origin`, and waits longer after each wrong password. The cookie is `HttpOnly`, `SameSite=Strict`, and `Secure` when Overlook is reached over HTTPS.
 - A restart keeps the owner signed in, since the key is in the memory. With no memory, the key lives only as long as the process, and a restart signs the owner out.
 - Sign-ins and sign-outs go in the record, with the controls.
-- Once this is decided, the statuses of ADR 0001 and ADR 0015 say that this one amends them.
+- The statuses of ADR 0001 and ADR 0015 say that this one amends them.
+- A password hash that isn't one stops Overlook at start and says so, without printing it. The password and its hash are never logged.
+- A password is compared in constant time, and a wrong one is answered the same whatever was wrong with it. One count of wrong passwords serves everyone, since there is one owner: a stranger who keeps trying can keep the owner waiting, a minute at most. The threat is a website the owner visits trying passwords through their browser, which the token and the `Origin` check stop, and a stranger on the network guessing, which the wait slows.

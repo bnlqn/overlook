@@ -298,6 +298,15 @@
   },
   "chores.nothing": "No te espera nada.",
   "chores.do_in": "Hazlo en {source}",
+  "signin.title": "Iniciar sesión en Overlook",
+  "signin.password": "Contraseña",
+  "signin.go": "Iniciar sesión",
+  "signin.wrong": "Esa no es la contraseña.",
+  "signin.wait": {
+    "one": "Demasiados intentos. Espera {n} segundo y vuelve a intentarlo.",
+    "other": "Demasiados intentos. Espera {n} segundos y vuelve a intentarlo."
+  },
+  "signin.expired": "Esta página ha estado abierta demasiado tiempo. Recárgala y vuelve a intentarlo.",
   "setup.title": "Configurar Overlook",
   "setup.intro": "Overlook aún no tiene configuración. Escribe el código de su registro, elige las herramientas que usa tu homelab, pruébalas una a una y guarda los dos archivos que prepara esta página.",
   "setup.code": "El código del registro",

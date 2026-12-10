@@ -281,6 +281,14 @@
   },
   "chores.nothing": "待っているものはありません。",
   "chores.do_in": "{source}で行う",
+  "signin.title": "Overlookにサインイン",
+  "signin.password": "パスワード",
+  "signin.go": "サインイン",
+  "signin.wrong": "パスワードが違います。",
+  "signin.wait": {
+    "other": "試行回数が多すぎます。{n}秒待ってから、もう一度お試しください。"
+  },
+  "signin.expired": "このページを開いたまま時間が経ちすぎました。再読み込みしてから、もう一度お試しください。",
   "setup.title": "Overlookのセットアップ",
   "setup.intro": "Overlookにはまだ設定がありません。ログに出力されたコードを入力し、ホームラボで動かしているツールを選んでそれぞれテストしてから、このページで作成される2つのファイルを保存してください。",
   "setup.code": "ログに出力されたコード",

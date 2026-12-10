@@ -13,7 +13,7 @@ _Avoid_: Lab, infrastructure, stack
 
 **Owner**:
 Whoever runs the homelab and reads Overlook. Overlook has no accounts, so
-every viewer is an owner, and the page is for no one else. A control needs
+every viewer is an owner, signed in or not, and the page is for no one else. A control needs
 the owner signed in.
 _Avoid_: User (the people an app serves are its users), admin
 

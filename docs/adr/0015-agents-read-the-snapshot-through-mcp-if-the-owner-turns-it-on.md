@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: accepted, amended by ADR 0023
 ---
 
 # Agents read the snapshot through MCP, if the owner turns it on

@@ -291,6 +291,15 @@
   "chores.nothing": "Nothing waits on you.",
   "chores.do_in": "Do it in {source}",
 
+  "signin.title": "Sign in to Overlook",
+  "signin.password": "Password",
+  "signin.go": "Sign in",
+  "signin.wrong": "That isn't the password.",
+  "signin.wait": {
+    "one": "Too many tries. Wait {n} second, then try again.",
+    "other": "Too many tries. Wait {n} seconds, then try again."
+  },
+  "signin.expired": "This page has been open too long. Reload it, then try again.",
   "setup.title": "Set up Overlook",
   "setup.intro": "Overlook has no config yet. Give it the code from its log, pick the tools your homelab runs, try each one, then save the two files this page puts together.",
   "setup.code": "The code from the log",

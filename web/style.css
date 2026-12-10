@@ -3215,6 +3215,28 @@ body.setup .foot {
     font: var(--o-type-headline);
   }
 }
+/* The sign-in page: the mark and the name in the middle, a 360 px tile under them. */
+body.signin main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: calc(360px + 2 * var(--o-gutter));
+  width: 100%;
+  margin-inline: auto;
+}
+body.signin .hello {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: var(--o-space-6);
+}
+body.signin .tile {
+  width: 100%;
+}
+body.signin .action {
+  width: 100%;
+  justify-content: center;
+}
 /* The files' hint goes under their title where both don't fit. */
 .setup .block-title {
   flex-wrap: wrap;
