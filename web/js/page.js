@@ -70,6 +70,8 @@ export function page(read, now) {
     // that didn't answer, for its band.
     read: Date.parse(snap.at) || null,
     missing: snap.sources.filter((s) => !s.answered).map((s) => ({ name: s.name, area: s.area ?? null })),
+    // Every source as it was read, for Sources and About.
+    sources: snap.sources,
     homelab: homelab(snap, checks, areas, silence, engines, now),
     problems: checks.filter((c) => c.problem),
     failing: checks.filter((c) => c.state === "failing" && !c.problem),

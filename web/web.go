@@ -51,8 +51,18 @@ var Pages = map[string]string{
 	"security/ways-in":      "area.html",
 	"security/certificates": "area.html",
 
-	"people":        "people.html",
-	"settings/ties": "settings.html",
+	"people": "people.html",
+
+	// Sources, and the parts of Settings: the ones that are read are drawn by
+	// setting.html, Ties, which the owner works on, by settings.html.
+	"sources":           "setting.html",
+	"settings":          "setting.html",
+	"settings/ties":     "settings.html",
+	"settings/lookups":  "setting.html",
+	"settings/controls": "setting.html",
+	"settings/access":   "setting.html",
+	"settings/record":   "setting.html",
+	"settings/about":    "setting.html",
 
 	"checks":           "checks.html",
 	"checks/unwatched": "checks.html",

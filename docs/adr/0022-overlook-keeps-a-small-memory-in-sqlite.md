@@ -8,6 +8,8 @@ Overlook keeps a memory of its own, in one SQLite file, `overlook.db`, in the co
 
 Decided on 10 December 2026, as the first step of the second road of the plan in `docs/screens/`. It was proposed on 8 December 2026, when the owner asked to see everything that touches the network, and a client that came and went while nobody looked left no trace: no first seen, no new client, no hours online, and no record of what Overlook itself changed. It was gone through decision by decision with the maintainer (`docs/screens/decisions.md`, D2 and D14), who chose SQLite over files and a setting over fixed retention.
 
+Amended on 10 December 2026, as Settings was built: the memory also holds the owner's settings, so far the switch for lookups (Settings › Lookups, ADR 0025), which is off until the owner turns it on, signed in, and kept until they change it. Every change goes in the record, with no more than that it was made. The file's version is 4.
+
 ## Considered options
 
 - **Nothing, as today (ADR 0004).** The runner-up for the page: "Since you looked" can come from the browser comparing snapshots. Rejected: a new client, a person's hours at home, a store's room over a month and the record of controls need something kept, and only Overlook can keep them.

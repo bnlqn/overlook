@@ -61,6 +61,10 @@ type Snapshot struct {
 	Told        []Told       `json:"told,omitempty"`
 	People      []Person     `json:"people,omitempty"`
 	Suggestions []Suggestion `json:"suggestions,omitempty"`
+	// Lookups says the owner turned on giving the resolvers' lookups to
+	// clients (ADR 0025); off until they do. It is read from the memory each
+	// time, like the record, so a change shows at once.
+	Lookups bool `json:"lookups,omitempty"`
 }
 
 // Memory says whether Overlook keeps a memory of its own (ADR 0022). Why is
@@ -97,6 +101,8 @@ type SourceRead struct {
 	Answered bool   `json:"answered"`
 	// Error is short and never holds the source's URL (see fetch.Source).
 	Error string `json:"error,omitempty"`
+	// Took is how long the read took, in milliseconds, for Sources.
+	Took int64 `json:"took"`
 }
 
 // Source is one source, read by its adapter at the moment it's given.
@@ -329,6 +335,7 @@ func (r *Reader) withRecord(snap Snapshot) Snapshot {
 	if r.mem == nil {
 		return snap
 	}
+	snap.Lookups = r.mem.Lookups()
 	area := map[string]string{}
 	for _, s := range r.sources {
 		area[s.Name] = s.Area
@@ -365,6 +372,7 @@ func (r *Reader) read() Snapshot {
 	}
 	parts := make([]Parts, len(r.sources))
 	errs := make([]error, len(r.sources))
+	took := make([]time.Duration, len(r.sources))
 	var wg sync.WaitGroup
 	for i, src := range r.sources {
 		wg.Go(func() {
@@ -373,6 +381,7 @@ func (r *Reader) read() Snapshot {
 			ctx, cancel := context.WithTimeout(context.Background(), Timeout)
 			defer cancel()
 			parts[i], errs[i] = src.Read(ctx, now)
+			took[i] = time.Since(now)
 		})
 	}
 	wg.Wait()
@@ -399,7 +408,7 @@ func (r *Reader) read() Snapshot {
 		}
 	}
 	for i, src := range r.sources {
-		read := SourceRead{Name: src.Name, Adapter: src.Adapter, Area: src.Area, Kind: src.Kind, Storage: src.Storage, Icon: src.Icon, Answered: errs[i] == nil}
+		read := SourceRead{Name: src.Name, Adapter: src.Adapter, Area: src.Area, Kind: src.Kind, Storage: src.Storage, Icon: src.Icon, Answered: errs[i] == nil, Took: took[i].Milliseconds()}
 		if errs[i] != nil {
 			read.Error = errs[i].Error()
 			slog.Warn("a source didn't answer", "source", src.Name, "error", errs[i])

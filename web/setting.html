@@ -1,0 +1,40 @@
+<!doctype html>
+<!--
+  Sources, at /sources, and the parts of Settings that are read, at
+  /settings and beneath it: the home of Settings, Lookups, Controls, Access,
+  the record and About. Settings › Ties, which the owner works on, is
+  settings.html. Drawn by js/setting.js from the snapshot and from
+  /settings.json, whichever of them the address is.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<!-- The bar a phone draws above the page, in the panel's colour, light or
+     dark (style.css), as theme.js picks. -->
+<meta name="theme-color" content="#f9fbff" media="(prefers-color-scheme: light)" data-theme="light">
+<meta name="theme-color" content="#161616" data-theme="dark">
+<!-- The look the viewer chose, or the system's, before anything is drawn. -->
+<script src="js/theme.js"></script>
+<title></title>
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="custom.css">
+</head>
+<body>
+<main>
+  <header class="screen-head">
+    <p class="eyebrow" id="eyebrow" hidden></p>
+    <h1 id="title"></h1>
+    <p id="summary" data-t="loading"></p>
+  </header>
+  <div id="setting"></div>
+  <p class="spoken" id="status" role="status" aria-live="polite"></p>
+</main>
+<script type="module" src="js/setting.js"></script>
+</body>
+</html>

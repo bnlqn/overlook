@@ -20,6 +20,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
@@ -228,6 +229,14 @@ func draw(out string, snap []byte) error {
 	if err := put("things.yaml", handed); err != nil {
 		return err
 	}
+	// What the server says at /settings.json, invented as the snapshot is.
+	settings, err := json.Marshal(settingsOf(s))
+	if err != nil {
+		return err
+	}
+	if err := put("settings.json", settings); err != nil {
+		return err
+	}
 	// The page links an owner's custom.css, and the demo has none.
 	return put("custom.css", nil)
 }
@@ -278,4 +287,49 @@ func said(s snapshot.Snapshot) ([]snapshot.Said, []memory.Fact) {
 		}
 	}
 	return config, facts
+}
+
+// declared is what each adapter that declares controls declares, as its code
+// does (ADR 0021), so the demo's Settings › Controls lists the real ones. The
+// demo grants only Docker's, the way a homelab that has begun would.
+// ponytail: copied by hand from the adapters; read them from the adapters if
+// they ever export their lists.
+var declared = map[string][]struct{ id, level, kind string }{
+	"docker":  {{"restart", "disruptive", "guest"}},
+	"proxmox": {{"start", "gentle", "guest"}, {"shutdown", "stopping", "guest"}},
+	"unifi":   {{"block", "stopping", "client"}, {"unblock", "gentle", "client"}, {"reconnect", "disruptive", "client"}},
+	"adguard": {{"pause", "gentle", "resolver"}, {"resume", "gentle", "resolver"}},
+	"pihole":  {{"pause", "gentle", "resolver"}, {"resume", "gentle", "resolver"}},
+	"seerr":   {{"approve", "gentle", "request"}},
+}
+
+// settingsOf is what the server would say at /settings.json of a homelab like
+// this one: no password, the memory it has, the controls its adapters declare, and a record of a few invented lines.
+func settingsOf(s snapshot.Snapshot) map[string]any {
+	controls := []map[string]any{}
+	for _, x := range s.Sources {
+		for _, c := range declared[x.Adapter] {
+			controls = append(controls, map[string]any{"source": x.Name, "adapter": x.Adapter, "id": c.id, "level": c.level, "kind": c.kind, "granted": x.Adapter == "docker", "write": true})
+		}
+	}
+	record := []map[string]any{}
+	if s.Memory.Kept {
+		at := func(ago time.Duration) time.Time { return s.At.Add(-ago) }
+		record = []map[string]any{
+			{"at": at(26 * time.Minute), "who": "owner", "control": "lookups", "name": "off", "outcome": "done"},
+			{"at": at(3 * time.Hour), "who": "owner", "control": "signin", "outcome": "refused"},
+			{"at": at(3*time.Hour + time.Minute), "who": "owner", "control": "signin", "outcome": "done"},
+		}
+		if i := slices.IndexFunc(controls, func(c map[string]any) bool { return c["id"] == "restart" }); i >= 0 {
+			record = append(record, map[string]any{"at": at(30 * time.Hour), "who": "owner", "source": controls[i]["source"], "control": "restart", "level": "disruptive", "thing": "bazarr", "name": "bazarr", "outcome": "done", "said": map[string]any{"key": "control.event.done", "args": map[string]any{"name": "bazarr"}}})
+		}
+	}
+	memory := map[string]any{"kept": s.Memory.Kept, "clients": 90, "readings": 30}
+	if s.Memory.Kept {
+		memory["path"], memory["size"] = "/config/overlook.db", 1_310_720
+	}
+	return map[string]any{
+		"folder": "/config", "mcp": false, "password": false, "memory": memory, "lookups": false,
+		"controls": controls, "record": record,
+	}
 }

@@ -23,8 +23,9 @@ const File = "overlook.db"
 
 // version is the file's, which a release that changes the file raises.
 // Version 1 is the first; 2 adds the hourly readings and the record
-// of controls (ADR 0021, 0022); 3 adds the owner's facts (ADR 0028).
-const version = 3
+// of controls (ADR 0021, 0022); 3 adds the owner's facts (ADR 0028); 4 adds
+// the owner's settings, such as the switch for lookups (ADR 0022).
+const version = 4
 
 // Week is how many hours a client's presence is read over.
 const Week = 7 * 24
@@ -184,7 +185,7 @@ func (m *Memory) migrate() error {
 	if err != nil {
 		return fmt.Errorf("%w: %w", ErrFolder, err)
 	}
-	if v == version {
+	if v >= 3 {
 		// A control still asked for when Overlook stopped never ended.
 		_, err = m.db.ExecContext(ctx, `UPDATE record SET outcome = 'failed', said = ? WHERE outcome = 'asked'`, interrupted)
 		if err != nil {
@@ -217,7 +218,8 @@ CREATE INDEX IF NOT EXISTS record_at ON record (at);
 CREATE TABLE IF NOT EXISTS facts (
 	thing TEXT NOT NULL, fact TEXT NOT NULL, value TEXT NOT NULL,
 	PRIMARY KEY (thing, fact, value)) WITHOUT ROWID;
-PRAGMA user_version = 3`
+CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL) WITHOUT ROWID;
+PRAGMA user_version = 4`
 
 // Close closes the file.
 func (m *Memory) Close() error { return m.db.Close() }

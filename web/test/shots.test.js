@@ -40,6 +40,14 @@ const PAGES = {
   // the ties the owner confirms.
   people: "people",
   "settings-ties": "settings/ties",
+  // Sources, and the parts of Settings that are read.
+  sources: "sources",
+  settings: "settings",
+  "settings-lookups": "settings/lookups",
+  "settings-controls": "settings/controls",
+  "settings-access": "settings/access",
+  "settings-record": "settings/record",
+  "settings-about": "settings/about",
   // Each area's lists are pages beneath it, two folders deep from the root in the
   // address, so that their sidebar, fonts and logos are found by going up.
   "servers-hosts": "servers/hosts",
@@ -767,6 +775,11 @@ for (const [width, size] of Object.entries(WIDTHS)) {
     // With no password nothing is kept: the line that says why, and the YAML to put in the config.
     yours("nopassword", "/network#client/UniFi/00:00:5e:00:53:55", NOPASSWORD);
     yours("ties-nopassword", "/settings/ties", NOPASSWORD);
+    // The switch for lookups, where the owner can turn it, where they must sign in and where no password is set.
+    yours("lookups", "/settings/lookups", SIGNED);
+    yours("lookups-signedout", "/settings/lookups", { ...SIGNED, signed: false });
+    yours("lookups-nopassword", "/settings/lookups", NOPASSWORD);
+    yours("access-signed", "/settings/access", SIGNED);
   }
 }
 for (const [name, path] of Object.entries(CLOSEUPS)) {

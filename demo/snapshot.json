@@ -1,95 +1,175 @@
 {
   "at": "2026-10-28T09:30:00Z",
   "sources": [
-    { "name": "Gatus", "adapter": "gatus", "kind": "checkengine", "icon": "gatus.svg", "answered": true },
+    { "name": "Gatus", "adapter": "gatus", "kind": "checkengine", "icon": "gatus.svg", "answered": true, "took": 227 },
     {
       "name": "Uptime Kuma",
       "adapter": "uptimekuma",
       "kind": "checkengine",
       "icon": "uptime-kuma.svg",
-      "answered": true
+      "answered": true,
+      "took": 364
     },
-    { "name": "Grafana", "adapter": "grafana", "kind": "checkengine", "icon": "grafana.svg", "answered": true },
+    {
+      "name": "Grafana",
+      "adapter": "grafana",
+      "kind": "checkengine",
+      "icon": "grafana.svg",
+      "answered": true,
+      "took": 501
+    },
     {
       "name": "Prometheus",
       "adapter": "prometheus",
       "kind": "checkengine",
       "icon": "prometheus.svg",
-      "answered": true
+      "answered": true,
+      "took": 638
     },
-    { "name": "Checkmate", "adapter": "checkmate", "kind": "checkengine", "icon": "checkmate.svg", "answered": true },
-    { "name": "GitHub", "adapter": "github", "icon": "github.svg", "answered": true },
-    { "name": "Immich", "adapter": "immich", "area": "apps", "icon": "immich.svg", "answered": true },
+    {
+      "name": "Checkmate",
+      "adapter": "checkmate",
+      "kind": "checkengine",
+      "icon": "checkmate.svg",
+      "answered": true,
+      "took": 775
+    },
+    { "name": "GitHub", "adapter": "github", "icon": "github.svg", "answered": true, "took": 212 },
+    { "name": "Immich", "adapter": "immich", "area": "apps", "icon": "immich.svg", "answered": true, "took": 349 },
     {
       "name": "Backup Server",
       "adapter": "pbs",
       "area": "storage",
       "storage": true,
       "icon": "proxmox-backup-server.svg",
-      "answered": true
+      "answered": true,
+      "took": 486
     },
-    { "name": "Syncthing", "adapter": "syncthing", "area": "storage", "icon": "syncthing.svg", "answered": true },
+    {
+      "name": "Syncthing",
+      "adapter": "syncthing",
+      "area": "storage",
+      "icon": "syncthing.svg",
+      "answered": true,
+      "took": 623
+    },
     {
       "name": "Proxmox",
       "adapter": "proxmox",
       "area": "servers",
       "storage": true,
       "icon": "proxmox.svg",
-      "answered": true
+      "answered": true,
+      "took": 760
     },
-    { "name": "Beszel", "adapter": "beszel", "area": "servers", "icon": "beszel.svg", "answered": true },
-    { "name": "Docker", "adapter": "docker", "area": "servers", "icon": "docker.svg", "answered": true },
-    { "name": "Portainer", "adapter": "portainer", "area": "servers", "icon": "portainer.svg", "answered": true },
-    { "name": "Radarr", "adapter": "radarr", "area": "apps", "icon": "radarr.svg", "answered": true },
-    { "name": "Sonarr", "adapter": "sonarr", "area": "apps", "icon": "sonarr.svg", "answered": true },
-    { "name": "Prowlarr", "adapter": "prowlarr", "area": "apps", "icon": "prowlarr.svg", "answered": true },
-    { "name": "qBittorrent", "adapter": "qbittorrent", "area": "apps", "icon": "qbittorrent.svg", "answered": true },
-    { "name": "Qui", "adapter": "qui", "area": "apps", "icon": "qui.svg", "answered": true },
-    { "name": "Tdarr", "adapter": "tdarr", "area": "apps", "icon": "tdarr.svg", "answered": true },
+    { "name": "Beszel", "adapter": "beszel", "area": "servers", "icon": "beszel.svg", "answered": true, "took": 197 },
+    { "name": "Docker", "adapter": "docker", "area": "servers", "icon": "docker.svg", "answered": true, "took": 334 },
+    {
+      "name": "Portainer",
+      "adapter": "portainer",
+      "area": "servers",
+      "icon": "portainer.svg",
+      "answered": true,
+      "took": 471
+    },
+    { "name": "Radarr", "adapter": "radarr", "area": "apps", "icon": "radarr.svg", "answered": true, "took": 608 },
+    { "name": "Sonarr", "adapter": "sonarr", "area": "apps", "icon": "sonarr.svg", "answered": true, "took": 745 },
+    {
+      "name": "Prowlarr",
+      "adapter": "prowlarr",
+      "area": "apps",
+      "icon": "prowlarr.svg",
+      "answered": true,
+      "took": 182
+    },
+    {
+      "name": "qBittorrent",
+      "adapter": "qbittorrent",
+      "area": "apps",
+      "icon": "qbittorrent.svg",
+      "answered": true,
+      "took": 319
+    },
+    { "name": "Qui", "adapter": "qui", "area": "apps", "icon": "qui.svg", "answered": true, "took": 456 },
+    { "name": "Tdarr", "adapter": "tdarr", "area": "apps", "icon": "tdarr.svg", "answered": true, "took": 593 },
     {
       "name": "Jellyfin",
       "adapter": "jellyfin",
       "area": "apps",
       "kind": "mediaserver",
       "icon": "jellyfin.svg",
-      "answered": true
+      "answered": true,
+      "took": 730
     },
-    { "name": "Emby", "adapter": "emby", "area": "apps", "kind": "mediaserver", "icon": "emby.svg", "answered": true },
+    {
+      "name": "Emby",
+      "adapter": "emby",
+      "area": "apps",
+      "kind": "mediaserver",
+      "icon": "emby.svg",
+      "answered": true,
+      "took": 167
+    },
     {
       "name": "Plex",
       "adapter": "tautulli",
       "area": "apps",
       "kind": "mediaserver",
       "icon": "tautulli.svg",
-      "answered": true
+      "answered": true,
+      "took": 304
     },
     {
       "name": "Audiobookshelf",
       "adapter": "audiobookshelf",
       "area": "apps",
       "icon": "audiobookshelf.svg",
-      "answered": true
+      "answered": true,
+      "took": 441
     },
-    { "name": "Seerr", "adapter": "seerr", "area": "apps", "icon": "seerr.svg", "answered": true },
+    { "name": "Seerr", "adapter": "seerr", "area": "apps", "icon": "seerr.svg", "answered": true, "took": 578 },
     {
       "name": "Home Assistant",
       "adapter": "homeassistant",
       "area": "apps",
       "icon": "home-assistant.svg",
-      "answered": true
+      "answered": true,
+      "took": 715
     },
-    { "name": "Paperless-ngx", "adapter": "paperless", "area": "apps", "icon": "paperless-ngx.svg", "answered": true },
-    { "name": "Nextcloud", "adapter": "nextcloud", "area": "apps", "icon": "nextcloud.svg", "answered": true },
-    { "name": "Gitea", "adapter": "gitea", "area": "apps", "icon": "gitea.svg", "answered": true },
-    { "name": "NUT", "adapter": "nut", "area": "servers", "icon": "network-ups-tools.svg", "answered": true },
-    { "name": "UniFi", "adapter": "unifi", "area": "network", "icon": "unifi.png", "answered": true },
+    {
+      "name": "Paperless-ngx",
+      "adapter": "paperless",
+      "area": "apps",
+      "icon": "paperless-ngx.svg",
+      "answered": true,
+      "took": 152
+    },
+    {
+      "name": "Nextcloud",
+      "adapter": "nextcloud",
+      "area": "apps",
+      "icon": "nextcloud.svg",
+      "answered": true,
+      "took": 289
+    },
+    { "name": "Gitea", "adapter": "gitea", "area": "apps", "icon": "gitea.svg", "answered": true, "took": 426 },
+    {
+      "name": "NUT",
+      "adapter": "nut",
+      "area": "servers",
+      "icon": "network-ups-tools.svg",
+      "answered": true,
+      "took": 563
+    },
+    { "name": "UniFi", "adapter": "unifi", "area": "network", "icon": "unifi.png", "answered": true, "took": 700 },
     {
       "name": "Primary DNS",
       "adapter": "adguard",
       "area": "network",
       "kind": "resolver",
       "icon": "adguard-home.svg",
-      "answered": true
+      "answered": true,
+      "took": 137
     },
     {
       "name": "Standby DNS",
@@ -98,6 +178,7 @@
       "kind": "resolver",
       "icon": "adguard-home.svg",
       "answered": false,
+      "took": 5000,
       "error": "timeout"
     },
     {
@@ -106,17 +187,26 @@
       "area": "network",
       "kind": "resolver",
       "icon": "pi-hole.svg",
-      "answered": true
+      "answered": true,
+      "took": 411
     },
     {
       "name": "Nginx Proxy Manager",
       "adapter": "npm",
       "area": "security",
       "icon": "nginx-proxy-manager.svg",
-      "answered": true
+      "answered": true,
+      "took": 548
     },
-    { "name": "Traefik", "adapter": "traefik", "area": "security", "icon": "traefik-proxy.svg", "answered": true },
-    { "name": "Chores", "adapter": "ical", "kind": "todolist", "answered": true }
+    {
+      "name": "Traefik",
+      "adapter": "traefik",
+      "area": "security",
+      "icon": "traefik-proxy.svg",
+      "answered": true,
+      "took": 685
+    },
+    { "name": "Chores", "adapter": "ical", "kind": "todolist", "answered": true, "took": 122 }
   ],
   "checks": [
     {

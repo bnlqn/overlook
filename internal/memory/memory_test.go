@@ -206,3 +206,25 @@ func TestRecordKeepsWhoWhatWhenAndHowItEnded(t *testing.T) {
 		t.Errorf("%d lines past their keep kept", n-1)
 	}
 }
+
+func TestLookupsAreOffUntilTheOwnerTurnsThemOn(t *testing.T) {
+	t.Parallel()
+	m, err := memory.Open(t.TempDir(), memory.Keep{Clients: time.Hour, Readings: time.Hour})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer m.Close()
+	if m.Lookups() {
+		t.Fatal("lookups are on before anyone turned them on")
+	}
+	if err := m.Set("lookups", "on"); err != nil || !m.Lookups() {
+		t.Fatalf("lookups are not on after being turned on: %v", err)
+	}
+	if err := m.Set("lookups", "off"); err != nil || m.Lookups() {
+		t.Fatalf("lookups are not off after being turned off: %v", err)
+	}
+	var none *memory.Memory
+	if none.Lookups() {
+		t.Error("no memory has lookups on")
+	}
+}

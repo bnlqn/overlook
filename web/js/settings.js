@@ -7,7 +7,8 @@
 
 import { current } from "./controls.js";
 import { keptIn, kindWords, link, stateIcon, svg, TONE } from "./draw.js";
-import { to } from "./pages.js";
+import { HERE, to } from "./pages.js";
+import { partsNav } from "./parts.js";
 import { start } from "./shell.js";
 import { code, esc, t } from "./text.js";
 import { can, keyOf, needsPassword, report, say } from "./yours.js";
@@ -61,6 +62,10 @@ let last = null;
 
 async function draw(m) {
   last = m;
+  // The list of Settings' parts, drawn once, since it doesn't change.
+  $("parts")?.replaceWith(
+    Object.assign(document.createElement("div"), { innerHTML: partsNav(HERE) }).firstElementChild,
+  );
   const may = can(m);
   const asked = m.suggestions.length;
   $("summary").textContent = t("ties.summary", { n: asked, made: m.made.length });
