@@ -46,6 +46,7 @@ const ICON = {
   out: '<path d="M6 3.25h6.75V10M12.5 3.5 3.5 12.5"/>',
   pr: '<circle cx="4.5" cy="3.75" r="1.75"/><circle cx="4.5" cy="12.25" r="1.75"/><circle cx="11.5" cy="12.25" r="1.75"/><path d="M4.5 5.5v5M11.5 10.5V6.25a2 2 0 0 0-2-2H7.5M9 2.75 7.5 4.25 9 5.75"/>',
   chevron: '<path d="m6 3.5 4.5 4.5L6 12.5"/>',
+  pin: '<path d="M9.5 2.25 13.75 6.5 11.5 7.5 10.5 10.5 5.5 5.5 8.5 4.5ZM5.75 10.25 2.5 13.5"/>',
   caret: '<path d="m4.5 6.5 3.5 3.5 3.5-3.5"/>',
   // The footer's looks, and its languages.
   monitor: '<rect x="2" y="2.75" width="12" height="8.25" rx="1.5"/><path d="M5.5 13.5h5M8 11v2.5"/>',
