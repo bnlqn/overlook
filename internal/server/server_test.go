@@ -50,6 +50,7 @@ func TestRoutes(t *testing.T) {
 		"/servers/stacks":   `src="../js/area.js"`,
 		"/checks":           `src="js/checks.js"`,
 		"/checks/unwatched": `src="../js/checks.js"`,
+		"/checks/findings":  `src="../js/checks.js"`,
 		"/chores":           `src="js/chores.js"`,
 		"/timeline":         `src="js/timeline.js"`,
 		"/js/text.js":       "export function t",

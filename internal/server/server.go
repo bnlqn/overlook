@@ -89,6 +89,11 @@ func New(ctx context.Context, c config.Config, dir string) (http.Handler, error)
 		}
 	})
 	mux.Handle("GET /i18n/{file}", words)
+	english, err := web.English()
+	if err != nil {
+		return nil, err
+	}
+	findings(mux, reader, english)
 	mux.HandleFunc("GET /icons/{name}", func(w http.ResponseWriter, r *http.Request) {
 		name := r.PathValue("name")
 		if !fs.ValidPath(name) || strings.Contains(name, "/") {
@@ -110,10 +115,6 @@ func New(ctx context.Context, c config.Config, dir string) (http.Handler, error)
 		_, _ = w.Write(css)
 	})
 	if c.MCP {
-		english, err := web.English()
-		if err != nil {
-			return nil, err
-		}
 		mux.Handle("POST /mcp", mcp(reader, english))
 		// Nothing is streamed, so there is no stream to open with GET.
 		mux.HandleFunc("GET /mcp", func(w http.ResponseWriter, _ *http.Request) {

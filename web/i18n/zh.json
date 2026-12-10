@@ -34,11 +34,15 @@
   "side.watching": "监控",
   "side.pinned": "已固定",
   "side.fold": "收起侧边栏",
-  "side.checks_wrong": { "other": "{n}项检查状态不佳" },
+  "side.checks_wrong": {
+    "other": "{n}项检查状态不佳"
+  },
   "bar.where": "当前位置",
   "bar.more": "更多",
   "fresh.read": "{ms:age}前读取",
-  "fresh.missing": { "other": "缺少{n}个来源" },
+  "fresh.missing": {
+    "other": "缺少{n}个来源"
+  },
   "band.silent": "<b>{name}</b>在{at:clock}未响应。",
   "band.silent_area": "<b>{name}</b>在{at:clock}未响应。{area:area}缺少它提供的内容。",
   "band.more": "另有{n}个",
@@ -117,7 +121,7 @@
   "what.lxc": "LXC",
   "what.docker": "Docker",
   "stack.running": "{n} 个中 {running} 个运行中",
-  "checks.tabs": "检查与未监控项",
+  "checks.tabs": "检查、未监控与发现",
   "unwatched.hint": "没有任何检查监控的应用和工具",
   "unwatched.summary": "没有任何检查监控：{n}",
   "unwatched.none": "每个应用和工具都有检查",
@@ -150,7 +154,6 @@
   "views.new": "本周新增",
   "views.unknown": "未知",
   "views.soon": "30天内",
-
   "closeup.now": "现在",
   "closeup.details": "其他",
   "closeup.ties": "关联",
@@ -960,5 +963,29 @@
   "timeline.list_title": "各来源记录的全部内容",
   "timeline.hint": "点击一条泳道，查看某一时刻前后各十分钟。",
   "timeline.around": "{at:clock}前后",
-  "timeline.quiet": "此时间范围内没有内容，以各来源所记录的为准。"
+  "timeline.quiet": "此时间范围内没有内容，以各来源所记录的为准。",
+  "page.findings": "发现",
+  "col.address": "地址",
+  "col.fails_while": "在下列情况下失败",
+  "col.found": "当前内容",
+  "col.copy": "待复制的检查",
+  "findings.hint": "Overlook 发现、任何检查引擎都看不到的内容",
+  "findings.summary": "检查引擎可以运行的地址：{n}",
+  "finding.while.sources": "有来源没有响应",
+  "finding.while.new_clients": "有新客户端",
+  "finding.while.notices": "有来源指出某个区域出了异常",
+  "finding.while.room": {
+    "other": "存储池将在 {n} 天内写满"
+  },
+  "finding.copy": "复制检查地址",
+  "finding.copied": "已复制",
+  "finding.selected": "已选中",
+  "finding.sources.ok": "所有来源都有响应。",
+  "finding.sources.fails": "没有响应：{names}。",
+  "finding.new_clients.ok": "没有新客户端。",
+  "finding.new_clients.fails": "新客户端（{n}）：{names}。",
+  "finding.notices.ok": "没有来源指出{area:area}有异常。",
+  "finding.notices.fails": "{area:area}有异常（{n}）：{names}。",
+  "finding.nomemory": "Overlook 没有这项发现所需的记录。",
+  "finding.room.noreadings": "Overlook 尚未记录存储池的占用读数，因此无法回答。"
 }

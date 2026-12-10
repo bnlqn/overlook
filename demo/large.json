@@ -10330,5 +10330,50 @@
       ]
     }
   ],
+  "findings": [
+    {
+      "kind": "sources",
+      "address": "checks/sources",
+      "fails": true,
+      "says": {
+        "key": "finding.sources.fails",
+        "args": {
+          "n": 1,
+          "names": "Office UPS"
+        }
+      }
+    },
+    {
+      "kind": "new-clients",
+      "address": "checks/new-clients",
+      "fails": true,
+      "unavailable": true,
+      "says": {
+        "key": "finding.nomemory"
+      }
+    },
+    {
+      "kind": "notices",
+      "address": "checks/notices/servers",
+      "fails": true,
+      "says": {
+        "key": "finding.notices.fails",
+        "args": {
+          "area": "servers",
+          "n": 5,
+          "names": "damson, pi-garden, browserless, changedetection, flaresolverr"
+        }
+      }
+    },
+    {
+      "kind": "room",
+      "address": "checks/room?days=14",
+      "fails": true,
+      "unavailable": true,
+      "says": {
+        "key": "finding.nomemory"
+      }
+    }
+  ],
   "homelab": { "state": "degraded" }
 }

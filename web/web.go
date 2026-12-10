@@ -53,6 +53,7 @@ var Pages = map[string]string{
 
 	"checks":           "checks.html",
 	"checks/unwatched": "checks.html",
+	"checks/findings":  "checks.html",
 }
 
 // anAddress is an address in a page's attributes that is relative to it: not

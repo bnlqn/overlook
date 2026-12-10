@@ -326,6 +326,43 @@ Overlook a folder to write in yet, so there the page says it has no memory.
 `.env`, `icons/` and `custom.css` are read beside it; `-listen` is the address to
 serve the page on (`:8080`).
 
+## Overlook's findings as checks
+
+Overlook runs no check and sends no alert. What it finds that no check
+engine sees, it offers to yours as four addresses, each of which answers a
+GET with 200 while all is well and 503 while it isn't, with a line saying
+what it found, in the language your engine sends, else English (ADR 0027).
+Add them to Gatus, Uptime Kuma or any engine as you add any check, and they
+come back to the page as checks, with problems and stretches like any other.
+The page lists them, with what each says now, under Checks › Findings.
+
+| Address | Fails while |
+| --- | --- |
+| `/checks/sources`, or `?source=Proxmox` for one | a source doesn't answer |
+| `/checks/new-clients`, or `?segment=IoT` for one segment | a client is new: first seen within seven days. Needs the memory |
+| `/checks/notices/<area>`, such as `servers` | a source says something in that area is wrong, such as an exited container or a failed backup run |
+| `/checks/room?days=14` | a store will be full within that many days. Needs the memory, and for now answers 503 saying it can't, since the memory keeps no reading of how full a store is yet |
+
+A finding that needs the memory answers 503 and says so while there is
+none, so that a missing memory never passes in silence. Each finding names
+what it found; once reading can need you signed in (ADR 0023), they will
+give counts only. For Gatus:
+
+```yaml
+endpoints:
+  - name: New client
+    group: Network
+    url: http://overlook:8080/checks/new-clients?segment=IoT
+    interval: 5m
+    conditions:
+      - "[STATUS] == 200"
+```
+
+For Uptime Kuma, add a monitor of type HTTP(s) with that URL, a heartbeat
+interval of 300 seconds and the accepted status codes 200-299. Your engine
+reads each address on its own schedule, so an Overlook nobody looks at is
+read as often as the engine runs them.
+
 ## Adapters
 
 Each adapter reads the sources of one program. More come by pull request from

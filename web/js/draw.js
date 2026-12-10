@@ -23,6 +23,7 @@ const ICON = {
   close: "close",
   cloud: "cloud",
   command: "cmd",
+  copy: "copy",
   document: "document",
   down: "fall",
   download: "download",
@@ -830,8 +831,8 @@ export function thingView(c, tool, now = Date.now()) {
  * The design's list tabs, one for each page of the checks, the one in view
  * marked as the current page. A count follows a tab where something waits.
  */
-export function listTabs(here, unwatched) {
-  return tabBar("checks.tabs", [["checks"], ["checks/unwatched", unwatched]], here);
+export function listTabs(here, unwatched, findings) {
+  return tabBar("checks.tabs", [["checks"], ["checks/unwatched", unwatched], ["checks/findings", findings]], here);
 }
 
 /**
@@ -853,6 +854,7 @@ function tabBar(label, tabs, here) {
     "servers/guests": "page.guests",
     "servers/stacks": "page.stacks",
     "checks/unwatched": "page.unwatched",
+    "checks/findings": "page.findings",
   };
   const tab = ([page, count]) =>
     `<a href="${to(page)}"${page === here ? ' aria-current="page"' : ""}>${t(words[page] ?? `page.${page}`)}${count ? `<span class="count">${number(count)}</span>` : ""}</a>`;
@@ -1039,6 +1041,43 @@ export function unwatchedTable(all, view) {
     chips,
     view,
   });
+}
+
+// A finding's kind as its words are keyed, where the address has a hyphen.
+const WHILE = { "new-clients": "new_clients" };
+
+/**
+ * The Findings screen's list: the four addresses a check engine may run, each
+ * with what makes it fail and what it says now, and a pill that copies its
+ * address. Four rows that never change in number, so it has no search, chips
+ * or sorting.
+ */
+export function findingsTable(all) {
+  const columns = [
+    { id: "state", label: "col.state", plain: true },
+    { id: "address", label: "col.address", plain: true },
+    { id: "fails", label: "col.fails_while", plain: true },
+    { id: "says", label: "col.found", plain: true },
+    { id: "copy", label: "col.copy", plain: true },
+  ];
+  const body = all.rows.map(({ row: f, state }) => ({
+    id: f.address,
+    cells: {
+      state: stateCell(state),
+      address: `${code(`/${f.address}`)}<span class="detail also">${say(f.says)}</span>`,
+      fails: t(`finding.while.${WHILE[f.kind] ?? f.kind}`, { n: Number(/days=(\d+)/.exec(f.address)?.[1]) || 0 }),
+      says: say(f.says),
+      copy: `<button type="button" class="action" data-copy="${esc(to(f.address))}">${svg("copy")}<span>${t("finding.copy")}</span></button>`,
+    },
+  }));
+  const title = t("page.findings");
+  const counted = `${title}, ${t("list.count", { shown: body.length, total: body.length })}`;
+  return {
+    head: `<span class="ibox">${svg("search")}</span><div><h2 id="list-title">${title}</h2><p>${t("findings.hint")}</p></div>`,
+    bar: "",
+    body: table(columns, body, {}, counted),
+    said: counted,
+  };
 }
 
 /**

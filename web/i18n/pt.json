@@ -36,11 +36,17 @@
   "side.watching": "Vigilância",
   "side.pinned": "Fixados",
   "side.fold": "Recolher a barra lateral",
-  "side.checks_wrong": { "one": "{n} verificação não está bem", "other": "{n} verificações não estão bem" },
+  "side.checks_wrong": {
+    "one": "{n} verificação não está bem",
+    "other": "{n} verificações não estão bem"
+  },
   "bar.where": "Onde você está",
   "bar.more": "Mais",
   "fresh.read": "Lido há {ms:age}",
-  "fresh.missing": { "one": "Falta {n} origem", "other": "Faltam {n} origens" },
+  "fresh.missing": {
+    "one": "Falta {n} origem",
+    "other": "Faltam {n} origens"
+  },
   "band.silent": "<b>{name}</b> não respondeu às {at:clock}.",
   "band.silent_area": "<b>{name}</b> não respondeu às {at:clock}. Em {area:area} falta o que ela fornece.",
   "band.more": "e mais {n}",
@@ -121,7 +127,7 @@
   "what.lxc": "LXC",
   "what.docker": "Docker",
   "stack.running": "{running} de {n} em execução",
-  "checks.tabs": "Verificações e itens sem vigilância",
+  "checks.tabs": "Verificações, itens sem vigilância e achados",
   "unwatched.hint": "apps e ferramentas que nenhuma verificação vigia",
   "unwatched.summary": "Nenhuma verificação vigia estes: {n}",
   "unwatched.none": "Cada app e cada ferramenta tem uma verificação",
@@ -154,7 +160,6 @@
   "views.new": "Novos nesta semana",
   "views.unknown": "Desconhecidos",
   "views.soon": "Em 30 dias",
-
   "closeup.now": "Agora",
   "closeup.details": "Mais",
   "closeup.ties": "Vínculos",
@@ -1046,5 +1051,31 @@
   "timeline.list_title": "Tudo de que as fontes se lembram",
   "timeline.hint": "Clique numa faixa para ver os dez minutos antes e depois de um momento.",
   "timeline.around": "Por volta das {at:clock}",
-  "timeline.quiet": "Nada neste intervalo, pelo que as fontes se lembram."
+  "timeline.quiet": "Nada neste intervalo, pelo que as fontes se lembram.",
+  "page.findings": "Achados",
+  "col.address": "Endereço",
+  "col.fails_while": "Falha se",
+  "col.found": "Diz agora",
+  "col.copy": "Verificação para copiar",
+  "findings.hint": "o que o Overlook encontra e nenhum mecanismo de verificação vê",
+  "findings.summary": "Endereços que um mecanismo de verificação pode executar: {n}",
+  "finding.while.sources": "uma origem não responde",
+  "finding.while.new_clients": "um cliente é novo",
+  "finding.while.notices": "uma origem diz que algo está errado em uma área",
+  "finding.while.room": {
+    "one": "um armazenamento vai ficar cheio em {n} dia",
+    "many": "um armazenamento vai ficar cheio em {n} dias",
+    "other": "um armazenamento vai ficar cheio em {n} dias"
+  },
+  "finding.copy": "Copiar endereço da verificação",
+  "finding.copied": "Copiado",
+  "finding.selected": "Selecionado",
+  "finding.sources.ok": "Todas as origens respondem.",
+  "finding.sources.fails": "Não respondem: {names}.",
+  "finding.new_clients.ok": "Nenhum cliente novo.",
+  "finding.new_clients.fails": "Clientes novos ({n}): {names}.",
+  "finding.notices.ok": "Nenhuma origem diz que algo está errado em {area:area}.",
+  "finding.notices.fails": "Algo está errado em {area:area} ({n}): {names}.",
+  "finding.nomemory": "O Overlook não tem memória, e este achado precisa dela.",
+  "finding.room.noreadings": "O Overlook ainda não guarda leituras de quão cheio está um armazenamento, por isso não consegue dizer."
 }

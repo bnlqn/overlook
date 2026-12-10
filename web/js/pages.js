@@ -22,6 +22,7 @@ export const PAGES = [
   // The checks, and what no check watches: pages of their own, not areas.
   { href: "checks", page: "checks", icon: "check", key: "k" },
   { href: "checks/unwatched", page: "unwatched", of: "checks", icon: "eye" },
+  { href: "checks/findings", page: "findings", of: "checks", icon: "search" },
   // The lists of the areas, each a screen of its area.
   { href: "servers/hosts", of: "servers", list: "hosts", kind: "host", words: "section.hosts", icon: "server" },
   { href: "servers/guests", of: "servers", list: "hosts", kind: "guest", words: "page.guests", icon: "box" },
