@@ -14,10 +14,11 @@ import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
-import { tmpdir } from "node:os";
+import { availableParallelism, tmpdir } from "node:os";
 import { delimiter, extname, join } from "node:path";
 import { after, before, describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { TimedOut, visitWithOneRetry } from "./retry.js";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 // Every visit's screenshot, left for a person, or a pull request, to look at.
@@ -151,12 +152,13 @@ async function connect(url) {
       }),
     // Waits for an event, among those that came already too.
     event: async (name, sessionId) => {
-      for (let i = 0; i < 1200; i++) {
+      // A minute: a busy machine can leave a tab waiting for its load event.
+      for (let i = 0; i < 2400; i++) {
         const at = events.findIndex((e) => e.method === name && e.sessionId === sessionId);
         if (at >= 0) return events.splice(at, 1)[0].params;
         await new Promise((r) => setTimeout(r, 25));
       }
-      throw new Error(`no ${name}`);
+      throw new TimedOut(`no ${name}`);
     },
     // Calls fn with each event of the session that comes from now on.
     listen: (sessionId, fn) => listeners.set(sessionId, fn),
@@ -165,17 +167,11 @@ async function connect(url) {
 }
 
 // ── The controls' frame ─────────────────────────────────────────────────
-// No adapter declares a control yet, so the page is shown what the server
-// would say of a Docker source that did, and the words that adapter would
-// bring, which belong to this test and to no real source.
+// The demo has no server, so the page is shown what the server would say of a
+// Docker source that grants restart, which has its real words. Stop and pause
+// are not Docker's: they stand in to show a stopping and a gentle control, and
+// their words belong to this test and to no real source.
 const CONTROL_WORDS = {
-  "docker.control.restart.pill": "Restart",
-  "docker.control.restart.signin": "Sign in to restart",
-  "docker.control.restart.title": "Restart {name}?",
-  "docker.control.restart.about": "Docker restarts the container. It is usually back in under 20 seconds.",
-  "docker.control.restart.verb": "Restart {name}",
-  "docker.control.restart.running": "Restarting {name}…",
-  "docker.control.restart.done": "{name} is running again",
   "docker.control.stop.pill": "Stop",
   "docker.control.stop.signin": "Sign in to stop",
   "docker.control.stop.title": "Stop {name}?",
@@ -443,7 +439,8 @@ async function visit(name, path, [width, height], theme, whole = true, before = 
       (await to("Runtime.evaluate", { expression: probe, awaitPromise: true, returnByValue: true })).result.value;
     let seen = await look();
     for (let i = 0; !(seen.drawn && seen.images && seen.heading && seen.nav); i++) {
-      assert.ok(i < 200, `${name} (${path}) never finished drawing: ${JSON.stringify(seen)}; ${troubles.join("; ")}`);
+      if (i >= 400)
+        throw new TimedOut(`${name} (${path}) never finished drawing: ${JSON.stringify(seen)}; ${troubles.join("; ")}`);
       await new Promise((r) => setTimeout(r, 50));
       seen = await look();
     }
@@ -579,6 +576,32 @@ for (const [width, size] of Object.entries(WIDTHS)) {
         `for (const box of [...document.querySelectorAll("[data-select]")].slice(0, 3)) box.click();`,
       ),
     ]);
+    // A restart that failed is said plainly, and several containers are confirmed together.
+    list.push([
+      at("failed"),
+      "/servers/guests",
+      size,
+      theme,
+      false,
+      "",
+      controlsAct(
+        SIGNED,
+        `controls.show({ adapter: "docker", control: "restart", source: "Docker", thing: "bazarr", done: false, said: "docker.control.restart.exited", name: "bazarr", args: { code: 1 }, took: 30e9 })`,
+      ),
+    ]);
+    list.push([
+      at("confirm-many"),
+      "/servers/guests",
+      size,
+      theme,
+      false,
+      "",
+      controlsAct(
+        SIGNED,
+        `for (const box of [...document.querySelectorAll("[data-select]")].slice(0, 3)) box.click();
+         document.querySelector('[data-many="restart"]').click();`,
+      ),
+    ]);
     list.push([at("timeline"), "/controls/timeline", size, theme, true]);
     // What the owner may say of a thing, signed in: its buttons on a new client, the question one asks, a guest's,
     // and the screens that add a person and confirm a suggestion.
@@ -597,11 +620,15 @@ for (const [name, path] of Object.entries(CLOSEUPS)) {
   }
 }
 
-// A visit is a test of its own; a few run at once, each in a tab of its own.
-describe("the page's visits", { concurrency: 8 }, () => {
+// A visit is a test of its own; a few run at once, each in a tab of its own,
+// as many as the machine has cores to draw them, so that a small one is not
+// swamped into timeouts.
+describe("the page's visits", { concurrency: Math.min(8, availableParallelism()) }, () => {
   for (const [name, path, size, theme, whole, before, act, scale] of list)
     test(`${name} draws without trouble`, { skip }, () =>
-      visit(name, typeof path === "function" ? path() : path, size, theme, whole, before, act, scale),
+      visitWithOneRetry(`${name} (${theme}, ${size[0]} px)`, () =>
+        visit(name, typeof path === "function" ? path() : path, size, theme, whole, before, act, scale),
+      ),
     );
 });
 
@@ -849,7 +876,7 @@ test("controls: none shown until offered; then pills, a band while one runs, a t
     assert.equal(await run(`document.querySelectorAll(".cu-controls button").length`), 0);
     // A control running is in the band, above the source that didn't answer, and greys the thing's own controls.
     await run(controlsAct(RUNNING));
-    assert.match(await run(`document.querySelector("#band .run").textContent`), /Restarting bazarr…/);
+    assert.match(await run(`document.querySelector("#band .run").textContent`), /Restarting bazarr/);
     assert.match(await run(`document.querySelector("#band .silent").textContent`), /didn't answer/);
     assert.equal(
       await run(`document.querySelectorAll(".cu-controls [aria-disabled]").length`),

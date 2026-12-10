@@ -79,6 +79,8 @@ test("every message the page names is in the English table", () => {
       "notices.ok",
       "notices.fails",
       "nomemory",
+      "room.ok",
+      "room.fails",
       "room.noreadings",
     ].map((k) => `finding.${k}`),
     ...["vm", "lxc", "docker"].map((w) => `what.${w}`),

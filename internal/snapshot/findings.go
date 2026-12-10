@@ -131,10 +131,28 @@ func Find(s Snapshot, kind, arg string) (Finding, error) {
 		if !s.Memory.Kept {
 			return unavailable(f, "finding.nomemory"), nil
 		}
-		// ponytail: the memory keeps no reading of how full a store is yet
-		// (the plan's hourly readings step), so there is no rate to look
-		// ahead by; the finding says so and fails until it can answer.
-		return unavailable(f, "finding.room.noreadings"), nil
+		var names []string
+		read := false
+		for _, sec := range s.Sections {
+			for _, r := range sec.Rows {
+				if r.Thing == nil || r.Thing.Kind != "store" {
+					continue
+				}
+				for _, c := range r.Thing.Charts {
+					if c.Title.Key != RoomChart.Key || len(c.Series) == 0 || len(c.Series[0].Hours) < 2 {
+						continue
+					}
+					read = true
+					if fullWithin(c.Series[0].Hours, days) {
+						names = append(names, PlainName(r.Title))
+					}
+				}
+			}
+		}
+		if !read {
+			return unavailable(f, "finding.room.noreadings"), nil
+		}
+		f.Says = found("finding.room", names, map[string]any{"days": days})
 	default:
 		return f, fmt.Errorf("no finding named %q", kind)
 	}
@@ -158,4 +176,19 @@ func found(key string, names []string, args map[string]any) Text {
 		out[k] = v
 	}
 	return Text{Key: key + ".fails", Args: out}
+}
+
+// fullWithin says whether a store whose room, in percent, was read each hour
+// (hours, the last now) will be full within days, going on at the rate it
+// filled from the first reading to the last.
+//
+// ponytail: a straight line from the first reading to the last, which a
+// store that fills in steps, such as a nightly backup, makes jump about; a
+// fit over the days, or the same hour of each day, when that proves noisy.
+// Two hours of readings are enough to try, so a store only just seen can
+// fail it; a longer least history, when that proves too eager.
+func fullWithin(hours []float64, days int) bool {
+	last := hours[len(hours)-1]
+	rate := (last - hours[0]) / float64(len(hours)-1)
+	return last >= 100 || rate > 0 && (100-last)/rate <= float64(days)*24
 }
