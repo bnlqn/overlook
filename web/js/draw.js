@@ -3,7 +3,7 @@
 // hour as bars or areas, and shares. Every value from the snapshot is escaped
 // here or by t().
 
-import { AREAS, factColumn, hostAddress, narrow, RECENT, STATES, thingAddress, viewQuery } from "./page.js";
+import { address, AREAS, factColumn, narrow, RECENT, STATES, thingAddress, viewQuery, WHATS } from "./page.js";
 import { clock, compact, day, esc, list, ms, number, say, span, t, weekday } from "./text.js";
 
 // 16 px strokes for the pages, figures and events; apps and tools show their
@@ -465,7 +465,7 @@ export function hostsTable(all, view) {
     id: `${r.source}/${r.name}`,
     cells: {
       state: `<span class="state tone-${TONE[r.state]}">${stateIcon(r.state, false, 12)}${word(r.state)}</span>`,
-      name: `<a class="name" href="${hostAddress(r.source, r.name)}">${esc(r.name)}</a>${r.detail ? `<span class="detail">${say(r.detail)}</span>` : ""}<span class="detail also">${[esc(r.source), r.up !== null && span(r.up)].filter(Boolean).join(" · ")}</span>`,
+      name: `<a class="name" href="${address("host", r.source, r.name)}">${esc(r.name)}</a>${r.detail ? `<span class="detail">${say(r.detail)}</span>` : ""}<span class="detail also">${[esc(r.source), r.up !== null && span(r.up)].filter(Boolean).join(" · ")}</span>`,
       source: esc(r.source),
       up: r.up === null ? "" : span(r.up),
       cpu: percent(r.cpu),
@@ -508,28 +508,44 @@ export function hostsTable(all, view) {
   };
 }
 
+// The page each kind of thing is listed on, and what it is called there.
+const LISTED = {
+  host: ["servers", "section.hosts", "server"],
+  guest: ["guests", "page.guests", "box"],
+  stack: ["stacks", "page.stacks", "stack"],
+};
+
+/** The address of a thing from any page: the page that lists it, then its own address. */
+export const link = (kind, source, name) => `${LISTED[kind][0]}${address(kind, source, name)}`;
+
 /**
- * A host's close-up, in the design's order: its head, its jump row, its facts,
- * its ties and its charts. c is what hostCloseup() says; tool is the tool
- * that opens the host's source, if the config links one, so that a close-up
- * is never a dead end: its head has a way out to the source, and its ties
- * the other hosts, each a close-up. now is the moment the charts end at, and
- * range the hours they show.
+ * A close-up, in the design's order: its head, its jump row, its facts, its
+ * ties and, for a host, its charts. kind is host, guest or stack, and c what
+ * hostCloseup(), guestCloseup() or stackCloseup() says; tool is the tool that
+ * opens its source, if the config links one, so that a close-up is never a
+ * dead end: its head has a way out to the source, and its ties lead to the
+ * other things it is tied to, each a close-up. now is the moment the charts
+ * end at, and range the hours they show.
  */
-export function closeup(c, tool, now, range) {
-  const { host: h } = c;
+export function closeup(kind, c, tool, now, range) {
+  const h = c[kind];
   const eyebrow = (id, key) => `<h3 class="eyebrow" id="cu-${id}">${t(key)}</h3>`;
   const fact = (name, value) => (value ? `<dt>${name}</dt><dd>${value}</dd>` : "");
   const facts = [
-    fact(
-      t("col.state"),
-      `<span class="state tone-${TONE[h.state]}">${stateIcon(h.state, false, 12)}${word(h.state)}</span>`,
-    ),
+    fact(t("col.state"), stateCell(h.state)),
     fact(t("col.source"), esc(h.source)),
-    fact(t("col.up"), h.up === null ? "" : span(h.up)),
-    fact(t("closeup.details"), h.detail ? say(h.detail) : ""),
-  ].join("");
-  const meters = h.row.meters?.length ? `<div class="meters">${h.row.meters.map(figureMeter).join("")}</div>` : "";
+    kind === "guest" && fact(t("col.what"), t(`what.${h.what}`)),
+    kind === "stack" && fact(t("col.running"), t("stack.running", { running: h.running, n: h.total })),
+    kind !== "stack" && fact(t("col.up"), h.up === null ? "" : span(h.up)),
+    kind !== "stack" && fact(t("closeup.details"), h.detail ? say(h.detail) : ""),
+    kind === "guest" && fact(t("col.says"), h.says ? say(h.says) : ""),
+  ]
+    .filter(Boolean)
+    .join("");
+  const meters =
+    kind === "host" && h.row.meters?.length
+      ? `<div class="meters">${h.row.meters.map(figureMeter).join("")}</div>`
+      : "";
   const sections = [
     [
       "facts",
@@ -537,38 +553,49 @@ export function closeup(c, tool, now, range) {
     ],
   ];
   const tied = (head, items) => `<h4 class="eyebrow">${t(head)}</h4><ul class="tied">${items.join("")}</ul>`;
-  const li = (state, title, detail) =>
+  const li = (state, title, detail = "") =>
     `<li><span class="state tone-${TONE[state]}">${stateIcon(state, true, 12)}</span>${title}${detail}</li>`;
-  const ties = [
-    c.guests.length &&
-      tied(
-        "closeup.guests",
-        c.guests.map((g) =>
-          li(
-            OF_TONE[g.tone] ?? "up",
-            `<span class="title">${say(g.title)}</span>`,
-            g.value ? `<span class="detail">${say(g.value)}</span>` : "",
-          ),
+  const named = (thing, kindOf) =>
+    `<a class="title" href="${link(kindOf, thing.source, thing.ref ?? thing.name)}">${esc(thing.name)}</a>`;
+  const guest = (g) => li(g.state, named(g, "guest"), g.says ? `<span class="detail">${say(g.says)}</span>` : "");
+  const ties = [];
+  if (kind === "host") {
+    if (c.guests.length) ties.push(tied("closeup.guests", c.guests.map(guest)));
+    if (c.others.length)
+      ties.push(
+        tied(
+          "closeup.others",
+          c.others.map((o) => li(o.state, named(o, "host"), `<span class="detail">${esc(o.source)}</span>`)),
         ),
-      ),
-    c.others.length &&
-      tied(
-        "closeup.others",
-        c.others.map((o) =>
+      );
+  } else if (kind === "guest") {
+    // The host a guest names is a link where the page lists it, and its name
+    // where it doesn't.
+    if (h.host)
+      ties.push(
+        tied("col.host", [
+          c.host
+            ? li(c.host.state, named(c.host, "host"), `<span class="detail">${esc(c.host.source)}</span>`)
+            : `<li><span class="title">${esc(h.host)}</span></li>`,
+        ]),
+      );
+    if (c.stack)
+      ties.push(
+        tied("col.stack", [
           li(
-            o.state,
-            `<a class="title" href="${hostAddress(o.source, o.name)}">${esc(o.name)}</a>`,
-            `<span class="detail">${esc(o.source)}</span>`,
+            c.stack.state,
+            named(c.stack, "stack"),
+            `<span class="detail">${t("stack.running", { running: c.stack.running, n: c.stack.total })}</span>`,
           ),
-        ),
-      ),
-  ].filter(Boolean);
+        ]),
+      );
+  } else ties.push(tied("closeup.guests", h.guests.map(guest)));
   if (ties.length)
     sections.push([
       "ties",
       `<section aria-labelledby="cu-ties">${eyebrow("ties", "closeup.ties")}${ties.join("")}</section>`,
     ]);
-  if (c.charts.length) {
+  if (kind === "host" && c.charts.length) {
     // Each chart is the host's own line, of its own source.
     const own = (x) =>
       chart({ ...x, lacking: [], sources: x.sources.filter((y) => y.name === h.source), by: undefined }, range, now);
@@ -577,7 +604,9 @@ export function closeup(c, tool, now, range) {
       `<section aria-labelledby="cu-charts">${eyebrow("charts", "closeup.charts")}${c.charts.map(own).join("")}</section>`,
     ]);
   }
-  return frame({ area: "servers", list: "section.hosts", h, logo, tool, sections });
+  const [, list, icon] = LISTED[kind];
+  const logo = h.icon ? `<img src="${esc(iconSrc(h.icon))}" alt="" decoding="async">` : svg(icon);
+  return frame({ area: "servers", list, h, logo, tool, sections });
 }
 
 /**
@@ -655,9 +684,27 @@ export function thingView(c, tool) {
  * marked as the current page. A count follows a tab where something waits.
  */
 export function listTabs(here, unwatched) {
-  const tab = (page, count) =>
-    `<a href="${page}"${page === here ? ' aria-current="page"' : ""}>${t(`page.${page}`)}${count ? `<span class="count">${number(count)}</span>` : ""}</a>`;
-  return `<nav class="tabs" aria-label="${esc(t("checks.tabs"))}">${tab("checks")}${tab("unwatched", unwatched)}</nav>`;
+  return tabBar("checks.tabs", [["checks"], ["unwatched", unwatched]], here);
+}
+
+/**
+ * The same tabs for the Servers area's three lists, each shown where it has
+ * rows or is the one in view, counted by its rows. With one only, none.
+ */
+export function serverTabs(here, hosts, guests, stacks) {
+  const shown = [
+    ["servers", hosts],
+    ["guests", guests],
+    ["stacks", stacks],
+  ].filter(([page, n]) => n || page === here);
+  return shown.length > 1 ? tabBar("servers.tabs", shown, here) : "";
+}
+
+function tabBar(label, tabs, here) {
+  const words = { servers: "section.hosts", guests: "page.guests", stacks: "page.stacks" };
+  const tab = ([page, count]) =>
+    `<a href="${page}"${page === here ? ' aria-current="page"' : ""}>${t(words[page] ?? `page.${page}`)}${count ? `<span class="count">${number(count)}</span>` : ""}</a>`;
+  return `<nav class="tabs" aria-label="${esc(t(label))}">${tabs.map(tab).join("")}</nav>`;
 }
 
 /**
@@ -669,7 +716,7 @@ function listOf({ id, icon, title, sub, columns, all, rows, cells, chips, view }
   if (view.sort && !columns.some((c) => c.id === view.sort)) view = { ...view, sort: undefined, desc: false };
   const counted = `${title}, ${t("list.count", { shown: rows.length, total: all })}`;
   const sorted = columns.find((c) => c.id === (view.sort ?? "state"));
-  const body = cells.map((cs, i) => ({ id: `${rows[i].source}/${rows[i].id ?? rows[i].name}`, cells: cs }));
+  const body = cells.map((cs, i) => ({ id: `${rows[i].source}/${rows[i].ref ?? rows[i].id ?? rows[i].name}`, cells: cs }));
   return {
     head: `<span class="ibox">${svg(icon)}</span><div><h2 id="${id}-title">${title}</h2><p>${sub}</p></div>`,
     bar: listBar({ label: title, chips, view, shown: rows.length, total: all }),
@@ -855,6 +902,120 @@ export function thingsTable(of, view) {
     sub: esc(list(sources)),
     columns,
     all: all.length,
+    rows,
+    cells,
+    chips,
+    view,
+  });
+}
+
+/**
+ * The Servers area's guests as the design's list: each VM, LXC container and
+ * Docker container, what it is, the host it runs on, which is a link where
+ * the host is listed, and what its source says of it. hosts are the area's
+ * host rows, which the links are made from.
+ */
+export function guestsTable(all, view, hosts) {
+  const sources = [...new Set(all.rows.map((r) => r.source))];
+  const columns = [
+    { id: "state", label: "col.state" },
+    { id: "name", label: "col.name" },
+    { id: "what", label: "col.what" },
+    all.rows.some((r) => r.host) && { id: "host", label: "col.host" },
+    sources.length > 1 && { id: "source", label: "col.source" },
+    { id: "says", label: "col.says" },
+    all.rows.some((r) => r.up !== null) && { id: "up", label: "col.up", num: true },
+  ].filter(Boolean);
+  const rows = narrow(all.rows, view);
+  const what = (w) => t(`what.${w}`);
+  const host = (r) =>
+    !r.host
+      ? ""
+      : hosts?.some((h) => h.source === r.source && h.name === r.host)
+        ? `<a href="${link("host", r.source, r.host)}">${esc(r.host)}</a>`
+        : esc(r.host);
+  const cells = rows.map((r) => ({
+    state: stateCell(r.state),
+    name: `<a class="name" href="${address("guest", r.source, r.ref)}">${esc(r.name)}</a>${r.detail ? `<span class="detail">${say(r.detail)}</span>` : ""}<span class="detail also">${[what(r.what), esc(r.source), r.host && esc(r.host), r.says && say(r.says)].filter(Boolean).join(" · ")}</span>`,
+    what: what(r.what),
+    host: host(r),
+    source: esc(r.source),
+    says: r.says ? say(r.says) : "",
+    up: r.up === null ? "" : span(r.up),
+  }));
+  const states = counts(all.rows, "state");
+  const kinds = counts(all.rows, "what");
+  const chips = [
+    {
+      id: "state",
+      label: "col.state",
+      options: STATES.filter((x) => states.has(x)).map((x) => [x, word(x), states.get(x)]),
+    },
+    {
+      id: "what",
+      label: "col.what",
+      options: WHATS.filter((w) => kinds.has(w)).map((w) => [w, what(w), kinds.get(w)]),
+    },
+    sources.length > 1 && {
+      id: "source",
+      label: "col.source",
+      options: [...counts(all.rows, "source")].map(([x, n]) => [x, esc(x), n]),
+    },
+  ].filter(Boolean);
+  return listOf({
+    id: "hosts",
+    icon: "box",
+    title: t("page.guests"),
+    sub: esc(list(sources)),
+    columns,
+    all: all.rows.length,
+    rows,
+    cells,
+    chips,
+    view,
+  });
+}
+
+/**
+ * The Servers area's stacks as the design's list: each group of guests
+ * started together, how many of them are up and the worst state among them.
+ */
+export function stacksTable(all, view) {
+  const sources = [...new Set(all.rows.map((r) => r.source))];
+  const columns = [
+    { id: "state", label: "col.state" },
+    { id: "name", label: "col.stack" },
+    sources.length > 1 && { id: "source", label: "col.source" },
+    { id: "running", label: "col.running", num: true },
+  ].filter(Boolean);
+  const rows = narrow(all.rows, view);
+  const running = (r) => t("stack.running", { running: r.running, n: r.total });
+  const cells = rows.map((r) => ({
+    state: stateCell(r.state),
+    name: `<a class="name" href="${address("stack", r.source, r.name)}">${esc(r.name)}</a><span class="detail also">${[esc(r.source), running(r)].join(" · ")}</span>`,
+    source: esc(r.source),
+    running: running(r),
+  }));
+  const states = counts(all.rows, "state");
+  const chips = [
+    {
+      id: "state",
+      label: "col.state",
+      options: STATES.filter((x) => states.has(x)).map((x) => [x, word(x), states.get(x)]),
+    },
+    sources.length > 1 && {
+      id: "source",
+      label: "col.source",
+      options: [...counts(all.rows, "source")].map(([x, n]) => [x, esc(x), n]),
+    },
+  ].filter(Boolean);
+  return listOf({
+    id: "hosts",
+    icon: "stack",
+    title: t("page.stacks"),
+    sub: esc(list(sources)),
+    columns,
+    all: all.rows.length,
     rows,
     cells,
     chips,

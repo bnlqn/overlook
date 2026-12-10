@@ -52,6 +52,8 @@ func (c *Config) Check() error {
 type container struct {
 	Names []string `json:"Names"`
 	Image string   `json:"Image"`
+	// Labels hold the Compose project it was started with.
+	Labels map[string]string `json:"Labels"`
 	// State is running, exited, restarting, paused, created, dead or
 	// removing.
 	State string `json:"State"`
@@ -88,7 +90,7 @@ func parts(all []container) snapshot.Parts {
 	running, unhealthy, wrong := 0, 0, false
 	for _, c := range all {
 		image, _, _ := strings.Cut(c.Image, "@")
-		row := snapshot.Row{Title: snapshot.Text{Name: name(c)}, Detail: &snapshot.Text{Name: image}}
+		row := snapshot.Row{Title: snapshot.Text{Name: name(c)}, Detail: &snapshot.Text{Name: image}, Stack: c.Labels["com.docker.compose.project"]}
 		value := func(key string, args map[string]any, tone string) {
 			row.Value, row.Tone = snapshot.Msg(key, args), tone
 			wrong = wrong || tone == "red" || tone == "orange"

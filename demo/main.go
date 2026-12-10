@@ -126,7 +126,8 @@ func draw(out string, snap []byte) error {
 	if area, err = demo(area); err != nil {
 		return err
 	}
-	for _, a := range snapshot.Areas {
+	// Servers' guests and stacks are drawn by it too.
+	for _, a := range append([]string{"guests", "stacks"}, snapshot.Areas...) {
 		if err := put(a+".html", area); err != nil {
 			return err
 		}

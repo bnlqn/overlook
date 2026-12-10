@@ -1,14 +1,18 @@
 // An area's page: its state and checks, its charts by the hour, those of
-// several sources added up, then each section its sources add. It writes what
-// page() says of the area (page.js) and decides nothing.
+// several sources added up, then each section its sources add. The Servers
+// area's guests and stacks are pages of their own, a list each. It writes
+// what page() says of the area (page.js) and decides nothing.
 
 import {
   chart,
   checkRows,
   closeup,
+  guestsTable,
   hostsTable,
   kindTabs,
   section,
+  serverTabs,
+  stacksTable,
   stateIcon,
   summary,
   svg,
@@ -19,11 +23,14 @@ import {
   word,
 } from "./draw.js";
 import {
+  guestCloseup,
   hostCloseup,
   nextSort,
+  parseAddress,
   parseThing,
   parseView,
   readViews,
+  stackCloseup,
   thingCloseup,
   viewQuery,
   withoutView,
@@ -31,6 +38,11 @@ import {
 } from "./page.js";
 import { HERE, start } from "./shell.js";
 import { t } from "./text.js";
+
+// The area the page is of, and the kind of thing its list holds: the Servers
+// area's page lists its hosts, and its guests and stacks have pages beside it.
+const AREA = HERE.area ?? HERE.of;
+const KIND = { guests: "guest", stacks: "stack" }[HERE.page] ?? "host";
 
 // The hours the charts show: the last day, or all their sources keep, until
 // the owner picks.
@@ -46,7 +58,7 @@ const $ = (id) => document.getElementById(id);
 // The views the owner saved, kept by this browser, as the look and the
 // language are (ADR 0004: Overlook keeps nothing), and what the owner is in
 // the middle of: naming a view, or being asked whether to delete one.
-const KEPT = `overlook.views.${HERE.area}`;
+const KEPT = `overlook.views.${HERE.page ?? HERE.area}`;
 let ask = null;
 
 function stored() {
@@ -69,24 +81,30 @@ const drawViews = () => {
   $("hosts-views").innerHTML = viewsBar({ saved: stored(), view, ask });
 };
 
-/** The list the area shows: the kind of thing the view names, or the first, or its hosts. */
-function inView(a) {
-  if (!a.lists) return a.hosts && { hosts: a.hosts };
-  return { things: a.lists.find((l) => l.kind === view.kind) ?? a.lists[0], lists: a.lists };
-}
+// The list of each kind, drawn from its area: the hosts' list is the area's things' where it has them.
+const LIST = {
+  host: (a) =>
+    a.lists
+      ? thingsTable(listIn(a), view)
+      : a.hosts && hostsTable(a.hosts, view),
+  guest: (a) => a.guests && guestsTable(a.guests, view, a.hosts?.rows),
+  stack: (a) => a.stacks && stacksTable(a.stacks, view),
+};
+
+/** The things the view names, or the first kind of them. */
+const listIn = (a) => a.lists.find((l) => l.kind === view.kind) ?? a.lists[0];
 
 /**
- * The area's list, its hosts or the kind of thing in view. All of it, or with typing only its rows, so that the field
+ * The page's list. All of it, or with typing only its rows, so that the field
  * stays under the owner's hands; said is what a screen reader is told, which
  * is only after the owner changed the list, never on every new snapshot.
  */
 function drawHosts(a, { all = true, said = false } = {}) {
-  const of = inView(a);
-  $("hosts").hidden = !of;
-  $("hosts-kinds").hidden = !of?.lists;
-  if (!of) return;
-  const h = of.things ? thingsTable(of.things, view) : hostsTable(of.hosts, view);
-  if (of.lists) $("hosts-kinds").innerHTML = kindTabs(of.lists, of.things.kind);
+  const h = LIST[KIND](a);
+  $("hosts").hidden = !h;
+  $("hosts-kinds").hidden = !a.lists || KIND !== "host";
+  if (!h) return;
+  if (!$("hosts-kinds").hidden) $("hosts-kinds").innerHTML = kindTabs(a.lists, listIn(a).kind);
   drawViews();
   if (all) {
     document.querySelector("#hosts .lst-head").innerHTML = h.head;
@@ -111,7 +129,7 @@ function change(next, { all = true, focus = null } = {}) {
   ask = null;
   history.replaceState(null, "", `${location.pathname}${viewQuery(view)}${location.hash}`);
   drawHosts(
-    last.areas.find((x) => x.area === HERE.area),
+    last.areas.find((x) => x.area === AREA),
     { all, said: true },
   );
   if (focus) document.querySelector(focus)?.focus();
@@ -136,13 +154,19 @@ function closed() {
   row?.focus();
 }
 
+const OPEN = { host: hostCloseup, guest: guestCloseup, stack: stackCloseup };
+
 /** Draws the close-up the address names, or closes it where it names none. */
 function drawCloseup(m) {
-  const want = parseThing(location.hash);
-  const a = m.areas.find((x) => x.area === HERE.area);
+  const want = parseAddress(location.hash) ?? parseThing(location.hash);
+  const a = m.areas.find((x) => x.area === AREA);
+  const name = want && (want.name ?? want.id);
+  // The page draws the close-ups of the kind it lists; another's is a link to its page. A thing's is the area's.
   const c =
     want &&
-    (want.kind === "host" ? hostCloseup(a, want.source, want.id) : thingCloseup(a, want.kind, want.source, want.id));
+    (want.kind in OPEN
+      ? want.kind === KIND && OPEN[KIND](a, want.source, name)
+      : thingCloseup(a, want.kind, want.source, name));
   const wasHidden = panel.hidden;
   $("cu-scrim").hidden = panel.hidden = !c;
   // The page behind a modal close-up can't be reached, by key or by touch.
@@ -158,9 +182,9 @@ function drawCloseup(m) {
   const inside = panel.contains(document.activeElement);
   const at = controls().indexOf(document.activeElement);
   const scrolled = panel.scrollTop;
-  const id = `${want.source}/${want.id}`;
+  const id = `${want.source}/${want.name ?? want.id}`;
   const tool = m.tools.find((x) => x.link.name === want.source)?.link;
-  panel.innerHTML = c.thing ? thingView(c, tool) : closeup(c, tool, m.now, range);
+  panel.innerHTML = c.thing ? thingView(c, tool) : closeup(KIND, c, tool, m.now, range);
   if (id === shown) panel.scrollTop = scrolled;
   if (wasHidden || (inside && id !== shown)) panel.querySelector("#cu-name").focus();
   else if (inside) controls()[at]?.focus();
@@ -169,11 +193,15 @@ function drawCloseup(m) {
 
 function draw(m) {
   last = m;
-  const a = m.areas.find((x) => x.area === HERE.area);
+  const a = m.areas.find((x) => x.area === AREA);
+  // A guests or stacks page is its list and little else.
+  const alone = KIND !== "host";
   const title = t(`area.${a.area}`);
   document.getElementById("title").innerHTML = title;
   document.getElementById("area-icon").innerHTML = svg(HERE.icon);
-  document.getElementById("checks").hidden = !a.checks.length;
+  $("tabs").innerHTML =
+    AREA === "servers" ? serverTabs(HERE.href, a.hosts?.rows.length, a.guests?.rows.length, a.stacks?.rows.length) : "";
+  document.getElementById("checks").hidden = alone || !a.checks.length;
   document.querySelector("#checks .checks").innerHTML = checkRows(a.checks);
   // With no checks, its state says nothing, and the summary says why.
   const state = a.checks.length
@@ -181,10 +209,10 @@ function draw(m) {
     : "";
   document.getElementById("summary").innerHTML = [state, summary(a.summary)].filter(Boolean).join(" · ");
   drawHosts(a);
-  document.getElementById("charts").innerHTML = a.charts.map((c) => chart(c, range, m.now)).join("");
+  document.getElementById("charts").innerHTML = alone ? "" : a.charts.map((c) => chart(c, range, m.now)).join("");
   // The sections in the order their sources gave them, each source's
   // together, flowing down two columns of about the same height.
-  document.getElementById("sections").innerHTML = a.sections.map((s, i) => section(s, i)).join("");
+  document.getElementById("sections").innerHTML = alone ? "" : a.sections.map((s, i) => section(s, i)).join("");
   drawCloseup(m);
 }
 

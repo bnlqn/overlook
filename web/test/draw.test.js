@@ -9,8 +9,10 @@ import {
   chart,
   checkRows,
   checksTable,
+  closeup,
   figureMeter,
   fold,
+  guestsTable,
   kindTabs,
   lineColours,
   lines,
@@ -22,6 +24,7 @@ import {
   seriesColours,
   shares,
   sparkline,
+  stacksTable,
   stateIcon,
   strip,
   tabIcon,
@@ -33,7 +36,7 @@ import {
   viewsBar,
   word,
 } from "../js/draw.js";
-import { page, RECENT, thingCloseup } from "../js/page.js";
+import { guestCloseup, page, RECENT, stackCloseup, thingCloseup } from "../js/page.js";
 import { setWords } from "../js/text.js";
 
 setWords(
@@ -621,4 +624,19 @@ test("the Network's lists are tabbed by kind, and each client opens a close-up w
   const guest = thingView(thingCloseup(network, "segment", "UniFi", one("segment", "Guest").id));
   assert.match(guest, /<h4 class="eyebrow">Clients<\/h4>/);
   assert.match(guest, /<h4 class="eyebrow">Wi-Fi<\/h4>/);
+});
+
+test("a guest's close-up links its host and its stack, each to the page that lists it", () => {
+  const read = JSON.parse(readFileSync(new URL("../../demo/snapshot.json", import.meta.url), "utf8"));
+  const area = page(read, Date.parse(read.at)).areas.find((a) => a.area === "servers");
+  const all = Number.POSITIVE_INFINITY;
+  const vm = closeup("guest", guestCloseup(area, "Proxmox", "110"), null, 0, all);
+  assert.match(vm, /href="servers#host\/Proxmox\/pve"/);
+  const box = closeup("guest", guestCloseup(area, "Docker", "bazarr"), null, 0, all);
+  assert.match(box, /href="stacks#stack\/Docker\/media"/);
+  assert.doesNotMatch(box, /false|undefined/, "a fact a kind lacks leaves no trace");
+  const stack = closeup("stack", stackCloseup(area, "Docker", "media"), null, 0, all);
+  assert.match(stack, /href="guests#guest\/Docker\/bazarr"/);
+  assert.match(guestsTable(area.guests, {}, area.hosts.rows).body, /href="servers#host\/Proxmox\/pve"/);
+  assert.match(stacksTable(area.stacks, {}).body, /href="#stack\/Docker\/media"/);
 });
