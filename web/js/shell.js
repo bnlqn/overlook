@@ -11,7 +11,7 @@ import { drawnAt, esc, loadWords, matches, number, t, tabTitle, translate } from
 /** The pages, in the sidebar's order; key goes after G to jump there. */
 export const PAGES = [
   { href: "./", icon: "pulse", key: "o" },
-  { href: "chores", icon: "chore", key: "c" },
+  { href: "chores", icon: "chore", key: "c", words: "chores.title" },
   { href: "servers", area: "servers", icon: "server", key: "s" },
   { href: "network", area: "network", icon: "network", key: "n" },
   { href: "storage", area: "storage", icon: "storage", key: "d" },
@@ -23,8 +23,7 @@ export const PAGES = [
 ];
 
 /** A page's name. */
-export const pageName = (p) =>
-  p.href === "chores" ? t("chores.title") : t(p.area ? `area.${p.area}` : p.page ? `page.${p.page}` : "page.overview");
+export const pageName = (p) => t(p.words ?? (p.area ? `area.${p.area}` : p.page ? `page.${p.page}` : "page.overview"));
 
 /**
  * The demo, which has no server, marks its pages (demo/main.go): it reads an

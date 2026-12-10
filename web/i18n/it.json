@@ -121,6 +121,16 @@
   "views.delete_do": "Elimina",
   "views.keep": "Mantieni",
   "views.deleted": "Vista {name} eliminata",
+
+  "closeup.facts": "Fatti",
+  "closeup.details": "Dettagli",
+  "closeup.ties": "Legami",
+  "closeup.charts": "Grafici",
+  "closeup.guests": "Guest",
+  "closeup.others": "Altri host",
+  "closeup.close": "Chiudi",
+  "closeup.open": "Apri in {source}",
+  "closeup.jump": "Parti di questa vista dettagliata",
   "result.passed": "Riuscito",
   "result.failed": "Fallito",
   "results.all": {

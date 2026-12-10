@@ -3,7 +3,7 @@
 // hour as bars or areas, and shares. Every value from the snapshot is escaped
 // here or by t().
 
-import { AREAS, narrow, RECENT, STATES, viewQuery } from "./page.js";
+import { AREAS, hostAddress, narrow, RECENT, STATES, viewQuery } from "./page.js";
 import { clock, compact, day, esc, list, ms, number, say, span, t, weekday } from "./text.js";
 
 // 16 px strokes for the pages, figures and events; apps and tools show their
@@ -464,7 +464,7 @@ export function hostsTable(all, view) {
     id: `${r.source}/${r.name}`,
     cells: {
       state: `<span class="state tone-${TONE[r.state]}">${stateIcon(r.state, false, 12)}${word(r.state)}</span>`,
-      name: `<span class="name">${esc(r.name)}</span>${r.detail ? `<span class="detail">${say(r.detail)}</span>` : ""}<span class="detail also">${[esc(r.source), r.up !== null && span(r.up)].filter(Boolean).join(" · ")}</span>`,
+      name: `<a class="name" href="${hostAddress(r.source, r.name)}">${esc(r.name)}</a>${r.detail ? `<span class="detail">${say(r.detail)}</span>` : ""}<span class="detail also">${[esc(r.source), r.up !== null && span(r.up)].filter(Boolean).join(" · ")}</span>`,
       source: esc(r.source),
       up: r.up === null ? "" : span(r.up),
       cpu: percent(r.cpu),
@@ -505,6 +505,90 @@ export function hostsTable(all, view) {
       way: t(view.desc ? "list.descending" : "list.ascending"),
     }),
   };
+}
+
+/**
+ * A host's close-up, in the design's order: its head, its jump row, its facts,
+ * its ties and its charts. c is what hostCloseup() says; tool is the tool
+ * that opens the host's source, if the config links one, so that a close-up
+ * is never a dead end: its head has a way out to the source, and its ties
+ * the other hosts, each a close-up. now is the moment the charts end at, and
+ * range the hours they show.
+ */
+export function closeup(c, tool, now, range) {
+  const { host: h } = c;
+  const eyebrow = (id, key) => `<h3 class="eyebrow" id="cu-${id}">${t(key)}</h3>`;
+  const fact = (name, value) => (value ? `<dt>${name}</dt><dd>${value}</dd>` : "");
+  const facts = [
+    fact(
+      t("col.state"),
+      `<span class="state tone-${TONE[h.state]}">${stateIcon(h.state, false, 12)}${word(h.state)}</span>`,
+    ),
+    fact(t("col.source"), esc(h.source)),
+    fact(t("col.up"), h.up === null ? "" : span(h.up)),
+    fact(t("closeup.details"), h.detail ? say(h.detail) : ""),
+  ].join("");
+  const meters = h.row.meters?.length ? `<div class="meters">${h.row.meters.map(figureMeter).join("")}</div>` : "";
+  const sections = [
+    [
+      "facts",
+      `<section aria-labelledby="cu-facts">${eyebrow("facts", "closeup.facts")}<dl class="facts">${facts}</dl>${meters}</section>`,
+    ],
+  ];
+  const tied = (head, items) => `<h4 class="eyebrow">${t(head)}</h4><ul class="tied">${items.join("")}</ul>`;
+  const li = (state, title, detail) =>
+    `<li><span class="state tone-${TONE[state]}">${stateIcon(state, true, 12)}</span>${title}${detail}</li>`;
+  const ties = [
+    c.guests.length &&
+      tied(
+        "closeup.guests",
+        c.guests.map((g) =>
+          li(
+            OF_TONE[g.tone] ?? "up",
+            `<span class="title">${say(g.title)}</span>`,
+            g.value ? `<span class="detail">${say(g.value)}</span>` : "",
+          ),
+        ),
+      ),
+    c.others.length &&
+      tied(
+        "closeup.others",
+        c.others.map((o) =>
+          li(
+            o.state,
+            `<a class="title" href="${hostAddress(o.source, o.name)}">${esc(o.name)}</a>`,
+            `<span class="detail">${esc(o.source)}</span>`,
+          ),
+        ),
+      ),
+  ].filter(Boolean);
+  if (ties.length)
+    sections.push([
+      "ties",
+      `<section aria-labelledby="cu-ties">${eyebrow("ties", "closeup.ties")}${ties.join("")}</section>`,
+    ]);
+  if (c.charts.length) {
+    // Each chart is the host's own line, of its own source.
+    const own = (x) =>
+      chart({ ...x, lacking: [], sources: x.sources.filter((y) => y.name === h.source), by: undefined }, range, now);
+    sections.push([
+      "charts",
+      `<section aria-labelledby="cu-charts">${eyebrow("charts", "closeup.charts")}${c.charts.map(own).join("")}</section>`,
+    ]);
+  }
+  const jump = sections
+    .map(
+      ([id], i) =>
+        `<button type="button" data-jump="cu-${id}"${i ? "" : ' aria-current="true"'}>${t(`closeup.${id}`)}</button>`,
+    )
+    .join("");
+  const logo = h.icon ? `<img src="${esc(iconSrc(h.icon))}" alt="" decoding="async">` : svg("server");
+  return `<header class="cu-head">
+    <div class="cu-top"><p class="trail"><span>${t("area.servers")}</span>${svg("chevron")}<a href="#" data-close>${t("section.hosts")}</a></p><button type="button" class="cu-close" data-close aria-label="${esc(t("closeup.close"))}">${svg("close")}</button></div>
+    <div class="cu-title"><span class="cu-logo">${logo}</span><div><h2 id="cu-name" tabindex="-1">${esc(h.name)}</h2><span class="state pill tone-${TONE[h.state]}">${stateIcon(h.state, false, 12)}${word(h.state)} · ${esc(h.source)}</span></div>${tool ? `<a class="action cu-out" href="${esc(tool.url)}" target="_blank" rel="noopener">${t("closeup.open", { source: esc(h.source) })}${svg("out")}</a>` : ""}</div>
+  </header>
+  <nav class="cu-jump" aria-label="${esc(t("closeup.jump"))}">${jump}</nav>
+  <div class="cu-body">${sections.map(([, html]) => html).join("")}</div>`;
 }
 
 /**

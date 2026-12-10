@@ -114,6 +114,16 @@
   "views.delete_do": "삭제",
   "views.keep": "유지",
   "views.deleted": "보기 {name}을(를) 삭제했습니다",
+
+  "closeup.facts": "사실",
+  "closeup.details": "세부 정보",
+  "closeup.ties": "연결",
+  "closeup.charts": "차트",
+  "closeup.guests": "게스트",
+  "closeup.others": "다른 호스트",
+  "closeup.close": "닫기",
+  "closeup.open": "{source}에서 열기",
+  "closeup.jump": "이 상세 보기의 각 부분",
   "result.passed": "통과",
   "result.failed": "실패",
   "results.all": {

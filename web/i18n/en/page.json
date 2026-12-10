@@ -114,6 +114,16 @@
   "views.keep": "Keep it",
   "views.deleted": "Deleted the view {name}",
 
+  "closeup.facts": "Facts",
+  "closeup.details": "Details",
+  "closeup.ties": "Ties",
+  "closeup.charts": "Charts",
+  "closeup.guests": "Guests",
+  "closeup.others": "Other hosts",
+  "closeup.close": "Close",
+  "closeup.open": "Open in {source}",
+  "closeup.jump": "Parts of this close-up",
+
   "result.passed": "Passed",
   "result.failed": "Failed",
   "results.all": { "one": "Its one result passed", "other": "All {n} results passed" },

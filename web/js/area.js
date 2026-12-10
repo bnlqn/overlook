@@ -2,8 +2,8 @@
 // several sources added up, then each section its sources add. It writes what
 // page() says of the area (page.js) and decides nothing.
 
-import { chart, checkRows, hostsTable, section, stateIcon, summary, svg, TONE, viewsBar, word } from "./draw.js";
-import { nextSort, parseView, readViews, viewQuery, withoutView, withView } from "./page.js";
+import { chart, checkRows, closeup, hostsTable, section, stateIcon, summary, svg, TONE, viewsBar, word } from "./draw.js";
+import { hostCloseup, nextSort, parseHost, parseView, readViews, viewQuery, withoutView, withView } from "./page.js";
 import { HERE, start } from "./shell.js";
 import { t } from "./text.js";
 
@@ -83,6 +83,53 @@ function change(next, { all = true, focus = null } = {}) {
   if (focus) document.querySelector(focus)?.focus();
 }
 
+// ── The close-up ─────────────────────────────────────────────────────────
+// A host's, opened by its address, #host/Source/name, so that a link, the
+// back button and a reload all show it. It sits over the list, which stays
+// usable at its left, except on a phone, where it is the whole screen and the
+// page behind it is out of reach.
+
+const panel = $("closeup");
+const phone = matchMedia("(max-width: 720px)");
+
+// The host the close-up showed last, which leaving it gives the keyboard back to.
+let shown = "";
+
+/** Leaving a close-up gives the keyboard back to the row it was opened from. */
+function closed() {
+  const row = [...document.querySelectorAll("#hosts tbody tr")].find((r) => r.dataset.id === shown);
+  shown = "";
+  row?.focus();
+}
+
+/** Draws the close-up the address names, or closes it where it names none. */
+function drawCloseup(m) {
+  const want = parseHost(location.hash);
+  const a = m.areas.find((x) => x.area === HERE.area);
+  const c = want && hostCloseup(a, want.source, want.name);
+  const wasHidden = panel.hidden;
+  $("cu-scrim").hidden = panel.hidden = !c;
+  // The page behind a modal close-up can't be reached, by key or by touch.
+  const modal = !!c && phone.matches;
+  panel.toggleAttribute("aria-modal", modal);
+  for (const el of document.querySelectorAll("main, #side, .bbar")) el.inert = modal;
+  if (!c) {
+    if (!wasHidden) closed();
+    return;
+  }
+  // Drawn again with each reading, the keyboard stays on the control it was on.
+  const controls = () => [...panel.querySelectorAll("button, a")];
+  const inside = panel.contains(document.activeElement);
+  const at = controls().indexOf(document.activeElement);
+  const scrolled = panel.scrollTop;
+  const id = `${want.source}/${want.name}`;
+  panel.innerHTML = closeup(c, m.tools.find((x) => x.link.name === want.source)?.link, m.now, range);
+  if (id === shown) panel.scrollTop = scrolled;
+  if (wasHidden || (inside && id !== shown)) panel.querySelector("#cu-name").focus();
+  else if (inside) controls()[at]?.focus();
+  shown = id;
+}
+
 function draw(m) {
   last = m;
   const a = m.areas.find((x) => x.area === HERE.area);
@@ -101,6 +148,7 @@ function draw(m) {
   // The sections in the order their sources gave them, each source's
   // together, flowing down two columns of about the same height.
   document.getElementById("sections").innerHTML = a.sections.map((s, i) => section(s, i)).join("");
+  drawCloseup(m);
 }
 
 document.addEventListener("click", (e) => {
@@ -111,6 +159,34 @@ document.addEventListener("click", (e) => {
 });
 
 const list = $("hosts");
+
+addEventListener("hashchange", () => last && drawCloseup(last));
+
+panel.addEventListener("click", (e) => {
+  if (e.target.closest("[data-close]")) {
+    e.preventDefault();
+    location.hash = "";
+  }
+  const jump = e.target.closest("[data-jump]");
+  if (jump) $(jump.dataset.jump).scrollIntoView({ block: "start" });
+});
+$("cu-scrim").addEventListener("click", () => {
+  location.hash = "";
+});
+
+// The section in view is the one the jump row marks.
+panel.addEventListener("scroll", () => {
+  const top = panel.getBoundingClientRect().top + panel.querySelector(".cu-jump").offsetHeight + 16;
+  const jumps = [...panel.querySelectorAll("[data-jump]")];
+  const here = jumps.findLast((b) => $(b.dataset.jump).getBoundingClientRect().top <= top) ?? jumps[0];
+  for (const b of jumps) b.toggleAttribute("aria-current", b === here);
+});
+
+// A row opens its host, wherever it is pressed but on its own link.
+list.addEventListener("click", (e) => {
+  const row = e.target.closest("tbody tr");
+  if (row && !e.target.closest("a")) row.querySelector("a.name")?.click();
+});
 
 // The view with one of its facts set, or left out when it is empty.
 const set = (key, value) => ({
@@ -186,13 +262,26 @@ $("hosts-views").addEventListener("submit", (e) => {
 
 // j and k walk the rows, the one reached showing its ring.
 document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !panel.hidden && !e.defaultPrevented) {
+    location.hash = "";
+    return;
+  }
+  if (e.key === "Enter" && e.target.matches("#hosts tbody tr")) {
+    e.target.querySelector("a.name")?.click();
+    return;
+  }
   if (e.target.closest("input, select, textarea, [contenteditable]") || e.metaKey || e.ctrlKey || e.altKey) return;
   const step = { j: 1, k: -1 }[e.key];
   const rows = [...list.querySelectorAll("tbody tr")];
   if (!step || !rows.length) return;
   e.preventDefault();
-  const at = rows.indexOf(document.activeElement);
-  rows[Math.min(rows.length - 1, Math.max(0, at < 0 ? (step > 0 ? 0 : rows.length - 1) : at + step))].focus();
+  // From the close-up, where the keyboard is, j goes on from the row it shows.
+  const focused = rows.indexOf(document.activeElement);
+  const at = focused < 0 && !panel.hidden ? rows.findIndex((r) => r.dataset.id === shown) : focused;
+  const row = rows[Math.min(rows.length - 1, Math.max(0, at < 0 ? (step > 0 ? 0 : rows.length - 1) : at + step))];
+  row.focus();
+  // With a close-up open, it follows the row walked to.
+  if (!panel.hidden) row.querySelector("a.name")?.click();
 });
 
 start(draw);

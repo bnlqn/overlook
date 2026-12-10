@@ -126,6 +126,16 @@
   "views.delete_do": "Usuń",
   "views.keep": "Zachowaj",
   "views.deleted": "Usunięto widok {name}",
+
+  "closeup.facts": "Fakty",
+  "closeup.details": "Szczegóły",
+  "closeup.ties": "Powiązania",
+  "closeup.charts": "Wykresy",
+  "closeup.guests": "Goście",
+  "closeup.others": "Inne hosty",
+  "closeup.close": "Zamknij",
+  "closeup.open": "Otwórz w {source}",
+  "closeup.jump": "Części tego widoku szczegółowego",
   "result.passed": "OK",
   "result.failed": "Błąd",
   "results.all": {

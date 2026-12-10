@@ -118,6 +118,16 @@
   "views.delete_do": "Excluir",
   "views.keep": "Manter",
   "views.deleted": "Visualização {name} excluída",
+
+  "closeup.facts": "Fatos",
+  "closeup.details": "Detalhes",
+  "closeup.ties": "Vínculos",
+  "closeup.charts": "Gráficos",
+  "closeup.guests": "Convidados",
+  "closeup.others": "Outros hosts",
+  "closeup.close": "Fechar",
+  "closeup.open": "Abrir no {source}",
+  "closeup.jump": "Partes desta vista detalhada",
   "result.passed": "Passou",
   "result.failed": "Falhou",
   "results.all": {

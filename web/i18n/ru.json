@@ -126,6 +126,16 @@
   "views.delete_do": "Удалить",
   "views.keep": "Оставить",
   "views.deleted": "Вид «{name}» удалён",
+
+  "closeup.facts": "Факты",
+  "closeup.details": "Подробности",
+  "closeup.ties": "Связи",
+  "closeup.charts": "Графики",
+  "closeup.guests": "Гостевые системы",
+  "closeup.others": "Другие хосты",
+  "closeup.close": "Закрыть",
+  "closeup.open": "Открыть в {source}",
+  "closeup.jump": "Части этой подробной карточки",
   "result.passed": "Успешно",
   "result.failed": "Сбой",
   "results.all": {

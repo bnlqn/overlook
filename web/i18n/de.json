@@ -118,6 +118,16 @@
   "views.delete_do": "Löschen",
   "views.keep": "Behalten",
   "views.deleted": "Ansicht {name} gelöscht",
+
+  "closeup.facts": "Fakten",
+  "closeup.details": "Details",
+  "closeup.ties": "Verbindungen",
+  "closeup.charts": "Diagramme",
+  "closeup.guests": "Gäste",
+  "closeup.others": "Andere Hosts",
+  "closeup.close": "Schließen",
+  "closeup.open": "In {source} öffnen",
+  "closeup.jump": "Teile dieser Detailansicht",
   "result.passed": "Erfolgreich",
   "result.failed": "Fehlgeschlagen",
   "results.all": {

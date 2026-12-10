@@ -118,6 +118,16 @@
   "views.delete_do": "Supprimer",
   "views.keep": "Conserver",
   "views.deleted": "Vue {name} supprimée",
+
+  "closeup.facts": "Faits",
+  "closeup.details": "Détails",
+  "closeup.ties": "Liens",
+  "closeup.charts": "Graphiques",
+  "closeup.guests": "Invités",
+  "closeup.others": "Autres hôtes",
+  "closeup.close": "Fermer",
+  "closeup.open": "Ouvrir dans {source}",
+  "closeup.jump": "Parties de cette vue détaillée",
   "result.passed": "Réussi",
   "result.failed": "Échoué",
   "results.all": {

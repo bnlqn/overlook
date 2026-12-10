@@ -114,6 +114,16 @@
   "views.delete_do": "削除",
   "views.keep": "残す",
   "views.deleted": "ビュー「{name}」を削除しました",
+
+  "closeup.facts": "事実",
+  "closeup.details": "詳細",
+  "closeup.ties": "つながり",
+  "closeup.charts": "グラフ",
+  "closeup.guests": "ゲスト",
+  "closeup.others": "ほかのホスト",
+  "closeup.close": "閉じる",
+  "closeup.open": "{source}で開く",
+  "closeup.jump": "この詳細表示の各部",
   "result.passed": "成功",
   "result.failed": "失敗",
   "results.all": {

@@ -805,6 +805,7 @@ export function hostList(sections) {
           source: s.source,
           by: s.by,
           state: STATE_OF_TONE[r.tone] ?? "up",
+          icon: s.icon ?? null,
           detail: r.detail ?? null,
           up: r.value?.args?.ms ?? null,
           cpu: null,
@@ -820,6 +821,52 @@ export function hostList(sections) {
       }),
     );
   return rows.length ? { rows } : null;
+}
+
+// The sections whose rows are guests of the hosts of their source.
+const GUESTS = new Set(["proxmox.guests"]);
+
+/**
+ * What a host's close-up holds, from its area as page() says it: the host's
+ * row, its charts (the lines of its own, one chart each), the other hosts of
+ * its area to go to next, and the guests it runs. A guest is tied to a host
+ * only where its source reads one host, since a cluster's guests don't say
+ * which node they are on here. Null where no such host is read, which an
+ * address can name (ADR 0018).
+ *
+ * ponytail: the host's lines are found by its name, so two sources' hosts of
+ * one name share them; `same:` and the source in each series say which.
+ */
+export function hostCloseup(area, source, name) {
+  const rows = area.hosts?.rows ?? [];
+  const host = rows.find((r) => r.source === source && r.name === name);
+  if (!host) return null;
+  const own = rows.filter((r) => r.source === source);
+  return {
+    host,
+    others: rows.filter((r) => r !== host),
+    guests:
+      own.length === 1
+        ? area.sections.filter((s) => s.source === source && GUESTS.has(s.title.key)).flatMap((s) => s.rows)
+        : [],
+    charts: area.charts
+      .filter((c) => c.measures && c.sources.some((x) => x.name === source))
+      .map((c) => ({ ...c, series: c.series.filter((x) => x.label.name === name) }))
+      .filter((c) => c.series.length),
+  };
+}
+
+/** A host's address, which is where its close-up is. */
+export const hostAddress = (source, name) => `#host/${encodeURIComponent(source)}/${encodeURIComponent(name)}`;
+
+/** The host an address names, or null. */
+export function parseHost(hash) {
+  const m = /^#host\/([^/]+)\/([^/]+)$/.exec(hash);
+  try {
+    return m && { source: decodeURIComponent(m[1]), name: decodeURIComponent(m[2]) };
+  } catch {
+    return null;
+  }
 }
 
 /**

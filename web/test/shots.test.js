@@ -42,6 +42,9 @@ const PAGES = {
 };
 const WIDTHS = { desktop: [1280, 800], phone: [390, 844] };
 const THEMES = ["light", "dark"];
+// A host's close-up, over its area's list, of the homelabs that read hosts.
+// It is a panel over the window, so it is shot as the window shows it.
+const CLOSEUPS = { demo: "servers#host/Proxmox/pve", large: "large/servers#host/Cluster/alder" };
 
 // The clock the page is drawn at, so that no shot depends on the day.
 const NOW = Date.parse("2026-10-28T10:00:00Z");
@@ -250,7 +253,7 @@ after(async () => {
 });
 
 // One shot of the page at path, in the width and the theme.
-async function shoot(path, [width, height], theme, before = "") {
+async function shoot(path, [width, height], theme, whole = true, before = "") {
   const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank" });
   const { sessionId } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });
   const to = (method, params) => cdp.send(method, params, sessionId);
@@ -294,10 +297,10 @@ async function shoot(path, [width, height], theme, before = "") {
     // The window as tall as the page, so that what sits at the window's foot,
     // such as the phone's bottom bar, is drawn at the page's foot, as it is
     // when the owner has scrolled there.
-    const { cssContentSize: whole } = await to("Page.getLayoutMetrics");
+    const { cssContentSize: all } = await to("Page.getLayoutMetrics");
     await to("Emulation.setDeviceMetricsOverride", {
       width,
-      height: Math.ceil(whole.height),
+      height: whole ? Math.ceil(all.height) : height,
       deviceScaleFactor: 1,
       mobile: width < 500,
     });
@@ -305,7 +308,7 @@ async function shoot(path, [width, height], theme, before = "") {
     const { data } = await to("Page.captureScreenshot", {
       format: "png",
       captureBeyondViewport: true,
-      clip: { x: 0, y: 0, width, height: Math.ceil(size.height), scale: 1 },
+      clip: { x: 0, y: 0, width, height: whole ? Math.ceil(size.height) : height, scale: 1 },
     });
     return Buffer.from(data, "base64");
   } finally {
@@ -322,29 +325,35 @@ const KEEP_VIEWS = `localStorage.setItem("overlook.views.servers", ${JSON.string
 
 const skip = browser ? false : "no Chromium found: set OVERLOOK_BROWSER to one";
 
+// One test: the page at path in the window's size and the theme, compared
+// with the image recorded under name, or recorded as it, on purpose.
+function looksAsRecorded(name, path, size, theme, whole) {
+  test(`${name} looks as recorded`, { skip }, async () => {
+    const png = await shoot(path, size, theme, whole);
+    const file = join(RECORDED, `${name}.png`);
+    if (RECORD) {
+      mkdirSync(RECORDED, { recursive: true });
+      writeFileSync(file, png);
+      return;
+    }
+    const hint = "after a change to the look, record the images again with `make shots`";
+    assert.ok(existsSync(file), `${name} has no recorded image: ${hint}`);
+    const n = differing(decode(readFileSync(file)), decode(png));
+    if (n !== 0) {
+      mkdirSync(ACTUAL, { recursive: true });
+      writeFileSync(join(ACTUAL, `${name}.png`), png);
+    }
+    assert.notEqual(n, null, `${name} is another size than recorded (now in _shots/): ${hint}`);
+    assert.equal(n, 0, `${name} differs from the recorded image in ${n} pixels (now in _shots/): ${hint}`);
+  });
+}
+
 for (const [lab, home] of Object.entries(HOMELABS)) {
   for (const [page, leaf] of Object.entries(PAGES)) {
     for (const [width, size] of Object.entries(WIDTHS)) {
       for (const theme of THEMES) {
         const name = [lab, page, width, theme].filter(Boolean).join("-");
-        test(`${name} looks as recorded`, { skip }, async () => {
-          const png = await shoot(`${home}${leaf}`, size, theme);
-          const file = join(RECORDED, `${name}.png`);
-          if (RECORD) {
-            mkdirSync(RECORDED, { recursive: true });
-            writeFileSync(file, png);
-            return;
-          }
-          const hint = "after a change to the look, record the images again with `make shots`";
-          assert.ok(existsSync(file), `${name} has no recorded image: ${hint}`);
-          const n = differing(decode(readFileSync(file)), decode(png));
-          if (n !== 0) {
-            mkdirSync(ACTUAL, { recursive: true });
-            writeFileSync(join(ACTUAL, `${name}.png`), png);
-          }
-          assert.notEqual(n, null, `${name} is another size than recorded (now in _shots/): ${hint}`);
-          assert.equal(n, 0, `${name} differs from the recorded image in ${n} pixels (now in _shots/): ${hint}`);
-        });
+        looksAsRecorded(name, `${home}${leaf}`, size, theme, true);
       }
     }
   }
@@ -355,7 +364,7 @@ for (const [width, size] of Object.entries(WIDTHS)) {
   for (const theme of THEMES) {
     const name = ["demo", "servers", "views", width, theme].join("-");
     test(`${name} looks as recorded`, { skip }, async () => {
-      const png = await shoot("/servers?sort=cpu&desc=1", size, theme, KEEP_VIEWS);
+      const png = await shoot("/servers?sort=cpu&desc=1", size, theme, true, KEEP_VIEWS);
       const file = join(RECORDED, `${name}.png`);
       if (RECORD) {
         mkdirSync(RECORDED, { recursive: true });
@@ -418,5 +427,49 @@ test("a saved view survives a reload, and is deleted when asked", { skip }, asyn
     await cdp.send("Target.closeTarget", { targetId });
   }
 });
+test("a host's close-up opens with Return, follows j and k, and closes with Escape", { skip }, async () => {
+  const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank" });
+  const { sessionId } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });
+  const to = (method, params) => cdp.send(method, params, sessionId);
+  const run = async (expression) => (await to("Runtime.evaluate", { expression, awaitPromise: true })).result.value;
+  const press = async (key) => {
+    const code = key.length === 1 ? { key, text: key } : { key, windowsVirtualKeyCode: { Enter: 13, Escape: 27 }[key] };
+    await to("Input.dispatchKeyEvent", { type: code.text ? "keyDown" : "rawKeyDown", ...code });
+    await to("Input.dispatchKeyEvent", { type: "keyUp", key });
+    await new Promise((r) => setTimeout(r, 150));
+  };
+  const open = () => run(`location.hash`);
+  try {
+    await to("Page.enable");
+    await to("Page.navigate", { url: `http://127.0.0.1:${server.address().port}/servers` });
+    await cdp.event("Page.loadEventFired", sessionId);
+    for (let i = 0; !(await run(`!!document.querySelector("#hosts tbody tr")`)); i++) {
+      assert.ok(i < 200, "the hosts never drew");
+      await new Promise((r) => setTimeout(r, 50));
+    }
+    await run(`document.querySelector("#hosts tbody tr").focus()`);
+    await press("Enter");
+    const first = await open();
+    assert.match(first, /^#host\//);
+    assert.equal(await run(`document.getElementById("closeup").hidden`), false);
+    await press("j");
+    const second = await open();
+    assert.match(second, /^#host\//);
+    assert.notEqual(second, first);
+    await press("k");
+    assert.equal(await open(), first);
+    await press("Escape");
+    assert.equal(await open(), "");
+    assert.equal(await run(`document.getElementById("closeup").hidden`), true);
+  } finally {
+    await cdp.send("Target.closeTarget", { targetId });
+  }
+});
+
+for (const [lab, path] of Object.entries(CLOSEUPS)) {
+  for (const [width, size] of Object.entries(WIDTHS)) {
+    for (const theme of THEMES) looksAsRecorded(`${lab}-host-${width}-${theme}`, `/${path}`, size, theme, false);
+  }
+}
 
 if (!browser) console.log("shots: no Chromium found, so the page's look is not checked; set OVERLOOK_BROWSER to one");
