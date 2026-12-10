@@ -147,11 +147,11 @@ func TestReadThings(t *testing.T) {
 		t.Errorf("it joins through switch-hall's port 2: %+v", f)
 	}
 	radio := thing(t, p, "client", "00:00:5e:00:53:44")
-	if radio.Title.Name != "Espressif ·53:44" ||
+	if radio.Title.Name != "Espressif 53:44" ||
 		ties(radio) != "device:00:00:5e:00:53:23 unifi.tie.access_point, wifi:IoT unifi.tie.wifi, segment:IoT unifi.tie.segment" {
 		t.Errorf("a nameless wireless client, named by its maker, on ap-garden's IoT Wi-Fi: %+v, %s", radio, ties(radio))
 	}
-	if r := thing(t, p, "port", "switch-hall/3"); r.Title.Name != "switch-hall · Port 3" ||
+	if r := thing(t, p, "port", "switch-hall/3"); r.Title.Key != "unifi.port_title" || r.Title.Args["device"] != "switch-hall" || r.Title.Args["port"] != "Port 3" ||
 		r.Thing.Facts[0].Value.Args["n"] != 100 || ties(r) != "device:00:00:5e:00:53:20 unifi.tie.device" {
 		t.Errorf("switch-hall's port 3, at 100 Mbit/s: %+v", r)
 	}

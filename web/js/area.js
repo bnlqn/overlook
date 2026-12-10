@@ -13,6 +13,7 @@ import {
   closeup,
   guestsTable,
   hostsTable,
+  isMachine,
   kindTabs,
   resolversTable,
   routesTable,
@@ -206,7 +207,7 @@ function drawCloseup(m) {
     reach: reachOf(c),
   });
   // A guest's close-up holds its host too, so the thing is the one of the address's kind.
-  const mine = c.thing ?? (want.kind === "host" || want.kind === "guest" ? c[want.kind] : null);
+  const mine = c.thing ?? (isMachine(want.kind) ? c[want.kind] : null);
   if (mine)
     decorateYours(
       panel,

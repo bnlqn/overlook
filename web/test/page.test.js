@@ -1692,7 +1692,7 @@ test("a list's fixed views are the same for every homelab, each a test of its ro
 test("a client nothing names is Unknown, and one a source names is not", () => {
   const unknown = VIEWS.client.find((v) => v.id === "unknown");
   assert.ok(unknown.is({ kind: "client", detail: null }));
-  assert.ok(!unknown.is({ kind: "client", detail: { name: "02:4a:1f:00:3c:91" } }));
+  assert.ok(!unknown.is({ kind: "client", detail: { name: "00:00:5e:00:53:91" } }));
 });
 
 test("the view in force is in the address and survives sorting, and Clear's view is none", () => {

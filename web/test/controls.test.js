@@ -12,7 +12,9 @@ import {
   problem,
   reachRows,
   selectionBar,
+  signOut,
   toast,
+  use,
   wording,
 } from "../js/controls.js";
 import { reachOf } from "../js/page.js";
@@ -176,4 +178,33 @@ test("the selection bar counts the rows and offers each control that works on ma
   assert.match(html, /Selected: 3/);
   assert.match(html, /data-many="restart" data-source="Fixture"/);
   assert.match(html, /data-sel-clear>Clear<\/button>/);
+});
+
+test("signing out sends the session's token, and draws the page again only once the server ended it", async () => {
+  const sent = [];
+  let reloads = 0;
+  const realFetch = globalThis.fetch;
+  globalThis.location = { reload: () => reloads++ };
+  globalThis.document = { dispatchEvent() {} };
+  use({ password: true, signed: true, token: "t0k3n" });
+  try {
+    globalThis.fetch = async (url, init) => {
+      sent.push([url, init.method, JSON.parse(init.body)]);
+      return { ok: true };
+    };
+    await signOut();
+    assert.deepEqual(sent, [["signout", "POST", { token: "t0k3n" }]]);
+    assert.equal(reloads, 1);
+    globalThis.fetch = async () => ({ ok: false });
+    await signOut();
+    globalThis.fetch = async () => {
+      throw new Error("no server");
+    };
+    await signOut();
+    assert.equal(reloads, 1, "a session the server did not end is not drawn as ended");
+  } finally {
+    globalThis.fetch = realFetch;
+    delete globalThis.location;
+    delete globalThis.document;
+  }
 });

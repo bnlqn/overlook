@@ -315,6 +315,7 @@
   "signin.title": "Overlookにサインイン",
   "signin.password": "パスワード",
   "signin.go": "サインイン",
+  "signout": "サインアウト",
   "signin.wrong": "パスワードが違います。",
   "signin.wait": {
     "other": "試行回数が多すぎます。{n}秒待ってから、もう一度お試しください。"
@@ -949,6 +950,7 @@
   "unifi.joins_port": "{device}、ポート{port}",
   "unifi.joins_wifi": "{device} · {wifi}",
   "unifi.fact.address": "アドレス",
+  "unifi.port_title": "{device} · {port}",
   "unifi.fact.joins": "接続先",
   "unifi.fact.segment": "セグメント",
   "unifi.fact.speed": "速度",
@@ -1072,7 +1074,7 @@
   "yours.error.other": "Overlookは保存できませんでした。",
   "yours.error.empty": "先に名前を入力してください。",
   "yours.error.password": "パスワードを設定するまで、Overlookは情報を保存しません。",
-  "yours.password": "パスワードがないと、ウェブサイトがあなたのブラウザー経由で情報を設定できてしまうため、Overlookはここで指定した情報を保存しません。パスワードを設定するか、設定の「つながり」ページにあるYAMLを設定のthingsにコピーしてください。",
+  "yours.password": "パスワードがないと、ウェブサイトがあなたのブラウザー経由で情報を設定できてしまうため、Overlookはここで指定した情報を保存しません。パスワードを設定するか、設定の「つながり」ページにあるYAMLを設定ファイルのthingsにコピーしてください。",
   "people.things": {
     "other": "{n}件"
   },
@@ -1175,7 +1177,7 @@
   "access.signed": "このブラウザー",
   "access.signed_in": "サインイン済み",
   "access.signed_out": "未サインイン",
-  "access.signed_note": "サインインは12時間で終了します。",
+  "access.signed_note": "サインインは、12時間操作がないか、サインアウトすると終了します。",
   "access.not_signed_note": "操作を実行したり情報を設定したりするには、サインインしてください。",
   "access.mcp": "MCP",
   "access.mcp_on": "エージェントはスナップショットを読み取りますが、操作は実行しません。",
@@ -1189,6 +1191,7 @@
   "record.none": "まだ何も記録されていません。",
   "record.signin_done": "オーナーがサインインしました。",
   "record.signin_refused": "間違ったパスワードが入力されました。",
+  "record.signout_done": "オーナーがサインアウトしました。",
   "record.lookups_on": "クエリの割り当てをオンにしました。",
   "record.lookups_off": "クエリの割り当てをオフにしました。",
   "record.outcome_asked": "依頼済み",

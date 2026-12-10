@@ -183,7 +183,7 @@ home in one list. Kinds marked _new_ are words these decisions added to CONTEXT.
 | Backup run | one run that makes backups | Storage | Proxmox VE, PBS `now` | | `#backuprun/Proxmox/UPID:…` |
 | Backup | one copy of a guest or a folder | Storage | PBS `now` (newest of each guest) | | `#backup/PBS/main/vm/110` |
 | Sync folder _new_ | a folder kept the same on several machines | Storage | Syncthing `now` (rows) | | `#folder/Syncthing/photos` |
-| Client _new_ | anything that joins the network | Network | UniFi `now` (counts); AdGuard Home and Pi-hole (by address) `now` | UniFi `more`; pfSense, OPNsense, OpenWrt, MikroTik, Omada, Tailscale | `#client/UniFi/02:4a:1f:00:3c:91` |
+| Client _new_ | anything that joins the network | Network | UniFi `now` (counts); AdGuard Home and Pi-hole (by address) `now` | UniFi `more`; pfSense, OPNsense, OpenWrt, MikroTik, Omada, Tailscale | `#client/UniFi/00:00:5e:00:53:91` |
 | Device | a gateway, switch or access point | Network | UniFi `now` (rows) | pfSense, OPNsense, Omada, MikroTik | `#device/UniFi/ap-hall` |
 | Port _new_ | one socket on a switch | Network | UniFi `more` | | `#port/UniFi/switch-rack/7` |
 | Wi-Fi _new_ | one wireless network by its name | Network | UniFi `more` | Omada | `#wifi/UniFi/Home` |
@@ -423,7 +423,7 @@ once. ADR 0018 (ties) already sets this out. This fills it in.
 │ TIES        what it runs on, connects through, serves and belongs to         │
 │ TIMELINE    its events, problems and controls, newest first                  │
 │ FROM EACH SOURCE   every fact, by source, side by side where `same:` ties two│
-│ ─ read from UniFi and Kids' DNS at 14:02:31 · #client/UniFi/02:4a:1f:00:3c:91│
+│ ─ read from UniFi and Kids' DNS at 14:02:31 · #client/UniFi/00:00:5e:00:53:91│
 └──────────────────────────────────────────────────────────────────────────────┘
 ```
 

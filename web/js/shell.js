@@ -1,10 +1,10 @@
-// The shell every page sits in: the sidebar, the panel's bar and its band, the
+// The shell every page sits in: the sidebar, the screen's bar and its band, the
 // bottom bar, ⌘K and the tooltips, and start(), which reads the snapshot and
 // draws the page from what page() says of it.
 
 import { choiceItems, choices, listen } from "./choices.js";
 import { REPO } from "./config.js";
-import { bandRows, current, load } from "./controls.js";
+import { bandRows, current, load, signOut } from "./controls.js";
 import { badge, by, key, kindIcon, kindWords, MARK, stateIcon, svg, tabIcon, link as thingLink, word } from "./draw.js";
 import { asIfNow, everyThing, OPENED, PINNED, page, readOpened, readPins, searchThings } from "./page.js";
 import { HERE, PAGES, to } from "./pages.js";
@@ -121,23 +121,24 @@ function shell() {
     HERE === HOME
       ? `<button class="icon-btn more" type="button" data-sheet="more-sheet" aria-expanded="false" aria-controls="more-sheet" aria-label="${esc(t("bar.more"))}">${svg("more")}</button>`
       : "";
-  const panel = document.createElement("div");
-  panel.className = "panel";
-  panel.innerHTML = `<div class="top"><header class="bar">
+  const screen = document.createElement("div");
+  screen.className = "screen";
+  screen.innerHTML = `<div class="top"><header class="bar">
       <nav class="crumbs" aria-label="${esc(t("bar.where"))}"><ol>${steps}</ol></nav>${back}
       <span class="bar-end">
         ${demo}
         <span class="fresh" id="fresh"></span><span class="spoken" id="fresh-said" role="status"></span>
         <button class="icon-btn spin" type="button" data-refresh aria-label="${t("refresh")}">${svg("refresh")}</button>
         <button class="kbd-btn" type="button" data-palette>${svg("search")}<span>${t("search")}</span>${key("command", "K")}</button>${more}
+        <button class="icon-btn who" type="button" data-signout hidden data-tip="${esc(t("signout"))}" aria-label="${esc(t("signout"))}">${svg("people")}</button>
       </span></header>
       <div class="band" id="band" role="status" hidden></div></div>`;
   const main = document.querySelector("main");
-  main.before(panel);
-  panel.append(main);
+  main.before(screen);
+  screen.append(main);
   // What a control says when it ends, bottom right, over everything (docs/design/pieces.md, Toast).
-  panel.insertAdjacentHTML("beforeend", `<div class="toasts" id="toasts" aria-live="polite"></div>`);
-  panel.insertAdjacentHTML("beforeend", `<footer class="foot"><span id="powered"></span>${choices()}</footer>`);
+  screen.insertAdjacentHTML("beforeend", `<div class="toasts" id="toasts" aria-live="polite"></div>`);
+  screen.insertAdjacentHTML("beforeend", `<footer class="foot"><span id="powered"></span>${choices()}</footer>`);
   // The areas and the overview's menu open over the page, and shut again with
   // a tap beside them or Esc.
   const sheet = (id) => {
@@ -269,6 +270,17 @@ function paintBand(m) {
 
 // A control starting or ending changes the band at once, not at the next reading.
 document.addEventListener("overlook:controls", () => last && paintBand(last));
+
+// ponytail: Overlook knows no owner's name, so the top bar's mark of someone
+// signed in is the people icon, in the place the plan gives the owner's
+// initials (docs/design/pieces.md, Top bar); a proxy's header will give a
+// name to take them from. It signs out at once, which costs only a sign-in.
+document.addEventListener("overlook:controls", () => {
+  for (const b of document.querySelectorAll("button[data-signout].who")) b.hidden = !current().signed;
+});
+document.addEventListener("click", (e) => {
+  if (e.target.closest("[data-signout]")) signOut();
+});
 
 // The freshness in the top bar: how old the reading is, written, and
 // counted up every second; when a source didn't answer, how many are missing.

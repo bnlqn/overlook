@@ -202,7 +202,8 @@ function access(_m, s) {
     kv(t("access.reading"), t("access.open"), t("access.open_note")) +
     kv(
       t("access.signed"),
-      onOff(!!current().signed, "access.signed_in", "access.signed_out"),
+      onOff(!!current().signed, "access.signed_in", "access.signed_out") +
+        (current().signed ? `<button class="action" type="button" data-signout>${t("signout")}</button>` : ""),
       t(current().signed ? "access.signed_note" : "access.not_signed_note"),
     ) +
     kv(t("access.mcp"), onOff(!!s?.mcp), t(s?.mcp ? "access.mcp_on" : "access.mcp_off"));
@@ -214,6 +215,7 @@ function access(_m, s) {
 /** What a line of the record says, in words: a sign-in, a change to lookups, or a control and what it touched. */
 function said(e, m) {
   if (e.control === "signin") return t(`record.signin_${e.outcome}`);
+  if (e.control === "signout") return t("record.signout_done");
   if (e.control === "lookups") return t(`record.lookups_${e.name}`);
   const adapter = m.sources.find((x) => x.name === e.source)?.adapter;
   return adapter

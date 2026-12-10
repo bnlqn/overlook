@@ -299,7 +299,7 @@ span[class^="tone-"] {
   height: 12px;
 }
 
-.panel {
+.screen {
   min-width: 0;
   min-height: 100vh;
   display: flex;
@@ -458,6 +458,14 @@ span[class^="tone-"] {
   color: var(--o-ink-1);
 }
 .demo-short {
+  display: none;
+}
+/* The owner, signed in: a 28 px circle that opens sign-out. */
+.icon-btn.who {
+  border-radius: var(--o-radius-round);
+  box-shadow: inset 0 0 0 1px var(--o-line-2);
+}
+.icon-btn.who[hidden] {
   display: none;
 }
 .kbd-btn {
@@ -835,7 +843,7 @@ body.folded .nav[aria-current="page"]::before {
   .side {
     display: none;
   }
-  .panel {
+  .screen {
     padding-bottom: calc(var(--o-bottombar) + env(safe-area-inset-bottom));
   }
   .bar {
@@ -1128,11 +1136,11 @@ body.folded .nav[aria-current="page"]::before {
 }
 .app-icon.sm {
   --size: 18px;
-  border-radius: 5px;
+  border-radius: var(--o-radius-1);
 }
 .app-icon.lg {
   --size: 36px;
-  border-radius: 10px;
+  border-radius: var(--o-radius-3);
 }
 
 /* The tooltip every chart, bar and tick shares. */

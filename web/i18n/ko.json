@@ -315,6 +315,7 @@
   "signin.title": "Overlook에 로그인",
   "signin.password": "비밀번호",
   "signin.go": "로그인",
+  "signout": "로그아웃",
   "signin.wrong": "비밀번호가 맞지 않습니다.",
   "signin.wait": {
     "other": "시도 횟수가 너무 많습니다. {n}초 기다린 뒤 다시 시도하세요."
@@ -949,6 +950,7 @@
   "unifi.joins_port": "{device}, 포트 {port}",
   "unifi.joins_wifi": "{device} · {wifi}",
   "unifi.fact.address": "주소",
+  "unifi.port_title": "{device} · {port}",
   "unifi.fact.joins": "연결 경로",
   "unifi.fact.segment": "세그먼트",
   "unifi.fact.speed": "속도",
@@ -1175,7 +1177,7 @@
   "access.signed": "이 브라우저",
   "access.signed_in": "로그인됨",
   "access.signed_out": "로그인 안 됨",
-  "access.signed_note": "로그인은 12시간 뒤에 끝납니다.",
+  "access.signed_note": "로그인은 12시간 동안 사용하지 않거나 로그아웃하면 끝납니다.",
   "access.not_signed_note": "제어를 실행하거나 정보를 설정하려면 로그인하세요.",
   "access.mcp": "MCP",
   "access.mcp_on": "에이전트는 스냅샷을 읽기만 하고 제어는 실행하지 않습니다.",
@@ -1189,6 +1191,7 @@
   "record.none": "아직 기록된 것이 없습니다.",
   "record.signin_done": "소유자가 로그인했습니다.",
   "record.signin_refused": "잘못된 비밀번호가 시도되었습니다.",
+  "record.signout_done": "소유자가 로그아웃했습니다.",
   "record.lookups_on": "조회 연결을 켰습니다.",
   "record.lookups_off": "조회 연결을 껐습니다.",
   "record.outcome_asked": "요청됨",

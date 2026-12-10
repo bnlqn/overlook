@@ -179,6 +179,26 @@ export function use(next) {
 
 export const current = () => state;
 
+/**
+ * Ends the owner's session, which the server only does for a request that
+ * carries the session's token (ADR 0023), then draws the page again as a
+ * visitor's. Where the server doesn't answer, the session is not ended, and
+ * the page says nothing it could not know.
+ */
+export async function signOut() {
+  try {
+    const r = await fetch(to("signout"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token: state.token }),
+    });
+    if (!r.ok) return;
+  } catch {
+    return;
+  }
+  location.reload();
+}
+
 async function watch() {
   // The demo has no server to ask how a control is going.
   if (DEMO) return;

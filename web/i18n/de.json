@@ -335,6 +335,7 @@
   "signin.title": "Bei Overlook anmelden",
   "signin.password": "Passwort",
   "signin.go": "Anmelden",
+  "signout": "Abmelden",
   "signin.wrong": "Das ist nicht das Passwort.",
   "signin.wait": {
     "one": "Zu viele Versuche. Warte {n} Sekunde, dann versuche es erneut.",
@@ -1038,6 +1039,7 @@
   "unifi.joins_port": "{device}, Port {port}",
   "unifi.joins_wifi": "{device} · {wifi}",
   "unifi.fact.address": "Adresse",
+  "unifi.port_title": "{device} · {port}",
   "unifi.fact.joins": "Verbunden über",
   "unifi.fact.segment": "Segment",
   "unifi.fact.speed": "Geschwindigkeit",
@@ -1162,7 +1164,7 @@
   "yours.error.other": "Overlook konnte das nicht speichern.",
   "yours.error.empty": "Gib zuerst einen Namen ein.",
   "yours.error.password": "Overlook speichert keine Fakten, solange kein Passwort gesetzt ist.",
-  "yours.password": "Ohne Passwort speichert Overlook hier keine Fakten, denn eine Website könnte über deinen Browser einen setzen. Lege ein Passwort fest oder kopiere das YAML von der Seite Verbindungen in den Einstellungen in things in der Konfiguration.",
+  "yours.password": "Ohne Passwort speichert Overlook hier keine Fakten, denn eine Website könnte über deinen Browser einen setzen. Lege ein Passwort fest oder kopiere das YAML von der Seite Verbindungen in den Einstellungen in den Schlüssel things der Konfiguration.",
   "people.things": {
     "one": "{n} Objekt",
     "other": "{n} Objekte"
@@ -1269,7 +1271,7 @@
   "access.signed": "Dieser Browser",
   "access.signed_in": "Angemeldet",
   "access.signed_out": "Nicht angemeldet",
-  "access.signed_note": "Eine Anmeldung endet nach 12 Stunden.",
+  "access.signed_note": "Eine Anmeldung endet nach 12 Stunden ohne Nutzung oder wenn du dich abmeldest.",
   "access.not_signed_note": "Melde dich an, um eine Steuerung auszuführen oder einen Fakt festzulegen.",
   "access.mcp": "MCP",
   "access.mcp_on": "Ein Agent liest den Snapshot und führt nie eine Steuerung aus.",
@@ -1284,6 +1286,7 @@
   "record.none": "Noch nichts protokolliert.",
   "record.signin_done": "Der Eigentümer hat sich angemeldet.",
   "record.signin_refused": "Es wurde ein falsches Passwort versucht.",
+  "record.signout_done": "Der Eigentümer hat sich abgemeldet.",
   "record.lookups_on": "Abfragen wurden eingeschaltet.",
   "record.lookups_off": "Abfragen wurden ausgeschaltet.",
   "record.outcome_asked": "Angefordert",

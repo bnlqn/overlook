@@ -66,7 +66,7 @@ machine as", Unwatched
    │ same name · same address 10.0.20.2       [ Same machine ] [ Not it ] │
    ├──────────────────────────────────────────────────────────────────────┤
    │ media (Proxmox VE guest 110)  and  media (UniFi client)              │
-   │ same MAC 02:4a:1f:00:11:0a               [ Same machine ] [ Not it ] │
+   │ same MAC 00:00:5e:00:53:0a               [ Same machine ] [ Not it ] │
    └──────────────────────────────────────────────────────────────────────┘
    ```
 

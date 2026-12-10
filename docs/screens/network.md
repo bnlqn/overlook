@@ -214,7 +214,7 @@ leases and neighbours, Tailscale, WireGuard.
 
 ### Client close-up
 
-**Address** `#client/UniFi/02:4a:1f:00:3c:91` · **From** Clients, the map, search,
+**Address** `#client/UniFi/00:00:5e:00:53:91` · **From** Clients, the map, search,
 a device, port, Wi-Fi or segment, a person, the overview's new clients
 
 **Answers** What is this, where is it, what does it do, and since when? Down to the

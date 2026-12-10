@@ -44,6 +44,7 @@
   "unifi.fact.speed": "Speed",
   "unifi.fact.bands": "Bands",
   "unifi.fact.clients": "Clients",
+  "unifi.port_title": "{device} · {port}",
   "unifi.fact.vlan": "VLAN",
   "unifi.fact.subnet": "Subnet",
   "unifi.tie.port": "Port",

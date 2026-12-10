@@ -155,9 +155,9 @@ async function tryOne(form) {
 function draw() {
   for (const a of adapters) {
     const mine = added.filter((s) => s.adapter === a.key);
-    const card = $(`adapter-${a.key}`);
-    card.querySelector(".n").textContent = mine.length || "";
-    card.querySelector(".added").innerHTML = mine
+    const entry = $(`adapter-${a.key}`);
+    entry.querySelector(".n").textContent = mine.length || "";
+    entry.querySelector(".added").innerHTML = mine
       .map(
         (s) =>
           `<li>${stateIcon("up")}<b>${esc(s.name)}</b><span class="where">${esc(s.fields.url ?? s.fields.host ?? [s.fields.repos].flat().join(" "))}</span>

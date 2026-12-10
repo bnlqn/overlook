@@ -37,7 +37,7 @@ func clientName(s station) string {
 	if s.Maker == "" {
 		return s.MAC
 	}
-	return s.Maker + " ·" + strings.ToUpper(s.MAC[max(0, len(s.MAC)-5):])
+	return s.Maker + " " + strings.ToUpper(s.MAC[max(0, len(s.MAC)-5):])
 }
 
 // things are the clients, the ports, the Wi-Fi networks and the segments of
@@ -91,7 +91,8 @@ func things(r read, devices []device) []snapshot.Section {
 				ports[portKey(h.MAC, p.Index)] = id
 				name := cmp.Or(p.Name, "#"+strconv.Itoa(p.Index))
 				portRows = append(portRows, snapshot.Row{
-					Title: snapshot.Text{Name: cmp.Or(named[h.MAC], h.MAC) + " · " + name},
+					// A message, so that how a device and its port are joined is the table's.
+					Title: snapshot.Text{Key: "unifi.port_title", Args: map[string]any{"device": cmp.Or(named[h.MAC], h.MAC), "port": name}},
 					Thing: &snapshot.Thing{
 						Kind:  "port",
 						ID:    id,

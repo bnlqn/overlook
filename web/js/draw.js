@@ -57,6 +57,9 @@ const ICON = {
   up: "rise",
 };
 
+/** Whether a kind of thing is a machine: a host or a guest, which share the facts, ties and charts of one. */
+export const isMachine = (kind) => kind === "host" || kind === "guest";
+
 /** The sprite's address, beside the page's other files like icons/. */
 const SPRITE = to("sprite.svg");
 
@@ -563,12 +566,12 @@ export function closeup(kind, c, tool, now, range) {
     kind === "route" && fact(t("col.sends_to"), code(h.to)),
     kind === "route" && fact(t("col.kind"), h.kind ? say(h.kind) : ""),
     kind !== "resolver" && fact(t("col.source"), esc(h.source)),
-    ...(kind === "host" || kind === "guest" ? ownFacts(h) : []),
+    ...(isMachine(kind) ? ownFacts(h) : []),
     kind === "guest" && fact(t("col.what"), t(`what.${h.what}`)),
     kind === "stack" && fact(t("col.running"), t("stack.running", { running: h.running, n: h.total })),
-    (kind === "host" || kind === "guest") && fact(t("col.up"), h.up === null ? "" : span(h.up)),
+    isMachine(kind) && fact(t("col.up"), h.up === null ? "" : span(h.up)),
     kind !== "stack" && fact(t("closeup.details"), h.detail ? (kind === "guest" ? sayCode : say)(h.detail) : ""),
-    (kind === "host" || kind === "guest") && fact(t("col.says"), h.says ? reading(h) : ""),
+    isMachine(kind) && fact(t("col.says"), h.says ? reading(h) : ""),
   ]
     .filter(Boolean)
     .join("");
@@ -607,7 +610,7 @@ export function closeup(kind, c, tool, now, range) {
   const named = (thing, kindOf) =>
     `<a class="title" href="${link(kindOf, thing.source, thing.ref ?? thing.name)}">${esc(thing.name)}</a>`;
   const guest = (g) => li(g.state, named(g, "guest"), g.says ? `<span class="detail">${say(g.says)}</span>` : "");
-  const ties = kind === "host" || kind === "guest" ? ownTies(h, c.owned) : [];
+  const ties = isMachine(kind) ? ownTies(h, c.owned) : [];
   if (kind === "host" || kind === "resolver" || kind === "route") {
     if (kind === "host" && c.guests.length) ties.push(tied("closeup.guests", c.guests.map(guest)));
     if (c.others.length)

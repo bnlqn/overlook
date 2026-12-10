@@ -315,6 +315,7 @@
   "signin.title": "登录Overlook",
   "signin.password": "密码",
   "signin.go": "登录",
+  "signout": "退出登录",
   "signin.wrong": "密码不对。",
   "signin.wait": {
     "other": "尝试次数过多。请等待{n}秒后再试。"
@@ -949,6 +950,7 @@
   "unifi.joins_port": "{device}，端口 {port}",
   "unifi.joins_wifi": "{device} · {wifi}",
   "unifi.fact.address": "地址",
+  "unifi.port_title": "{device} · {port}",
   "unifi.fact.joins": "连接方式",
   "unifi.fact.segment": "网段",
   "unifi.fact.speed": "速度",
@@ -1175,7 +1177,7 @@
   "access.signed": "此浏览器",
   "access.signed_in": "已登录",
   "access.signed_out": "未登录",
-  "access.signed_note": "登录 12 小时后失效。",
+  "access.signed_note": "登录在 12 小时未使用或你退出登录后失效。",
   "access.not_signed_note": "请登录后再执行控制或设置信息。",
   "access.mcp": "MCP",
   "access.mcp_on": "代理读取快照，从不执行控制。",
@@ -1189,6 +1191,7 @@
   "record.none": "尚无任何记录。",
   "record.signin_done": "所有者已登录。",
   "record.signin_refused": "有人尝试了错误的密码。",
+  "record.signout_done": "所有者已退出登录。",
   "record.lookups_on": "已开启将查询归到客户端。",
   "record.lookups_off": "已关闭将查询归到客户端。",
   "record.outcome_asked": "已请求",
