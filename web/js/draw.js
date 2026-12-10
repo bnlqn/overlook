@@ -3,7 +3,7 @@
 // hour as bars or areas, and shares. Every value from the snapshot is escaped
 // here or by t().
 
-import { AREAS, narrow, RECENT, STATES } from "./page.js";
+import { AREAS, narrow, RECENT, STATES, viewQuery } from "./page.js";
 import { clock, compact, day, esc, list, ms, number, say, span, t, weekday } from "./text.js";
 
 // 16 px strokes for the pages, figures and events; apps and tools show their
@@ -36,6 +36,7 @@ const ICON = {
   document: '<path d="M4 1.75h5.25l3 3v9.5H4Z" stroke-linejoin="round"/><path d="M9 1.75V5h3.25M6 8.25h4M6 10.75h4"/>',
   refresh: '<path d="M13.25 8a5.25 5.25 0 1 1-1.54-3.71M13.25 2.5v3h-3"/>',
   // Rises and falls, and the keys' hints: the arrows, Return and Command.
+  close: '<path d="m4 4 8 8M12 4l-8 8"/>',
   up: '<path d="M8 13.25v-10M4.75 6.5 8 3.25l3.25 3.25"/>',
   down: '<path d="M8 2.75v10M4.75 9.5 8 12.75l3.25-3.25"/>',
   enter: '<path d="M12.75 3.5v4.25h-9M6.75 4.75 3.5 7.75l3.25 3"/>',
@@ -410,6 +411,29 @@ export function listBar({ label, chips, view, shown, total }) {
     return `<label class="chip${view[c.id] ? " set" : ""}"><span>${t(c.label)}</span><select data-filter="${c.id}"><option value="">${t("list.any")}</option>${options}</select>${svg("caret", "ic caret")}</label>`;
   };
   return `<div class="list-bar"><label class="search">${svg("search")}<input type="search" data-search value="${esc(view.q ?? "")}" placeholder="${esc(t("list.search", { list: label }))}" aria-label="${esc(t("list.search", { list: label }))}" autocomplete="off"></label><span class="chips">${chips.map(chip).join("")}</span><span class="list-count">${t("list.count", { shown, total })}</span>${set ? `<button type="button" class="link" data-clear>${t("list.clear")}</button>` : ""}</div>`;
+}
+
+/**
+ * The owner's saved views above a list: each a chip that applies it, with a
+ * small button that deletes it. saved is [{ name, query }]; the chip of the
+ * view in force is pressed. ask is what the owner is in the middle of:
+ * { save: true } is naming a view, { drop: name } is being asked whether to
+ * delete one. With no views and nothing set, there is nothing to say.
+ */
+export function viewsBar({ saved, view, ask = null }) {
+  const now = viewQuery(view);
+  const chip = (v) =>
+    `<span class="view${v.query === now ? " set" : ""}"><button type="button" data-view="${esc(v.name)}" aria-pressed="${v.query === now}">${esc(v.name)}</button><button type="button" class="drop" data-view-delete="${esc(v.name)}" aria-label="${esc(t("views.delete", { name: v.name }))}">${svg("close")}</button></span>`;
+  let end = "";
+  if (ask?.save)
+    end = `<form class="view-ask" data-view-form><label>${t("views.name")} <input type="text" data-view-name required maxlength="40" autocomplete="off"></label><button type="submit" class="action strong">${t("views.save_do")}</button><button type="button" class="action" data-view-cancel>${t("views.cancel")}</button></form>`;
+  else if (ask?.drop !== undefined)
+    end = `<span class="view-ask" role="group">${t("views.delete_ask", { name: ask.drop })}<button type="button" class="action strong" data-view-drop-do="${esc(ask.drop)}">${t("views.delete_do")}</button><button type="button" class="action" data-view-keep>${t("views.keep")}</button></span>`;
+  else if (now && !saved.some((v) => v.query === now))
+    end = `<button type="button" class="link" data-view-save>${t("views.save")}</button>`;
+  return saved.length || end
+    ? `<div class="views" role="group" aria-label="${esc(t("views.label"))}">${saved.map(chip).join("")}${end}</div>`
+    : "";
 }
 
 /**

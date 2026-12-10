@@ -26,6 +26,7 @@ import {
   table,
   tip,
   unwatchedTable,
+  viewsBar,
   word,
 } from "../js/draw.js";
 import { RECENT } from "../js/page.js";
@@ -59,6 +60,15 @@ setWords(
     "list.search": "Search {list}",
     "list.more": "{n} more",
     "list.show_all": "Show all",
+    "views.label": "Saved views",
+    "views.save": "Save this view",
+    "views.name": "Name",
+    "views.save_do": "Save",
+    "views.cancel": "Cancel",
+    "views.delete": "Delete the view {name}",
+    "views.delete_ask": "Delete the view {name}? This browser forgets it.",
+    "views.delete_do": "Delete",
+    "views.keep": "Keep it",
     "results.last_failed": "{passed} of {n} results passed, and the last failure was at {at:clock}",
   },
   {},
@@ -546,4 +556,31 @@ test("the checks list says each check's results in words beside its ticks, and t
   const lone = unwatchedTable({ rows: [{ name: "Wiki", state: "unknown", source: "tool", row: wiki }] }, {});
   assert.match(lone.body, />Tool</);
   assert.doesNotMatch(lone.bar, /data-filter/, "one kind has nothing to filter");
+});
+
+test("saved views are chips that apply and delete, the one in force pressed", () => {
+  const saved = [
+    { name: "Broken", query: "?state=down" },
+    { name: "<b>Pve</b>", query: "?source=pve" },
+  ];
+  const bar = (view, ask) => viewsBar({ saved, view, ask });
+  const on = bar({ state: "down" });
+  assert.match(on, /data-view="Broken" aria-pressed="true"/);
+  assert.match(on, /data-view="&lt;b&gt;Pve&lt;\/b&gt;" aria-pressed="false"/);
+  assert.match(on, /data-view-delete="Broken" aria-label="Delete the view Broken"/);
+  assert.doesNotMatch(on, /data-view-save/);
+  assert.match(bar({ q: "x" }), /data-view-save/);
+  assert.doesNotMatch(bar({}), /data-view-save/);
+  assert.equal(viewsBar({ saved: [], view: {} }), "");
+});
+
+test("a view's name is asked for in a form, and a deletion in plain words", () => {
+  const form = viewsBar({ saved: [], view: { q: "x" }, ask: { save: true } });
+  assert.match(form, /<form[^>]*data-view-form/);
+  assert.match(form, /<input[^>]*data-view-name[^>]*required/);
+  assert.match(form, /data-view-cancel/);
+  const del = viewsBar({ saved: [{ name: "A", query: "?q=a" }], view: {}, ask: { drop: "A" } });
+  assert.match(del, /Delete the view A\?/);
+  assert.match(del, /data-view-drop-do="A"/);
+  assert.match(del, /data-view-keep/);
 });
