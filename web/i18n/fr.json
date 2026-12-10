@@ -314,6 +314,15 @@
   },
   "chores.nothing": "Rien à faire pour le moment.",
   "chores.do_in": "À faire dans {source}",
+  "signin.title": "Se connecter à Overlook",
+  "signin.password": "Mot de passe",
+  "signin.go": "Se connecter",
+  "signin.wrong": "Ce n’est pas le mot de passe.",
+  "signin.wait": {
+    "one": "Trop d’essais. Attendez {n} seconde, puis réessayez.",
+    "other": "Trop d’essais. Attendez {n} secondes, puis réessayez."
+  },
+  "signin.expired": "Cette page est restée ouverte trop longtemps. Rechargez-la, puis réessayez.",
   "setup.title": "Configurer Overlook",
   "setup.intro": "Overlook n’a pas encore de config. Donnez-lui le code de son journal, choisissez les outils qui tournent dans votre homelab, testez-les un par un, puis enregistrez les deux fichiers que cette page prépare.",
   "setup.code": "Le code du journal",

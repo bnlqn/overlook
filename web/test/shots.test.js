@@ -301,7 +301,7 @@ async function visit(name, path, [width, height], theme, whole = true, before = 
       drawn: !document.documentElement.classList.contains("boot") && !document.body.classList.contains("loading"),
       images: [...document.images].every((img) => img.complete && img.naturalWidth > 0),
       heading: (document.querySelector("h1")?.textContent ?? "").trim() !== "",
-      nav: document.querySelector('.nav[aria-current="page"]') !== null,
+      nav: ${path === "/signin"} || document.querySelector('.nav[aria-current="page"]') !== null,
       wide: document.documentElement.scrollWidth,
     }))`;
     const look = async () =>
@@ -355,6 +355,10 @@ for (const [width, size] of Object.entries(WIDTHS)) {
     list.push([["demo", "clients", "new", width, theme].join("-"), "/network?list=client&view=new", size, theme, true]);
     list.push([["demo", "kept", width, theme].join("-"), "/", size, theme, true, KEEP_LOOKED]);
   }
+}
+// The sign-in page has no sidebar, so it has no place in it to find.
+for (const [width, size] of Object.entries(WIDTHS)) {
+  for (const theme of THEMES) list.push([`signin-${width}-${theme}`, "/signin", size, theme, true]);
 }
 for (const [name, path] of Object.entries(CLOSEUPS)) {
   for (const [width, size] of Object.entries(WIDTHS)) {

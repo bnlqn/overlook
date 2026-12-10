@@ -1568,9 +1568,9 @@ Others are left out for a reason of their own:
   which [UniFi](#unifi-network) reads.
 - **Watchtower**: no longer kept, and archived in December 2025.
 
-## No login
+## Sign-in
 
-Overlook has no accounts and no login: anyone who can open the page sees
+Overlook has no accounts, and reading needs no login: anyone who can open the page sees
 all of it. It never shows a key, but it does show your hosts, names and
 what is wrong. Keep it on your LAN or behind your VPN, or put it behind
 your reverse proxy's own authentication, such as forward auth to your
@@ -1580,6 +1580,11 @@ Behind a login, let `/apple-touch-icon.png` through it, and only that: an
 iPhone adds the page to its home screen without your login, so it asks
 for the icon there, and shows a letter if it gets the login page instead.
 It is Overlook's logo and nothing more.
+
+To let Overlook know you, set a password: `overlook password` asks for it
+twice and prints a line for `.env`, `OVERLOOK_PASSWORD_HASH=...`, which
+holds only a hash (in a container, run it with `-it`). Once it is there, `/signin` takes the password, and reading
+stays open to everyone, as above. Nothing in Overlook acts on it yet.
 
 ## Agents, through MCP
 

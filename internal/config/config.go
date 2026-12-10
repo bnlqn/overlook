@@ -20,6 +20,7 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
+	"github.com/bnlqn/overlook/internal/access"
 	"github.com/bnlqn/overlook/internal/adapters/adguard"
 	"github.com/bnlqn/overlook/internal/adapters/audiobookshelf"
 	"github.com/bnlqn/overlook/internal/adapters/beszel"
@@ -72,6 +73,10 @@ type Config struct {
 	// Memory says where Overlook keeps what it remembers and for how long
 	// (ADR 0022).
 	Memory Memory `yaml:"memory"`
+	// PasswordHash is OVERLOOK_PASSWORD_HASH, from the environment or from
+	// .env, which `overlook password` prints (ADR 0023). With one, the owner
+	// can sign in at /signin. It is never written to a log or an error.
+	PasswordHash string `yaml:"-"`
 
 	// readers are the sources check let through, each with its read.
 	readers []snapshot.Source
@@ -250,8 +255,25 @@ func load(path string) (Config, error) {
 	if err != nil {
 		return Config{}, err
 	}
-	return decode(out)
+	c, err := decode(out)
+	if err != nil {
+		return c, err
+	}
+	hash, ok := os.LookupEnv(PasswordHashVar)
+	if !ok {
+		hash = env[PasswordHashVar]
+	}
+	if hash = strings.TrimSpace(hash); hash != "" {
+		if err := access.Check(hash); err != nil {
+			return c, fmt.Errorf("%s %w", PasswordHashVar, err)
+		}
+		c.PasswordHash = hash
+	}
+	return c, nil
 }
+
+// PasswordHashVar names the line `overlook password` prints for .env.
+const PasswordHashVar = "OVERLOOK_PASSWORD_HASH"
 
 // decode reads a config with every ${VAR} already replaced, and checks it.
 func decode(raw []byte) (Config, error) {

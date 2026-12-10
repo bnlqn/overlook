@@ -358,6 +358,17 @@
   },
   "chores.nothing": "Nic na ciebie nie czeka.",
   "chores.do_in": "Zrób to w {source}",
+  "signin.title": "Zaloguj się do Overlooka",
+  "signin.password": "Hasło",
+  "signin.go": "Zaloguj się",
+  "signin.wrong": "To nie jest hasło.",
+  "signin.wait": {
+    "one": "Zbyt wiele prób. Poczekaj {n} sekundę, potem spróbuj ponownie.",
+    "few": "Zbyt wiele prób. Poczekaj {n} sekundy, potem spróbuj ponownie.",
+    "many": "Zbyt wiele prób. Poczekaj {n} sekund, potem spróbuj ponownie.",
+    "other": "Zbyt wiele prób. Poczekaj {n} sekundy, potem spróbuj ponownie."
+  },
+  "signin.expired": "Ta strona była otwarta zbyt długo. Załaduj ją ponownie, potem spróbuj jeszcze raz.",
   "setup.title": "Skonfiguruj Overlook",
   "setup.intro": "Overlook nie ma jeszcze konfiguracji. Podaj kod z jego logu, wybierz narzędzia działające w Twoim homelabie, wypróbuj każde z nich, a potem zapisz dwa pliki, które przygotuje ta strona.",
   "setup.code": "Kod z logu",
