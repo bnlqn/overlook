@@ -160,7 +160,7 @@ saved and Overlook restarted
 
 **Answers** Which of my tools can Overlook read, and does each one answer?
 
-Today's setup page stays, with its code from the log (ADR 0018) and the files it
+Today's setup page stays, with its code from the log (ADR 0018 (the setup code)) and the files it
 hands back (ADR 0014). What changes:
 
 1. **Adapters grouped by area**, each with one line on what it fills, such as "UniFi:

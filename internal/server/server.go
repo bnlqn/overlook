@@ -36,7 +36,7 @@ import (
 // name a source sends can never run as code. Icons may come from anywhere;
 // style attributes carry the page's per-element colours and delays. Only a
 // page at Overlook's own address may frame it, as Home Assistant's does, its
-// sidebar showing Overlook from Home Assistant's address (ADR 0019).
+// sidebar showing Overlook from Home Assistant's address (ADR 0019 (Home Assistant)).
 const policy = "default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; " +
 	"img-src * data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'"
 
@@ -72,7 +72,7 @@ func New(ctx context.Context, c config.Config, dir string) (http.Handler, error)
 	mux.Handle("GET /", http.FileServerFS(web.FS))
 	// Each page at its own address, a list of an area under the area's, with
 	// its addresses written for the depth it sits at, so that they stay
-	// relative and work under any path a proxy gives the page (ADR 0019).
+	// relative and work under any path a proxy gives the page (ADR 0019 (Home Assistant)).
 	for address := range web.Pages {
 		html, err := web.Page(address)
 		if err != nil {
@@ -153,7 +153,7 @@ func nowhere(err error, folder string) *snapshot.Text {
 	return &snapshot.Text{Key: "memory.why.other"}
 }
 
-// Code makes a setup code (ADR 0018): twelve characters of base32, which
+// Code makes a setup code (ADR 0018 (the setup code)): twelve characters of base32, which
 // leaves out 0, 1 and 8, so that none is taken for O, I or B, in three
 // groups of four.
 func Code() string {
@@ -163,7 +163,7 @@ func Code() string {
 
 // Setup serves the setup page, while there is no config (ADR 0014): the
 // page's own files, what to ask of each adapter's sources, and a try of one
-// for whoever gives code, the setup code from the log (ADR 0018).
+// for whoever gives code, the setup code from the log (ADR 0018 (the setup code)).
 func Setup(code string) (http.Handler, error) {
 	words, err := words()
 	if err != nil {

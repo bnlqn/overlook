@@ -158,7 +158,7 @@ type Reader struct {
 	last Snapshot
 	// warned are the links already warned of, so the log says it once.
 	warned map[string]bool
-	// said is what the config's `things:` says (ADR 0018).
+	// said is what the config's `things:` says (ADR 0018 (ties)).
 	said []Said
 }
 

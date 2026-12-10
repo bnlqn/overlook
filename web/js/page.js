@@ -852,7 +852,7 @@ const HIGHEST_FIRST = new Set(["up", "running", "cpu", "ram", "disk", "ms", "loo
 export const STATES = ["down", "failing", "unknown", "up"];
 
 // A host, a guest, a store or a client has the state of the check that watches
-// it (ADR 0018), which the snapshot carries with what the owner says of it,
+// it (ADR 0018 (ties)), which the snapshot carries with what the owner says of it,
 // by its address, kind/source/id; with none it is unknown, which is what the
 // page says of what no check watches. What its source says of it, such as
 // stopped, is its tone, shown as the source's reading and never as its state.
@@ -930,7 +930,7 @@ const sortValue = (v) => v.name ?? v.args?.n ?? Object.values(v.args ?? {}).join
 
 /**
  * The things of an area, in lists by kind. A row is a thing where its source
- * says it is (ADR 0018); its facts are columns, sorted by their values. Null
+ * says it is (ADR 0018 (ties)); its facts are columns, sorted by their values. Null
  * where no source gives things.
  *
  * ponytail: a fact sorts by its value as the source gives it, so speeds sort
@@ -1016,7 +1016,7 @@ function tiedCloseup(area, kind, source, id) {
  * What a host's close-up holds, from its area as page() says it: the host's
  * row, its charts (the lines of its own, one chart each), the other hosts of
  * its area to go to next, and the guests that say they run on it. Null where
- * no such host is read, which an address can name (ADR 0018).
+ * no such host is read, which an address can name (ADR 0018 (ties)).
  *
  * ponytail: the host's lines are found by its name, so two sources' hosts of
  * one name share them; `same:` and the source in each series say which.
@@ -1259,7 +1259,7 @@ const CLOSEUPS = {
 /**
  * What the close-up of a thing of any kind holds, from its area as page()
  * says it, or null where no such thing is read, which an address can name
- * (ADR 0018). name is what the kind is addressed by: a host's, a resolver's
+ * (ADR 0018 (ties)). name is what the kind is addressed by: a host's, a resolver's
  * or a route's name, a guest's ref, a stack's name or a thing's id.
  */
 export function thingCloseup(area, kind, source, name) {

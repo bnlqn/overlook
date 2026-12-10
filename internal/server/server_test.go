@@ -70,7 +70,7 @@ func TestRoutes(t *testing.T) {
 			t.Errorf("%s: %d, want %q", path, rec.Code, want)
 		}
 		// Its own scripts only, and framed only from its own address, as Home
-		// Assistant's sidebar frames it (ADR 0019).
+		// Assistant's sidebar frames it (ADR 0019 (Home Assistant)).
 		if csp := rec.Header().Get("Content-Security-Policy"); !strings.Contains(csp, "script-src 'self';") || !strings.HasSuffix(csp, "frame-ancestors 'self'") {
 			t.Errorf("%s: no policy: %q", path, csp)
 		}
@@ -92,7 +92,7 @@ func TestRoutes(t *testing.T) {
 }
 
 // Every page works under a path a proxy gives it, as Home Assistant's ingress
-// does (ADR 0019): each address in a page, resolved against the page's own,
+// does (ADR 0019 (Home Assistant)): each address in a page, resolved against the page's own,
 // reaches a file, however deep the page is.
 func TestPagesUnderAPath(t *testing.T) {
 	t.Parallel()

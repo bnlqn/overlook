@@ -1,6 +1,6 @@
 // The page's own addresses (docs/screens/README.md, section 6): its pages,
 // and how a page, however deep it sits, reaches the others. They are all
-// relative (ADR 0019), so that the page works under any path a proxy gives
+// relative (ADR 0019 (Home Assistant)), so that the page works under any path a proxy gives
 // it, as Home Assistant's ingress does. This file imports nothing, so that
 // every other file may use it.
 

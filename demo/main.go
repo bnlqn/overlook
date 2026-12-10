@@ -172,7 +172,7 @@ func draw(out string, snap []byte) error {
 	// Each page at its address, which GitHub Pages serves without its .html,
 	// as the server does: servers/guests.html is /servers/guests. Its
 	// addresses go up as far as its depth, so that it works under whatever
-	// path the site is served at (ADR 0019).
+	// path the site is served at (ADR 0019 (Home Assistant)).
 	for address := range web.Pages {
 		html, err := web.Page(address)
 		if err != nil {

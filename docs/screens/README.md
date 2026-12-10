@@ -100,7 +100,7 @@ as an ADR:
 | It remembers nothing (ADR 0004) | A small memory in SQLite: clients seen, the owner's facts, the record, readings, kept as long as the config says | D2, D14 | [0022](../adr/0022-overlook-keeps-a-small-memory-in-sqlite.md) |
 | No login | Reading open unless the owner chooses; controls only for the owner signed in, through their proxy or a password | D3 | [0023](../adr/0023-a-control-needs-the-owner-signed-in.md) |
 | Sections an adapter adds, in four areas | Screens for each kind of thing; five areas, with Security; one list of guests | D4, D10 | [0024](../adr/0024-each-area-is-laid-out-by-kinds-of-thing-in-five-areas.md) |
-| Ties only from a source or `things:` (ADR 0018) | Also from an identifier two sources share, when it names one thing on each side; suggestions the owner confirms | D5 | [0025](../adr/0025-an-identifier-two-sources-share-ties-their-things.md) |
+| Ties only from a source or `things:` (ADR 0018 (ties)) | Also from an identifier two sources share, when it names one thing on each side; suggestions the owner confirms | D5 | [0025](../adr/0025-an-identifier-two-sources-share-ties-their-things.md) |
 | Only tools the owner runs | Unchanged: new adapters for the sources that see the network; Wake-on-LAN later | D6 | [0026](../adr/0026-overlook-sees-the-network-only-through-the-tools-that-see-it.md) |
 | It never alerts | Four findings offered to the check engine as checks | D7 | [0027](../adr/0027-overlooks-own-findings-are-checks-the-check-engine-runs.md) |
 | Config only in a file (ADR 0014) | Sources stay in the file; names, people and ties live in the memory; the config wins | D8 | [0028](../adr/0028-sources-stay-in-the-config-and-the-owners-facts-in-the-memory.md) |
@@ -162,7 +162,7 @@ a page, a close-up or something that opens over them.
 
 ## 4. The things
 
-A thing is anything the page can open on its own (CONTEXT.md, ADR 0018). Today the
+A thing is anything the page can open on its own (CONTEXT.md, ADR 0018 (ties)). Today the
 road names seven kinds. This plan names thirty. Each has an address, a close-up and a
 home in one list. Kinds marked _new_ are words these decisions added to CONTEXT.md
 (see [New words](#8-new-words)).
@@ -205,7 +205,7 @@ home in one list. Kinds marked _new_ are words these decisions added to CONTEXT.
 A thing the config names, such as an app, a person or a domain looked up across
 resolvers, has no source in its address.
 
-Two rules carry over from ADR 0018 unchanged:
+Two rules carry over from ADR 0018 (ties) unchanged:
 
 - A thing keeps the identifier its source gives it, so its address survives a
   restart and a rename in the source.
@@ -407,7 +407,7 @@ top right of the overview.
 ### A close-up
 
 Every kind of thing opens the same way, in the same order, so the owner learns it
-once. ADR 0018 already sets this out. This fills it in.
+once. ADR 0018 (ties) already sets this out. This fills it in.
 
 ```
 ┌─ over the list ──────────────────────────────────────────────────────────────┐
@@ -558,7 +558,7 @@ and what to avoid, and the plan uses them in its sense:
 Four roads, each usable on its own. Each one ends with the page better than it was,
 even if the next never comes.
 
-### Road 1: find it (reads only; ADRs 0018, 0019, 0024, 0025; D10, D11)
+### Road 1: find it (reads only; ADRs 0018 (ties), 0019 (hosts and guests), 0024, 0025; D10, D11)
 
 1. The shell: the sidebar only for going places, the bar along the bottom on a
    phone, freshness in the top bar.

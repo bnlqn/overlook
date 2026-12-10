@@ -246,7 +246,7 @@ each thing in it
 
 **Answers** What did the homelab do, and what happened around that moment?
 
-Today's week strip and the list of events beside it become one screen. ADR 0018 said
+Today's week strip and the list of events beside it become one screen. ADR 0018 (ties) said
 the week gets no page of its own. This plan reverses that, because "what happened
 around 13:31?" crosses every area.
 
@@ -394,7 +394,7 @@ close-up, its source, any control
 4. **Results grouped**: Things, Controls, Go to. Each thing shows its kind icon, its
    kind, and the fact that matched.
 5. **Keys**: Enter opens the close-up. ⌘ or Ctrl with Enter opens it in its source, as
-   ADR 0018 has it. → lists the thing's controls. Enter on a control asks to confirm
+   ADR 0018 (ties) has it. → lists the thing's controls. Enter on a control asks to confirm
    it as its close-up would ([controls.md](controls.md#how-a-control-is-asked-for)).
 
 ### When

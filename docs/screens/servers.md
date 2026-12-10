@@ -50,7 +50,7 @@ running?
    - the guests it runs, and how many aren't running;
    - temperature `more`, and the UPS it draws power from `tie`.
    A host two sources read shows each source's reading, side by side, never merged
-   (ADR 0018). A block opens the host's close-up.
+   (ADR 0018 (ties)). A block opens the host's close-up.
 2. **Worth a look**: the area's notices `v0.8`. That covers a Docker container that
    exited with an error or is unhealthy, a guest a source calls stopped with an
    error, an environment Portainer can't reach, and a UPS on battery.

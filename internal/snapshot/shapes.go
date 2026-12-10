@@ -191,7 +191,7 @@ var ThingKinds = []string{"client", "device", "port", "wifi", "segment", "store"
 
 // Thing is what a row says of the thing it is: the identifier its source
 // gives it, which survives a restart and is its address with its source's name
-// (ADR 0018), the facts its list shows as columns and its close-up as lines,
+// (ADR 0018 (ties)), the facts its list shows as columns and its close-up as lines,
 // and its ties to other things of the same source, which only the source says.
 type Thing struct {
 	Kind string `json:"kind"`

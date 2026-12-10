@@ -24,7 +24,7 @@ func tie(kind, id, role string) snapshot.Tie {
 
 // portKey is where a client says it is plugged in: a device's MAC and the
 // port's number. A port's identifier is its device's name and the number
-// (ADR 0018), which is what the owner reads, where the MAC is what a client
+// (ADR 0018 (ties)), which is what the owner reads, where the MAC is what a client
 // names.
 func portKey(mac string, index int) string { return mac + "/" + strconv.Itoa(index) }
 

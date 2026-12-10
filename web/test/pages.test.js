@@ -1,4 +1,4 @@
-// The page's own addresses (ADR 0019): wherever the root is served, a page at
+// The page's own addresses (ADR 0019 (Home Assistant)): wherever the root is served, a page at
 // any depth finds it, and the pages' table is the plan's.
 
 import assert from "node:assert/strict";

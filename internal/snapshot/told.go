@@ -12,7 +12,7 @@ import (
 )
 
 // Said is what the owner says of one thing: in the config's `things:`, or,
-// handed back, from the memory (ADR 0018, ADR 0028). Thing is its address
+// handed back, from the memory (ADR 0018 (ties), ADR 0028). Thing is its address
 // without the hash, as kind/source/id, such as client/UniFi/00:00:5e:00:53:01,
 // and a person is person/<name>. Check names the check that watches it, as an
 // app's does, Engine/Check where two check engines share a name; Same names
@@ -160,7 +160,7 @@ func Tell(snap Snapshot, config []Said, facts []memory.Fact) Snapshot {
 }
 
 // missing logs, once each, a thing the config's `things:` names that no source
-// gives (ADR 0018), once every source answered, since a source that didn't
+// gives (ADR 0018 (ties)), once every source answered, since a source that didn't
 // may be the one that gives it.
 func (r *Reader) missing(snap Snapshot) {
 	if slices.ContainsFunc(snap.Sources, func(s SourceRead) bool { return !s.Answered }) {

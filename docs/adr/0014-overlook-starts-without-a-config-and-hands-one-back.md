@@ -1,5 +1,5 @@
 ---
-status: accepted, amended by ADR 0018
+status: accepted, amended by ADR 0018 (the setup code)
 ---
 
 # Overlook starts without a config and hands one back

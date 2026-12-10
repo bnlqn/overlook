@@ -77,7 +77,7 @@ var anAddress = regexp.MustCompile(`\b(href|src)="([^"#/:][^"]*)"`)
 // files are written for a page at the root, and a page at servers/guests is
 // in a folder of its own, so each of its addresses goes up one folder for
 // each step of its own. The page's addresses stay relative, and so work under
-// any path a proxy gives it, as Home Assistant's ingress does (ADR 0019).
+// any path a proxy gives it, as Home Assistant's ingress does (ADR 0019 (Home Assistant)).
 func Page(address string) ([]byte, error) {
 	// An address with a slash after it is the same page, drawn as a folder's
 	// index.html, which is one folder deeper than the page without it.

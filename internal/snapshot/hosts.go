@@ -19,14 +19,14 @@ var (
 
 // Host is one machine as an adapter reads it. HostRows makes Servers' rows
 // of them, so that a host is the same thing on the page whichever adapter
-// read it (ADR 0019).
+// read it (ADR 0019 (hosts and guests)).
 type Host struct {
 	// ID is the identifier its source gives it that survives a restart,
 	// such as Proxmox VE's node name or Beszel's system ID.
 	ID, Name string
 	// Says is how its source says it is, in the source's words, and Tone
 	// the source's reading of it, never its state, which only a check gives
-	// (ADR 0018).
+	// (ADR 0018 (ties)).
 	Says, Detail *Text
 	Tone         string
 	Uptime       time.Duration

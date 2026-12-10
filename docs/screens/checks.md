@@ -113,7 +113,7 @@ This is step 5 of the road to v0.8, filled in.
 4. **Began within ten minutes**: every other problem, notice, event and control that
    began within ten minutes of its start, anywhere in the homelab, in time order
    `v0.8` `memory`. When nothing did, it says so, since that is evidence too. It never
-   says which caused which (ADR 0018).
+   says which caused which (ADR 0018 (ties)).
 5. **What it holds up**: the reach of the thing it watches `tie`, such as a resolver
    that uses it as an upstream, and the clients that use that resolver.
 6. **Before**: this check's earlier stretches `now`.

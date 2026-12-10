@@ -1,5 +1,5 @@
 # Overlook as a Home Assistant app, which Home Assistant called an add-on
-# until 2026, kept here beside Unraid's template (ADR 0019). It runs the
+# until 2026, kept here beside Unraid's template (ADR 0019 (Home Assistant)). It runs the
 # released image, at the version below, which a release brings up once its
 # image is on GHCR (CONTRIBUTING.md), and opens in Home Assistant's sidebar
 # through ingress. Its config is the owner's own overlook.yaml and .env, in

@@ -1907,9 +1907,9 @@ v0.9 is still being decided.
 
 The road to v0.8 then lets the owner open one thing on the page, such as a
 host, a guest or a check, in a close-up with what it is tied to, as its
-sources and the config say, and nothing guessed (ADR 0018):
+sources and the config say, and nothing guessed (ADR 0018 (ties)):
 
-1. [ ] Proxmox VE's hosts and guests built by one module (ADR 0019), each
+1. [ ] Proxmox VE's hosts and guests built by one module (ADR 0019 (hosts and guests)), each
        opening in a close-up at an address of its own, such as
        `/servers#guest/Proxmox/105`, with its charts, its host or its
        guests, its node's backup runs and the way into Proxmox VE. ⌘K finds

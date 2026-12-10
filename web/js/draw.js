@@ -715,7 +715,7 @@ const MACHINE_FACTS = new Set(["unifi.fact.address", "unifi.fact.vlan", "unifi.f
 /**
  * What the owner said of a thing as facts of its close-up: what its source
  * calls it where they named it otherwise, and the check that watches it, or
- * that none does (ADR 0018).
+ * that none does (ADR 0018 (ties)).
  */
 function ownFacts(h) {
   const fact = (name, value) => (value ? `<dt>${name}</dt><dd>${value}</dd>` : "");
@@ -1008,7 +1008,7 @@ const counts = (rows, key) => {
 /**
  * What a thing's source says of it, such as stopped or offline, in the tone the
  * source gives it. It is the source's reading, never the thing's state, which
- * is its check's (ADR 0018). Nothing where the source says nothing is wrong.
+ * is its check's (ADR 0018 (ties)). Nothing where the source says nothing is wrong.
  */
 const reading = (r) => `<span${r.tone ? ` class="tone-${r.tone}"` : ""}>${say(r.says)}</span>`;
 

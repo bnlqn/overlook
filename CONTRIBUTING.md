@@ -39,7 +39,7 @@ and open <http://localhost:8000>. The demo serves two more homelabs, each from a
 go run ./cmd/overlook -config path/to/overlook.yaml
 ```
 
-and open <http://localhost:8080>. Give it a config that isn't there, in a folder of its own, and it serves the setup page instead, with the code the setup page asks for in its log (ADR 0018).
+and open <http://localhost:8080>. Give it a config that isn't there, in a folder of its own, and it serves the setup page instead, with the code the setup page asks for in its log (ADR 0018 (the setup code)).
 
 ## Where things are
 
@@ -53,7 +53,7 @@ and open <http://localhost:8080>. Give it a config that isn't there, in a folder
 | `internal/adapters/<name>` | one adapter each, with its recorded answers in `testdata/` |
 | `internal/adapters/adaptertest` | the contract test every adapter passes |
 | `internal/server` | the routes, the four findings a check engine runs as checks (ADR 0027), the setup page's and its try's while there is no config, and the headers every answer carries |
-| `web` | the page, embedded in the binary: HTML, `style.css`, the modules in `js/`, their tests in `test/`, the words in `i18n/`. A state, and which checks and sources make it, is decided in `internal/snapshot`, with a Go test (ADR 0017); every other decision the page makes goes in `js/page.js`, and ⌘K's match in `js/text.js`, each with a test. `overview.js`, `area.js`, `timeline.js` and `shell.js` only write what those return, and `shell.js` keeps the keys, focus and tooltips. A page is at an address the plan of screens gives it, such as `/servers/guests`, listed once in `web.Pages` (`web/web.go`), which the server, the demo and `js/pages.js` all follow; the addresses in a page stay relative, so that it works under any path a proxy gives it (ADR 0019), and `web.Page` writes each page's for its depth, while `js/pages.js` finds the way up to the root for the addresses the page draws. `setup.html` and `setup.js` are the setup page, and `config.js` the files it hands back |
+| `web` | the page, embedded in the binary: HTML, `style.css`, the modules in `js/`, their tests in `test/`, the words in `i18n/`. A state, and which checks and sources make it, is decided in `internal/snapshot`, with a Go test (ADR 0017); every other decision the page makes goes in `js/page.js`, and ⌘K's match in `js/text.js`, each with a test. `overview.js`, `area.js`, `timeline.js` and `shell.js` only write what those return, and `shell.js` keeps the keys, focus and tooltips. A page is at an address the plan of screens gives it, such as `/servers/guests`, listed once in `web.Pages` (`web/web.go`), which the server, the demo and `js/pages.js` all follow; the addresses in a page stay relative, so that it works under any path a proxy gives it (ADR 0019 (Home Assistant)), and `web.Page` writes each page's for its depth, while `js/pages.js` finds the way up to the root for the addresses the page draws. `setup.html` and `setup.js` are the setup page, and `config.js` the files it hands back |
 | `unraid` | the template for Unraid's Community Applications and its icon; `ca_profile.xml`, at the root, where the listing looks for it, is the listing's profile |
 | `homeassistant` | the Home Assistant app (ADR 0019): `config.yaml`, which names the image and its version, and what Home Assistant shows of it, `README.md` in its store, `DOCS.md` on its Documentation tab, `CHANGELOG.md`, `icon.png` and the port's words in `translations/`; `repository.yaml`, at the root, where Home Assistant's app store looks for it, names the repository |
 | `demo` | the demo: an invented snapshot with every adapter's parts, a small and a large homelab beside it, each with the states Go decides from its facts, which its test checks, the contract the server and the page keep (ADR 0003), and what writes the page from them for GitHub Pages |
@@ -104,6 +104,8 @@ Each translation's messages are recorded with the English each was made from, in
 ## Recording a decision
 
 A decision that is hard to reverse, surprising to a newcomer and the result of a real trade-off gets an ADR in `docs/adr`, numbered after the last, in the format of the ones there. Anything less belongs in the pull request's description.
+
+Two numbers are each held by two ADRs: 0018 (a thing relates to another only where a source or the config says so; the setup page asks for a code from the log) and 0019 (Home Assistant frames the page from an app kept here; hosts and guests are built by one module). Both pairs were written at once for the same road, and many places cite them. Until the maintainer renumbers one of each pair, a citation says which it means by its subject, as in "ADR 0018 (ties)".
 
 ## Pull requests
 

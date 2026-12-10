@@ -130,7 +130,7 @@ reading too. One owner, no roles.
 
 **It costs** a session cookie and its signing key, kept in memory or in D2's volume; a
 passkey needs code to read its format that Go's standard library doesn't have; a
-password needs a hash, which it has. Home Assistant's ingress (ADR 0019) passes the
+password needs a hash, which it has. Home Assistant's ingress (ADR 0019 (Home Assistant)) passes the
 person signed in to it in a header, which works as b.
 
 **Decided: b, with c for an owner who has no proxy**, as recommended. Reading stays
@@ -144,7 +144,7 @@ may join it later. [ADR 0023](../adr/0023-a-control-needs-the-owner-signed-in.md
 
 Today four fixed areas each show the sections their adapters add, in the order the
 adapters are wired in (ADR 0001). Kinds of source build their parts in one module,
-so they look alike (ADR 0012, 0016, 0019).
+so they look alike (ADR 0012, 0016, 0019 (hosts and guests)).
 
 **Options**
 
@@ -157,7 +157,7 @@ so they look alike (ADR 0012, 0016, 0019).
   Chores, Timeline, Checks, People, Sources.
 - **c. Screens the owner arranges.** Rejected again, for ADR 0001's reasons.
 
-**Recommended: b.** It is ADR 0012's and 0019's rule taken to its end: two sources'
+**Recommended: b.** It is ADR 0012's and 0019's (hosts and guests) rule taken to its end: two sources'
 certificates look alike and sit in one list because neither adapter can give them
 any other way.
 
@@ -177,7 +177,7 @@ containers together with a filter for each, and Servers loses its Containers scr
 
 ## D5. How are things tied?
 
-ADR 0018, proposed: a thing ties to another only where a source says so, or the
+ADR 0018 (ties), proposed: a thing ties to another only where a source says so, or the
 config does. Nothing is matched by name, by address, or by any other guess.
 
 **Options**

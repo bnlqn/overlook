@@ -45,7 +45,7 @@ jobs:
       - run: make check
 
   # Home Assistant's own checks of an app's config.yaml, which run without
-  # Home Assistant (ADR 0019).
+  # Home Assistant (ADR 0019 (Home Assistant)).
   app:
     name: Home Assistant app
     runs-on: ubuntu-latest

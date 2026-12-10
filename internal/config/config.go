@@ -72,7 +72,7 @@ type Config struct {
 	// client is known, the person it belongs to, the check that watches it
 	// and the thing it is the same machine as, and the people themselves. Each
 	// names its thing by its address as the close-up has it, and where it
-	// disagrees with the memory, the config wins (ADR 0018, ADR 0028).
+	// disagrees with the memory, the config wins (ADR 0018 (ties), ADR 0028).
 	Things []snapshot.Said `yaml:"things"`
 	// MCP says whether agents may read the page through MCP, at /mcp: off
 	// unless the owner turns it on, since it hands the homelab's state to a
