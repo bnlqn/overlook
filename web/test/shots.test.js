@@ -412,10 +412,29 @@ for (const [width, size] of Object.entries(WIDTHS)) {
 // setup page; the rail the sidebar folds to at 900 px; and the phone's bottom
 // bar at three times the size, to judge its icons by.
 const PALETTE = `document.querySelector("[data-palette]").click()`;
+const typed = (words, scope = "") =>
+  `${PALETTE}; ${scope ? `document.querySelector('[data-scope="${scope}"]').click();` : ""}
+  const q = document.getElementById("palette-q"); q.value = ${JSON.stringify(words)}; q.dispatchEvent(new Event("input"))`;
 for (const [width, size] of Object.entries(WIDTHS)) {
   for (const theme of THEMES) {
     list.push([`palette-${width}-${theme}`, "/", size, theme, false, "", PALETTE]);
     list.push([`palette-servers-${width}-${theme}`, "/servers", size, theme, false, "", PALETTE]);
+    // An address typed finds the client that holds it and what names it; a
+    // name finds things of several kinds; the scope of things alone; and, with
+    // a close-up opened first, the recent things before any typing.
+    list.push([`palette-address-${width}-${theme}`, "/", size, theme, false, "", typed("198.51.100.70")]);
+    list.push([`palette-domain-${width}-${theme}`, "/", size, theme, false, "", typed("cloud.example.com")]);
+    list.push([`palette-name-${width}-${theme}`, "/", size, theme, false, "", typed("pve")]);
+    list.push([`palette-things-${width}-${theme}`, "/", size, theme, false, "", typed("client:", "things")]);
+    list.push([
+      `palette-recent-${width}-${theme}`,
+      "/network#client/UniFi/00:00:5e:00:53:52",
+      size,
+      theme,
+      false,
+      "",
+      PALETTE,
+    ]);
     list.push([`setup-${width}-${theme}`, () => `${setupAt}/`, size, theme, true]);
   }
 }

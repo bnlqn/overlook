@@ -512,7 +512,20 @@ const LISTED = {
 };
 
 /** The address of a thing from any page: the page that lists it, then its own address. */
-export const link = (kind, source, name) => `${to(LISTED[kind][0])}${thingAddress(kind, source, name)}`;
+export const link = (kind, source, name, product = "") =>
+  `${to(homeOf(kind).href)}${thingAddress(kind, source, name, product)}`;
+
+/** The page a kind of thing is listed on: its own list's, else its area's. */
+const homeOf = (kind) =>
+  PAGES.find((p) => (p.area ?? p.page) === (LISTED[kind]?.[0] ?? "")) ??
+  PAGES.find((p) => p.kind === kind) ??
+  PAGES.find((p) => p.area === "apps");
+
+/** The icon of a kind of thing, which a list's tab has. */
+export const kindIcon = (kind) => LISTED[kind]?.[2] ?? homeOf(kind).icon;
+
+/** What a kind of thing is called, as its list is. */
+export const kindWords = (kind) => LISTED[kind]?.[1] ?? (kind === "app" ? "kind.app" : `things.${kind}`);
 
 /**
  * A close-up, in the design's order: its head, its jump row, its facts, its

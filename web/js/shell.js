@@ -4,10 +4,10 @@
 
 import { choiceItems, choices, listen } from "./choices.js";
 import { REPO } from "./config.js";
-import { badge, by, key, MARK, stateIcon, svg, tabIcon, word } from "./draw.js";
-import { asIfNow, PINNED, page, readPins } from "./page.js";
+import { badge, by, key, kindIcon, kindWords, MARK, stateIcon, svg, tabIcon, link as thingLink, word } from "./draw.js";
+import { asIfNow, everyThing, OPENED, PINNED, page, readOpened, readPins, searchThings } from "./page.js";
 import { HERE, PAGES, to } from "./pages.js";
-import { age, drawnAt, esc, loadWords, matches, number, t, tabTitle, translate, when } from "./text.js";
+import { age, code, drawnAt, esc, loadWords, matches, number, t, tabTitle, translate, when } from "./text.js";
 
 /** A page's name. */
 export const pageName = (p) => t(p.words ?? (p.area ? `area.${p.area}` : p.page ? `page.${p.page}` : "page.overview"));
@@ -274,15 +274,35 @@ setInterval(() => {
   if (!document.hidden) fresh();
 }, 1000);
 
-// ⌘K (or /): go to a page, open an app or a tool, or a check in its check
-// engine, or choose a look or a language, by typing a few letters of it. G
-// then a page's key jumps there.
+// The scopes of ⌘K, as chips: everything, the things, or the screens.
+const SCOPES = [
+  ["all", "views.all"],
+  ["things", "palette.things"],
+  ["screens", "palette.screens"],
+];
+
+// How many things ⌘K lists among everything, and in the scope of things.
+const SOME = 8;
+const MANY = 50;
+
+/** A name with the letters typed in ink-1 and the rest in ink-2, as written, in order. */
+function lit(name, typed) {
+  const want = [...typed.trim().toLowerCase()];
+  let i = 0;
+  return [...name].map((ch) => (ch.toLowerCase() === want[i] && ++i ? `<b>${esc(ch)}</b>` : esc(ch))).join("");
+}
+
+// ⌘K (or /): go to a page, a thing, an app or a tool, or a check in its
+// check engine, or choose a look or a language, by typing a few letters of
+// it, or an address, a MAC address or a domain. G then a page's key jumps
+// there.
 function palette() {
   const box = document.createElement("dialog");
   box.className = "palette";
   // The box is a combobox: the focus stays where the owner types, and a
   // screen reader is told which entry the arrows pick.
   box.innerHTML = `<div class="pal-in">${svg("search")}<input id="palette-q" type="text" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" placeholder="${t("palette.placeholder")}" autocomplete="off" spellcheck="false"></div>
+    <div class="pal-scope"><div class="switch" role="group" aria-label="${t("palette.scope")}">${SCOPES.map(([id, words]) => `<button type="button" data-scope="${id}" aria-pressed="${id === "all"}">${t(words)}</button>`).join("")}</div></div>
     <div class="pal-list" id="palette-list" role="listbox"></div>
     <footer><span>${key("up")}${key("down")} ${t("palette.move")}</span><span>${key("enter")} ${t("palette.open")}</span><span><kbd>esc</kbd> ${t("palette.close")}</span></footer>`;
   document.body.append(box);
@@ -303,15 +323,42 @@ function palette() {
       href: s.url,
       out: true,
     });
-  const everything = () => [
-    ...pages().map((p) => ({
+  let scope = "all";
+  // A thing opens its close-up, and says its kind and state; what it holds
+  // that matched what was typed, such as an address, is said in code.
+  const thing = (group, th) => ({
+    group,
+    name: lit(th.name, input.value.replace(/^\w+:/, "")),
+    what: th.matched ? code(th.matched) : esc(th.source),
+    glyph: svg(kindIcon(th.kind)),
+    href: thingLink(th.kind, th.source, th.ref, th.product),
+    hint: `<span class="pal-kind">${t(kindWords(th.kind))}</span><span class="state">${stateIcon(th.state, true, 12)}</span>`,
+    found: true,
+  });
+  // With nothing typed, the last five things opened, where they are still read.
+  const recent = () => {
+    const all = last ? everyThing(last.areas) : [];
+    return readOpened(kept(OPENED))
+      .map((o) => all.find((x) => x.kind === o.kind && x.source === o.source && x.ref === o.name))
+      .filter(Boolean)
+      .map((th) => thing(t("palette.recent"), th));
+  };
+  const things = () =>
+    input.value.trim()
+      ? searchThings(last?.areas ?? [], input.value)
+          .slice(0, scope === "things" ? MANY : SOME)
+          .map((th) => thing(t("palette.things"), th))
+      : recent();
+  const screens = () =>
+    pages().map((p) => ({
       group: t("palette.go"),
-      name: pageName(p),
+      name: lit(pageName(p), input.value),
       words: [pageName(p)],
       glyph: svg(p.icon),
       href: to(p.href),
       hint: p.key ? `<kbd>G</kbd><kbd>${p.key.toUpperCase()}</kbd>` : "",
-    })),
+    }));
+  const elsewhere = () => [
     ...(last ? last.apps.links : []).map(link(t("side.apps"))),
     ...(last ? last.tools : []).map(link(t("side.tools"))),
     ...(last ? last.checks : []).map((c) => {
@@ -330,10 +377,15 @@ function palette() {
     // opens on the homelab.
     ...(input.value.trim() ? choiceItems().map((i) => ({ ...i, href: "#" })) : []),
   ];
+  const everything = () => [
+    ...(scope === "screens" ? [] : things()),
+    ...(scope === "things" ? [] : screens()),
+    ...(scope === "all" ? elsewhere() : []),
+  ];
   let items = [];
   let at = 0;
   const draw = () => {
-    items = everything().filter((i) => matches(input.value, ...i.words));
+    items = everything().filter((i) => i.found || matches(input.value, ...i.words));
     at = Math.max(0, Math.min(at, items.length - 1));
     const rows = items.map(
       (i, n) =>
@@ -391,6 +443,14 @@ function palette() {
   });
   box.addEventListener("click", (e) => {
     if (e.target === box) box.close();
+    const chip = e.target.closest("[data-scope]");
+    if (chip) {
+      scope = chip.dataset.scope;
+      for (const b of box.querySelectorAll("[data-scope]")) b.setAttribute("aria-pressed", b === chip);
+      at = 0;
+      draw();
+      input.focus();
+    }
   });
   document.addEventListener("click", (e) => {
     if (e.target.closest("[data-palette]")) open();
