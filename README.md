@@ -1144,7 +1144,9 @@ list, after a confirmation that names what it touches. It sends one
 `POST /containers/<name>/restart` and then reads the list of containers
 again, to say whether the container is running again, or exited again, and
 with which code. For it the proxy must let restarts through: with
-linuxserver's, add `POST: "1"` and `ALLOW_RESTARTS: "1"`. Docker has no key,
+linuxserver's, add `ALLOW_RESTARTS: "1"`, which its docs say works even
+with `POST` at 0 (Tecnativa's README lists `POST` and `ALLOW_RESTARTS` as
+separate switches, so check there which your image needs). Docker has no key,
 so the proxy's setting, the grant and the list are the only fence. With
 restarts allowed, anyone who reaches the proxy can restart a container, so
 keep its port from anyone else.
