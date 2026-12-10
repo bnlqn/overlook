@@ -13,12 +13,14 @@ import (
 	"encoding/json"
 	"errors"
 	"flag"
+	"io"
 	"io/fs"
 	"log"
 	"net/http"
 	"os"
 	"path"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/bnlqn/overlook/web"
@@ -55,25 +57,63 @@ func main() {
 	if *serve == "" {
 		return
 	}
-	site := http.Dir(*out)
-	files := http.FileServer(site)
+	site := os.DirFS(*out)
 	srv := &http.Server{
 		Addr: *serve,
-		// As on GitHub Pages, /servers is servers.html, and /large, with no
-		// large.html, is the folder /large/.
+		// As on GitHub Pages (pagesFile).
 		Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			if page := r.URL.Path + ".html"; path.Ext(r.URL.Path) == "" {
-				if f, err := site.Open(page); err == nil {
-					_ = f.Close()
-					r.URL.Path = page
-				}
+			file, redirect := pagesFile(site, r.URL.Path)
+			if redirect != "" {
+				// The request's own path with a slash, on a preview for the one
+				// who ran it.
+				http.Redirect(w, r, redirect, http.StatusMovedPermanently) //nolint:gosec // see above
+				return
 			}
-			files.ServeHTTP(w, r)
+			f, err := site.Open(file)
+			if file == "" || err != nil {
+				http.NotFound(w, r)
+				return
+			}
+			defer func() { _ = f.Close() }()
+			info, err := f.Stat()
+			rs, ok := f.(io.ReadSeeker)
+			if err != nil || !ok {
+				http.NotFound(w, r)
+				return
+			}
+			// Not http.ServeFile, which sends /index.html to its folder.
+			http.ServeContent(w, r, file, info.ModTime(), rs)
 		}),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 	log.Printf("the demo is at http://%s, the small and the large homelab at /small/ and /large/", *serve)
 	log.Fatal(srv.ListenAndServe())
+}
+
+// pagesFile is the file GitHub Pages serves for a request, or the address it
+// redirects to: a folder's address with a slash is its index.html, and with
+// none is redirected to the one with; an address with no extension is its
+// .html, unless a folder has the name, which takes it first. Both are empty
+// for a 404.
+func pagesFile(site fs.FS, request string) (file, redirect string) {
+	name := strings.TrimPrefix(request, "/")
+	exists := func(n string) bool {
+		info, err := fs.Stat(site, n)
+		return err == nil && !info.IsDir()
+	}
+	switch info, err := fs.Stat(site, name); {
+	case name == "" || strings.HasSuffix(name, "/"):
+		if exists(name + "index.html") {
+			return name + "index.html", ""
+		}
+	case err == nil && info.IsDir():
+		return "", request + "/"
+	case exists(name):
+		return name, ""
+	case path.Ext(name) == "" && exists(name+".html"):
+		return name + ".html", ""
+	}
+	return "", ""
 }
 
 // write puts each homelab in its folder of out.
@@ -84,6 +124,16 @@ func write(out string) error {
 		}
 	}
 	return nil
+}
+
+// hasLists is whether an address has pages beneath it, as a folder.
+func hasLists(address string) bool {
+	for other := range web.Pages {
+		if strings.HasPrefix(other, address+"/") {
+			return true
+		}
+	}
+	return false
 }
 
 // draw puts in out what the server would serve, with snap as a file and every
@@ -129,6 +179,22 @@ func draw(out string, snap []byte) error {
 			return err
 		}
 		if err := put(address+".html", html); err != nil {
+			return err
+		}
+		// GitHub Pages sends /servers to /servers/ when a folder servers/
+		// holds the area's lists, and serves that folder's index.html, so the
+		// area is drawn there too, one folder deeper, as its address with the
+		// slash needs.
+		if !hasLists(address) {
+			continue
+		}
+		if html, err = web.Page(address + "/"); err != nil {
+			return err
+		}
+		if html, err = demo(html); err != nil {
+			return err
+		}
+		if err := put(address+"/index.html", html); err != nil {
 			return err
 		}
 	}

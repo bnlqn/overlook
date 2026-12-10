@@ -5,10 +5,12 @@ import (
 	"cmp"
 	"encoding/json"
 	"io/fs"
+	"net/url"
 	"os"
 	"path"
 	"path/filepath"
 	"reflect"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -175,6 +177,78 @@ func TestWrite(t *testing.T) {
 	} {
 		if _, err := os.Stat(filepath.Join(out, file)); err != nil {
 			t.Error(err)
+		}
+	}
+}
+
+// Every address the page links to, from every page, is a file on GitHub Pages,
+// under any path prefix the site is served at: /servers, with a folder of
+// lists beside it, is the folder's index.html, and a page's relative addresses
+// go up by the depth of the address it was reached at.
+func TestPagesLinksResolve(t *testing.T) {
+	t.Parallel()
+	out := t.TempDir()
+	if err := write(out); err != nil {
+		t.Fatal(err)
+	}
+	site := os.DirFS(out)
+	targets := []string{""}
+	for address := range web.Pages {
+		targets = append(targets, address)
+	}
+	for dir := range homelabs {
+		for _, from := range targets {
+			// Where the browser ends up, after any redirect Pages gives.
+			here := "/" + path.Join(dir, from)
+			if from == "" {
+				here = "/" + dir + "/"
+				here = strings.Replace(here, "//", "/", 1)
+			}
+			file, redirect := pagesFile(site, here)
+			if redirect != "" {
+				here = redirect
+				file, _ = pagesFile(site, here)
+			}
+			if file == "" {
+				t.Errorf("%s isn't a file", here)
+				continue
+			}
+			html, err := fs.ReadFile(site, file)
+			if err != nil {
+				t.Error(err)
+				continue
+			}
+			base, err := url.Parse("http://pages.example.com" + here)
+			if err != nil {
+				t.Fatal(err)
+			}
+			// The page's static addresses, and the ones js/pages.js draws: each
+			// page from the folders up to the root, which its address gives.
+			var links []string
+			for _, m := range regexp.MustCompile(`\b(?:href|src)="([^"#/:][^"]*)"`).FindAllSubmatch(html, -1) {
+				links = append(links, string(m[1]))
+			}
+			up := strings.Repeat("../", strings.Count(strings.TrimPrefix(here, "/"+dir+"/"), "/"))
+			if dir == "" {
+				up = strings.Repeat("../", strings.Count(strings.TrimPrefix(here, "/"), "/"))
+			}
+			for _, to := range targets {
+				links = append(links, cmp.Or(up+to, "./"))
+			}
+			for _, link := range links {
+				ref, err := url.Parse(link)
+				if err != nil {
+					t.Fatal(err)
+				}
+				target := base.ResolveReference(ref).Path
+				if f, r := pagesFile(site, target); f == "" && r == "" {
+					t.Errorf("%s links to %s, which is %s, not a file", here, link, target)
+				} else if r != "" {
+					if f, _ := pagesFile(site, r); f == "" {
+						t.Errorf("%s links to %s, which redirects to %s, not a file", here, link, r)
+					}
+				}
+			}
 		}
 	}
 }

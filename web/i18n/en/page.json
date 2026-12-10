@@ -262,8 +262,8 @@
   "chart.room": "Room used",
   "chart.began": "History began {at:day}",
   "section.hosts": "Hosts",
-  "section.resolvers": "Resolvers",
-  "section.routes": "Routes",
+  "section.resolvers": "DNS",
+  "section.routes": "Ways in",
   "section.certificates": "Certificates",
 
   "areas.title": "Areas",
