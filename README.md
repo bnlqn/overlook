@@ -1633,7 +1633,7 @@ them, and kept it sound as they came. v0.8.0 came between roads, with
 Tdarr and a fix to the setup page's download of the keys, v0.8.1 gave
 the page Overlook's name, as its title and its logo, and v0.9.0, between
 roads too, brought Qui and a page that says when it can't draw a read.
-The road to v0.10 is still being decided.
+The road to v0.10, after it, is the one open now.
 
 1. [x] A Home Assistant add-on, kept here beside Unraid's template, so
        that Overlook installs inside Home Assistant OS, which three
@@ -1669,9 +1669,28 @@ The road to v0.10 is still being decided.
        and a change to how a state is decided is made in one place, never
        in the page and MCP both (ADR 0017).
 
-The road to v0.8 then lets the owner open one thing on the page, such as a
-host, a guest or a check, in a close-up with what it is tied to, as its
-sources and the config say, and nothing guessed (ADR 0018):
+The road to v0.10 then redraws the page in carbon and ember
+([#174](https://github.com/bnlqn/overlook/issues/174)), so that a well
+homelab shows almost no colour, and ember on the page means something
+needs the owner and nothing else does. Each step ships on its own and
+leaves a working page:
+
+1. [ ] Tokens and fonts: the page's colours, sizes, faces and timings come
+       from the design's tokens, in the light look and the dark one, and
+       Geist and Geist Mono replace Inter.
+2. [ ] Icons: every state, kind, arrow and the mark is an icon from one
+       set, never a typed character, and a state is always its icon, its
+       colour and its word together.
+3. [ ] The screens that exist: the overview, the area pages, the setup page
+       and the frame around them rebuilt from the design's pieces, saying
+       what they say today.
+4. [ ] The screens the screens plan proposes, built from the same pieces,
+       each with what it needs from the snapshot and the adapters.
+
+The road proposed as v0.8's, which comes after it, lets the owner open
+one thing on the page, such as a host, a guest or a check, in a close-up
+with what it is tied to, as its sources and the config say, and nothing
+guessed (ADR 0018):
 
 1. [ ] Proxmox VE's hosts and guests built by one module (ADR 0019), each
        opening in a close-up at an address of its own, such as
