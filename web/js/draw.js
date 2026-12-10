@@ -1871,7 +1871,13 @@ export const also = (f) => `${number(f.value)}${f.unit ? ` ${say(f.unit)}` : ""}
  * A chore's row: its mark, what it is, a line under it, and what it waits in
  * at the right, which is the way to do it when the row links there.
  */
-export const choreRow = (mark, title, detail, meta, href) => {
+export const choreRow = (mark, title, detail, meta, href, acts = "", data = "") => {
+  // A row with controls can't be one link, since a button isn't in a link: the
+  // title leads to the source and the controls take the place of where it is done.
+  if (acts) {
+    const name = href ? `<a href="${esc(href)}" target="_blank" rel="noopener">${title}</a>` : title;
+    return `<div class="chore" ${data}>${mark}<span class="copy"><span class="title">${name}</span>${detail ? `<span class="detail">${detail}</span>` : ""}</span>${acts}</div>`;
+  }
   const copy = `${mark}<span class="copy"><span class="title">${title}</span>${detail ? `<span class="detail">${detail}</span>` : ""}</span><span class="meta">${meta}</span>`;
   return href
     ? `<a href="${esc(href)}" target="_blank" rel="noopener" class="chore">${copy}</a>`

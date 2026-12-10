@@ -3,6 +3,7 @@
 // to do it. It writes what page() says of the chores (page.js) and decides
 // nothing.
 
+import { ask, current, headControls, offersFor } from "./controls.js";
 import { choreRow, more, stateIcon, svg } from "./draw.js";
 import { start } from "./shell.js";
 import { ago, day, esc, number, t } from "./text.js";
@@ -17,7 +18,24 @@ const where = (source, href) => (href ? `${esc(t("chores.do_in", { source }))}${
 
 const detail = (...parts) => parts.filter(Boolean).map(esc).join(" · ");
 
+/**
+ * A chore's row. Where its source offers a control for it and the owner may
+ * ask for it, the controls stand where "Do it in" would; otherwise the row is
+ * as it was, and the chore is still done where it waits.
+ */
+function row(mark, c, detail) {
+  const state = current();
+  const offers = c.kind ? offersFor(state.offers, c.kind, c.source) : [];
+  const busy = state.running.some((r) => r.source === c.source && r.thing === c.thing);
+  const acts = headControls(offers, state, busy);
+  const data = `data-source="${esc(c.source)}" data-thing="${esc(c.thing)}" data-name="${esc(c.name)}" data-kind="${esc(c.kind)}"`;
+  return choreRow(mark, esc(c.name), detail, where(c.source, c.url), c.url, acts, data);
+}
+
+let shown;
+
 function draw({ chores, now }) {
+  shown = { chores, now };
   $("summary").textContent = chores.waiting ? t("chores.waiting", { n: chores.waiting }) : t("chores.nothing");
   const mark = stateIcon("chore");
   const groups = [
@@ -27,14 +45,8 @@ function draw({ chores, now }) {
         choreRow(mark, esc(u.name), detail(ago(new Date(u.at), now)), where(u.source, u.url), u.url),
       ),
     ],
-    [
-      t("chores.due"),
-      chores.due.map((c) => choreRow(mark, esc(c.name), detail(c.note), where(c.source, c.url), c.url)),
-    ],
-    [
-      t("chores.week"),
-      chores.week.map((c) => choreRow(mark, esc(c.name), detail(c.note, day(c.from)), where(c.source, c.url), c.url)),
-    ],
+    [t("chores.due"), chores.due.map((c) => row(mark, c, detail(c.note)))],
+    [t("chores.week"), chores.week.map((c) => row(mark, c, detail(c.note, day(c.from))))],
   ].filter(([, rows]) => rows.length);
   $("chores").innerHTML =
     groups
@@ -47,5 +59,15 @@ function draw({ chores, now }) {
     // comes, if one does.
     (chores.next ? `<p class="empty">${t("chores.next", { name: chores.next.name, at: chores.next.from })}</p>` : "");
 }
+
+// What is offered, and what is running, changes the controls the rows hold.
+document.addEventListener("overlook:controls", () => shown && draw(shown));
+$("chores").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-control]");
+  if (!b || b.getAttribute("aria-disabled") === "true") return;
+  const r = b.closest(".chore").dataset;
+  const offer = offersFor(current().offers, r.kind, r.source).find((o) => o.id === b.dataset.control);
+  if (offer) ask(offer, [{ id: r.thing, name: r.name }]);
+});
 
 start(draw);

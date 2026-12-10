@@ -1523,7 +1523,8 @@ approval, how many are on their way and how many are there, the problems
 people reported that are still open, in orange, and whether a newer Seerr
 is out or it waits for a restart. Each request waiting for approval is a
 chore, from the day it was made, by its title and who asked, a link to its
-page in Seerr, where you approve or decline it.
+page in Seerr, where you approve or decline it, or, if you grant it, a button
+that approves it from the Chores screen.
 
 ```yaml
 sources:
@@ -1531,12 +1532,28 @@ sources:
     - url: http://seerr:5055             # where Overlook reads Seerr
       key: ${SEERR_KEY}
       link: https://requests.example.com # where the page sends you, if not the same
+      # control: [approve]               # off until granted; see Approving a request
 ```
 
 **Key:** Seerr's API key, from Settings, General. It's the only key Seerr
 has, and it can do anything an administrator can, approving requests too,
-but Overlook sends it only with GET requests, which change nothing
-(ADR 0001).
+but Overlook sends it only with GET requests, which change nothing,
+unless you grant a control (below, ADR 0001).
+
+**Approving a request** is Seerr's one control (ADR 0021), and is off until
+you grant it: `control: [approve]`, or `control: [gentle]`, on the source, and
+you signed in with a password (`overlook password`). It is a button on each
+request waiting on the Chores screen, done at once with no confirmation, since
+a request approved is one Seerr then sends on to be fetched, which is no
+harm to undo in Seerr. It sends one
+`POST /api/v1/request/<number>/approve`, with no body, and then reads that
+request again to say whether Seerr now shows it approved, or that someone
+declined it first ([Seerr's API](https://api-docs.overseerr.dev), `POST
+/request/{requestId}/{status}`). Seerr needs the key's user to hold the
+*Manage Requests* permission, or be an administrator, which the key from
+Settings, General always is: so Seerr's one key is the only fence there is,
+beside the grant and the list, and Overlook can't be given a key that only
+reads. Declining a request, or anything else in Seerr, stays in Seerr.
 
 A request names its film only by its number on TMDB, so Overlook reads each
 title once from Seerr and keeps it, a title never changing; the 20 newest

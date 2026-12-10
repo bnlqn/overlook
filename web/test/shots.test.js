@@ -195,8 +195,30 @@ const OFFERS = [
   { source: "UniFi", adapter: "unifi", id: "reconnect", level: "disruptive", kind: "client" },
   { source: "Primary DNS", adapter: "adguard", id: "pause", level: "gentle", kind: "resolver", undo: "resume" },
   { source: "Primary DNS", adapter: "adguard", id: "resume", level: "gentle", kind: "resolver" },
+  // The demo's Seerr offers its one control on the requests waiting as chores.
+  { source: "Seerr", adapter: "seerr", id: "approve", level: "gentle", kind: "request" },
 ];
 const SIGNED = { password: true, signed: true, token: "t", offers: OFFERS };
+const APPROVING = {
+  ...SIGNED,
+  running: [
+    {
+      id: 2,
+      source: "Seerr",
+      adapter: "seerr",
+      control: "approve",
+      thing: "11",
+      name: "The General (1926)",
+      since: new Date(NOW - 1e3).toISOString(),
+      timeout: 30e9,
+    },
+  ],
+};
+// Leaves only the requests waiting on the screen, so that the shot shows their controls and not the
+// long list above them: the rest of the demo's chores are the same rows as before.
+const TO_REQUEST = `document.querySelectorAll(".chore:not([data-kind])").forEach((r) => r.remove());
+  document.querySelectorAll(".lst, .more").forEach((l) => { if (!l.querySelector(".chore")) l.remove(); });
+  document.querySelectorAll("details.more").forEach((d) => d.setAttribute("open", ""));`;
 // Proxmox VE's own two, with their real words: start, gentle with an Undo, and
 // shutting down, which asks for the name typed.
 const PVE = {
@@ -692,6 +714,44 @@ for (const [width, size] of Object.entries(WIDTHS)) {
       controlsAct(
         SIGNED,
         `controls.show({ adapter: "adguard", control: "pause", source: "Primary DNS", thing: "Primary DNS", done: true, said: "adguard.control.pause.done", name: "Primary DNS", args: {}, took: 1e9 }, () => {})`,
+      ),
+    ]);
+    // A request approved from the Chores screen: offered, signed out, running, done and not.
+    list.push([at("chores"), "/chores", size, theme, false, "", controlsAct(SIGNED, TO_REQUEST)]);
+    list.push([
+      at("chores-signedout"),
+      "/chores",
+      size,
+      theme,
+      false,
+      "",
+      controlsAct({ ...SIGNED, signed: false }, TO_REQUEST),
+    ]);
+    list.push([at("chores-running"), "/chores", size, theme, false, "", controlsAct(APPROVING, TO_REQUEST)]);
+    list.push([
+      at("chores-done"),
+      "/chores",
+      size,
+      theme,
+      false,
+      "",
+      controlsAct(
+        SIGNED,
+        `${TO_REQUEST}
+         controls.show({ adapter: "seerr", control: "approve", source: "Seerr", thing: "11", done: true, said: "seerr.control.approve.done", name: "The General (1926)", took: 2e9 })`,
+      ),
+    ]);
+    list.push([
+      at("chores-declined"),
+      "/chores",
+      size,
+      theme,
+      false,
+      "",
+      controlsAct(
+        SIGNED,
+        `${TO_REQUEST}
+         controls.show({ adapter: "seerr", control: "approve", source: "Seerr", thing: "11", done: false, said: "seerr.control.approve.declined", name: "The General (1926)", took: 30e9 })`,
       ),
     ]);
     list.push([at("timeline"), "/controls/timeline", size, theme, true]);

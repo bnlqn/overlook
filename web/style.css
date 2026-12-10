@@ -3981,6 +3981,19 @@ a.name:hover {
 
 /* ── Controls (ADR 0021) ─────────────────────────────────────────────────── */
 
+/* On a chore's row the controls stand at the right, where its source's name
+   would, and need none of the close-up's padding. */
+.chore .cu-controls {
+  padding: 0;
+  flex-wrap: nowrap;
+}
+.chore .title a {
+  color: inherit;
+}
+.chore .title a:hover {
+  text-decoration: underline;
+}
+
 /* A close-up's controls, as outlined pills under its title; one running
    greys the rest, still focusable, with the reason in its tooltip. */
 .cu-controls {

@@ -101,7 +101,8 @@ Built with ADR 0021: the fixed list (`fetch.Control`, sent only through
 afterwards, the toast with Undo for ten seconds where the control has an undo
 that is gentle, rows selected for gentle and disruptive controls, and the record
 (on the Timeline under Controls). Docker declares the first, restart, which
-asks for the proxy to let restarts through. Proxmox VE declares start and shut
+asks for the proxy to let restarts through, and Seerr declares approve, which
+stands on each request waiting as a chore on the Chores screen. Proxmox VE declares start and shut
 down, with a token of its own that holds only VM.PowerMgmt (`write_token`); a
 path that holds more than the thing's identifier, such as a guest's node and
 kind, is found by reading the source (`Control.Where`). UniFi declares block,
@@ -110,6 +111,10 @@ unblock and reconnect for a client, and AdGuard Home and Pi-hole declare pause
 and 60 minutes, and the rest of the table, come with the controls ticket of
 their source, after this table. A control may carry a fixed JSON body, and a
 source that logs in is sent its session (ADR 0021, amended).
+
+A chore marked done in a to-do list (the iCalendar row below) is not built:
+CalDAV changes a to-do by sending the whole of its resource back, which no fixed
+method and path can say, so it stays done in the list (ADR 0010).
 
 `control:` takes a control's ID or a level, `gentle`, `disruptive` or `stopping`,
 each in a list, as `control: [gentle, restart]`.
@@ -151,7 +156,7 @@ each in a list, as `control: [gentle, restart]`.
 | **Nginx Proxy Manager** | turn a route off, on | stopping, gentle | the other | route |
 | | renew a certificate | gentle | — | certificate, Chores |
 | **Traefik** | none: its routes come from files and labels | | | |
-| **Seerr** | approve, decline a request | gentle | in Seerr ↗ | request, Chores |
+| **Seerr** | approve a request (built), decline it | gentle | in Seerr ↗ | request, Chores |
 | **Radarr**, Sonarr | search again for a film, a show | gentle | — | Downloads |
 | **Prowlarr** | test the indexers | gentle | — | Downloads |
 | **qBittorrent**, Qui | pause, resume a torrent | gentle | the other | download |
