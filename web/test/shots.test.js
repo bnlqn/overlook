@@ -150,6 +150,10 @@ let server;
 let chrome;
 let cdp;
 let scratch;
+// Overlook itself with no config, serving its setup page, which the static
+// demo can't: the page asks the server for what each adapter wants.
+let setupAt;
+let setupServer;
 
 before(async () => {
   if (!browser) return;
@@ -167,6 +171,28 @@ before(async () => {
   bare.memory = { kept: false, why: { key: "memory.why.folder", args: { path: "/etc/overlook" } } };
   for (const s of bare.sections) for (const r of s.rows) if (r.thing) delete r.thing.seen;
   writeFileSync(join(site, "nomemory", "snapshot.json"), JSON.stringify(bare));
+
+  const binary = join(scratch, "overlook");
+  execFileSync("go", ["build", "-o", binary, "./cmd/overlook"], { cwd: ROOT, stdio: "inherit" });
+  const free = createServer();
+  await new Promise((resolve) => free.listen(0, "127.0.0.1", resolve));
+  const port = free.address().port;
+  await new Promise((resolve) => free.close(resolve));
+  setupAt = `http://127.0.0.1:${port}`;
+  setupServer = spawn(binary, ["-config", join(scratch, "none", "overlook.yaml"), "-listen", `127.0.0.1:${port}`], {
+    stdio: "ignore",
+  });
+  for (let i = 0; ; i++) {
+    assert.ok(i < 200, "the setup page never came up");
+    if (
+      await fetch(`${setupAt}/setup`).then(
+        (r) => r.ok,
+        () => false,
+      )
+    )
+      break;
+    await new Promise((r) => setTimeout(r, 50));
+  }
 
   // The demo's own server is for looking; this one is on a port of its own,
   // and serves /servers as servers.html, as GitHub Pages does.
@@ -227,6 +253,7 @@ after(async () => {
     chrome.kill();
     await stopped;
   }
+  setupServer?.kill();
   server?.close();
   if (scratch) rmSync(scratch, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
@@ -264,7 +291,7 @@ function trouble(m) {
 
 // One visit to the page at path, in the width and the theme: the screenshot
 // goes to _shots/ under name, and whatever is wrong with the page fails it.
-async function visit(name, path, [width, height], theme, whole = true, before = "") {
+async function visit(name, path, [width, height], theme, whole = true, before = "", act = "", scale = 1) {
   const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank" });
   const { sessionId } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });
   const to = (method, params) => cdp.send(method, params, sessionId);
@@ -291,7 +318,9 @@ async function visit(name, path, [width, height], theme, whole = true, before = 
         }; }`,
     });
     if (before) await to("Page.addScriptToEvaluateOnNewDocument", { source: before });
-    await to("Page.navigate", { url: `http://127.0.0.1:${server.address().port}${path}` });
+    await to("Page.navigate", {
+      url: path.startsWith("http") ? path : `http://127.0.0.1:${server.address().port}${path}`,
+    });
     await cdp.event("Page.loadEventFired", sessionId);
     // Drawn once the words, the fonts, the images and the snapshot are in, the
     // heading and the navigation's entry for the page are there, and the first
@@ -301,7 +330,7 @@ async function visit(name, path, [width, height], theme, whole = true, before = 
       drawn: !document.documentElement.classList.contains("boot") && !document.body.classList.contains("loading"),
       images: [...document.images].every((img) => img.complete && img.naturalWidth > 0),
       heading: (document.querySelector("h1")?.textContent ?? "").trim() !== "",
-      nav: ${path === "/signin"} || document.querySelector('.nav[aria-current="page"]') !== null,
+      nav: ${path === "/signin" || path.startsWith("http")} || document.querySelector('.nav[aria-current="page"]') !== null,
       wide: document.documentElement.scrollWidth,
     }))`;
     const look = async () =>
@@ -313,13 +342,23 @@ async function visit(name, path, [width, height], theme, whole = true, before = 
       seen = await look();
     }
     await new Promise((r) => setTimeout(r, 300));
+    // What the owner does before the page is looked at, such as opening the palette.
+    if (act) {
+      await to("Runtime.evaluate", { expression: act, awaitPromise: true });
+      await new Promise((r) => setTimeout(r, 300));
+    }
     seen = await look();
     // The window as tall as the page, so that what sits at the window's foot,
     // such as the phone's bottom bar, is drawn at the page's foot, as it is
     // when the owner has scrolled there.
     const { cssContentSize: all } = await to("Page.getLayoutMetrics");
     const tall = whole ? Math.ceil(all.height) : height;
-    await to("Emulation.setDeviceMetricsOverride", { width, height: tall, deviceScaleFactor: 1, mobile: width < 500 });
+    await to("Emulation.setDeviceMetricsOverride", {
+      width,
+      height: tall,
+      deviceScaleFactor: scale,
+      mobile: width < 500,
+    });
     const { data } = await to("Page.captureScreenshot", {
       format: "png",
       captureBeyondViewport: true,
@@ -360,6 +399,21 @@ for (const [width, size] of Object.entries(WIDTHS)) {
 for (const [width, size] of Object.entries(WIDTHS)) {
   for (const theme of THEMES) list.push([`signin-${width}-${theme}`, "/signin", size, theme, true]);
 }
+// The palette open, with its key hints, over the overview and a list; the
+// setup page; the rail the sidebar folds to at 900 px; and the phone's bottom
+// bar at three times the size, to judge its icons by.
+const PALETTE = `document.querySelector("[data-palette]").click()`;
+for (const [width, size] of Object.entries(WIDTHS)) {
+  for (const theme of THEMES) {
+    list.push([`palette-${width}-${theme}`, "/", size, theme, false, "", PALETTE]);
+    list.push([`palette-servers-${width}-${theme}`, "/servers", size, theme, false, "", PALETTE]);
+    list.push([`setup-${width}-${theme}`, () => `${setupAt}/`, size, theme, true]);
+  }
+}
+for (const theme of THEMES) {
+  list.push([`rail-${theme}`, "/network", [900, 800], theme, false]);
+  list.push([`bottom-bar-${theme}`, "/network", [390, 844], theme, false, "", "", 3]);
+}
 for (const [name, path] of Object.entries(CLOSEUPS)) {
   for (const [width, size] of Object.entries(WIDTHS)) {
     for (const theme of THEMES) list.push([`${name}-${width}-${theme}`, `/${path}`, size, theme, false]);
@@ -368,8 +422,10 @@ for (const [name, path] of Object.entries(CLOSEUPS)) {
 
 // A visit is a test of its own; a few run at once, each in a tab of its own.
 describe("the page's visits", { concurrency: 16 }, () => {
-  for (const [name, path, size, theme, whole, before] of list)
-    test(`${name} draws without trouble`, { skip }, () => visit(name, path, size, theme, whole, before));
+  for (const [name, path, size, theme, whole, before, act, scale] of list)
+    test(`${name} draws without trouble`, { skip }, () =>
+      visit(name, typeof path === "function" ? path() : path, size, theme, whole, before, act, scale),
+    );
 });
 
 test("an app is pinned, kept across a reload, and nothing kept is sent to the server", { skip }, async () => {
