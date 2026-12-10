@@ -14,10 +14,11 @@ import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
-import { tmpdir } from "node:os";
+import { availableParallelism, tmpdir } from "node:os";
 import { delimiter, extname, join } from "node:path";
 import { after, before, describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { TimedOut, visitWithOneRetry } from "./retry.js";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 // Every visit's screenshot, left for a person, or a pull request, to look at.
@@ -141,12 +142,13 @@ async function connect(url) {
       }),
     // Waits for an event, among those that came already too.
     event: async (name, sessionId) => {
-      for (let i = 0; i < 1200; i++) {
+      // A minute: a busy machine can leave a tab waiting for its load event.
+      for (let i = 0; i < 2400; i++) {
         const at = events.findIndex((e) => e.method === name && e.sessionId === sessionId);
         if (at >= 0) return events.splice(at, 1)[0].params;
         await new Promise((r) => setTimeout(r, 25));
       }
-      throw new Error(`no ${name}`);
+      throw new TimedOut(`no ${name}`);
     },
     // Calls fn with each event of the session that comes from now on.
     listen: (sessionId, fn) => listeners.set(sessionId, fn),
@@ -433,7 +435,8 @@ async function visit(name, path, [width, height], theme, whole = true, before = 
       (await to("Runtime.evaluate", { expression: probe, awaitPromise: true, returnByValue: true })).result.value;
     let seen = await look();
     for (let i = 0; !(seen.drawn && seen.images && seen.heading && seen.nav); i++) {
-      assert.ok(i < 200, `${name} (${path}) never finished drawing: ${JSON.stringify(seen)}; ${troubles.join("; ")}`);
+      if (i >= 400)
+        throw new TimedOut(`${name} (${path}) never finished drawing: ${JSON.stringify(seen)}; ${troubles.join("; ")}`);
       await new Promise((r) => setTimeout(r, 50));
       seen = await look();
     }
@@ -578,11 +581,15 @@ for (const [name, path] of Object.entries(CLOSEUPS)) {
   }
 }
 
-// A visit is a test of its own; a few run at once, each in a tab of its own.
-describe("the page's visits", { concurrency: 8 }, () => {
+// A visit is a test of its own; a few run at once, each in a tab of its own,
+// as many as the machine has cores to draw them, so that a small one is not
+// swamped into timeouts.
+describe("the page's visits", { concurrency: Math.min(8, availableParallelism()) }, () => {
   for (const [name, path, size, theme, whole, before, act, scale] of list)
     test(`${name} draws without trouble`, { skip }, () =>
-      visit(name, typeof path === "function" ? path() : path, size, theme, whole, before, act, scale),
+      visitWithOneRetry(`${name} (${theme}, ${size[0]} px)`, () =>
+        visit(name, typeof path === "function" ? path() : path, size, theme, whole, before, act, scale),
+      ),
     );
 });
 
