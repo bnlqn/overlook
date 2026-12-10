@@ -124,6 +124,8 @@ const STATE_ICON = {
   new: '<path d="M8 1.75c.4 3.3 1.95 4.85 5.25 6.25-3.3 1.4-4.85 2.95-5.25 6.25-.4-3.3-1.95-4.85-5.25-6.25C6.05 6.6 7.6 5.05 8 1.75Z"/>',
 };
 STATE_ICON.degraded = STATE_ICON.failing;
+// Chores in the sidebar and as a page's icon are the chore state's: a check in a rounded square.
+ICON.chore = STATE_ICON.chore;
 
 /** Each state's tone. A notice is yellow as a failure is; a chore is ink, as doing is. */
 export const TONE = {
@@ -875,3 +877,14 @@ export function shares(f, start = 0) {
 
 /** A figure that shares a tile, after the first: its number and unit, and its source where the page names it. */
 export const also = (f) => `${number(f.value)}${f.unit ? ` ${say(f.unit)}` : ""}${by(f)}`;
+
+/**
+ * A chore's row: its mark, what it is, a line under it, and what it waits in
+ * at the right, which is the way to do it when the row links there.
+ */
+export const choreRow = (mark, title, detail, meta, href) => {
+  const copy = `${mark}<span class="copy"><span class="title">${title}</span>${detail ? `<span class="detail">${detail}</span>` : ""}</span><span class="meta">${meta}</span>`;
+  return href
+    ? `<a href="${esc(href)}" target="_blank" rel="noopener" class="chore">${copy}</a>`
+    : `<div class="chore">${copy}</div>`;
+};

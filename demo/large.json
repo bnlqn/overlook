@@ -8836,62 +8836,74 @@
     {
       "name": "Photos: Bump ghcr.io/immich-app/immich-server from v3.4.0 to v3.4.1 in /stacks/photos",
       "url": "https://github.com/example/homelab/pull/112",
-      "at": "2026-10-28T06:18:00Z"
+      "at": "2026-10-28T06:18:00Z",
+      "source": "GitHub"
     },
     {
       "name": "Status: Bump twinproduction/gatus from 5.31.1 to 5.32.0 in /stacks/status",
       "url": "https://github.com/example/homelab/pull/111",
-      "at": "2026-10-27T07:30:00Z"
+      "at": "2026-10-27T07:30:00Z",
+      "source": "GitHub"
     },
     {
       "name": "Media: Bump lscr.io/linuxserver/radarr from 6.2.1 to 6.3.0 in /stacks/media",
       "url": "https://github.com/example/homelab/pull/110",
-      "at": "2026-10-27T04:02:00Z"
+      "at": "2026-10-27T04:02:00Z",
+      "source": "GitHub"
     },
     {
       "name": "Media: Bump lscr.io/linuxserver/sonarr from 4.4.2 to 4.5.0 in /stacks/media",
       "url": "https://github.com/example/homelab/pull/109",
-      "at": "2026-10-26T04:01:00Z"
+      "at": "2026-10-26T04:01:00Z",
+      "source": "GitHub"
     },
     {
       "name": "Docs: Bump paperless-ngx from 2.21.0 to 2.22.1 in /stacks/documents",
       "url": "https://github.com/example/homelab/pull/108",
-      "at": "2026-10-26T03:58:00Z"
+      "at": "2026-10-26T03:58:00Z",
+      "source": "GitHub"
     },
     {
       "name": "Bump community.general from 11.2.0 to 11.3.0",
       "url": "https://github.com/example/ansible/pull/47",
-      "at": "2026-10-25T05:40:00Z"
+      "at": "2026-10-25T05:40:00Z",
+      "source": "GitHub"
     },
     {
       "name": "Wiki: Bump requarks/wiki from 3.1.4 to 3.1.5 in /stacks/wiki",
       "url": "https://github.com/example/homelab/pull/106",
-      "at": "2026-10-24T09:12:00Z"
+      "at": "2026-10-24T09:12:00Z",
+      "source": "GitHub"
     },
     {
       "name": "Update dependency astro to v7.2.1",
       "url": "https://github.com/example/website/pull/214",
-      "at": "2026-10-24T03:30:00Z"
+      "at": "2026-10-24T03:30:00Z",
+      "source": "GitHub"
     },
     {
       "name": "Update dependency @astrojs/sitemap to v4.0.3",
       "url": "https://github.com/example/website/pull/213",
-      "at": "2026-10-23T03:30:00Z"
+      "at": "2026-10-23T03:30:00Z",
+      "source": "GitHub"
     },
     {
       "name": "Bump ansible-lint from 26.9.0 to 26.10.1",
       "url": "https://github.com/example/ansible/pull/46",
-      "at": "2026-10-22T05:40:00Z"
+      "at": "2026-10-22T05:40:00Z",
+      "source": "GitHub"
     },
     {
       "name": "Update actions/checkout action to v7.0.1",
       "url": "https://github.com/example/dotfiles/pull/19",
-      "at": "2026-10-21T11:04:00Z"
+      "at": "2026-10-21T11:04:00Z",
+      "source": "GitHub"
     },
     {
       "name": "Update dependency neovim to v0.13.1",
       "url": "https://github.com/example/dotfiles/pull/18",
-      "at": "2026-10-19T11:04:00Z"
+      "at": "2026-10-19T11:04:00Z",
+      "source": "GitHub"
     }
   ],
   "apps": [

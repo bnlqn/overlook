@@ -52,6 +52,7 @@ test("every message the page names is in the English table", () => {
     ...readdirSync(new URL("js/", web)).map((file) => read(`js/${file}`)),
     read("index.html"),
     read("area.html"),
+    read("chores.html"),
     read("setup.html"),
   ].join("\n");
   const named = [

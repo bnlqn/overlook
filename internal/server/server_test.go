@@ -42,6 +42,7 @@ func TestRoutes(t *testing.T) {
 	for path, want := range map[string]string{
 		"/":                "<main",
 		"/network":         `src="js/area.js"`,
+		"/chores":          `src="js/chores.js"`,
 		"/js/text.js":      "export function t",
 		"/custom.css":      "body{}",
 		"/tokens.css":      "--o-canvas:",

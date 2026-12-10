@@ -212,6 +212,12 @@
   "chores.due": "Da fare",
   "chores.week": "Questa settimana",
   "chores.next": "Niente da fare questa settimana. Prossima: {name}, da {at:day}.",
+  "chores.waiting": {
+    "one": "{n} faccenda da sbrigare",
+    "other": "{n} faccende da sbrigare"
+  },
+  "chores.nothing": "Niente da sbrigare.",
+  "chores.do_in": "Da fare in {source}",
   "setup.title": "Configura Overlook",
   "setup.intro": "Overlook non ha ancora una configurazione. Inserisci il codice che trovi nel suo log, scegli gli strumenti che usa il tuo homelab, provali uno per uno, poi salva i due file che questa pagina prepara.",
   "setup.code": "Il codice nel log",

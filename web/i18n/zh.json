@@ -193,6 +193,11 @@
   "chores.due": "到期",
   "chores.week": "本周",
   "chores.next": "本周无事可做。下一项：{name}，{at:day}起。",
+  "chores.waiting": {
+    "other": "{n} 项待办等你处理"
+  },
+  "chores.nothing": "没有等你处理的事项。",
+  "chores.do_in": "在 {source} 中处理",
   "setup.title": "设置Overlook",
   "setup.intro": "Overlook还没有配置。请输入其日志中的设置码，选择你的家庭实验室中运行的工具，逐一测试，然后保存此页面生成的两个文件。",
   "setup.code": "日志中的设置码",

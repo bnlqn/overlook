@@ -209,6 +209,12 @@
   "chores.due": "Pendente",
   "chores.week": "Esta semana",
   "chores.next": "Nada a fazer esta semana. Próximo: {name}, a partir de {at:day}.",
+  "chores.waiting": {
+    "one": "{n} afazer pendente",
+    "other": "{n} afazeres pendentes"
+  },
+  "chores.nothing": "Nada pendente.",
+  "chores.do_in": "Fazer em {source}",
   "setup.title": "Configurar o Overlook",
   "setup.intro": "O Overlook ainda não tem configuração. Informe o código que está no log dele, escolha as ferramentas que seu homelab usa, teste cada uma e salve os dois arquivos que esta página monta.",
   "setup.code": "O código do log",

@@ -241,6 +241,14 @@
   "chores.due": "Do zrobienia",
   "chores.week": "W tym tygodniu",
   "chores.next": "Nic do zrobienia w tym tygodniu. Następny: {name}, od {at:day}.",
+  "chores.waiting": {
+    "one": "{n} obowiązek czeka",
+    "few": "{n} obowiązki czekają",
+    "many": "{n} obowiązków czeka",
+    "other": "{n} obowiązku czeka"
+  },
+  "chores.nothing": "Nic na ciebie nie czeka.",
+  "chores.do_in": "Zrób to w {source}",
   "setup.title": "Skonfiguruj Overlook",
   "setup.intro": "Overlook nie ma jeszcze konfiguracji. Podaj kod z jego logu, wybierz narzędzia działające w Twoim homelabie, wypróbuj każde z nich, a potem zapisz dwa pliki, które przygotuje ta strona.",
   "setup.code": "Kod z logu",
