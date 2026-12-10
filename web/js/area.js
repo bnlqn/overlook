@@ -23,10 +23,9 @@ import {
   TONE,
   thingsTable,
   thingView,
-  viewsBar,
   word,
 } from "./draw.js";
-import { nextSort, parseThing, parseView, readViews, thingCloseup, viewQuery, withoutView, withView } from "./page.js";
+import { nextSort, parseThing, parseView, thingCloseup, viewQuery } from "./page.js";
 import { HERE, start } from "./shell.js";
 import { t } from "./text.js";
 
@@ -47,10 +46,8 @@ const $ = (id) => document.getElementById(id);
 // Network area's things behind a tab for each kind of them, and the Network
 // area's resolvers and routes. Each is looked at as its owner left it, kept
 // in the address (the page's own plainly, the others' under their id, as
-// routes.sort=to), so that a link or a reload shows the same rows. Each has
-// the views its owner saved, kept by this browser, as the look and the
-// language are (ADR 0004: Overlook keeps nothing), and what the owner is in
-// the middle of: naming a view, or being asked whether to delete one.
+// routes.sort=to), so that a link or a reload shows the same rows. Some have
+// fixed views above them (page.js's VIEWS), which are in the address too.
 const LISTS = [
   {
     id: "hosts",
@@ -72,30 +69,7 @@ const LISTS = [
 ].map((l) => ({
   ...l,
   view: parseView(location.search, l.prefix),
-  ask: null,
-  // The page's own views are kept where they always were, by page.
-  kept: `overlook.views.${l.id === "hosts" ? (HERE.page ?? HERE.area) : `${HERE.area}.${l.id}`}`,
 }));
-
-function stored(l) {
-  try {
-    return readViews(localStorage.getItem(l.kept) ?? "");
-  } catch {
-    return [];
-  }
-}
-
-function store(l, saved) {
-  try {
-    localStorage.setItem(l.kept, JSON.stringify(saved));
-  } catch {
-    // A browser that keeps nothing keeps no views.
-  }
-}
-
-const drawViews = (l) => {
-  $(`${l.id}-views`).innerHTML = viewsBar({ saved: stored(l), view: l.view, ask: l.ask });
-};
 
 /** The things the view names, or the first kind of them. */
 const listIn = (a, view) => a.lists.find((l) => l.kind === view.kind) ?? a.lists[0];
@@ -112,7 +86,7 @@ function drawList(l, a, { all = true, said = false } = {}) {
   if (!h) return;
   if (l.id === "hosts" && !$("hosts-kinds").hidden)
     $("hosts-kinds").innerHTML = kindTabs(a.lists, listIn(a, l.view).kind);
-  drawViews(l);
+  $(`${l.id}-views`).innerHTML = h.views ?? "";
   if (all) {
     document.querySelector(`#${l.id} .lst-head`).innerHTML = h.head;
     $(`${l.id}-bar`).innerHTML = h.bar;
@@ -139,7 +113,6 @@ function address() {
 /** Keeps the view in the address and draws the list again, the keyboard where it was. */
 function change(l, next, { all = true, focus = null } = {}) {
   l.view = next;
-  l.ask = null;
   history.replaceState(null, "", `${location.pathname}${address()}${location.hash}`);
   drawList(
     l,
@@ -156,7 +129,7 @@ function change(l, next, { all = true, focus = null } = {}) {
 // phone, where it is the whole screen and the page behind is out of reach.
 
 const panel = $("closeup");
-const phone = matchMedia("(max-width: 720px)");
+const phone = matchMedia("(max-width: 719.98px)");
 
 // The thing the close-up showed last, which leaving it gives the keyboard back to.
 let shown = "";
@@ -306,48 +279,14 @@ for (const l of LISTS) {
     if (e.target.closest("[data-all]")) return change(l, { ...l.view, all: true }, { focus: `#${l.id} [data-all]` });
   });
 
-  // Saved views: apply one, name the one in force, or delete one when asked.
+  // A fixed view: apply it, or none with All; as a chip past four.
   $(`${l.id}-views`).addEventListener("click", (e) => {
-    const on = (attr) => e.target.closest(`[${attr}]`);
-    const named = (attr) => on(attr)?.getAttribute(attr);
-    const again = (focus) => {
-      drawViews(l);
-      document.querySelector(`#${l.id} ${focus}`)?.focus();
-    };
-    const [chosen, drop] = [named("data-view"), named("data-view-delete")];
-    if (chosen !== undefined) {
-      const saved = stored(l).find((v) => v.name === chosen);
-      return saved && change(l, parseView(saved.query), { focus: `#${l.id} [data-view][aria-pressed=true]` });
-    }
-    if (on("data-view-save")) {
-      l.ask = { save: true };
-      return again("[data-view-name]");
-    }
-    if (drop !== undefined) {
-      l.ask = { drop };
-      return again("[data-view-keep]");
-    }
-    if (on("data-view-cancel") || on("data-view-keep")) {
-      l.ask = null;
-      return again("[data-search]");
-    }
-    const done = named("data-view-drop-do");
-    if (done !== undefined) {
-      store(l, withoutView(stored(l), done));
-      l.ask = null;
-      $(`${l.id}-status`).textContent = t("views.deleted", { name: done });
-      again("[data-search]");
-    }
+    const b = e.target.closest("[data-view]");
+    if (b) change(l, set("view", b.dataset.view), { focus: `#${l.id} [data-view][aria-pressed=true]` });
   });
-
-  $(`${l.id}-views`).addEventListener("submit", (e) => {
-    e.preventDefault();
-    const name = $(`${l.id}-views`).querySelector("[data-view-name]").value;
-    store(l, withView(stored(l), name, l.view));
-    l.ask = null;
-    $(`${l.id}-status`).textContent = t("views.saved", { name: name.trim() });
-    drawViews(l);
-    document.querySelector(`#${l.id} [data-search]`)?.focus();
+  $(`${l.id}-views`).addEventListener("change", (e) => {
+    if (e.target.matches("[data-view-select]"))
+      change(l, set("view", e.target.value), { focus: `#${l.id} [data-view-select]` });
   });
 }
 

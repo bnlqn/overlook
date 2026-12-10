@@ -22,7 +22,6 @@ import {
   parseView,
   readLooked,
   readPins,
-  readViews,
   since,
   stackCloseup,
   thingAddress,
@@ -30,9 +29,8 @@ import {
   timelineQuery,
   togglePin,
   viewQuery,
+  VIEWS,
   visit,
-  withoutView,
-  withView,
 } from "../js/page.js";
 import { setWords } from "../js/text.js";
 
@@ -1549,42 +1547,41 @@ test("the unwatched are the apps and tools no check engine has a check for", () 
 
 // ── Saved views ──────────────────────────────────────────────────────────
 
-test("a saved view keeps a list's filter and sort, and is named again to replace it", () => {
-  let saved = withView([], "  Broken  ", { state: "down", sort: "name", all: true });
-  assert.deepEqual(saved, [{ name: "Broken", query: "?state=down&sort=name" }]);
-  saved = withView(saved, "Pve", { source: "Proxmox VE" });
-  saved = withView(saved, "Broken", { state: "failing" });
-  assert.deepEqual(
-    saved.map((v) => [v.name, v.query]),
-    [
-      ["Broken", "?state=failing"],
-      ["Pve", "?source=Proxmox+VE"],
-    ],
+const guestRow = (name, says) => ({ title: { name }, value: says && { key: says } });
+const guests = (...rows) =>
+  page(
+    snap([], { sections: [{ area: "servers", source: "Proxmox", title: { key: "proxmox.guests" }, rows }] }),
+    NOW,
+  ).areas.find((a) => a.area === "servers").guests;
+
+test("a list's fixed views are the same for every homelab, each a test of its rows", () => {
+  const list = guests(
+    guestRow("a", "proxmox.up_for"),
+    guestRow("b", "proxmox.stopped"),
+    guestRow("c", "docker.unhealthy"),
+    guestRow("d", "docker.restarting"),
+    guestRow("e", "docker.exited"),
   );
-  assert.deepEqual(parseView(saved[1].query), { source: "Proxmox VE" });
+  const names = (id) => narrow(list.rows, { view: id, sort: "name" }, VIEWS.guest).map((r) => r.name);
+  assert.deepEqual(names("not_running"), ["b", "e"]);
+  assert.deepEqual(names("unhealthy"), ["c"]);
+  assert.deepEqual(names("restarting"), ["d"]);
+  assert.deepEqual(names(undefined), ["a", "b", "c", "d", "e"]);
+  assert.deepEqual(names("one-nobody-made"), ["a", "b", "c", "d", "e"]);
 });
 
-test("a view with no name, or with nothing set, is not saved", () => {
-  assert.deepEqual(withView([], "   ", { q: "pve" }), []);
-  assert.deepEqual(withView([], "Everything", {}), []);
-  assert.deepEqual(withView([], "Everything", { all: true }), []);
+test("a client nothing names is Unknown, and one a source names is not", () => {
+  const unknown = VIEWS.client.find((v) => v.id === "unknown");
+  assert.ok(unknown.is({ kind: "client", detail: null }));
+  assert.ok(!unknown.is({ kind: "client", detail: { name: "02:4a:1f:00:3c:91" } }));
 });
 
-test("a view is deleted by its name", () => {
-  const saved = [
-    { name: "A", query: "?q=a" },
-    { name: "B", query: "?q=b" },
-  ];
-  assert.deepEqual(withoutView(saved, "A"), [{ name: "B", query: "?q=b" }]);
-  assert.deepEqual(withoutView(saved, "C"), saved);
-});
-
-test("what the browser kept is read back, and anything else is no views", () => {
-  const saved = [{ name: "A", query: "?q=a" }];
-  assert.deepEqual(readViews(JSON.stringify(saved)), saved);
-  for (const bad of ["", "nope", "{}", "null", '[1,{"name":"x"},{"name":2,"query":"?q=a"}]'])
-    assert.deepEqual(readViews(bad), []);
-  assert.deepEqual(readViews(JSON.stringify([...saved, { name: "x" }, "y"])), saved);
+test("the view in force is in the address and survives sorting, and Clear's view is none", () => {
+  assert.equal(viewQuery({ view: "not_running", sort: "name" }), "?view=not_running&sort=name");
+  assert.deepEqual(parseView("?view=not_running"), { view: "not_running" });
+  assert.deepEqual(parseView("?view=Not%20a%20word"), {});
+  assert.deepEqual(nextSort({ view: "unhealthy" }, "name"), { view: "unhealthy", sort: "name" });
+  assert.equal(viewQuery({ view: "x" }, "routes."), "?routes.view=x");
 });
 
 // ── The timeline ─────────────────────────────────────────────────────────
@@ -1628,10 +1625,20 @@ test("a timeline is narrowed by its range, kind, area, source and words", () => 
 });
 
 test("a timeline's view is kept in the address, and what it has wrong is left out", () => {
-  const view = { range: "24h", kind: "event", area: "storage", q: "backup", at: NOW };
+  const at = new Date(2026, 11, 8, 13, 31).getTime();
+  const view = { range: "24h", kind: "event", area: "storage", q: "backup", at };
   assert.deepEqual(parseTimeline(timelineQuery(view)), view);
   assert.deepEqual(parseTimeline("?range=3y&kind=x&area=moon&at=soon"), {});
   assert.equal(timelineQuery({}), "");
+});
+
+test("a moment in the address is the owner's own time as the plan writes it, to the minute", () => {
+  const at = new Date(2026, 11, 8, 13, 31, 42).getTime();
+  assert.equal(timelineQuery({ at }), "?at=2026-12-08T13:31");
+  assert.equal(parseTimeline("?at=2026-12-08T13:31").at, new Date(2026, 11, 8, 13, 31).getTime());
+  // Epoch milliseconds, seconds, a zone and a day that isn't are no moment.
+  for (const bad of ["1796736660000", "2026-12-08T13:31:42", "2026-12-08T13:31Z", "2026-02-31T10:00", "2026-12-08"])
+    assert.deepEqual(parseTimeline(`?at=${bad}`), {}, bad);
 });
 
 // ── Since the browser last looked, and the apps it pinned ────────────────

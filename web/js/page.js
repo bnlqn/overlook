@@ -1256,10 +1256,12 @@ const plain = (s) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
  * sorted: by state, worst first, then name, unless a column is chosen. A row
  * with no reading in a column is last whichever way it sorts.
  */
-export function narrow(rows, { q = "", state, source, area, what, sort = "state", desc = false } = {}) {
+export function narrow(rows, { q = "", state, source, area, what, view, sort = "state", desc = false } = {}, views = []) {
   const want = plain(q.trim());
+  const fixed = views.find((v) => v.id === view);
   const kept = rows.filter(
     (r) =>
+      (!fixed || fixed.is(r)) &&
       (!state || r.state === state) &&
       (!source || r.source === source) &&
       (!area || r.area === area) &&
@@ -1278,8 +1280,8 @@ export function narrow(rows, { q = "", state, source, area, what, sort = "state"
 
 /** The view a click on a column's head makes: sorted by it, or the same reversed. */
 export function nextSort(view, column) {
-  const { q, state, source, area, kind, what } = view;
-  const keep = Object.fromEntries(Object.entries({ q, state, source, area, kind, what }).filter(([, v]) => v));
+  const { q, state, source, area, kind, what, view: fixed } = view;
+  const keep = Object.fromEntries(Object.entries({ q, state, source, area, kind, what, view: fixed }).filter(([, v]) => v));
   const desc = view.sort === column ? !view.desc : HIGHEST_FIRST.has(column);
   return { ...keep, sort: column, ...(desc ? { desc } : {}) };
 }
@@ -1288,9 +1290,10 @@ export function nextSort(view, column) {
  * A view as the address's query, "" where it is the list as it opens. A
  * page with several lists gives each its own prefix, as "routes.".
  */
-export function viewQuery({ q, state, source, area, kind, what, sort, desc }, prefix = "") {
+export function viewQuery({ q, state, source, area, kind, what, view, sort, desc }, prefix = "") {
   const p = new URLSearchParams();
   if (kind) p.set(`${prefix}list`, kind);
+  if (view) p.set(`${prefix}view`, view);
   if (q) p.set(`${prefix}q`, q);
   if (state) p.set(`${prefix}state`, state);
   if (source) p.set(`${prefix}source`, source);
@@ -1313,6 +1316,7 @@ export function parseView(query, prefix = "") {
   if (AREAS.includes(get("area"))) view.area = get("area");
   if (THING_KINDS.includes(get("list"))) view.kind = get("list");
   if (WHATS.includes(get("what"))) view.what = get("what");
+  if (/^[a-z_]+$/.test(get("view") ?? "")) view.view = get("view");
   if (SORTS.includes(get("sort"))) {
     view.sort = get("sort");
     if (get("desc")) view.desc = true;
@@ -1321,33 +1325,28 @@ export function parseView(query, prefix = "") {
 }
 
 // ── Saved views ──────────────────────────────────────────────────────────
-// A view the owner saved: a name and the query of the address that shows
-// it, so that applying one is reading an address (parseView). Overlook
-// keeps nothing (ADR 0004); the browser keeps them (js/area.js).
+// The fixed ways of looking at a list, the same for every homelab and never
+// made by the owner. Each is a test of a row, shown as a choice above the
+// list and kept in the address as view=<id>. The plan's other views wait for
+// what they need: Update waiting and No backup in 24 h for what a guest's
+// source says of images and backups, Templates for a source that lists them
+// (Proxmox VE's guests leave templates out), and each of Clients' for memory
+// or for a client's signal and traffic.
 
-/** The views a browser kept, as text: the well-formed ones, or none. */
-export function readViews(text) {
-  try {
-    const saved = JSON.parse(text);
-    return Array.isArray(saved)
-      ? saved.filter((v) => v && typeof v.name === "string" && typeof v.query === "string")
-      : [];
-  } catch {
-    return [];
-  }
-}
+// What a guest's source says when it is not running.
+const NOT_RUNNING = new Set(["proxmox.stopped", "docker.exited", "docker.dead", "docker.created", "docker.paused"]);
+const saysAs = (key) => (g) => g.says?.key === key;
 
-/** The views with view saved as name, in place of one of that name. Nothing set, or no name, saves nothing. */
-export function withView(saved, name, view) {
-  const [n, query] = [name.trim(), viewQuery({ ...view, all: undefined })];
-  if (!n || !query) return saved;
-  return saved.some((v) => v.name === n)
-    ? saved.map((v) => (v.name === n ? { name: n, query } : v))
-    : [...saved, { name: n, query }];
-}
-
-/** The views without the one named. */
-export const withoutView = (saved, name) => saved.filter((v) => v.name !== name);
+export const VIEWS = {
+  guest: [
+    { id: "not_running", words: "views.not_running", is: (g) => NOT_RUNNING.has(g.says?.key) },
+    { id: "unhealthy", words: "views.unhealthy", is: saysAs("docker.unhealthy") },
+    { id: "restarting", words: "views.restarting", is: saysAs("docker.restarting") },
+  ],
+  // A client with no name from its source is shown by its address, which
+  // is all a client's detail adds (UniFi's adapter).
+  client: [{ id: "unknown", words: "views.unknown", is: (r) => !r.detail }],
+};
 
 // ── The timeline ─────────────────────────────────────────────────────────
 
@@ -1426,11 +1425,21 @@ export function narrowTimeline(items, { range = "7d", kind, area, source, q = ""
   );
 }
 
+// A moment in the address is the owner's own time to the minute, as the plan
+// writes it, 2026-12-08T13:31, with no zone (ADR 0012).
+const MOMENT = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)$/;
+const two = (n) => String(n).padStart(2, "0");
+const minute = (ms) => {
+  const d = new Date(ms);
+  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}T${two(d.getHours())}:${two(d.getMinutes())}`;
+};
+
 /** The view as the address's query, "" where it is as it opens. */
 export function timelineQuery({ range, kind, area, source, q, at }) {
   const p = new URLSearchParams();
-  for (const [k, v] of Object.entries({ range, kind, area, source, q, at })) if (v) p.set(k, v);
-  const s = p.toString();
+  for (const [k, v] of Object.entries({ range, kind, area, source, q, at: at && minute(at) })) if (v) p.set(k, v);
+  // A colon is fine in a query, and reads as the plan writes the moment.
+  const s = p.toString().replaceAll("%3A", ":");
   return s ? `?${s}` : "";
 }
 
@@ -1443,7 +1452,10 @@ export function parseTimeline(query) {
   if (AREAS.includes(p.get("area"))) view.area = p.get("area");
   if (p.get("source")) view.source = p.get("source");
   if (p.get("q")) view.q = p.get("q");
-  if (Number(p.get("at")) > 0) view.at = Number(p.get("at"));
+  const m = MOMENT.exec(p.get("at") ?? "");
+  const at = m && new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5]);
+  // A date the calendar hasn't, such as 31 February, is no moment.
+  if (at && minute(at) === p.get("at")) view.at = +at;
   return view;
 }
 

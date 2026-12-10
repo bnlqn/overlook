@@ -214,13 +214,6 @@ after(async () => {
   if (scratch) rmSync(scratch, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
-// What a browser that kept two saved views of the Servers area would hold.
-const SAVED = JSON.stringify([
-  { name: "Busiest", query: "?sort=cpu&desc=1" },
-  { name: "By name", query: "?sort=name" },
-]);
-const KEEP_VIEWS = `localStorage.setItem("overlook.views.servers", ${JSON.stringify(SAVED)});`;
-
 // Every request the page made to the server, to see that none carries what the browser kept.
 const asked = [];
 
@@ -325,8 +318,8 @@ async function visit(name, path, [width, height], theme, whole = true, before = 
   }
 }
 
-// What is visited: each page of each homelab, the Servers page with saved
-// views, the overview of a browser that looked before, and the close-ups.
+// What is visited: each page of each homelab, the guests with a fixed
+// view set, the overview of a browser that looked before, and the close-ups.
 const list = [];
 for (const [lab, home] of Object.entries(HOMELABS)) {
   for (const [page, leaf] of Object.entries(PAGES)) {
@@ -339,8 +332,8 @@ for (const [lab, home] of Object.entries(HOMELABS)) {
 }
 for (const [width, size] of Object.entries(WIDTHS)) {
   for (const theme of THEMES) {
-    const views = ["demo", "servers", "views", width, theme].join("-");
-    list.push([views, "/servers?sort=cpu&desc=1", size, theme, true, KEEP_VIEWS]);
+    const views = ["demo", "guests", "views", width, theme].join("-");
+    list.push([views, "/guests?view=not_running", size, theme, true]);
     list.push([["demo", "kept", width, theme].join("-"), "/", size, theme, true, KEEP_LOOKED]);
   }
 }
@@ -404,7 +397,7 @@ test("an app is pinned, kept across a reload, and nothing kept is sent to the se
   }
 });
 
-test("a saved view survives a reload, and is deleted when asked", { skip }, async () => {
+test("a fixed view is chosen above a list, kept in the address, and left with All", { skip }, async () => {
   const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank" });
   const { sessionId } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });
   const to = (method, params) => cdp.send(method, params, sessionId);
@@ -412,44 +405,24 @@ test("a saved view survives a reload, and is deleted when asked", { skip }, asyn
     const { result } = await to("Runtime.evaluate", { expression, awaitPromise: true });
     return result.value;
   };
-  const drawn = async () => {
-    for (let i = 0; i < 200; i++) {
-      if (await run(`!!document.querySelector("#hosts-body tr")`)) return;
-      await new Promise((r) => setTimeout(r, 50));
-    }
-    assert.fail("the hosts never drew");
-  };
+  const rows = () => run(`document.querySelectorAll("#hosts-body tbody tr").length`);
+  const pressed = () => run(`document.querySelector("#hosts-views [aria-pressed=true]")?.dataset.view`);
   try {
     await to("Page.enable");
-    await to("Page.navigate", { url: `http://127.0.0.1:${server.address().port}/servers?sort=up` });
+    await to("Page.navigate", { url: `http://127.0.0.1:${server.address().port}/guests` });
     await cdp.event("Page.loadEventFired", sessionId);
-    await run(`localStorage.clear()`);
-    await to("Page.reload");
-    await cdp.event("Page.loadEventFired", sessionId);
-    await drawn();
-    await run(`document.querySelector("[data-view-save]").click()`);
-    await run(`document.querySelector("[data-view-name]").value = "Mine"`);
-    await run(`document.querySelector("[data-view-form]").requestSubmit()`);
-    assert.equal(await run(`document.querySelector("[data-view='Mine']")?.getAttribute("aria-pressed")`), "true");
-
-    await to("Page.navigate", { url: `http://127.0.0.1:${server.address().port}/servers` });
-    await cdp.event("Page.loadEventFired", sessionId);
-    await drawn();
-    assert.equal(await run(`document.querySelector("[data-view='Mine']")?.getAttribute("aria-pressed")`), "false");
-    await run(`document.querySelector("[data-view='Mine']").click()`);
-    assert.match(await run(`location.search`), /sort=up/);
-
-    // Asked first; keeping it leaves it, deleting removes it.
-    await run(`document.querySelector("[data-view-delete='Mine']").click()`);
-    await run(`document.querySelector("[data-view-keep]").click()`);
-    assert.ok(await run(`!!document.querySelector("[data-view='Mine']")`));
-    await run(`document.querySelector("[data-view-delete='Mine']").click()`);
-    await run(`document.querySelector("[data-view-drop-do]").click()`);
-    assert.ok(!(await run(`!!document.querySelector("[data-view='Mine']")`)));
-    await to("Page.navigate", { url: `http://127.0.0.1:${server.address().port}/servers` });
-    await cdp.event("Page.loadEventFired", sessionId);
-    await drawn();
-    assert.ok(!(await run(`!!document.querySelector("[data-view='Mine']")`)));
+    for (let i = 0; i < 200 && !(await rows()); i++) await new Promise((r) => setTimeout(r, 50));
+    const all = await rows();
+    assert.equal(await pressed(), "");
+    // Nothing offers to make a view of the owner's own.
+    assert.ok(!(await run(`!!document.querySelector("#hosts-views input, [data-view-save]")`)));
+    await run(`document.querySelector("[data-view=not_running]").click()`);
+    assert.match(await run(`location.search`), /view=not_running/);
+    assert.equal(await pressed(), "not_running");
+    assert.ok((await rows()) < all);
+    await run(`document.querySelector("[data-view='']").click()`);
+    assert.equal(await run(`location.search`), "");
+    assert.equal(await rows(), all);
   } finally {
     await cdp.send("Target.closeTarget", { targetId });
   }

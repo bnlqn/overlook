@@ -3,7 +3,7 @@
 // hour as bars or areas, and shares. Every value from the snapshot is escaped
 // here or by t().
 
-import { AREAS, factColumn, narrow, RECENT, STATES, thingAddress, viewQuery, WHATS } from "./page.js";
+import { AREAS, factColumn, narrow, RECENT, STATES, thingAddress, VIEWS, WHATS } from "./page.js";
 import { clock, compact, day, esc, list, ms, number, say, span, t, weekday } from "./text.js";
 
 // 16 px strokes for the pages, figures and events; apps and tools show their
@@ -417,26 +417,25 @@ export function listBar({ label, chips, view, shown, total }) {
 }
 
 /**
- * The owner's saved views above a list: each a chip that applies it, with a
- * small button that deletes it. saved is [{ name, query }]; the chip of the
- * view in force is pressed. ask is what the owner is in the middle of:
- * { save: true } is naming a view, { drop: name } is being asked whether to
- * delete one. With no views and nothing set, there is nothing to say.
+ * A list's fixed views above it (the design's saved views): a switch of "All"
+ * and each view with how many of the rows it shows, the one in force pressed.
+ * Past four they are a filter chip instead, as the list bar's. views are
+ * page.js's VIEWS of the list; none gives nothing.
  */
-export function viewsBar({ saved, view, ask = null }) {
-  const now = viewQuery(view);
-  const chip = (v) =>
-    `<span class="view${v.query === now ? " set" : ""}"><button type="button" data-view="${esc(v.name)}" aria-pressed="${v.query === now}">${esc(v.name)}</button><button type="button" class="drop" data-view-delete="${esc(v.name)}" aria-label="${esc(t("views.delete", { name: v.name }))}">${svg("close")}</button></span>`;
-  let end = "";
-  if (ask?.save)
-    end = `<form class="view-ask" data-view-form><label>${t("views.name")} <input type="text" data-view-name required maxlength="40" autocomplete="off"></label><button type="submit" class="action strong">${t("views.save_do")}</button><button type="button" class="action" data-view-cancel>${t("views.cancel")}</button></form>`;
-  else if (ask?.drop !== undefined)
-    end = `<span class="view-ask" role="group">${t("views.delete_ask", { name: ask.drop })}<button type="button" class="action strong" data-view-drop-do="${esc(ask.drop)}">${t("views.delete_do")}</button><button type="button" class="action" data-view-keep>${t("views.keep")}</button></span>`;
-  else if (now && !saved.some((v) => v.query === now) && Object.keys(view).some((k) => k !== "kind"))
-    end = `<button type="button" class="link" data-view-save>${t("views.save")}</button>`;
-  return saved.length || end
-    ? `<div class="views" role="group" aria-label="${esc(t("views.label"))}">${saved.map(chip).join("")}${end}</div>`
-    : "";
+export function viewsBar({ views, rows, view }) {
+  if (!views.length) return "";
+  const on = view.view ?? "";
+  const label = esc(t("views.label"));
+  const count = (v) => rows.filter(v.is).length;
+  if (views.length > 4) {
+    const options = views
+      .map((v) => `<option value="${v.id}"${on === v.id ? " selected" : ""}>${t(v.words)} (${count(v)})</option>`)
+      .join("");
+    return `<div class="views"><label class="chip${on ? " set" : ""}"><span>${label}</span><select data-view-select><option value="">${t("list.any")}</option>${options}</select>${svg("caret", "ic caret")}</label></div>`;
+  }
+  const choice = (id, name, n) =>
+    `<button type="button" data-view="${id}" aria-pressed="${on === id}">${name} <span class="count">${n}</span></button>`;
+  return `<div class="views"><div class="switch" role="group" aria-label="${label}">${choice("", t("views.all"), rows.length)}${views.map((v) => choice(v.id, t(v.words), count(v))).join("")}</div></div>`;
 }
 
 /**
@@ -564,22 +563,31 @@ export function closeup(kind, c, tool, now, range) {
     kind === "host" && h.row.meters?.length
       ? `<div class="meters">${h.row.meters.map(figureMeter).join("")}</div>`
       : "";
-  const sections = [
-    [
-      "facts",
-      `<section aria-labelledby="cu-facts">${eyebrow("facts", "closeup.facts")}<dl class="facts">${facts}</dl>${meters}</section>`,
-    ],
-  ];
-  if (c.busiest?.length)
-    sections.push([
-      "busiest",
-      `<section aria-labelledby="cu-busiest">${eyebrow("busiest", "closeup.busiest")}${c.busiest
+  // What is true now: its facts, and what its source says is busiest in it.
+  const busiest = c.busiest?.length
+    ? c.busiest
         .map(
           (s) =>
             `<h4 class="eyebrow">${say(s.title)}</h4><ul class="tied">${s.rows.map((r) => `<li><span class="title">${say(r.title)}</span>${r.value ? `<span class="detail">${say(r.value)}</span>` : ""}</li>`).join("")}</ul>`,
         )
-        .join("")}</section>`,
+        .join("")
+    : "";
+  // The sections are in the design's order, which the owner learns once: Now, Charts, Ties.
+  const sections = [
+    [
+      "now",
+      `<section aria-labelledby="cu-now">${eyebrow("now", "closeup.now")}<dl class="facts">${facts}</dl>${meters}${busiest}</section>`,
+    ],
+  ];
+  if (c.charts?.length) {
+    // Each chart is the host's own line, of its own source.
+    const own = (x) =>
+      chart({ ...x, lacking: [], sources: x.sources.filter((y) => y.name === h.source), by: undefined }, range, now);
+    sections.push([
+      "charts",
+      `<section aria-labelledby="cu-charts">${eyebrow("charts", "closeup.charts")}${c.charts.map(own).join("")}</section>`,
     ]);
+  }
   const tied = (head, items) => `<h4 class="eyebrow">${t(head)}</h4><ul class="tied">${items.join("")}</ul>`;
   const li = (state, title, detail = "") =>
     `<li><span class="state tone-${TONE[state]}">${stateIcon(state, true, 12)}</span>${title}${detail}</li>`;
@@ -623,15 +631,6 @@ export function closeup(kind, c, tool, now, range) {
       "ties",
       `<section aria-labelledby="cu-ties">${eyebrow("ties", "closeup.ties")}${ties.join("")}</section>`,
     ]);
-  if (c.charts?.length) {
-    // Each chart is the host's own line, of its own source.
-    const own = (x) =>
-      chart({ ...x, lacking: [], sources: x.sources.filter((y) => y.name === h.source), by: undefined }, range, now);
-    sections.push([
-      "charts",
-      `<section aria-labelledby="cu-charts">${eyebrow("charts", "closeup.charts")}${c.charts.map(own).join("")}</section>`,
-    ]);
-  }
   const [, list, icon, area] = LISTED[kind];
   const logo = h.icon ? `<img src="${esc(iconSrc(h.icon))}" alt="" decoding="async">` : svg(icon);
   return frame({ area, list, h, logo, tool, sections, lone: kind === "resolver" });
@@ -682,8 +681,8 @@ export function appCloseup(c) {
     lone: true,
     sections: [
       [
-        "facts",
-        `<section aria-labelledby="cu-facts"><h3 class="eyebrow" id="cu-facts">${t("closeup.facts")}</h3><dl class="facts">${facts}</dl></section>`,
+        "now",
+        `<section aria-labelledby="cu-now"><h3 class="eyebrow" id="cu-now">${t("closeup.now")}</h3><dl class="facts">${facts}</dl></section>`,
       ],
     ],
   });
@@ -719,8 +718,8 @@ export function thingView(c, tool) {
   const meters = bars.length ? `<div class="meters">${bars.map(figureMeter).join("")}</div>` : "";
   const sections = [
     [
-      "facts",
-      `<section aria-labelledby="cu-facts">${eyebrow("facts", "closeup.facts")}<dl class="facts">${facts}</dl>${meters}</section>`,
+      "now",
+      `<section aria-labelledby="cu-now">${eyebrow("now", "closeup.now")}<dl class="facts">${facts}</dl>${meters}</section>`,
     ],
   ];
   const li = (r, detail) =>
@@ -781,7 +780,7 @@ function tabBar(label, tabs, here) {
  * and the table, with what a screen reader is told when it changes. rows are
  * those narrowed already and cells theirs, each by column.
  */
-function listOf({ id, icon, title, sub, columns, all, rows, cells, chips, view }) {
+function listOf({ id, icon, title, sub, columns, all, rows, cells, chips, view, views = "" }) {
   if (view.sort && !columns.some((c) => c.id === view.sort)) view = { ...view, sort: undefined, desc: false };
   const counted = `${title}, ${t("list.count", { shown: rows.length, total: all })}`;
   const sorted = columns.find((c) => c.id === (view.sort ?? "state"));
@@ -791,6 +790,7 @@ function listOf({ id, icon, title, sub, columns, all, rows, cells, chips, view }
   }));
   return {
     head: `<span class="ibox">${svg(icon)}</span><div><h2 id="${id}-title">${title}</h2><p>${sub}</p></div>`,
+    views,
     bar: listBar({ label: title, chips, view, shown: rows.length, total: all }),
     body: rows.length
       ? table(columns, body, view, counted)
@@ -984,7 +984,8 @@ export function thingsTable(of, view) {
     // What a source says of its backups, runs and folders, in its words.
     kind in STORAGE_KINDS && kind !== "store" && { id: "value", label: "closeup.details", plain: true },
   ].filter(Boolean);
-  const rows = narrow(all, view);
+  const fixed = VIEWS[kind] ?? [];
+  const rows = narrow(all, view, fixed);
   // A store that isn't well says why first, as its source words it.
   const said = (r) =>
     [kind === "store" && r.state === "down" && r.value, r.detail].filter(Boolean).map(say).join(" · ");
@@ -1023,6 +1024,7 @@ export function thingsTable(of, view) {
     cells,
     chips,
     view,
+    views: viewsBar({ views: fixed, rows: all, view }),
   });
 }
 
@@ -1043,7 +1045,7 @@ export function guestsTable(all, view, hosts) {
     { id: "says", label: "col.says" },
     all.rows.some((r) => r.up !== null) && { id: "up", label: "col.up", num: true },
   ].filter(Boolean);
-  const rows = narrow(all.rows, view);
+  const rows = narrow(all.rows, view, VIEWS.guest);
   const what = (w) => t(`what.${w}`);
   const host = (r) =>
     !r.host
@@ -1090,6 +1092,7 @@ export function guestsTable(all, view, hosts) {
     cells,
     chips,
     view,
+    views: viewsBar({ views: VIEWS.guest, rows: all.rows, view }),
   });
 }
 

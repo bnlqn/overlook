@@ -39,7 +39,7 @@ import {
   viewsBar,
   word,
 } from "../js/draw.js";
-import { guestCloseup, page, RECENT, stackCloseup, thingCloseup } from "../js/page.js";
+import { guestCloseup, hostCloseup, page, RECENT, stackCloseup, thingCloseup } from "../js/page.js";
 import { setWords } from "../js/text.js";
 
 setWords(
@@ -71,14 +71,9 @@ setWords(
     "list.more": "{n} more",
     "list.show_all": "Show all",
     "views.label": "Saved views",
-    "views.save": "Save this view",
-    "views.name": "Name",
-    "views.save_do": "Save",
-    "views.cancel": "Cancel",
-    "views.delete": "Delete the view {name}",
-    "views.delete_ask": "Delete the view {name}? This browser forgets it.",
-    "views.delete_do": "Delete",
-    "views.keep": "Keep it",
+    "views.all": "All",
+    "views.not_running": "Not running",
+    "views.restarting": "Restarting",
     "results.last_failed": "{passed} of {n} results passed, and the last failure was at {at:clock}",
   },
   {},
@@ -535,31 +530,29 @@ test("a rise is an arrow and its number, the words beside it left as they are", 
   assert.equal(rise("5 of 6 up"), "5 of 6 up");
 });
 
-test("saved views are chips that apply and delete, the one in force pressed", () => {
-  const saved = [
-    { name: "Broken", query: "?state=down" },
-    { name: "<b>Pve</b>", query: "?source=pve" },
+test("saved views are a switch above a list, each with its count, the one in force pressed", () => {
+  const views = [
+    { id: "not_running", words: "views.not_running", is: (r) => r.n < 2 },
+    { id: "restarting", words: "views.restarting", is: (r) => r.n === 9 },
   ];
-  const bar = (view, ask) => viewsBar({ saved, view, ask });
-  const on = bar({ state: "down" });
-  assert.match(on, /data-view="Broken" aria-pressed="true"/);
-  assert.match(on, /data-view="&lt;b&gt;Pve&lt;\/b&gt;" aria-pressed="false"/);
-  assert.match(on, /data-view-delete="Broken" aria-label="Delete the view Broken"/);
-  assert.doesNotMatch(on, /data-view-save/);
-  assert.match(bar({ q: "x" }), /data-view-save/);
-  assert.doesNotMatch(bar({}), /data-view-save/);
-  assert.equal(viewsBar({ saved: [], view: {} }), "");
+  const rows = [{ n: 1 }, { n: 5 }, { n: 0 }];
+  const bar = (view) => viewsBar({ views, rows, view });
+  const all = bar({});
+  assert.match(all, /data-view="" aria-pressed="true"[^>]*>All <span class="count">3<\/span>/);
+  assert.match(all, /data-view="not_running" aria-pressed="false"[^>]*>Not running <span class="count">2<\/span>/);
+  assert.match(all, /data-view="restarting" aria-pressed="false"[^>]*>Restarting <span class="count">0<\/span>/);
+  assert.match(bar({ view: "not_running" }), /data-view="not_running" aria-pressed="true"/);
+  // The owner never makes one: nothing offers to save, name or delete.
+  assert.doesNotMatch(all, /data-view-(save|delete|form|name)|<input|<form/);
+  assert.equal(viewsBar({ views: [], rows, view: {} }), "");
 });
 
-test("a view's name is asked for in a form, and a deletion in plain words", () => {
-  const form = viewsBar({ saved: [], view: { q: "x" }, ask: { save: true } });
-  assert.match(form, /<form[^>]*data-view-form/);
-  assert.match(form, /<input[^>]*data-view-name[^>]*required/);
-  assert.match(form, /data-view-cancel/);
-  const del = viewsBar({ saved: [{ name: "A", query: "?q=a" }], view: {}, ask: { drop: "A" } });
-  assert.match(del, /Delete the view A\?/);
-  assert.match(del, /data-view-drop-do="A"/);
-  assert.match(del, /data-view-keep/);
+test("past four, saved views are a filter chip, as the design says", () => {
+  const views = ["a", "b", "c", "d", "e"].map((id) => ({ id, words: "views.not_running", is: () => true }));
+  const html = viewsBar({ views, rows: [{}], view: { view: "c" } });
+  assert.match(html, /<select data-view-select>/);
+  assert.match(html, /<option value="c" selected>/);
+  assert.doesNotMatch(html, /<button/);
 });
 
 test("the checks list says each check's results in words beside its ticks, and the unwatched list its kinds", () => {
@@ -644,6 +637,18 @@ test("a guest's close-up links its host and its stack, each to the page that lis
   assert.match(stacksTable(area.stacks, {}).body, /href="#stack\/Docker\/media"/);
 });
 
+test("a close-up's sections come in the design's order, Now, Charts, Ties, and the jump row says the same", () => {
+  const read = JSON.parse(readFileSync(new URL("../../demo/snapshot.json", import.meta.url), "utf8"));
+  const now = Date.parse(read.at);
+  const area = page(read, now).areas.find((a) => a.area === "servers");
+  const html = closeup("host", hostCloseup(area, "Proxmox", "pve"), null, now, Number.POSITIVE_INFINITY);
+  const heads = [...html.matchAll(/<h3 class="eyebrow" id="cu-(\w+)">/g)].map((m) => m[1]);
+  assert.deepEqual(heads, ["now", "charts", "ties"]);
+  const jumps = [...html.matchAll(/data-jump="cu-(\w+)"/g)].map((m) => m[1]);
+  assert.deepEqual(jumps, heads);
+  assert.doesNotMatch(html, /cu-facts|cu-busiest/);
+});
+
 test("a route's close-up says where it sends traffic, and a resolver's list links to its close-up", () => {
   setWords(
     {
@@ -658,7 +663,7 @@ test("a route's close-up says where it sends traffic, and a resolver's list link
       "section.routes": "Routes",
       "section.resolvers": "Resolvers",
       "area.network": "Network",
-      "closeup.facts": "Facts",
+      "closeup.now": "Now",
       "closeup.details": "Details",
       "closeup.jump": "Parts",
       "closeup.close": "Close",
@@ -732,7 +737,7 @@ test("an app's close-up draws its facts and a way out, escaped, and its list a r
       "col.check": "Check",
       "col.response": "Response",
       "col.name": "Name",
-      "closeup.facts": "Facts",
+      "closeup.now": "Now",
       "closeup.details": "Details",
       "closeup.address": "Address",
       "closeup.close": "Close",

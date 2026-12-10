@@ -2730,75 +2730,44 @@ main > :nth-child(n + 6) {
   padding: var(--o-space-3) var(--o-space-5);
   border-bottom: 1px solid var(--o-line-1);
 }
-/* The owner's saved views, above the list bar: a chip each, the one in force
-   chosen, and what is asked beside them. */
+/* The fixed views, above the list bar: a segmented switch, as the range's,
+   each choice with its count; the one in force chosen. Past four it is a
+   filter chip, which the list bar's chip rules draw. */
 .views {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--o-space-2) var(--o-space-3);
   padding: var(--o-space-3) var(--o-space-5);
   border-bottom: 1px solid var(--o-line-1);
 }
-.view {
+.views .switch {
   display: inline-flex;
-  align-items: center;
-  height: 32px;
+  gap: 2px;
+  padding: 2px;
   border-radius: var(--o-radius-round);
   box-shadow: inset 0 0 0 1px var(--o-line-2);
-  font: var(--o-type-label);
 }
-.view.set {
-  background: var(--o-chosen);
-  box-shadow: inset 0 0 0 1px var(--o-chosen-line);
-}
-.view button {
-  height: 100%;
+.views .switch button {
+  height: 28px;
+  padding: 0 var(--o-space-3);
   border: 0;
   border-radius: var(--o-radius-round);
   background: none;
-  color: var(--o-ink-1);
-  font: inherit;
+  color: var(--o-ink-3);
+  font: var(--o-type-label);
   cursor: pointer;
 }
-.view button:first-child {
-  padding: 0 var(--o-space-1) 0 var(--o-space-3);
+.views button:hover {
+  color: var(--o-ink-1);
 }
-.view .drop {
-  display: grid;
-  place-items: center;
-  width: 28px;
+.views button[aria-pressed="true"] {
+  background: var(--o-chosen);
+  color: var(--o-ink-1);
+}
+.views .count {
+  margin-left: var(--o-space-1);
+  font: var(--o-type-meta);
   color: var(--o-ink-3);
-}
-.view .drop:hover {
-  color: var(--o-ink-1);
-}
-.view .drop .ic {
-  width: 12px;
-  height: 12px;
-}
-.view-ask {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--o-space-2) var(--o-space-3);
-  font: var(--o-type-small);
-  color: var(--o-ink-2);
-}
-.view-ask input {
-  height: var(--o-field);
-  padding: 0 var(--o-space-3);
-  border: 0;
-  border-radius: var(--o-radius-3);
-  background: var(--o-sunk);
-  box-shadow: inset 0 0 0 1px var(--o-line-1);
-  color: var(--o-ink-1);
-  /* 16 px, so that a phone doesn't zoom in on it. */
-  font: var(--o-type-body);
-}
-.view-ask input:focus {
-  outline: 2px solid var(--o-focus);
-  outline-offset: 0;
 }
 .views button:focus-visible {
   outline: 2px solid var(--o-focus);
@@ -3454,7 +3423,7 @@ a.name:hover {
   overscroll-behavior: contain;
   background: var(--o-raised);
   border: 1px solid var(--o-line-2);
-  border-radius: var(--o-radius-5);
+  border-radius: var(--o-radius-5) 0 0 var(--o-radius-5);
   box-shadow: var(--o-shadow-2);
   animation: closeup var(--o-time-3) var(--o-ease-out) both;
 }
@@ -3715,7 +3684,7 @@ a.name:hover {
 .facts .mono {
   font: var(--o-type-code-small);
 }
-@media (max-width: 720px) {
+@media (max-width: 719.98px) {
   /* A phone: the whole screen, with no corners, over everything. */
   .closeup {
     inset: 0;
