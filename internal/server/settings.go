@@ -35,9 +35,11 @@ type line struct {
 // settings serves what the pages of Settings need that the snapshot doesn't
 // hold: where Overlook keeps its files, whether MCP, the password and the
 // controls are on, the record, and the switch for lookups, which only the
-// owner, signed in, can change (ADR 0023, ADR 0025). Nothing it says is a
-// secret: no address of a source, no key and no hash, only whether a password
-// is set. The memory is the only place the switch is kept, so without one,
+// owner, signed in, can change (ADR 0023, ADR 0025). It is open, as reading
+// is, and says no key, no hash, no address of a source and no session, only
+// whether a password is set. It does say where the config's folder and the
+// memory file are: those paths are not secrets, but they are not for no one,
+// so they are told to whoever reads, as the plan gives no reason to hide them. The memory is the only place the switch is kept, so without one,
 // or without a password, the switch can't be turned and the page says so.
 func settings(mux *http.ServeMux, g *access.Guard, m *memory.Memory, svc *control.Service, c config.Config, dir string) {
 	mux.HandleFunc("GET /settings.json", func(w http.ResponseWriter, _ *http.Request) {
