@@ -5,7 +5,6 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
-	"net/url"
 
 	"github.com/bnlqn/overlook/internal/access"
 	"github.com/bnlqn/overlook/internal/control"
@@ -32,6 +31,8 @@ func controls(mux *http.ServeMux, g *access.Guard, svc *control.Service) {
 		}{Password: g != nil, Offers: svc.Offered(), Running: svc.Running(), Finished: svc.Finished()}
 		if g != nil {
 			out.Signed, out.Token = g.Signed(r), g.CSRF(r)
+			// Opening any page asks for this, so a session lasts while it is used.
+			g.Touch(w, r)
 		}
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Cache-Control", "no-store")
@@ -40,12 +41,7 @@ func controls(mux *http.ServeMux, g *access.Guard, svc *control.Service) {
 		}
 	})
 	mux.HandleFunc("POST /control", func(w http.ResponseWriter, r *http.Request) {
-		if origin, err := url.Parse(r.Header.Get("Origin")); err != nil || origin.Host != r.Host {
-			http.Error(w, "only Overlook's own page may ask for a control", http.StatusForbidden)
-			return
-		}
-		if g == nil || !g.Signed(r) {
-			http.Error(w, "sign in first", http.StatusUnauthorized)
+		if !fromOwnPage(w, r, "only Overlook's own page may ask for a control") || !signedIn(w, r, g) {
 			return
 		}
 		var body struct {
@@ -61,8 +57,7 @@ func controls(mux *http.ServeMux, g *access.Guard, svc *control.Service) {
 			http.Error(w, "that isn't a control's request", http.StatusBadRequest)
 			return
 		}
-		if !g.CheckCSRF(r, body.Token) {
-			http.Error(w, "that page has expired", http.StatusForbidden)
+		if !fresh(w, r, g, body.Token) {
 			return
 		}
 		id, err := svc.Run(control.Request{

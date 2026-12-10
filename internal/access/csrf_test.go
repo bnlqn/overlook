@@ -15,7 +15,7 @@ func TestCSRF(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	g := New(hash)
+	g := New(hash, nil)
 	now := time.Date(2026, 12, 10, 9, 0, 0, 0, time.UTC)
 	g.now = func() time.Time { return now }
 	in := func() *http.Request {

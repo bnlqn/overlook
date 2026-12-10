@@ -129,7 +129,7 @@ func New(ctx context.Context, c config.Config, dir string) (http.Handler, error)
 	// question of every Overlook.
 	var guard *access.Guard
 	if c.PasswordHash != "" {
-		guard = access.New(c.PasswordHash)
+		guard = access.New(c.PasswordHash, m.SessionKey())
 		if err := signin(mux, guard, m); err != nil {
 			return nil, err
 		}
@@ -224,8 +224,7 @@ type tried struct {
 // The code alone, with no source, is how the page asks whether it's right.
 func try(adapters []config.Adapter, code string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		if origin, err := url.Parse(r.Header.Get("Origin")); err != nil || origin.Host != r.Host {
-			http.Error(w, "only Overlook's own setup page may try a source", http.StatusForbidden)
+		if !fromOwnPage(w, r, "only Overlook's own setup page may try a source") {
 			return
 		}
 		var source struct {

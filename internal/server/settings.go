@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"log/slog"
 	"net/http"
-	"net/url"
 	"time"
 
 	"github.com/bnlqn/overlook/internal/access"
@@ -77,8 +76,7 @@ func settings(mux *http.ServeMux, g *access.Guard, m *memory.Memory, svc *contro
 			http.Error(w, "set a password first", http.StatusForbidden)
 			return
 		}
-		if origin, err := url.Parse(r.Header.Get("Origin")); err != nil || origin.Host != r.Host {
-			http.Error(w, "only Overlook's own page may change a setting", http.StatusForbidden)
+		if !fromOwnPage(w, r, "only Overlook's own page may change a setting") {
 			return
 		}
 		var body struct {
@@ -89,12 +87,7 @@ func settings(mux *http.ServeMux, g *access.Guard, m *memory.Memory, svc *contro
 			http.Error(w, "that isn't a setting", http.StatusBadRequest)
 			return
 		}
-		if !g.Signed(r) {
-			http.Error(w, "sign in first", http.StatusUnauthorized)
-			return
-		}
-		if !g.CheckCSRF(r, body.Token) {
-			http.Error(w, "that page has expired", http.StatusForbidden)
+		if !signedIn(w, r, g) || !fresh(w, r, g, body.Token) {
 			return
 		}
 		if m == nil {

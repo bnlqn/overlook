@@ -46,7 +46,7 @@ func newOwner(t *testing.T, signIn bool) *owner {
 		if err != nil {
 			t.Fatal(err)
 		}
-		g = access.New(hash)
+		g = access.New(hash, nil)
 		if err := signin(mux, g, m); err != nil {
 			t.Fatal(err)
 		}

@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"log/slog"
 	"net/http"
-	"net/url"
 	"slices"
 	"strings"
 	"unicode"
@@ -51,8 +50,7 @@ func facts(mux *http.ServeMux, g *access.Guard, reader *snapshot.Reader, m *memo
 			http.Error(w, say(words, snapshot.Text{Key: "yours.error.password"}), http.StatusForbidden)
 			return
 		}
-		if origin, err := url.Parse(r.Header.Get("Origin")); err != nil || origin.Host != r.Host {
-			http.Error(w, "only Overlook's own page may set a fact", http.StatusForbidden)
+		if !fromOwnPage(w, r, "only Overlook's own page may set a fact") {
 			return
 		}
 		var body struct {
@@ -66,12 +64,7 @@ func facts(mux *http.ServeMux, g *access.Guard, reader *snapshot.Reader, m *memo
 			http.Error(w, "that isn't a fact", http.StatusBadRequest)
 			return
 		}
-		if !g.Signed(r) {
-			http.Error(w, "sign in first", http.StatusUnauthorized)
-			return
-		}
-		if !g.CheckCSRF(r, body.Token) {
-			http.Error(w, "that page has expired", http.StatusForbidden)
+		if !signedIn(w, r, g) || !fresh(w, r, g, body.Token) {
 			return
 		}
 		if m == nil {

@@ -1,8 +1,8 @@
 // Package access knows whether the one who asks is the owner, by the
 // password whose hash is in .env (ADR 0023). A signed-in owner holds a
-// cookie signed with a key that lives as long as the process, since Overlook
-// has no memory yet to keep it in (ADR 0022). The password is never logged,
-// and nothing here prints a hash or a cookie.
+// cookie signed with a key the memory keeps (ADR 0022), so that a restart
+// keeps them signed in; with no memory the key lives as long as the process.
+// The password is never logged, and nothing here prints a hash or a cookie.
 package access
 
 import (
@@ -29,7 +29,8 @@ const (
 	maxIter    = 5_000_000
 	// Cookie is the session's cookie.
 	Cookie = "overlook_session"
-	// session is how long a sign-in lasts: the plan's 12 hours (docs/screens/settings.md, Sign in).
+	// session is how long a sign-in lasts without use: the plan's 12 hours
+	// (docs/screens/settings.md, Sign in). Each use renews it (Touch).
 	session = 12 * time.Hour
 	// tokenLife is how long the sign-in page's token against forged requests lasts.
 	tokenLife = time.Hour
@@ -96,13 +97,21 @@ type Guard struct {
 	until time.Time
 }
 
-// New makes a guard for hash, with a key of its own.
-func New(hash string) *Guard {
-	key := make([]byte, 32)
-	if _, err := rand.Read(key); err != nil {
-		panic(err) // the system has no randomness: nothing safe can be done
+// New makes a guard for hash. kept is the key the memory keeps, or nil where
+// there is none, and then the guard makes one that lives as long as it does.
+// The key the guard signs with is made from the kept one and the hash, so a
+// new password ends every session.
+func New(hash string, kept []byte) *Guard {
+	key := kept
+	if len(key) == 0 {
+		key = make([]byte, 32)
+		if _, err := rand.Read(key); err != nil {
+			panic(err) // the system has no randomness: nothing safe can be done
+		}
 	}
-	return &Guard{hash: hash, key: key, now: time.Now}
+	m := hmac.New(sha256.New, key)
+	m.Write([]byte(hash))
+	return &Guard{hash: hash, key: m.Sum(nil), now: time.Now}
 }
 
 func (g *Guard) sign(s string) string {
@@ -174,14 +183,59 @@ func (g *Guard) Signin(password string) (*http.Cookie, time.Duration, error) {
 		return nil, wait, ErrWrong
 	}
 	g.wrong = 0
-	return &http.Cookie{ //nolint:gosec // Secure is the server's to set: only it knows whether the page came over HTTPS
-		Name: Cookie, Value: g.stamp(session, false), Path: "/",
+	return g.cookie(g.stamp(session, true)), 0, nil
+}
+
+func (g *Guard) cookie(value string) *http.Cookie {
+	return &http.Cookie{ //nolint:gosec // Secure is the caller's to set, from Secure
+		Name: Cookie, Value: value, Path: "/",
 		Expires: g.now().Add(session), HttpOnly: true, SameSite: http.SameSiteStrictMode,
-	}, 0, nil
+	}
+}
+
+// Touch renews the session of a request that is signed in, since a session
+// lasts 12 hours without use, with the cookie it already has: its id, which
+// the token against forged requests follows, stays.
+func (g *Guard) Touch(w http.ResponseWriter, r *http.Request) {
+	id := g.id(r)
+	if id == "" {
+		return
+	}
+	c := g.cookie(g.seal(strconv.FormatInt(g.now().Add(session).Unix(), 10) + "-" + id))
+	c.Secure = Secure(r)
+	http.SetCookie(w, c)
+}
+
+// Signout ends the session by clearing its cookie. The cookie is all there is
+// of a session, so a copy of it would live on until its time is up.
+// ponytail: no list of ended sessions; keep their ids until they would have
+// expired if a copied cookie ever matters.
+func (g *Guard) Signout(w http.ResponseWriter, r *http.Request) {
+	c := g.cookie("")
+	c.Expires, c.MaxAge, c.Secure = time.Unix(0, 0), -1, Secure(r)
+	http.SetCookie(w, c)
+}
+
+// Secure says whether a cookie should be Secure: over HTTPS, which a proxy
+// that ends it says in X-Forwarded-Proto; a client that forges that header
+// only tightens its own cookie.
+func Secure(r *http.Request) bool {
+	return r.TLS != nil || strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https")
+}
+
+// id is the session's, from its cookie, or "" where there is none that is
+// signed in.
+func (g *Guard) id(r *http.Request) string {
+	c, err := r.Cookie(Cookie)
+	if err != nil || !g.live(c.Value) {
+		return ""
+	}
+	s, _ := g.open(c.Value)
+	_, id, _ := strings.Cut(s, "-")
+	return id
 }
 
 // Signed says whether the request comes from the owner, signed in.
 func (g *Guard) Signed(r *http.Request) bool {
-	c, err := r.Cookie(Cookie)
-	return err == nil && g.live(c.Value)
+	return g.id(r) != ""
 }

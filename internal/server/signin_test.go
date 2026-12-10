@@ -133,3 +133,82 @@ func TestNoSigninWithoutAPassword(t *testing.T) {
 		t.Errorf("/signin: %d", rec.Code)
 	}
 }
+
+// Signing out asks as a control does: Overlook's own page, the owner signed
+// in, the session's token. It clears the cookie and goes in the record.
+func TestSignout(t *testing.T) {
+	t.Parallel()
+	s := newShop(t, nil)
+	token := s.state(t, true).Token
+	out := func(signed bool, token string, mod func(*http.Request)) *httptest.ResponseRecorder {
+		return s.do(t, http.MethodPost, "/signout", signed, map[string]string{"token": token}, mod)
+	}
+	for _, c := range []struct {
+		name string
+		rec  *httptest.ResponseRecorder
+		want int
+	}{
+		{"from another website", out(true, token, func(r *http.Request) { r.Header.Set("Origin", "https://evil.example.com") }), http.StatusForbidden},
+		{"not signed in", out(false, token, nil), http.StatusUnauthorized},
+		{"with another session's token", out(true, "nope", nil), http.StatusForbidden},
+	} {
+		if c.rec.Code != c.want {
+			t.Errorf("%s: %d, want %d", c.name, c.rec.Code, c.want)
+		}
+	}
+	rec := out(true, token, nil)
+	if rec.Code != http.StatusNoContent {
+		t.Fatalf("sign-out: %d", rec.Code)
+	}
+	if cs := rec.Result().Cookies(); len(cs) != 1 || cs[0].Name != access.Cookie || cs[0].MaxAge >= 0 {
+		t.Errorf("the cookie is cleared: %+v", cs)
+	}
+	if e := s.lastRecord(t); e.Control != "signout" || e.Outcome != "done" || e.Who != "owner" {
+		t.Errorf("the record: %+v", e)
+	}
+}
+
+// The session key is in the memory, so a restart keeps the owner signed in
+// (ADR 0023); a use of the page renews the cookie.
+func TestARestartKeepsTheOwnerSignedIn(t *testing.T) {
+	t.Parallel()
+	hash, err := access.Hash("open sesame")
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	start := func() http.Handler {
+		h, err := New(t.Context(), config.Config{PasswordHash: hash}, dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return h
+	}
+	first := start()
+	page := get(t, first, "/signin")
+	in := post(t, first, "https://overlook.example.com", map[string]string{"token": tokenOf.FindStringSubmatch(page.Body.String())[1], "password": "open sesame"})
+	if in.Code != http.StatusNoContent {
+		t.Fatalf("sign-in: %d", in.Code)
+	}
+	cookie := in.Result().Cookies()[0]
+	signed := func(h http.Handler) (bool, *httptest.ResponseRecorder) {
+		r := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/controls", nil)
+		r.AddCookie(cookie)
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, r)
+		var st struct {
+			Signed bool `json:"signed"`
+		}
+		if err := json.Unmarshal(rec.Body.Bytes(), &st); err != nil {
+			t.Fatal(err)
+		}
+		return st.Signed, rec
+	}
+	ok, rec := signed(start())
+	if !ok {
+		t.Fatal("a restart signed the owner out")
+	}
+	if len(rec.Result().Cookies()) != 1 {
+		t.Error("using the page renews the session's cookie")
+	}
+}

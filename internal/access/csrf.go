@@ -9,11 +9,11 @@ import (
 // signed with the guard's key, so that another website can't know it. It is
 // empty for a request that isn't signed in.
 func (g *Guard) CSRF(r *http.Request) string {
-	if !g.Signed(r) {
+	id := g.id(r)
+	if id == "" {
 		return ""
 	}
-	c, _ := r.Cookie(Cookie)
-	return g.sign("csrf:" + c.Value)
+	return g.sign("csrf:" + id)
 }
 
 // CheckCSRF says whether t is the token of the session r is in, compared in

@@ -6,7 +6,6 @@ import (
 	"io/fs"
 	"log/slog"
 	"net/http"
-	"net/url"
 	"strconv"
 	"strings"
 	"time"
@@ -24,11 +23,11 @@ import (
 // never in the record, which holds each sign-in, and each wrong password
 // that wasn't turned away by the wait, with no more than that it happened.
 func signin(mux *http.ServeMux, g *access.Guard, m *memory.Memory) error {
-	record := func(outcome string) {
+	record := func(control, outcome string) {
 		if m == nil {
 			return
 		}
-		if _, err := m.Asked(memory.Entry{At: time.Now(), Who: access.Who(), Control: "signin", Outcome: outcome}); err != nil {
+		if _, err := m.Asked(memory.Entry{At: time.Now(), Who: access.Who(), Control: control, Outcome: outcome}); err != nil {
 			slog.Warn("recording a sign-in", "error", err)
 		}
 	}
@@ -42,8 +41,7 @@ func signin(mux *http.ServeMux, g *access.Guard, m *memory.Memory) error {
 		_, _ = w.Write([]byte(strings.Replace(string(page), `content=""`, `content="`+g.Token()+`"`, 1)))
 	})
 	mux.HandleFunc("POST /signin", func(w http.ResponseWriter, r *http.Request) {
-		if origin, err := url.Parse(r.Header.Get("Origin")); err != nil || origin.Host != r.Host {
-			http.Error(w, "only Overlook's own sign-in page may sign in", http.StatusForbidden)
+		if !fromOwnPage(w, r, "only Overlook's own sign-in page may sign in") {
 			return
 		}
 		var body struct {
@@ -59,18 +57,38 @@ func signin(mux *http.ServeMux, g *access.Guard, m *memory.Memory) error {
 		switch {
 		case err == nil:
 			w.Header().Del("Retry-After")
-			// Secure over HTTPS, which a proxy that ends it says in this
-			// header; a client that forges it only tightens its own cookie.
-			cookie.Secure = r.TLS != nil || strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https")
+			cookie.Secure = access.Secure(r)
 			http.SetCookie(w, cookie)
-			record("done")
+			record("signin", "done")
 			w.WriteHeader(http.StatusNoContent)
 		case errors.Is(err, access.ErrWait):
 			http.Error(w, "wait", http.StatusTooManyRequests)
 		default:
-			record("refused")
+			record("signin", "refused")
 			http.Error(w, "wrong", http.StatusUnauthorized)
 		}
+	})
+	// Signing out is asked as a control is: Overlook's own page, the owner
+	// signed in, the session's token. It goes in the record with the sign-ins.
+	mux.HandleFunc("POST /signout", func(w http.ResponseWriter, r *http.Request) {
+		if !fromOwnPage(w, r, "only Overlook's own page may sign out") || !signedIn(w, r, g) {
+			return
+		}
+		var body struct {
+			Token string `json:"token"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1024)).Decode(&body); err != nil {
+			http.Error(w, "that isn't a sign-out", http.StatusBadRequest)
+			return
+		}
+		if !fresh(w, r, g, body.Token) {
+			return
+		}
+		// signedIn renewed the cookie; the one that clears it is the last word.
+		w.Header().Del("Set-Cookie")
+		g.Signout(w, r)
+		record("signout", "done")
+		w.WriteHeader(http.StatusNoContent)
 	})
 	return nil
 }

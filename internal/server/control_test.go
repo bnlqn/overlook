@@ -54,7 +54,7 @@ func newShop(t *testing.T, grant control.Grant) *shop {
 	if err != nil {
 		t.Fatal(err)
 	}
-	g := access.New(hash)
+	g := access.New(hash, nil)
 	svc := control.New(t.Context(), []control.Target{{Source: "Fixture", Adapter: "fixture", Src: src, Grant: grant}}, m)
 	svc.Every, svc.Timeout = 5*time.Millisecond, 200*time.Millisecond
 	mux := http.NewServeMux()
