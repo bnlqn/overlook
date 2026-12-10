@@ -110,8 +110,8 @@
   "status.no_checks": "Sem verificações",
   "status.no_engine": "Problemas só vêm de um mecanismo de verificação, e a configuração não tem nenhum: adicione um, como {engines:choice}",
   "status.problems": {
-    "one": "{n} problema",
-    "other": "{n} problemas"
+    "one": "{n} problema a resolver",
+    "other": "{n} problemas a resolver"
   },
   "status.areas_down": "{areas:areas} fora do ar",
   "status.areas_degraded": "Degradação em {areas:areas}",

@@ -26,6 +26,7 @@ const DAY = 864e5;
  *
  * - homelab: its state, its headline and its summary, as texts;
  * - problems: the checks that are problems;
+ * - failing: the checks failing that aren't yet problems, the early warning;
  * - checks: every check, each with its state, what its state doesn't say,
  *   and what its strip says in words;
  * - areas: the four, in the page's order, each with whether it's shown and
@@ -58,6 +59,7 @@ export function page(read, now) {
     now,
     homelab: homelab(snap, checks, areas, silence, engines, now),
     problems: checks.filter((c) => c.problem),
+    failing: checks.filter((c) => c.state === "failing" && !c.problem),
     checks,
     areas,
     today: today(snap),

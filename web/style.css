@@ -969,9 +969,6 @@ main {
 .inbox-row:hover {
   background: var(--o-hover);
 }
-.inbox-row .si {
-  color: var(--o-down);
-}
 /* The state's word follows the name in a sentence's case, as "Photos down". */
 .inbox-row .state {
   text-transform: lowercase;

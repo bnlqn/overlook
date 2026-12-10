@@ -137,6 +137,13 @@ test("the small homelab: two checks up in Apps, quiet since its engine started w
   );
 });
 
+test("a check failing while its engine hasn't alerted is an early warning, never a problem", () => {
+  const m = homelab("large");
+  assert.deepEqual(names(m.failing), ["Recipes", "Mail", "Packet loss", "Certificate expiry"]);
+  assert.ok(m.failing.every((c) => c.state === "failing" && !c.problem && c.health));
+  assert.deepEqual(homelab("small").failing, []);
+});
+
 test("the large homelab: a problem in every area makes every area degraded", () => {
   const m = homelab("large");
   assert.equal(m.homelab.state, "degraded");

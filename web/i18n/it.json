@@ -113,8 +113,8 @@
   "status.no_checks": "Nessun controllo",
   "status.no_engine": "I problemi arrivano solo da un motore di controlli, e la configurazione non ne ha: aggiungine uno, come {engines:choice}",
   "status.problems": {
-    "one": "{n} problema",
-    "other": "{n} problemi"
+    "one": "{n} problema da risolvere",
+    "other": "{n} problemi da risolvere"
   },
   "status.areas_down": "{areas:areas} down",
   "status.areas_degraded": "{areas:areas} in stato degradato",
