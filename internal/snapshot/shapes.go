@@ -167,8 +167,9 @@ type Row struct {
 	on string
 }
 
-// Meter is how full something is. With no tone it's blue, turning orange
-// past 80% and red past 90%, as a disk's does.
+// Meter is how full something is. It is grey however full, since Overlook
+// draws no line of its own for too full; its tone is orange or red where a
+// source says it is a problem, and any other tone is drawn grey.
 type Meter struct {
 	// Label names a figure's meter, such as Battery; a row's meter has the
 	// row's title.

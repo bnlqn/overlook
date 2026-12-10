@@ -12,6 +12,7 @@ import {
   lineColours,
   lines,
   MARK,
+  meter,
   section,
   seriesColours,
   shares,
@@ -117,7 +118,9 @@ test("a section draws its place, each row, its value in its tone and its meter",
     {
       area: "storage",
       title: { name: "Space" },
-      rows: [{ title: { name: "NAS" }, value: { name: "Full" }, tone: "red", meter: { used: 95, total: 100 } }],
+      rows: [
+        { title: { name: "NAS" }, value: { name: "Full" }, tone: "red", meter: { used: 95, total: 100, tone: "red" } },
+      ],
     },
     3,
   );
@@ -126,11 +129,20 @@ test("a section draws its place, each row, its value in its tone and its meter",
   assert.match(html, /class="meter tone-red"/);
 });
 
-test("a long section keeps a nearly full disk in sight, as it does a row in red", () => {
+test("a meter stays grey however full, unless a source says it is a problem", () => {
+  const grey = (tone) => meter(99, 100, tone);
+  assert.match(grey(), /class="meter tone-ink"/);
+  assert.match(grey("blue"), /class="meter tone-ink"/);
+  assert.match(grey("green"), /class="meter tone-ink"/);
+  assert.match(grey("orange"), /class="meter tone-orange"/);
+  assert.match(grey("red"), /class="meter tone-red"/);
+});
+
+test("a long section keeps a row with a problem in sight", () => {
   const row = (name, more) => ({ title: { name }, ...more });
   const rows = Array.from({ length: 13 }, (_, i) => row(`guest ${i}`));
   rows.push(
-    row("/mnt/films", { meter: { used: 95, total: 100 } }),
+    row("/mnt/films", { meter: { used: 95, total: 100, tone: "red" } }),
     row("/mnt/music", { meter: { used: 40, total: 100 } }),
   );
   const html = section({ area: "apps", title: { name: "Media" }, rows });
@@ -138,15 +150,6 @@ test("a long section keeps a nearly full disk in sight, as it does a row in red"
   assert.match(shown, /\/mnt\/films/);
   assert.doesNotMatch(shown, /\/mnt\/music/);
   assert.doesNotMatch(shown, /guest 11/, "the first rows make up the rest of the twelve");
-});
-
-test("a meter in its own tone stays in it, however full", () => {
-  const html = section({
-    area: "servers",
-    title: { name: "UPS" },
-    rows: [{ title: { name: "Battery" }, meter: { used: 100, total: 100, tone: "green" } }],
-  });
-  assert.match(html, /class="meter tone-green"/);
 });
 
 test("a row's meters sit side by side under it, each with its label", () => {
@@ -164,7 +167,7 @@ test("a row's meters sit side by side under it, each with its label", () => {
     ],
   });
   assert.match(html, /<span class="meters under"><span class="figure-meter"><span>CPU<\/span>.*25%/);
-  assert.match(html, /<span>RAM<\/span><span class="meter tone-blue".*81%<\/span><\/span><\/span><\/div>/);
+  assert.match(html, /<span>RAM<\/span><span class="meter tone-ink".*81%<\/span><\/span><\/span><\/div>/);
 });
 
 test("a figure's meter names itself and says how full it is", () => {

@@ -180,12 +180,12 @@ export const badge = (s, size = "md") =>
   }</span>`;
 
 /**
- * A meter's tone: its own, or with none blue, turning orange past 80% and red
- * past 90%, as a disk's does.
+ * A meter's tone. It stays grey however full, since Overlook draws no line of
+ * its own for too full; it is orange or red only where a source says so.
  */
-const meterTone = (m) => m.tone || (m.used / m.total > 0.9 ? "red" : m.used / m.total > 0.8 ? "orange" : "blue");
+const meterTone = (m) => (m.tone === "orange" || m.tone === "red" ? m.tone : "ink");
 
-/** A thin bar for how full something is, in its meter's tone. */
+/** A bar of ticks for how full something is, in its meter's tone. */
 export function meter(used, total, tone) {
   return `<span class="meter tone-${meterTone({ used, total, tone })}"><span style="width:${Math.min(100, (100 * used) / total).toFixed(1)}%"></span></span>`;
 }
