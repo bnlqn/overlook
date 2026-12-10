@@ -2,7 +2,7 @@
 // overview, each area's page, the sidebar and ⌘K show. Every decision the page
 // makes is here, where Node tests it (ADR 0007), but the states, which Go
 // decides and the snapshot carries, and the page only words (ADR 0017);
-// overview.js, area.js and shell.js only write what page() returns.
+// overview.js, area.js, timeline.js and shell.js only write what page() returns.
 
 import { anchor, readme } from "./config.js";
 import { english } from "./text.js";
@@ -37,6 +37,8 @@ const DAY = 864e5;
  * - today: its tiles and how many columns they take;
  * - events: this week's, newest first, and what to say with none;
  * - week: its seven days and each area's outages and events along them;
+ * - timeline: everything the sources remember of the week, newest first,
+ *   and the lanes along the last day and the last week;
  * - apps: each link with its check, the check's state and the foot of its
  *   tile, whether the tiles go small, and how many columns they take; tools:
  *   each link with its check and the check's state;
@@ -69,6 +71,7 @@ export function page(read, now) {
     today: today(snap),
     events: events(snap, checks, silence, now),
     week: week(snap, checks, areas, now),
+    timeline: timeline(snap, checks, areas, now),
     apps,
     tools,
     unwatched: unwatched(apps.links, tools),
@@ -642,15 +645,23 @@ function events(snap, checks, silence, now) {
  * long each lasted; how long it was down in all; and its events, those in
  * the same hour together, such as five hosts' backups the same night.
  */
-function week(snap, checks, areas, now) {
+function week(snap, checks, areas, now, hourly = false) {
   // Midnights by the calendar, not 24 h apart: a day the clocks change lasts 23 or 25.
-  const days = Array.from({ length: 7 }, (_, i) => {
-    const d = new Date(now);
-    d.setHours(0, 0, 0, 0);
-    d.setDate(d.getDate() - 6 + i);
-    return d;
-  });
-  const start = +days[0];
+  // Over the last day, the ticks are the whole hours that are a multiple of
+  // six on the clock.
+  const days = hourly
+    ? Array.from({ length: 25 }, (_, i) => {
+        const d = new Date(now - DAY + i * 3600e3);
+        d.setMinutes(0, 0, 0);
+        return d;
+      }).filter((d, i, all) => d > now - DAY && d.getHours() % 6 === 0 && all.findIndex((o) => +o === +d) === i)
+    : Array.from({ length: 7 }, (_, i) => {
+        const d = new Date(now);
+        d.setHours(0, 0, 0, 0);
+        d.setDate(d.getDate() - 6 + i);
+        return d;
+      });
+  const start = hourly ? now - DAY : +days[0];
   const end = +now;
   const x = (at) => (Math.max(+at, start) - start) / (end - start);
   const rows = areas
@@ -679,7 +690,7 @@ function week(snap, checks, areas, now) {
         })),
       };
     });
-  return { days: days.map((at) => ({ at, left: x(at) })), rows };
+  return { hourly, days: days.map((at) => ({ at, left: x(at) })), rows, start, end };
 }
 
 // ── The apps, the tools and the chores ───────────────────────────────────
@@ -930,3 +941,101 @@ export function withView(saved, name, view) {
 
 /** The views without the one named. */
 export const withoutView = (saved, name) => saved.filter((v) => v.name !== name);
+
+// ── The timeline ─────────────────────────────────────────────────────────
+
+const RANGES = { "24h": DAY, "7d": 7 * DAY };
+const KINDS = ["problem", "event"];
+
+/** How long around a moment the timeline looks, each side of it. */
+export const AROUND = 10 * 60e3;
+
+/**
+ * What the sources remember of the last week, newest first: each stretch a
+ * check was down, as its start and its end, and each event, with its area
+ * and source; and the lanes along the last day and the last week. Overlook
+ * remembers nothing itself yet (ADR 0004), so nothing else is here, and no
+ * update waiting, which is a chore, not a thing the homelab did.
+ */
+function timeline(snap, checks, areas, now) {
+  const weekAgo = now - 7 * DAY;
+  const items = [];
+  for (const c of checks) {
+    const base = { kind: "problem", area: c.area, source: c.source, by: c.by };
+    for (const o of c.outages) {
+      if (o.from >= weekAgo) {
+        items.push({
+          ...base,
+          at: o.from,
+          mark: { state: "down" },
+          text: { key: "events.down", args: { name: c.name } },
+        });
+      }
+      if (o.to && o.to >= weekAgo) {
+        items.push({
+          ...base,
+          at: o.to,
+          mark: { state: "up" },
+          text: { key: "events.back", args: { name: c.name, ms: o.to - o.from } },
+        });
+      }
+    }
+  }
+  for (const e of snap.events) {
+    const at = new Date(e.at);
+    if (at >= weekAgo) {
+      items.push({
+        kind: "event",
+        at,
+        area: e.area,
+        source: e.source,
+        by: e.by,
+        mark: { icon: e.icon, tone: e.tone || "ink" },
+        text: e.text,
+      });
+    }
+  }
+  items.sort((a, b) => b.at - a.at);
+  return {
+    items,
+    lanes: { "24h": week(snap, checks, areas, now, true), "7d": week(snap, checks, areas, now) },
+  };
+}
+
+/**
+ * The timeline's items within the view's range, a week unless it says a day,
+ * and its kind, area and source, and holding its words in what they say, the
+ * name they are about or the source. Newest first.
+ */
+export function narrowTimeline(items, { range = "7d", kind, area, source, q = "" } = {}, now) {
+  const want = plain(q.trim());
+  return items.filter(
+    (i) =>
+      i.at >= now - RANGES[range] &&
+      (!kind || i.kind === kind) &&
+      (!area || i.area === area) &&
+      (!source || i.source === source) &&
+      plain(`${i.text.args?.name ?? ""} ${i.source} ${i.text.key}`).includes(want),
+  );
+}
+
+/** The view as the address's query, "" where it is as it opens. */
+export function timelineQuery({ range, kind, area, source, q, at }) {
+  const p = new URLSearchParams();
+  for (const [k, v] of Object.entries({ range, kind, area, source, q, at })) if (v) p.set(k, v);
+  const s = p.toString();
+  return s ? `?${s}` : "";
+}
+
+/** The view an address's query says, leaving out what it has wrong. */
+export function parseTimeline(query) {
+  const p = new URLSearchParams(query);
+  const view = {};
+  if (p.get("range") in RANGES) view.range = p.get("range");
+  if (KINDS.includes(p.get("kind"))) view.kind = p.get("kind");
+  if (AREAS.includes(p.get("area"))) view.area = p.get("area");
+  if (p.get("source")) view.source = p.get("source");
+  if (p.get("q")) view.q = p.get("q");
+  if (Number(p.get("at")) > 0) view.at = Number(p.get("at"));
+  return view;
+}

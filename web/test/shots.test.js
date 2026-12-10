@@ -28,7 +28,7 @@ const ACTUAL = join(ROOT, "_shots");
 const RECORD = process.env.RECORD_SHOTS === "1";
 
 const HOMELABS = { demo: "/", small: "/small/", large: "/large/" };
-// The overview, the Chores screen, then each area's page, which every homelab has.
+// The overview, the Chores screen, each area's page, the checks and the timeline, which every homelab has.
 const PAGES = {
   "": "",
   chores: "chores",
@@ -38,6 +38,7 @@ const PAGES = {
   apps: "apps",
   checks: "checks",
   unwatched: "unwatched",
+  timeline: "timeline",
 };
 const WIDTHS = { desktop: [1280, 800], phone: [390, 844] };
 const THEMES = ["light", "dark"];

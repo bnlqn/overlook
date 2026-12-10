@@ -55,6 +55,9 @@ func New(c config.Config, dir string) (http.Handler, error) {
 			http.ServeFileFS(w, r, web.FS, "area.html")
 		})
 	}
+	mux.HandleFunc("GET /timeline", func(w http.ResponseWriter, r *http.Request) {
+		http.ServeFileFS(w, r, web.FS, "timeline.html")
+	})
 	// The checks and what none watches are two addresses of one file. They
 	// are not under /checks/, so that the page's relative addresses, which
 	// let it sit behind a path of a proxy's, reach the same files from both.

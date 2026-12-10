@@ -31,8 +31,9 @@ import {
   tip,
   word,
 } from "./draw.js";
+import { fitLanes, lanes } from "./lanes.js";
 import { PAGES, pageName, start } from "./shell.js";
-import { ago, clock, date, day, esc, list, ms, number, say, span, stamp, t, weekday, when } from "./text.js";
+import { ago, clock, day, esc, list, ms, number, say, stamp, t, when } from "./text.js";
 
 const page = (area) => PAGES.find((p) => p.area === area);
 const where = (area) => (area ? t(`area.${area}`) : "");
@@ -234,62 +235,10 @@ function renderEvents({ items, empty }, now) {
 // ── This week: each area along the last 7 days, its problems in ember, its
 // events as diamonds ──────────────────────────────────────────────────────
 
-const at = (left) => `${(100 * left).toFixed(2)}%`;
-
-function renderWeek({ days, rows }, now) {
-  $("week-block").hidden = !rows.length;
-  const head = days.map(
-    (d, i) =>
-      `<span style="left:${at(d.left)}"${i === 6 ? ' class="today"' : ""}><span class="wd">${weekday(d.at)} </span><b>${date(d.at)}</b></span>`,
-  );
-  const lines = rows.map((row, i) => {
-    const summary = tip(
-      t("week.area", { area: row.area }),
-      row.outages.length
-        ? [[RED, t("week.problems", { n: row.outages.length }), t("week.in_all", { ms: row.down })]]
-        : [[GREEN, t("week.no_problems"), ""]],
-    );
-    const outages = row.outages.map((o) => {
-      const tips = [
-        [RED, o.to ? t("week.was_down") : t("week.down"), o.to ? span(o.ms) : t("week.for", { ms: o.ms })],
-        ["", t("week.from"), when(o.from, now)],
-        ...(o.to ? [["", t("week.back"), when(o.to, now)]] : []),
-      ];
-      return `<span class="tl-out${o.to ? "" : " now"}" style="left:${at(o.left)};width:${at(o.width)}" data-tip="${tip(esc(o.check.name), tips)}"></span>`;
-    });
-    const diamonds = row.events.map(({ events, left, bad }) => {
-      const colour = (e) => (e.tone === "red" ? RED : "var(--o-ink-3)");
-      const tp =
-        events.length === 1
-          ? tip(say(events[0].text) + by(events[0]), [[colour(events[0]), when(events[0].at, now), ""]])
-          : tip(
-              t("week.events", { n: events.length }),
-              events.map((e) => [colour(e), say(e.text) + by(e), clock(new Date(e.at))]),
-            );
-      return `<span class="tl-ms${bad ? " bad" : ""}${events.length > 1 ? " many" : ""}" style="left:${at(left)}" data-tip="${tp}"></span>`;
-    });
-    // What the row draws, in words for a screen reader: its problems and
-    // how long they lasted, then how many events it had.
-    const events = row.events.reduce((n, e) => n + e.events.length, 0);
-    const said = [
-      row.outages.length
-        ? `${t("week.problems", { n: row.outages.length })} · ${t("week.in_all", { ms: row.down })}`
-        : t("week.no_problems"),
-      ...(events ? [t("week.events", { n: events })] : []),
-    ];
-    return `<div class="tl-row" style="--i:${i}">
-      <span class="tl-label">${svg(page(row.area).icon)}${t(`area.${row.area}`)}</span>
-      <span class="tl-track"><span class="spoken">${said.join(" · ")}</span><span class="tl-bar" data-tip="${summary}"></span>${outages.join("")}${diamonds.join("")}</span></div>`;
-  });
-  // The days along the top say nothing without the rows drawn under them,
-  // so a screen reader leaves them out.
-  $("week").innerHTML =
-    `<div class="tl-row tl-head" aria-hidden="true"><span></span><span class="tl-track">${head.join("")}</span></div>
-    <div class="tl-grid">${days.map((d) => `<i style="left:${at(d.left)}"></i>`).join("")}</div>${lines.join("")}`;
-  // An area's name longer than its column holds, as Storage is in Spanish,
-  // widens the column, and the day lines move with it.
-  const widest = Math.max(0, ...[...$("week").querySelectorAll(".tl-label")].map((l) => l.scrollWidth));
-  $("week").style.setProperty("--fit", `${widest}px`);
+function renderWeek(week, now) {
+  $("week-block").hidden = !week.rows.length;
+  $("week").innerHTML = lanes(week, now, (area) => page(area).icon);
+  fitLanes($("week"));
 }
 
 // ── The apps: each one's door, whether it answers, and how fast lately ───

@@ -75,7 +75,6 @@
   "figure.gave_none": "Hat geantwortet, aber nichts davon geliefert",
   "more.show": "{n} weitere anzeigen",
   "more.fewer": "Weniger anzeigen",
-
   "col.state": "Status",
   "col.host": "Host",
   "col.source": "Quelle",
@@ -926,5 +925,20 @@
   "unifi.getting_ready": "Wird vorbereitet",
   "unifi.adopting": "Wird übernommen",
   "unifi.pending": "Wartet auf Übernahme",
-  "unifi.deleting": "Wird entfernt"
+  "unifi.deleting": "Wird entfernt",
+  "page.timeline": "Zeitleiste",
+  "timeline.summary_24h": "Probleme und Ereignisse der letzten 24 Stunden, wie die Quellen sie festgehalten haben.",
+  "timeline.summary_7d": "Probleme und Ereignisse der letzten 7 Tage, wie die Quellen sie festgehalten haben.",
+  "timeline.range_24h": "24 Std.",
+  "timeline.range_7d": "7 Tage",
+  "timeline.kind": "Art",
+  "timeline.kind_problem": "Probleme",
+  "timeline.kind_event": "Ereignisse",
+  "timeline.area": "Bereich",
+  "timeline.source": "Quelle",
+  "timeline.list": "die Zeitleiste",
+  "timeline.list_title": "Alles, woran sich die Quellen erinnern",
+  "timeline.hint": "Klicke auf eine Spur, um die zehn Minuten vor und nach einem Zeitpunkt zu sehen.",
+  "timeline.around": "Um {at:clock}",
+  "timeline.quiet": "Nichts in diesem Zeitraum, soweit sich die Quellen erinnern."
 }

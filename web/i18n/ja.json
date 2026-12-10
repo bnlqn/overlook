@@ -71,7 +71,6 @@
   "figure.gave_none": "応答はありましたが、この数値はありません",
   "more.show": "さらに{n}件を表示",
   "more.fewer": "折りたたむ",
-
   "col.state": "状態",
   "col.host": "ホスト",
   "col.source": "ソース",
@@ -841,5 +840,20 @@
   "unifi.getting_ready": "準備中",
   "unifi.adopting": "採用中",
   "unifi.pending": "採用待ち",
-  "unifi.deleting": "削除中"
+  "unifi.deleting": "削除中",
+  "page.timeline": "タイムライン",
+  "timeline.summary_24h": "過去24時間の障害とイベントです。各ソースが記憶しているものだけを表示します。",
+  "timeline.summary_7d": "過去7日間の障害とイベントです。各ソースが記憶しているものだけを表示します。",
+  "timeline.range_24h": "24時間",
+  "timeline.range_7d": "7日間",
+  "timeline.kind": "種類",
+  "timeline.kind_problem": "障害",
+  "timeline.kind_event": "イベント",
+  "timeline.area": "エリア",
+  "timeline.source": "ソース",
+  "timeline.list": "タイムライン",
+  "timeline.list_title": "ソースが記憶しているすべて",
+  "timeline.hint": "レーンをクリックすると、その時刻の前後10分を表示します。",
+  "timeline.around": "{at:clock}前後",
+  "timeline.quiet": "この期間には、ソースが記憶しているものはありません。"
 }

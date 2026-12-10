@@ -14,11 +14,12 @@ export const PAGES = [
   { href: "chores", icon: "chore", key: "c" },
   { href: "servers", area: "servers", icon: "server", key: "s" },
   { href: "network", area: "network", icon: "network", key: "n" },
-  { href: "storage", area: "storage", icon: "storage", key: "t" },
+  { href: "storage", area: "storage", icon: "storage", key: "d" },
   { href: "apps", area: "apps", icon: "apps", key: "a" },
   // The checks, and what no check watches: pages of their own, not areas.
   { href: "checks", page: "checks", icon: "check", key: "k" },
   { href: "unwatched", page: "unwatched", icon: "eye", key: "u" },
+  { href: "timeline", page: "timeline", icon: "clock", key: "t" },
 ];
 
 /** A page's name. */
@@ -30,6 +31,8 @@ export const pageName = (p) =>
  * invented snapshot.json, as if just read, in place of the server's snapshot.
  */
 const DEMO = document.documentElement.hasAttribute("data-demo");
+
+const TIMELINE = PAGES.find((p) => p.href === "timeline");
 
 /** The page showing. */
 export const HERE = PAGES.find((p) => p.href !== "./" && p.href === location.pathname.split("/").pop()) || PAGES[0];
@@ -59,6 +62,7 @@ function shell() {
               `<a class="nav" href="${p.href}"${["checks", "unwatched"].includes(HERE.page) ? ' aria-current="page"' : ""} data-tip="${pageName(p)}">${svg(p.icon)}<span class="nm">${pageName(p)}</span></a>`,
           )
           .join("")}
+        <a class="nav" href="timeline"${HERE === TIMELINE ? ' aria-current="page"' : ""} data-tip="${pageName(TIMELINE)}">${svg("clock")}<span class="nm">${pageName(TIMELINE)}</span></a>
         <a class="nav" href="chores"${HERE.href === "chores" ? ' aria-current="page"' : ""} data-tip="${pageName(PAGES[1])}">${svg("chore")}<span class="nm">${pageName(PAGES[1])}</span><span class="count calm" id="chore-count" hidden></span></a>
         <details class="sec" open><summary>${t("side.areas")}${svg("caret", "ic caret")}</summary>${areas.join("")}</details>
         ${group("side-apps", "side.apps")}
@@ -71,7 +75,8 @@ function shell() {
     </aside>
     <nav class="bbar" aria-label="Overlook">
       <a class="bb" href="./"${HERE === PAGES[0] ? ' aria-current="page"' : ""}>${svg("pulse")}${pageName(PAGES[0])}<span class="count" id="bar-count" hidden></span></a>
-      <button class="bb" type="button" data-areas aria-expanded="false" aria-controls="areas-sheet"${HERE !== PAGES[0] ? ' aria-current="page"' : ""}>${svg("apps")}${t("side.areas")}</button>
+      <button class="bb" type="button" data-areas aria-expanded="false" aria-controls="areas-sheet"${HERE !== PAGES[0] && HERE !== TIMELINE ? ' aria-current="page"' : ""}>${svg("apps")}${t("side.areas")}</button>
+      <a class="bb" href="timeline"${HERE === TIMELINE ? ' aria-current="page"' : ""}>${svg("clock")}${pageName(TIMELINE)}</a>
       <button class="bb" type="button" data-palette>${svg("search")}${t("search")}</button>
     </nav>
     <div class="sheet" id="areas-sheet" role="group" aria-label="${t("side.areas")}"></div>

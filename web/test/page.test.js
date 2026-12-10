@@ -12,10 +12,13 @@ import {
   checkList,
   hostList,
   narrow,
+  narrowTimeline,
   nextSort,
   page,
+  parseTimeline,
   parseView,
   readViews,
+  timelineQuery,
   viewQuery,
   withoutView,
   withView,
@@ -1297,4 +1300,51 @@ test("what the browser kept is read back, and anything else is no views", () => 
   for (const bad of ["", "nope", "{}", "null", '[1,{"name":"x"},{"name":2,"query":"?q=a"}]'])
     assert.deepEqual(readViews(bad), []);
   assert.deepEqual(readViews(JSON.stringify([...saved, { name: "x" }, "y"])), saved);
+});
+
+// ── The timeline ─────────────────────────────────────────────────────────
+
+const hoursAgo = (h) => new Date(NOW - h * 3600e3).toISOString();
+const remembered = () =>
+  page(
+    snap([check("dns", "network", "up", { outages: [{ from: hoursAgo(30), to: hoursAgo(29) }] })], {
+      events: [
+        { at: hoursAgo(2), area: "storage", icon: "archive", text: { key: "backuprun.event_made" }, source: "PBS" },
+        { at: hoursAgo(100), area: "servers", icon: "archive", text: { key: "backuprun.event_made" }, source: "PBS" },
+      ],
+      updates: [{ at: hoursAgo(1), name: "Photos 3.4" }],
+    }),
+    NOW,
+  ).timeline;
+
+test("the timeline holds what the sources remember of the week, newest first, and no waiting update", () => {
+  const { items } = remembered();
+  assert.deepEqual(
+    items.map((i) => [i.kind, i.area, i.source]),
+    [
+      ["event", "storage", "PBS"],
+      ["problem", "network", "Gatus"],
+      ["problem", "network", "Gatus"],
+      ["event", "servers", "PBS"],
+    ],
+  );
+  assert.equal(items[1].text.key, "events.back");
+});
+
+test("a timeline is narrowed by its range, kind, area, source and words", () => {
+  const { items } = remembered();
+  const keep = (view) => narrowTimeline(items, view, NOW).length;
+  assert.equal(keep({}), 4, "the week, by default");
+  assert.equal(keep({ range: "24h" }), 1);
+  assert.equal(keep({ kind: "problem" }), 2);
+  assert.equal(keep({ area: "network" }), 2);
+  assert.equal(keep({ source: "PBS" }), 2);
+  assert.equal(keep({ q: "dns" }), 2);
+});
+
+test("a timeline's view is kept in the address, and what it has wrong is left out", () => {
+  const view = { range: "24h", kind: "event", area: "storage", q: "backup", at: NOW };
+  assert.deepEqual(parseTimeline(timelineQuery(view)), view);
+  assert.deepEqual(parseTimeline("?range=3y&kind=x&area=moon&at=soon"), {});
+  assert.equal(timelineQuery({}), "");
 });
