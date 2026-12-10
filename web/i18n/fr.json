@@ -1190,5 +1190,13 @@
   "ties.no_memory": "Overlook n'a pas de mémoire où les conserver, ils ne peuvent donc être définis que dans la clé things de la configuration.",
   "ties.copy": "Copier",
   "ties.copied": "Copié",
-  "ties.selected": "Sélectionné"
+  "ties.selected": "Sélectionné",
+  "seerr.control.approve.pill": "Approuver",
+  "seerr.control.approve.signin": "Se connecter pour approuver",
+  "seerr.control.approve.title": "Approuver {name} ?",
+  "seerr.control.approve.about": "Seerr approuve la demande et la transmet pour qu’elle soit récupérée.",
+  "seerr.control.approve.verb": "Approuver {name}",
+  "seerr.control.approve.running": "Approbation de {name}",
+  "seerr.control.approve.done": "{name} : demande approuvée",
+  "seerr.control.approve.declined": "{name} : demande refusée dans Seerr"
 }

@@ -189,8 +189,30 @@ const OFFERS = [
   { source: "Docker", adapter: "docker", id: "restart", level: "disruptive", kind: "guest" },
   { source: "Docker", adapter: "docker", id: "stop", level: "stopping", kind: "guest" },
   { source: "Docker", adapter: "docker", id: "pause", level: "gentle", kind: "guest" },
+  // The demo's Seerr offers its one control on the requests waiting as chores.
+  { source: "Seerr", adapter: "seerr", id: "approve", level: "gentle", kind: "request" },
 ];
 const SIGNED = { password: true, signed: true, token: "t", offers: OFFERS };
+const APPROVING = {
+  ...SIGNED,
+  running: [
+    {
+      id: 2,
+      source: "Seerr",
+      adapter: "seerr",
+      control: "approve",
+      thing: "11",
+      name: "The General (1926)",
+      since: new Date(NOW - 1e3).toISOString(),
+      timeout: 30e9,
+    },
+  ],
+};
+// Leaves only the requests waiting on the screen, so that the shot shows their controls and not the
+// long list above them: the rest of the demo's chores are the same rows as before.
+const TO_REQUEST = `document.querySelectorAll(".chore:not([data-kind])").forEach((r) => r.remove());
+  document.querySelectorAll(".lst, .more").forEach((l) => { if (!l.querySelector(".chore")) l.remove(); });
+  document.querySelectorAll("details.more").forEach((d) => d.setAttribute("open", ""));`;
 const NOPASSWORD = { ...SIGNED, password: false, signed: false, token: "" };
 const RUNNING = {
   ...SIGNED,
@@ -601,6 +623,44 @@ for (const [width, size] of Object.entries(WIDTHS)) {
         SIGNED,
         `for (const box of [...document.querySelectorAll("[data-select]")].slice(0, 3)) box.click();
          document.querySelector('[data-many="restart"]').click();`,
+      ),
+    ]);
+    // A request approved from the Chores screen: offered, signed out, running, done and not.
+    list.push([at("chores"), "/chores", size, theme, false, "", controlsAct(SIGNED, TO_REQUEST)]);
+    list.push([
+      at("chores-signedout"),
+      "/chores",
+      size,
+      theme,
+      false,
+      "",
+      controlsAct({ ...SIGNED, signed: false }, TO_REQUEST),
+    ]);
+    list.push([at("chores-running"), "/chores", size, theme, false, "", controlsAct(APPROVING, TO_REQUEST)]);
+    list.push([
+      at("chores-done"),
+      "/chores",
+      size,
+      theme,
+      false,
+      "",
+      controlsAct(
+        SIGNED,
+        `${TO_REQUEST}
+         controls.show({ adapter: "seerr", control: "approve", source: "Seerr", thing: "11", done: true, said: "seerr.control.approve.done", name: "The General (1926)", took: 2e9 })`,
+      ),
+    ]);
+    list.push([
+      at("chores-declined"),
+      "/chores",
+      size,
+      theme,
+      false,
+      "",
+      controlsAct(
+        SIGNED,
+        `${TO_REQUEST}
+         controls.show({ adapter: "seerr", control: "approve", source: "Seerr", thing: "11", done: false, said: "seerr.control.approve.declined", name: "The General (1926)", took: 30e9 })`,
       ),
     ]);
     list.push([at("timeline"), "/controls/timeline", size, theme, true]);

@@ -1356,5 +1356,13 @@
   "ties.no_memory": "У Overlook нет памяти, где их хранить, поэтому задать их можно только в ключе things в конфиге.",
   "ties.copy": "Копировать",
   "ties.copied": "Скопировано",
-  "ties.selected": "Выбрано"
+  "ties.selected": "Выбрано",
+  "seerr.control.approve.pill": "Одобрить",
+  "seerr.control.approve.signin": "Войдите, чтобы одобрить",
+  "seerr.control.approve.title": "Одобрить {name}?",
+  "seerr.control.approve.about": "Seerr одобряет запрос и передаёт его на загрузку.",
+  "seerr.control.approve.verb": "Одобрить {name}",
+  "seerr.control.approve.running": "Одобряется: {name}",
+  "seerr.control.approve.done": "{name}: запрос одобрен",
+  "seerr.control.approve.declined": "{name}: запрос отклонён в Seerr"
 }

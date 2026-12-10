@@ -1361,5 +1361,13 @@
   "ties.no_memory": "Overlook nie ma pamięci, w której mógłby je zapisać, więc można je ustawić tylko w kluczu things w konfiguracji.",
   "ties.copy": "Kopiuj",
   "ties.copied": "Skopiowano",
-  "ties.selected": "Wybrano"
+  "ties.selected": "Wybrano",
+  "seerr.control.approve.pill": "Zatwierdź",
+  "seerr.control.approve.signin": "Zaloguj się, aby zatwierdzić",
+  "seerr.control.approve.title": "Zatwierdzić {name}?",
+  "seerr.control.approve.about": "Seerr zatwierdza prośbę i przekazuje ją do pobrania.",
+  "seerr.control.approve.verb": "Zatwierdź {name}",
+  "seerr.control.approve.running": "Zatwierdzanie: {name}",
+  "seerr.control.approve.done": "{name} zatwierdzono",
+  "seerr.control.approve.declined": "{name} odrzucono w Seerr"
 }

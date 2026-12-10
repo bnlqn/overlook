@@ -1187,5 +1187,13 @@
   "ties.no_memory": "Overlook hat kein Gedächtnis, um sie zu speichern, daher lassen sie sich nur unter things in der Konfiguration festlegen.",
   "ties.copy": "Kopieren",
   "ties.copied": "Kopiert",
-  "ties.selected": "Ausgewählt"
+  "ties.selected": "Ausgewählt",
+  "seerr.control.approve.pill": "Genehmigen",
+  "seerr.control.approve.signin": "Anmelden, um zu genehmigen",
+  "seerr.control.approve.title": "{name} genehmigen?",
+  "seerr.control.approve.about": "Seerr genehmigt die Anfrage und gibt sie zum Herunterladen weiter.",
+  "seerr.control.approve.verb": "{name} genehmigen",
+  "seerr.control.approve.running": "{name} wird genehmigt",
+  "seerr.control.approve.done": "{name} ist genehmigt",
+  "seerr.control.approve.declined": "{name} wurde in Seerr abgelehnt"
 }

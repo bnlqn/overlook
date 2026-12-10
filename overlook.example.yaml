@@ -189,6 +189,7 @@ sources:
     - url: http://seerr:5055           # where Overlook reads Seerr
       key: ${SEERR_KEY}                # Settings, General, API Key
       # link: https://requests.example.com # where the page sends you, if not the same
+      # control: [approve]               # off until granted; the key must be able to manage requests
 
   # The home: broken automations and devices that dropped off, and, as
   # chores, the updates waiting to be installed and the batteries to change.

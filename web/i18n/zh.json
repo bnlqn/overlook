@@ -1096,5 +1096,13 @@
   "ties.no_memory": "Overlook 没有可保存它们的记录，因此只能在配置的 things 中设置。",
   "ties.copy": "复制",
   "ties.copied": "已复制",
-  "ties.selected": "已选中"
+  "ties.selected": "已选中",
+  "seerr.control.approve.pill": "批准",
+  "seerr.control.approve.signin": "登录后批准",
+  "seerr.control.approve.title": "批准{name}？",
+  "seerr.control.approve.about": "Seerr 会批准该请求，并交给下载工具获取。",
+  "seerr.control.approve.verb": "批准{name}",
+  "seerr.control.approve.running": "正在批准{name}",
+  "seerr.control.approve.done": "{name}已获批准",
+  "seerr.control.approve.declined": "{name}已在 Seerr 中被拒绝"
 }

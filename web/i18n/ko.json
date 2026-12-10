@@ -1096,5 +1096,13 @@
   "ties.no_memory": "Overlook에 저장할 기록이 없어서 설정 파일의 things에서만 지정할 수 있습니다.",
   "ties.copy": "복사",
   "ties.copied": "복사됨",
-  "ties.selected": "선택됨"
+  "ties.selected": "선택됨",
+  "seerr.control.approve.pill": "승인",
+  "seerr.control.approve.signin": "로그인하여 승인",
+  "seerr.control.approve.title": "{name}을(를) 승인할까요?",
+  "seerr.control.approve.about": "Seerr가 요청을 승인하고 내려받도록 넘깁니다.",
+  "seerr.control.approve.verb": "{name} 승인",
+  "seerr.control.approve.running": "{name} 승인 중",
+  "seerr.control.approve.done": "{name}이(가) 승인되었습니다",
+  "seerr.control.approve.declined": "{name}이(가) Seerr에서 거절되었습니다"
 }

@@ -2,11 +2,14 @@ package seerr
 
 import (
 	"context"
+	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/bnlqn/overlook/internal/adapters/adaptertest"
+	"github.com/bnlqn/overlook/internal/fetch"
 	"github.com/bnlqn/overlook/internal/snapshot"
 )
 
@@ -113,4 +116,66 @@ func TestBend(t *testing.T) {
 		}
 		return Read(context.Background(), c, time.Time{})
 	})
+}
+
+// A request waiting is a chore of kind request, whose thing is its own id in
+// Seerr, which approve acts on.
+func TestChoreThing(t *testing.T) {
+	t.Parallel()
+	src := adaptertest.Replay(t, "testdata")
+	c := Config{URL: src.URL, Key: "0123abcd"}
+	if err := c.Check(); err != nil {
+		t.Fatal(err)
+	}
+	p, err := Read(context.Background(), c, time.Time{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ch := p.Chores[0]; ch.Kind != "request" || ch.Thing != "5" {
+		t.Errorf("The Twilight Zone is request 5: %+v", ch)
+	}
+}
+
+// approve sends POST /api/v1/request/{id}/approve with the key, no body, and
+// says it happened only when the request itself reads as approved (ADR 0021).
+func TestApproveControl(t *testing.T) {
+	t.Parallel()
+	c := Config{URL: "http://seerr.example.com:5055", Key: "0123abcd"}
+	if err := c.Check(); err != nil {
+		t.Fatal(err)
+	}
+	s := Adapter.Source(c)
+	adaptertest.Controls(t, s)
+	adaptertest.ControlWords(t, "seerr", s)
+	a := s.Controls[0]
+	if a.ID != "approve" || a.Level != fetch.Gentle || a.Method != http.MethodPost || a.Path != "/api/v1/request/{thing}/approve" || a.Kind != "request" {
+		t.Fatalf("%+v", a)
+	}
+	for _, tc := range []struct {
+		status int
+		done   bool
+		said   string
+	}{
+		{1, false, ""},
+		{2, true, "seerr.control.approve.done"},
+		{5, true, "seerr.control.approve.done"},
+		{3, false, "seerr.control.approve.declined"},
+	} {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.URL.Path != "/api/v1/request/5" {
+				http.NotFound(w, r)
+				return
+			}
+			_, _ = w.Write([]byte(`{"id":5,"status":` + string(rune('0'+tc.status)) + `}`))
+		}))
+		cc := Config{URL: srv.URL, Key: "0123abcd"}
+		if err := cc.Check(); err != nil {
+			t.Fatal(err)
+		}
+		got := a.Check(context.Background(), cc.source, "5")
+		srv.Close()
+		if got.Done != tc.done || got.Said != tc.said {
+			t.Errorf("status %d: %+v", tc.status, got)
+		}
+	}
 }
