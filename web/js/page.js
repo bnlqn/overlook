@@ -1179,9 +1179,10 @@ export const thingAddress = (kind, source, name) =>
 
 /** The thing an address names, { kind, source, name }, or null. */
 export function parseThing(hash) {
-  const m = /^#(?:resolver\/([^/]+)|(host|guest|stack|route|client|device|port|wifi|segment|store|backup|run|folder)\/([^/]+)\/([^/]+))$/.exec(
-    hash,
-  );
+  const m =
+    /^#(?:resolver\/([^/]+)|(host|guest|stack|route|client|device|port|wifi|segment|store|backup|run|folder)\/([^/]+)\/([^/]+))$/.exec(
+      hash,
+    );
   if (!m) return null;
   try {
     return m[1]
