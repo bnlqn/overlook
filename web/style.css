@@ -2321,6 +2321,12 @@ a.chore:hover {
   border-bottom-color: var(--o-ink-1);
   color: var(--o-ink-1);
 }
+/* A number and its unit stay on one line. */
+#hosts td.num,
+#hosts td.c-room,
+#hosts td.c-size {
+  white-space: nowrap;
+}
 /* A name is never broken to fit a long reading beside it. */
 #hosts .c-name .keep {
   display: inline-block;
