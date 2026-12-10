@@ -3,6 +3,7 @@
   "loading": "Loading…",
   "updated": "Updated {at:clock}",
   "overlook.no_answer": "Overlook didn't answer",
+  "overlook.undrawn": "Last read not drawn",
   "menu": "Menu",
   "refresh": "Refresh",
   "search": "Search",

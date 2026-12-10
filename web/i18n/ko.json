@@ -3,6 +3,7 @@
   "loading": "불러오는 중…",
   "updated": "{at:clock} 업데이트됨",
   "overlook.no_answer": "Overlook 응답 없음",
+  "overlook.undrawn": "최신 데이터 표시 실패",
   "menu": "메뉴",
   "refresh": "새로 고침",
   "search": "검색",
