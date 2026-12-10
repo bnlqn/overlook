@@ -83,10 +83,7 @@ const drawViews = () => {
 
 // The list of each kind, drawn from its area: the hosts' list is the area's things' where it has them.
 const LIST = {
-  host: (a) =>
-    a.lists
-      ? thingsTable(listIn(a), view)
-      : a.hosts && hostsTable(a.hosts, view),
+  host: (a) => (a.lists ? thingsTable(listIn(a), view) : a.hosts && hostsTable(a.hosts, view)),
   guest: (a) => a.guests && guestsTable(a.guests, view, a.hosts?.rows),
   stack: (a) => a.stacks && stacksTable(a.stacks, view),
 };

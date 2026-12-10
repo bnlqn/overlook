@@ -3,7 +3,7 @@
 // hour as bars or areas, and shares. Every value from the snapshot is escaped
 // here or by t().
 
-import { address, AREAS, factColumn, narrow, RECENT, STATES, thingAddress, viewQuery, WHATS } from "./page.js";
+import { AREAS, address, factColumn, narrow, RECENT, STATES, thingAddress, viewQuery, WHATS } from "./page.js";
 import { clock, compact, day, esc, list, ms, number, say, span, t, weekday } from "./text.js";
 
 // 16 px strokes for the pages, figures and events; apps and tools show their
@@ -716,7 +716,10 @@ function listOf({ id, icon, title, sub, columns, all, rows, cells, chips, view }
   if (view.sort && !columns.some((c) => c.id === view.sort)) view = { ...view, sort: undefined, desc: false };
   const counted = `${title}, ${t("list.count", { shown: rows.length, total: all })}`;
   const sorted = columns.find((c) => c.id === (view.sort ?? "state"));
-  const body = cells.map((cs, i) => ({ id: `${rows[i].source}/${rows[i].ref ?? rows[i].id ?? rows[i].name}`, cells: cs }));
+  const body = cells.map((cs, i) => ({
+    id: `${rows[i].source}/${rows[i].ref ?? rows[i].id ?? rows[i].name}`,
+    cells: cs,
+  }));
   return {
     head: `<span class="ibox">${svg(icon)}</span><div><h2 id="${id}-title">${title}</h2><p>${sub}</p></div>`,
     bar: listBar({ label: title, chips, view, shown: rows.length, total: all }),
