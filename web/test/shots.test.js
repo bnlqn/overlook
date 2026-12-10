@@ -213,6 +213,7 @@ before(async () => {
     ".woff2": "font/woff2",
   };
   server = createServer((req, res) => {
+    asked.push(`${req.method} ${req.url}`);
     let path = new URL(req.url, "http://x").pathname;
     if (path.endsWith("/")) path += "index.html";
     for (const file of [path, `${path}.html`]) {
@@ -334,13 +335,21 @@ const SAVED = JSON.stringify([
 ]);
 const KEEP_VIEWS = `localStorage.setItem("overlook.views.servers", ${JSON.stringify(SAVED)});`;
 
+// Every request the page made to the server, to see that none carries what the browser kept.
+const asked = [];
+
+// What a browser that last looked a day and two hours ago, and pinned three
+// apps, would hold.
+const KEEP_LOOKED = `localStorage.setItem("overlook.looked", ${JSON.stringify(JSON.stringify({ from: NOW - 26 * 3600e3, seen: NOW - 26 * 3600e3 }))});
+localStorage.setItem("overlook.pinned", ${JSON.stringify(JSON.stringify(["Photos", "Films", "Home"]))});`;
+
 const skip = browser ? false : "no Chromium found: set OVERLOOK_BROWSER to one";
 
 // One test: the page at path in the window's size and the theme, compared
 // with the image recorded under name, or recorded as it, on purpose.
-function looksAsRecorded(name, path, size, theme, whole) {
+function looksAsRecorded(name, path, size, theme, whole, before = "") {
   test(`${name} looks as recorded`, { skip }, async () => {
-    const png = await shoot(path, size, theme, whole);
+    const png = await shoot(path, size, theme, whole, before);
     const file = join(RECORDED, `${name}.png`);
     if (RECORD) {
       mkdirSync(RECORDED, { recursive: true });
@@ -387,6 +396,60 @@ for (const [width, size] of Object.entries(WIDTHS)) {
     });
   }
 }
+
+// The overview of a browser that looked before and pinned three apps.
+for (const [width, size] of Object.entries(WIDTHS)) {
+  for (const theme of THEMES)
+    looksAsRecorded(["demo", "kept", width, theme].join("-"), "/", size, theme, true, KEEP_LOOKED);
+}
+
+test("an app is pinned, kept across a reload, and nothing kept is sent to the server", { skip }, async () => {
+  const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank" });
+  const { sessionId } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });
+  const to = (method, params) => cdp.send(method, params, sessionId);
+  const run = async (expression) => (await to("Runtime.evaluate", { expression, awaitPromise: true })).result.value;
+  const drawn = async () => {
+    for (let i = 0; i < 200; i++) {
+      if (await run(`!!document.querySelector("#apps [data-pin]")`)) return;
+      await new Promise((r) => setTimeout(r, 50));
+    }
+    assert.fail("the apps never drew");
+  };
+  const url = `http://127.0.0.1:${server.address().port}/`;
+  try {
+    await to("Page.enable");
+    await to("Page.navigate", { url });
+    await cdp.event("Page.loadEventFired", sessionId);
+    await run(`localStorage.clear()`);
+    await to("Page.reload");
+    await cdp.event("Page.loadEventFired", sessionId);
+    await drawn();
+    // With no earlier visit, nothing is said to have changed.
+    assert.ok(
+      await run(
+        `document.querySelector("#since .empty") !== null && document.querySelectorAll("#since li").length === 1`,
+      ),
+    );
+    assert.equal(await run(`document.getElementById("pinned-block").hidden`), true);
+    await run(`document.querySelector('#apps [data-pin="Photos"]').click()`);
+    assert.equal(await run(`document.getElementById("pinned-block").hidden`), false);
+    assert.equal(await run(`document.querySelector("#pinned .title").textContent`), "Photos");
+    await to("Page.reload");
+    await cdp.event("Page.loadEventFired", sessionId);
+    await drawn();
+    assert.equal(await run(`document.querySelector("#pinned .title")?.textContent`), "Photos");
+    await run(`document.querySelector('#apps [data-pin="Photos"]').click()`);
+    assert.equal(await run(`document.getElementById("pinned-block").hidden`), true);
+    // The page only reads: no request is anything but a GET, or names what the browser kept.
+    assert.ok(
+      asked.every((r) => r.startsWith("GET ")),
+      asked.join("\n"),
+    );
+    assert.ok(!asked.some((r) => /looked|pinned/.test(r)), asked.join("\n"));
+  } finally {
+    await cdp.send("Target.closeTarget", { targetId });
+  }
+});
 
 test("a saved view survives a reload, and is deleted when asked", { skip }, async () => {
   const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank" });
