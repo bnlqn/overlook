@@ -39,11 +39,21 @@
   "side.watching": "Nadzór",
   "side.pinned": "Przypięte",
   "side.fold": "Zwiń pasek boczny",
-  "side.checks_wrong": { "one": "{n} test nie jest w porządku", "few": "{n} testy nie są w porządku", "many": "{n} testów nie jest w porządku", "other": "{n} testu nie jest w porządku" },
+  "side.checks_wrong": {
+    "one": "{n} test nie jest w porządku",
+    "few": "{n} testy nie są w porządku",
+    "many": "{n} testów nie jest w porządku",
+    "other": "{n} testu nie jest w porządku"
+  },
   "bar.where": "Gdzie jesteś",
   "bar.more": "Więcej",
   "fresh.read": "Odczytano {ms:age} temu",
-  "fresh.missing": { "one": "Brakuje {n} źródła", "few": "Brakuje {n} źródeł", "many": "Brakuje {n} źródeł", "other": "Brakuje {n} źródła" },
+  "fresh.missing": {
+    "one": "Brakuje {n} źródła",
+    "few": "Brakuje {n} źródeł",
+    "many": "Brakuje {n} źródeł",
+    "other": "Brakuje {n} źródła"
+  },
   "band.silent": "<b>{name}</b> nie odpowiedział o {at:clock}.",
   "band.silent_area": "<b>{name}</b> nie odpowiedział o {at:clock}. W obszarze „{area:area}” brakuje tego, co dostarcza to źródło.",
   "band.more": "i jeszcze {n}",
@@ -150,8 +160,8 @@
   "things.segment": "Segmenty",
   "things.store": "Magazyny",
   "things.backup": "Kopie zapasowe",
-  "things.run": "Tworzenie kopii",
-  "things.folder": "Foldery",
+  "things.backuprun": "Tworzenie kopii",
+  "things.folder": "Foldery synchronizowane",
   "views.label": "Zapisane widoki",
   "views.all": "Wszystkie",
   "views.not_running": "Nie działają",
@@ -160,7 +170,7 @@
   "views.unknown": "Nieznane",
 
   "closeup.now": "Teraz",
-  "closeup.details": "Szczegóły",
+  "closeup.details": "Więcej",
   "closeup.ties": "Powiązania",
   "closeup.charts": "Wykresy",
   "closeup.guests": "Goście",
@@ -278,7 +288,7 @@
     "other": "{n} testu OK"
   },
   "week.title": "Ten tydzień",
-  "week.hint": "problemy na pomarańczowo, zdarzenia jako romby",
+  "week.hint": "problemy jako słupki, zdarzenia jako romby",
   "week.area": "{area:area} w tym tygodniu",
   "week.problems": {
     "one": "{n} problem",
@@ -827,7 +837,7 @@
   "proxmox.ram_meter": "RAM",
   "qbittorrent.torrents": "Torrenty",
   "qbittorrent.downloading_unit": "w pobieraniu",
-  "qbittorrent.figure_detail": "seedowanie: {n} · ↓ {down:bytes}/s",
+  "qbittorrent.figure_detail": "seedowanie: {n} · pobieranie {down:bytes}/s",
   "qbittorrent.downloading": "Pobieranie",
   "qbittorrent.seeding": "Seedowanie",
   "qbittorrent.torrents_n": {

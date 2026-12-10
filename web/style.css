@@ -62,7 +62,7 @@ kbd {
   border-radius: 4px;
   background: var(--o-press);
   box-shadow: inset 0 0 0 0.5px var(--o-line-1);
-  font: 510 11px / 1 var(--o-font-sans);
+  font: var(--o-type-micro);
   color: var(--o-ink-3);
 }
 kbd .ic {
@@ -188,8 +188,8 @@ span[class^="tone-"] {
   color: var(--o-ink-3);
   cursor: pointer;
   transition:
-    background-color 0.15s,
-    color 0.15s;
+    background-color var(--o-time-2),
+    color var(--o-time-2);
 }
 .icon-btn:hover {
   background: var(--o-hover);
@@ -282,6 +282,10 @@ span[class^="tone-"] {
 }
 .grp[hidden] {
   display: none;
+}
+.caret {
+  width: 12px;
+  height: 12px;
 }
 
 .panel {
@@ -451,14 +455,6 @@ span[class^="tone-"] {
 .more {
   display: none;
 }
-.loading .spin .ic {
-  animation: turn 0.8s linear infinite;
-}
-@keyframes turn {
-  to {
-    transform: rotate(360deg);
-  }
-}
 .scrim {
   display: none;
 }
@@ -603,8 +599,8 @@ main {
   place-items: center;
 }
 .looks .ic {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
 }
 /* The language: a pill like the looks', the language it shows, over the
    browser's own list, unseen, which takes the clicks and the keyboard, and
@@ -631,8 +627,8 @@ main {
   outline-offset: 1px;
 }
 .language .ic {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
 }
 .language .caret {
   width: 12px;
@@ -645,6 +641,7 @@ main {
   width: 100%;
   opacity: 0;
   cursor: pointer;
+  /* 16 px keeps a phone from zooming in on the field. */
   font-size: 16px;
 }
 .foot a {
@@ -1491,7 +1488,7 @@ body.folded .nav[aria-current="page"]::before {
 }
 .hit {
   fill: transparent;
-  transition: fill 0.1s;
+  transition: fill var(--o-time-1);
 }
 .spark .hit:hover {
   fill: var(--o-hover);
@@ -1523,7 +1520,7 @@ body.folded .nav[aria-current="page"]::before {
 .shares i:hover {
   transform: scaleY(1.5);
 }
-/* A chart by the hour, in a card: a head with its title and what its range
+/* A chart by the hour, in a tile: a head with its title and what its range
    sums to, or its figure, then the chart, then its legend. */
 .hours {
   display: flex;
@@ -1533,7 +1530,7 @@ body.folded .nav[aria-current="page"]::before {
 #charts .chart {
   margin-top: 16px;
 }
-.card.chart {
+.tile.chart {
   padding: 16px 16px 12px;
 }
 .chart-head {
@@ -1544,7 +1541,7 @@ body.folded .nav[aria-current="page"]::before {
   gap: 8px 16px;
   margin-bottom: 12px;
 }
-.chart-head .card-title {
+.chart-head .tile-title {
   margin: 0;
 }
 .chart-head .label {
@@ -1595,7 +1592,7 @@ body.folded .nav[aria-current="page"]::before {
   border-radius: 2px;
   background: var(--c);
 }
-.card.chart > .legend {
+.tile.chart > .legend {
   margin-top: 8px;
 }
 .pills {
@@ -1832,7 +1829,7 @@ body.folded .nav[aria-current="page"]::before {
   height: 12px;
   margin-left: -4px;
   color: var(--o-ink-3);
-  transition: transform 0.2s var(--o-ease-out);
+  transition: transform var(--o-time-2) var(--o-ease-out);
 }
 .area[open] .twist {
   transform: rotate(90deg);
@@ -1887,7 +1884,7 @@ body.folded .nav[aria-current="page"]::before {
   padding: 2px 0 8px;
 }
 .area[open] .tkids {
-  animation: drop 0.25s var(--o-ease-out) both;
+  animation: drop var(--o-time-2) var(--o-ease-out) both;
 }
 .kid {
   min-height: 36px;
@@ -1997,8 +1994,8 @@ body.folded .nav[aria-current="page"]::before {
   color: var(--o-ink-3);
 }
 .feed .mark .ic {
-  width: 15px;
-  height: 15px;
+  width: 16px;
+  height: 16px;
 }
 .feed b {
   font-weight: 500;
@@ -2106,8 +2103,8 @@ body.folded .nav[aria-current="page"]::before {
   color: var(--o-ink-2);
 }
 .tl-label .ic {
-  width: 13px;
-  height: 13px;
+  width: 12px;
+  height: 12px;
   color: var(--o-ink-3);
 }
 .tl-bar {
@@ -2327,8 +2324,8 @@ body.folded .nav[aria-current="page"]::before {
 }
 .group-head .ic,
 .chore > span:first-child .ic {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
 }
 .chore {
   display: grid;
@@ -2510,13 +2507,13 @@ a.chore:hover {
   color: var(--o-ink-3);
   font-weight: 400;
 }
-.card {
+.tile {
   min-width: 0;
   background: var(--o-section);
   border: 1px solid var(--o-line-1);
   border-radius: var(--o-radius-4);
 }
-.card-title {
+.tile-title {
   margin: 0 0 8px;
   font: var(--o-type-name);
 }
@@ -2636,8 +2633,8 @@ a.chore:hover {
   gap: 8px;
 }
 .chevron {
-  width: 14px;
-  height: 14px;
+  width: 12px;
+  height: 12px;
   flex: none;
   color: var(--o-ink-3);
 }
@@ -2651,7 +2648,7 @@ a.chore:hover {
   color: var(--tone-text);
 }
 
-/* An area page's checks, titled like the sections, in the card under its
+/* An area page's checks, titled like the sections, in the tile under its
    head. */
 #checks .checks {
   padding: 4px 0;
@@ -2663,7 +2660,7 @@ a.chore:hover {
   column-gap: 12px;
   min-height: 38px;
   padding: 6px var(--o-space-5);
-  transition: background-color 0.12s;
+  transition: background-color var(--o-time-1);
 }
 .check:hover {
   background: var(--o-hover);
@@ -2726,14 +2723,8 @@ a.chore:hover {
   gap: 2px 24px;
 }
 
-/* ── Motion: the page arrives once, then only what's live moves ─────────── */
+/* ── Motion: it explains a change and never loops or decorates (design section 8) ── */
 
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-}
 @keyframes drop {
   from {
     opacity: 0;
@@ -2750,55 +2741,6 @@ a.chore:hover {
     opacity: 0;
     transform: scale(0.97) translateY(-6px);
   }
-}
-@keyframes widen {
-  from {
-    transform: scaleX(0);
-  }
-}
-@keyframes draw {
-  from {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 0;
-  }
-}
-main > *,
-.columns > * > * {
-  animation: rise 0.5s var(--o-ease-out) both;
-}
-main > :nth-child(2) {
-  animation-delay: 50ms;
-}
-main > :nth-child(3) {
-  animation-delay: 100ms;
-}
-main > :nth-child(4) {
-  animation-delay: 150ms;
-}
-main > :nth-child(5) {
-  animation-delay: 200ms;
-}
-main > :nth-child(n + 6) {
-  animation-delay: 250ms;
-}
-.boot .figure-tile,
-.boot .app,
-.boot .area,
-.boot .feed li,
-.boot .tl-row {
-  animation: rise 0.5s var(--o-ease-out) both;
-  animation-delay: calc(var(--i) * 45ms + 120ms);
-}
-.boot .tl-bar {
-  animation: widen 0.8s var(--o-ease-out) both;
-  animation-delay: calc(var(--i) * 70ms + 250ms);
-}
-.boot .spark .line:not(.down) {
-  animation: draw 1.1s var(--o-ease-out) both 0.3s;
 }
 /* In forced colours the page's colours give way to the few the owner picked,
    which leave a background unpainted. What says how a check, an area or a
@@ -3104,8 +3046,8 @@ main > :nth-child(n + 6) {
 }
 .tbl .num {
   text-align: right;
+  font: var(--o-type-small);
   font-variant-numeric: tabular-nums;
-  font-size: 13px;
 }
 .tbl .num button {
   flex-direction: row-reverse;
@@ -3270,8 +3212,7 @@ body.setup .foot {
     padding-top: var(--o-space-8);
   }
   .hello h1 {
-    font-size: 40px;
-    line-height: 44px;
+    font: var(--o-type-headline);
   }
 }
 /* The files' hint goes under their title where both don't fit. */
@@ -3283,7 +3224,7 @@ body.setup .foot {
   margin: -4px 0 12px;
   color: var(--o-ink-3);
 }
-/* The setup code's form is a card of its own, with nothing above it. */
+/* The setup code's form is a tile of its own, with nothing above it. */
 .asks.code {
   border-top: 0;
 }
@@ -3312,7 +3253,7 @@ body.setup .foot {
 .adapter > summary .caret {
   color: var(--o-ink-3);
   transform: rotate(-90deg);
-  transition: transform 0.15s;
+  transition: transform var(--o-time-2);
 }
 .adapter[open] > summary .caret {
   transform: none;
@@ -3402,7 +3343,7 @@ body.setup .foot {
   gap: 4px;
   font: var(--o-type-meta);
   color: var(--o-ink-3);
-  transition: color 0.15s;
+  transition: color var(--o-time-2);
 }
 .readme:hover {
   color: var(--o-ink-1);
@@ -3808,6 +3749,7 @@ a.name:hover {
 }
 /* An address a route sends to: what a machine wrote, in code. */
 .facts code,
+.detail code,
 .tbl td code {
   font: var(--o-type-code-small);
   overflow-wrap: anywhere;
@@ -3848,11 +3790,8 @@ a.name:hover {
   color: var(--o-ink-3);
   text-align: right;
 }
-.cu-body .card.chart {
+.cu-body .tile.chart {
   margin-top: var(--o-space-3);
-}
-.facts .mono {
-  font: var(--o-type-code-small);
 }
 @media (max-width: 719.98px) {
   /* A phone: the whole screen, with no corners, over everything. */

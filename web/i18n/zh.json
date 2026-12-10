@@ -138,8 +138,8 @@
   "things.segment": "网段",
   "things.store": "存储池",
   "things.backup": "备份",
-  "things.run": "备份任务",
-  "things.folder": "文件夹",
+  "things.backuprun": "备份任务",
+  "things.folder": "同步文件夹",
   "views.label": "已保存的视图",
   "views.all": "全部",
   "views.not_running": "未运行",
@@ -148,7 +148,7 @@
   "views.unknown": "未知",
 
   "closeup.now": "现在",
-  "closeup.details": "详情",
+  "closeup.details": "其他",
   "closeup.ties": "关联",
   "closeup.charts": "图表",
   "closeup.guests": "客户机",
@@ -236,7 +236,7 @@
     "other": "{n}项检查通过"
   },
   "week.title": "本周",
-  "week.hint": "橙色为问题，菱形为事件",
+  "week.hint": "问题为条形，事件为菱形",
   "week.area": "{area:area}本周情况",
   "week.problems": {
     "other": "{n}个问题"

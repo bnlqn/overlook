@@ -17,6 +17,65 @@ var (
 	MemoryChart    = Text{Key: "chart.memory"}
 )
 
+// Host is one machine as an adapter reads it. HostRows makes Servers' rows
+// of them, so that a host is the same thing on the page whichever adapter
+// read it (ADR 0019).
+type Host struct {
+	// ID is the identifier its source gives it that survives a restart,
+	// such as Proxmox VE's node name or Beszel's system ID.
+	ID, Name string
+	// Says is how its source says it is, in the source's words, and Tone
+	// the source's reading of it, never its state, which only a check gives
+	// (ADR 0018).
+	Says, Detail *Text
+	Tone         string
+	Uptime       time.Duration
+	Meters       []Meter
+}
+
+// HostRows are the hosts as Servers' rows, in their order.
+func HostRows(hosts []Host) []Row {
+	rows := make([]Row, len(hosts))
+	for i, h := range hosts {
+		rows[i] = Row{
+			Title: Text{Name: h.Name}, Value: h.Says, Detail: h.Detail, Tone: h.Tone, Meters: h.Meters,
+			Thing: &Thing{Kind: "host", ID: h.ID, Uptime: h.Uptime.Milliseconds()},
+		}
+	}
+	return rows
+}
+
+// Guest is a VM, an LXC container or a Docker container as an adapter reads
+// it.
+type Guest struct {
+	// ID is the identifier its source gives it that survives a restart,
+	// such as a VMID, or a container's name, which stays when its ID
+	// changes with each update.
+	ID    string
+	Title Text
+	// Is is vm, lxc or docker.
+	Is string
+	// Host is the ID of the host it runs on and Stack the stack it was
+	// started with, each only as its source says.
+	Host, Stack  string
+	Says, Detail *Text
+	Tone         string
+	Uptime       time.Duration
+}
+
+// GuestRows are the guests as Servers' rows, in their order. A guest says
+// the host and the stack its source says, which its close-up links.
+func GuestRows(guests []Guest) []Row {
+	rows := make([]Row, len(guests))
+	for i, g := range guests {
+		rows[i] = Row{
+			Title: g.Title, Value: g.Says, Detail: g.Detail, Tone: g.Tone,
+			Thing: &Thing{Kind: "guest", ID: g.ID, Is: g.Is, Host: g.Host, Stack: g.Stack, Uptime: g.Uptime.Milliseconds()},
+		}
+	}
+	return rows
+}
+
 // Reading is how busy a host's processor and how full its memory were at a
 // moment, in percent.
 type Reading struct {

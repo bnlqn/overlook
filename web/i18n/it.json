@@ -145,8 +145,8 @@
   "things.segment": "Segmenti",
   "things.store": "Spazi di archiviazione",
   "things.backup": "Backup",
-  "things.run": "Esecuzioni di backup",
-  "things.folder": "Cartelle",
+  "things.backuprun": "Esecuzioni di backup",
+  "things.folder": "Cartelle sincronizzate",
   "views.label": "Viste salvate",
   "views.all": "Tutti",
   "views.not_running": "Non attivi",
@@ -155,7 +155,7 @@
   "views.unknown": "Sconosciuti",
 
   "closeup.now": "Adesso",
-  "closeup.details": "Dettagli",
+  "closeup.details": "Altro",
   "closeup.ties": "Legami",
   "closeup.charts": "Grafici",
   "closeup.guests": "Guest",
@@ -253,7 +253,7 @@
     "other": "Tutti i {n} controlli riusciti"
   },
   "week.title": "Questa settimana",
-  "week.hint": "problemi in arancione, eventi come rombi",
+  "week.hint": "problemi come barre, eventi come rombi",
   "week.area": "{area:area} questa settimana",
   "week.problems": {
     "one": "{n} problema",

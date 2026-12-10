@@ -81,7 +81,6 @@ function shell() {
   );
   const group = (words, inner, id = "") =>
     `<div class="grp"${id ? ` id="${id}"` : ""}><p class="eyebrow">${t(words)}</p>${inner}</div>`;
-  document.documentElement.classList.add("boot");
   document.body.classList.toggle("folded", kept(FOLDED) === "1");
   document.body.insertAdjacentHTML(
     "afterbegin",
@@ -555,7 +554,6 @@ export async function start(draw) {
       place?.();
     } finally {
       document.body.classList.remove("loading");
-      setTimeout(() => document.documentElement.classList.remove("boot"), 1200);
     }
   };
   run();

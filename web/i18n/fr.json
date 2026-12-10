@@ -142,8 +142,8 @@
   "things.segment": "Segments",
   "things.store": "Espaces de stockage",
   "things.backup": "Sauvegardes",
-  "things.run": "Sessions de sauvegarde",
-  "things.folder": "Dossiers",
+  "things.backuprun": "Sessions de sauvegarde",
+  "things.folder": "Dossiers synchronisés",
   "views.label": "Vues enregistrées",
   "views.all": "Tout",
   "views.not_running": "À l’arrêt",
@@ -152,7 +152,7 @@
   "views.unknown": "Inconnus",
 
   "closeup.now": "Maintenant",
-  "closeup.details": "Détails",
+  "closeup.details": "Autres",
   "closeup.ties": "Liens",
   "closeup.charts": "Graphiques",
   "closeup.guests": "Invités",
@@ -250,7 +250,7 @@
     "other": "Les {n} contrôles ont réussi"
   },
   "week.title": "Cette semaine",
-  "week.hint": "problèmes en orange, événements en losanges",
+  "week.hint": "problèmes en barres, événements en losanges",
   "week.area": "{area:area} cette semaine",
   "week.problems": {
     "one": "{n} problème",

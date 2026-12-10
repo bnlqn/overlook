@@ -55,8 +55,8 @@ func TestRead(t *testing.T) {
 		t.Errorf("the image, without its digest: %q", d)
 	}
 
-	if rows[0].Stack != "media" {
-		t.Errorf("bazarr's Compose project is its stack: %q", rows[0].Stack)
+	if th := rows[0].Thing; th.Kind != "guest" || th.ID != "media-bazarr-1" || th.Is != "docker" || th.Stack != "media" {
+		t.Errorf("media-bazarr-1 is a guest by its name, tied to its Compose project as its stack: %+v", th)
 	}
 
 	f := p.Figures[0]

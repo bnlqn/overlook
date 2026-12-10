@@ -110,6 +110,16 @@ export const english = (key) => words.en[key] ?? key;
 export const say = (x) => (x.key ? t(x.key, x.args) : esc(x.name));
 
 /**
+ * What a machine wrote and a person copies or compares, in code, Mono
+ * (design section 5): an address, a MAC, an image tag, an identifier, a path.
+ * The one place the page sets such text apart; a name stays Geist.
+ */
+export const code = (s) => (s ? `<code>${esc(s)}</code>` : "");
+
+/** A snapshot's text where its name is machine text, such as an image: a message stays words. */
+export const sayCode = (x) => (x.key ? t(x.key, x.args) : code(x.name));
+
+/**
  * Whether the letters typed are in the words, in order but not always side
  * by side, as ⌘K finds "Proxmox VE" for "pxv". Case and accents don't count,
  * nothing typed matches every word, and a word missing is left out. The

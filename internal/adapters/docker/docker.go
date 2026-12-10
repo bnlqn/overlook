@@ -86,13 +86,15 @@ func parts(all []container) snapshot.Parts {
 	// A row each, by name: its image without its digest, and whether it
 	// runs, in red where it went wrong. One that exited cleanly, as a job
 	// that has done its work does, is only grey.
-	rows := []snapshot.Row{}
+	var guests []snapshot.Guest
 	running, unhealthy, wrong := 0, 0, false
 	for _, c := range all {
 		image, _, _ := strings.Cut(c.Image, "@")
-		row := snapshot.Row{Title: snapshot.Text{Name: name(c)}, Detail: &snapshot.Text{Name: image}, Stack: c.Labels["com.docker.compose.project"]}
+		// A container's name is its identifier: its ID changes with each
+		// update. A Docker source has no host row yet, so no guest names one.
+		row := snapshot.Guest{ID: name(c), Title: snapshot.Text{Name: name(c)}, Is: "docker", Detail: &snapshot.Text{Name: image}, Stack: c.Labels["com.docker.compose.project"]}
 		value := func(key string, args map[string]any, tone string) {
-			row.Value, row.Tone = snapshot.Msg(key, args), tone
+			row.Says, row.Tone = snapshot.Msg(key, args), tone
 			wrong = wrong || tone == "red" || tone == "orange"
 		}
 		if c.State == "running" {
@@ -126,13 +128,13 @@ func parts(all []container) snapshot.Parts {
 		case c.State == "created":
 			value("docker.created", nil, "gray")
 		default:
-			row.Value, row.Tone = &snapshot.Text{Name: c.State}, "gray"
+			row.Says, row.Tone = &snapshot.Text{Name: c.State}, "gray"
 		}
-		rows = append(rows, row)
+		guests = append(guests, row)
 	}
 
 	return snapshot.Parts{
-		Sections: []snapshot.Section{{Area: Area, Title: snapshot.Text{Key: "docker.containers"}, Rows: rows}},
+		Sections: []snapshot.Section{{Area: Area, Title: snapshot.Text{Key: "docker.containers"}, Rows: snapshot.GuestRows(guests)}},
 		Figures:  []snapshot.Figure{Containers(running, len(all), unhealthy, wrong)},
 	}
 }

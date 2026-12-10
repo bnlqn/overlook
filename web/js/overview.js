@@ -40,29 +40,8 @@ const page = (area) => PAGES.find((p) => p.area === area);
 const where = (area) => (area ? t(`area.${area}`) : "");
 const $ = (id) => document.getElementById(id);
 
-// Figures count up to their value, from what they showed before.
-const before = new Map();
-const num = (key, n) =>
-  `<span class="count-up" data-key="${esc(key)}" data-n="${n}">${number(before.get(key) ?? 0)}</span>`;
-function countUp(root) {
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  for (const el of root.querySelectorAll("[data-n]")) {
-    const to = +el.dataset.n;
-    const from = before.get(el.dataset.key) ?? 0;
-    before.set(el.dataset.key, to);
-    if (still || from === to) {
-      el.textContent = number(to);
-      continue;
-    }
-    const t0 = performance.now();
-    const step = (now) => {
-      const k = Math.min(1, Math.max(0, now - t0) / 900);
-      el.textContent = number(Math.round(from + (to - from) * (1 - (1 - k) ** 3)));
-      if (k < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  }
-}
+// A figure is written as it is; nothing counts up (design section 8).
+const num = (_key, n) => number(n);
 
 // ── How everything is, and the quick ways out ────────────────────────────
 
@@ -163,7 +142,7 @@ function renderHours(tiles, now) {
     .map((f, i) => {
       const series = seriesOf(f);
       const colours = seriesColours(series.length);
-      return `<div class="card chart" style="--i:${i}">
+      return `<div class="tile chart" style="--i:${i}">
       <div class="chart-head"><span class="label">${svg(f.icon)}${say(f.label)}${by(f)}</span>${legend(series, colours)}</div>
       <div class="chart-top"><span class="figure">${num(`hours.${f.area}.${i}`, f.value)}</span><span class="detail">${f.detail ? say(f.detail) : ""}</span></div>
       ${bars(series, colours, now)}</div>`;
@@ -378,7 +357,7 @@ function renderChores({ updates, due, week, next }, now) {
       .join("") ||
     // With nothing waiting, due or this week, the block shows only for a chore
     // after it, and with none, it's hidden.
-    (next ? `<div class="empty card">${t("chores.next", { name: next.name, at: next.from })}</div>` : "");
+    (next ? `<div class="empty tile">${t("chores.next", { name: next.name, at: next.from })}</div>` : "");
 }
 
 $("apps").addEventListener("click", (e) => {
@@ -420,5 +399,4 @@ start((m) => {
   renderPinned(m.apps);
   renderApps(m.apps);
   renderChores(m.chores, m.now);
-  countUp(document);
 });

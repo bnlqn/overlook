@@ -119,3 +119,43 @@ test("a close-up has radius-5 at its left corners only, and is a phone's under 7
   assert.match(code(stylesheet), /\.closeup \{[^}]*border-radius: var\(--o-radius-5\) 0 0 var\(--o-radius-5\);/);
   assert.match(stylesheet, /@media \(max-width: 719\.98px\) \{\s*\/\* A phone: the whole screen/);
 });
+
+// Motion (design section 8): it explains a change, so nothing loops and every
+// time is a token.
+test("nothing loops: no animation runs infinitely", () => {
+  assert.doesNotMatch(code(stylesheet), /\binfinite\b/);
+});
+
+test("every duration is a time token", () => {
+  const raw = [...code(stylesheet).matchAll(/\b(?:transition|animation)(?:-duration)?:[^;]*?(\d*\.?\d+m?s)\b/g)]
+    .map((m) => m[1])
+    .filter((d) => d !== "0s" && d !== "0ms");
+  assert.deepEqual(raw, [], "use var(--o-time-1) to var(--o-time-4)");
+});
+
+test("no figure counts up and no ring counts down", () => {
+  const scripts = readdirSync(new URL("../js/", import.meta.url)).map((n) => read(`../js/${n}`));
+  assert.doesNotMatch(scripts.join("\n"), /requestAnimationFrame/);
+});
+
+// Icons are 16 px, or 12 beside a word, bar the sizes pieces.md names.
+test("an icon is 16 px or 12 px, bar the box's and the bottom bar's 20", () => {
+  const off = [...code(stylesheet).matchAll(/([^{}]*\.ic\b[^{}]*)\{([^{}]*)\}/g)]
+    .map(([, sel, body]) => [sel.trim(), body.match(/(?:^|[\s;])width: (\d+)px/)?.[1]])
+    .filter(([, w]) => w && !["12", "16", "20"].includes(w));
+  assert.deepEqual(off, []);
+});
+
+// Type comes from the scale (design section 5), never a raw size.
+test("no font is set in raw pixels or off the weight scale", () => {
+  const raw = [...code(stylesheet).matchAll(/\bfont(?:-size)?:\s*([^;]*\d+px[^;]*);/g)]
+    .map((m) => m[1])
+    .filter((v) => v !== "16px"); // 16 px keeps a phone from zooming in on a field
+  assert.deepEqual(raw, []);
+  assert.deepEqual(code(stylesheet).match(/font-weight:\s*[5-9]\d[1-9]\b/g) ?? [], []);
+});
+
+test("machine text is set apart in one place: the code helper", () => {
+  const scripts = readdirSync(new URL("../js/", import.meta.url)).filter((n) => n !== "text.js");
+  for (const name of scripts) assert.doesNotMatch(read(`../js/${name}`), /class="mono"|<code>\$\{/, name);
+});

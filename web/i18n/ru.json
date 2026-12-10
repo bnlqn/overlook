@@ -39,11 +39,21 @@
   "side.watching": "Наблюдение",
   "side.pinned": "Закреплённые",
   "side.fold": "Свернуть боковую панель",
-  "side.checks_wrong": { "one": "{n} проверка не в порядке", "few": "{n} проверки не в порядке", "many": "{n} проверок не в порядке", "other": "{n} проверки не в порядке" },
+  "side.checks_wrong": {
+    "one": "{n} проверка не в порядке",
+    "few": "{n} проверки не в порядке",
+    "many": "{n} проверок не в порядке",
+    "other": "{n} проверки не в порядке"
+  },
   "bar.where": "Где вы",
   "bar.more": "Ещё",
   "fresh.read": "Прочитано {ms:age} назад",
-  "fresh.missing": { "one": "Отсутствует {n} источник", "few": "Отсутствуют {n} источника", "many": "Отсутствуют {n} источников", "other": "Отсутствует {n} источника" },
+  "fresh.missing": {
+    "one": "Отсутствует {n} источник",
+    "few": "Отсутствуют {n} источника",
+    "many": "Отсутствуют {n} источников",
+    "other": "Отсутствует {n} источника"
+  },
   "band.silent": "<b>{name}</b> не ответил в {at:clock}.",
   "band.silent_area": "<b>{name}</b> не ответил в {at:clock}. В области «{area:area}» не хватает того, что он даёт.",
   "band.more": "и ещё {n}",
@@ -150,8 +160,8 @@
   "things.segment": "Сегменты",
   "things.store": "Хранилища",
   "things.backup": "Бэкапы",
-  "things.run": "Запуски бэкапов",
-  "things.folder": "Папки",
+  "things.backuprun": "Запуски бэкапов",
+  "things.folder": "Папки синхронизации",
   "views.label": "Сохранённые виды",
   "views.all": "Все",
   "views.not_running": "Не запущены",
@@ -160,7 +170,7 @@
   "views.unknown": "Неизвестные",
 
   "closeup.now": "Сейчас",
-  "closeup.details": "Подробности",
+  "closeup.details": "Ещё",
   "closeup.ties": "Связи",
   "closeup.charts": "Графики",
   "closeup.guests": "Гостевые системы",
@@ -283,7 +293,7 @@
     "other": "Все {n} проверки пройдены"
   },
   "week.title": "Эта неделя",
-  "week.hint": "проблемы оранжевым, события ромбами",
+  "week.hint": "проблемы столбцами, события ромбами",
   "week.area": "{area:area} за неделю",
   "week.problems": {
     "one": "{n} проблема",
@@ -822,7 +832,7 @@
   "proxmox.ram_meter": "RAM",
   "qbittorrent.torrents": "Торренты",
   "qbittorrent.downloading_unit": "в загрузке",
-  "qbittorrent.figure_detail": "раздаётся: {n} · ↓ {down:bytes}/с",
+  "qbittorrent.figure_detail": "раздаётся: {n} · загрузка {down:bytes}/с",
   "qbittorrent.downloading": "Загрузка",
   "qbittorrent.seeding": "Раздача",
   "qbittorrent.torrents_n": {

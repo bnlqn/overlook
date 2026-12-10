@@ -610,7 +610,7 @@ test("the Network's lists are tabbed by kind, and each client opens a close-up w
   const one = (kind, name) => network.lists.find((l) => l.kind === kind).rows.find((r) => r.name === name);
   const view = thingView(thingCloseup(network, "client", "UniFi", one("client", "phone-kim").id));
   assert.match(view, /<h2 id="cu-name" tabindex="-1">phone-kim/);
-  assert.match(view, /<dt>Address<\/dt><dd>[\d.]+<\/dd>/);
+  assert.match(view, /<dt>Address<\/dt><dd><code>[\d.]+<\/code><\/dd>/);
   for (const [role, name] of [
     ["Access point", "ap-hall"],
     ["Wi-Fi", "Home"],
@@ -629,10 +629,10 @@ test("a guest's close-up links its host and its stack, each to the page that lis
   const vm = closeup("guest", guestCloseup(area, "Proxmox", "110"), null, 0, all);
   assert.match(vm, /href="servers#host\/Proxmox\/pve"/);
   const box = closeup("guest", guestCloseup(area, "Docker", "bazarr"), null, 0, all);
-  assert.match(box, /href="stacks#stack\/Docker\/media"/);
+  assert.match(box, /href="servers#stack\/Docker\/media"/);
   assert.doesNotMatch(box, /false|undefined/, "a fact a kind lacks leaves no trace");
   const stack = closeup("stack", stackCloseup(area, "Docker", "media"), null, 0, all);
-  assert.match(stack, /href="guests#guest\/Docker\/bazarr"/);
+  assert.match(stack, /href="servers#guest\/Docker\/bazarr"/);
   assert.match(guestsTable(area.guests, {}, area.hosts.rows).body, /href="servers#host\/Proxmox\/pve"/);
   assert.match(stacksTable(area.stacks, {}).body, /href="#stack\/Docker\/media"/);
 });
@@ -757,7 +757,7 @@ test("an app's close-up draws its facts and a way out, escaped, and its list a r
   const html = appCloseup(thingCloseup({ apps: { rows: [row] } }, "app", link.name, link.name));
   assert.match(html, /Failing/);
   assert.match(html, /No check/);
-  assert.match(html, /<span class="mono">https:\/\/photos.example.com<\/span>/);
+  assert.match(html, /<code>https:\/\/photos.example.com<\/code>/);
   assert.doesNotMatch(html, /<b>/, "a name is escaped");
   assert.match(html, /Open in Photos &lt;b&gt;/);
   assert.doesNotMatch(html, /class="trail"><span>/, "the trail is only the list, which is the area's name");

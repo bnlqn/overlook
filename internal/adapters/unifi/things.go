@@ -22,9 +22,11 @@ func tie(kind, id, role string) snapshot.Tie {
 	return snapshot.Tie{Kind: kind, ID: id, Role: snapshot.Text{Key: "unifi.tie." + role}}
 }
 
-// portID is a port's identifier: its device's MAC and its number, which
-// survive a restart where its name might not.
-func portID(mac string, index int) string { return mac + "/" + strconv.Itoa(index) }
+// portKey is where a client says it is plugged in: a device's MAC and the
+// port's number. A port's identifier is its device's name and the number
+// (ADR 0018), which is what the owner reads, where the MAC is what a client
+// names.
+func portKey(mac string, index int) string { return mac + "/" + strconv.Itoa(index) }
 
 // clientName is the name the owner gave a client, else the one it gives
 // itself, else its maker and the end of its MAC, so that no row is nameless.
@@ -62,7 +64,8 @@ func things(r read, devices []device) []snapshot.Section {
 			wifis[w.Name] = w
 		}
 	}
-	ports := map[string]bool{}
+	// A port by where a client says it is plugged in, to its identifier.
+	ports := map[string]string{}
 
 	var sections []snapshot.Section
 	section := func(key string, rows []snapshot.Row) {
@@ -84,8 +87,8 @@ func things(r read, devices []device) []snapshot.Section {
 				if !p.Up {
 					continue
 				}
-				id := portID(h.MAC, p.Index)
-				ports[id] = true
+				id := cmp.Or(named[h.MAC], h.MAC) + "/" + strconv.Itoa(p.Index)
+				ports[portKey(h.MAC, p.Index)] = id
 				name := cmp.Or(p.Name, "#"+strconv.Itoa(p.Index))
 				portRows = append(portRows, snapshot.Row{
 					Title: snapshot.Text{Name: cmp.Or(named[h.MAC], h.MAC) + " · " + name},
@@ -116,7 +119,7 @@ func things(r read, devices []device) []snapshot.Section {
 				t.Facts = append(t.Facts, fact("address", snapshot.Text{Name: s.IP}))
 			}
 			if s.Wired {
-				if id := portID(s.Switch, s.Port); ports[id] {
+				if id, ok := ports[portKey(s.Switch, s.Port)]; ok {
 					t.Ties = append(t.Ties, tie("port", id, "port"))
 					t.Facts = append(t.Facts, fact("joins", *snapshot.Msg("unifi.joins_port", map[string]any{"device": cmp.Or(named[s.Switch], s.Switch), "port": s.Port})))
 				}
@@ -125,7 +128,7 @@ func things(r read, devices []device) []snapshot.Section {
 					t.Ties = append(t.Ties, tie("device", s.AP, "access_point"))
 				}
 				if w, ok := wifis[s.ESSID]; ok {
-					t.Ties = append(t.Ties, tie("wifi", w.ID, "wifi"))
+					t.Ties = append(t.Ties, tie("wifi", cmp.Or(w.Name, w.ID), "wifi"))
 					onWifi[w.ID]++
 				}
 				if s.ESSID != "" {
@@ -133,7 +136,7 @@ func things(r read, devices []device) []snapshot.Section {
 				}
 			}
 			if g, ok := segments[s.Network]; ok {
-				t.Ties = append(t.Ties, tie("segment", g.ID, "segment"))
+				t.Ties = append(t.Ties, tie("segment", cmp.Or(g.Name, g.ID), "segment"))
 				t.Facts = append(t.Facts, fact("segment", snapshot.Text{Name: g.Name}))
 				onSegment[g.ID]++
 			}
@@ -160,7 +163,9 @@ func things(r read, devices []device) []snapshot.Section {
 			for _, b := range w.Bands {
 				on = append(on, cmp.Or(bands[b], b))
 			}
-			t := &snapshot.Thing{Kind: "wifi", ID: w.ID}
+			// A wireless network is addressed by its name, which the owner
+			// reads, and is the same in every console.
+			t := &snapshot.Thing{Kind: "wifi", ID: cmp.Or(w.Name, w.ID)}
 			if len(on) > 0 {
 				t.Facts = append(t.Facts, fact("bands", snapshot.Text{Name: strings.Join(on, ", ")}))
 			}
@@ -168,7 +173,7 @@ func things(r read, devices []device) []snapshot.Section {
 				t.Facts = append(t.Facts, fact("clients", *snapshot.Number(onWifi[w.ID])))
 			}
 			if g, ok := segments[w.Segment]; ok {
-				t.Ties = append(t.Ties, tie("segment", g.ID, "segment"))
+				t.Ties = append(t.Ties, tie("segment", cmp.Or(g.Name, g.ID), "segment"))
 			}
 			wifiRows = append(wifiRows, snapshot.Row{Title: snapshot.Text{Name: w.Name}, Thing: t})
 		}
@@ -181,7 +186,9 @@ func things(r read, devices []device) []snapshot.Section {
 			if g.ID == "" {
 				continue
 			}
-			t := &snapshot.Thing{Kind: "segment", ID: g.ID}
+			t := &snapshot.Thing{Kind: "segment", ID: cmp.Or(g.Name, g.ID)}
+			// VLAN and subnet are UniFi's own words for a Segment, kept as the
+			// source names them (CONTEXT.md lists them under Segment's Avoid).
 			if g.VLAN > 0 {
 				t.Facts = append(t.Facts, fact("vlan", snapshot.Text{Name: strconv.Itoa(g.VLAN)}))
 			}

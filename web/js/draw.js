@@ -4,7 +4,7 @@
 // here or by t().
 
 import { AREAS, factColumn, narrow, RECENT, STATES, thingAddress, VIEWS, WHATS } from "./page.js";
-import { clock, compact, day, esc, list, ms, number, say, span, t, weekday } from "./text.js";
+import { clock, code, compact, day, esc, list, ms, number, say, sayCode, span, t, weekday } from "./text.js";
 
 // 16 px strokes for the pages, figures and events; apps and tools show their
 // own logos.
@@ -465,10 +465,10 @@ export function hostsTable(all, view) {
   const rows = narrow(all.rows, view);
   const percent = (f) => (f === null ? "" : t("percent", { n: Math.round(100 * f) }));
   const cells = rows.map((r) => ({
-    id: `${r.source}/${r.name}`,
+    id: `${r.source}/${r.ref}`,
     cells: {
       state: `<span class="state tone-${TONE[r.state]}">${stateIcon(r.state, false, 12)}${word(r.state)}</span>`,
-      name: `<a class="name" href="${thingAddress("host", r.source, r.name)}">${esc(r.name)}</a>${r.detail ? `<span class="detail">${say(r.detail)}</span>` : ""}<span class="detail also">${[esc(r.source), r.up !== null && span(r.up)].filter(Boolean).join(" · ")}</span>`,
+      name: `<a class="name" href="${thingAddress("host", r.source, r.ref)}">${esc(r.name)}</a>${r.detail ? `<span class="detail">${say(r.detail)}</span>` : ""}<span class="detail also">${[esc(r.source), r.up !== null && span(r.up)].filter(Boolean).join(" · ")}</span>${r.tone && r.says ? `<span class="detail">${reading(r)}</span>` : ""}`,
       source: esc(r.source),
       up: r.up === null ? "" : span(r.up),
       cpu: percent(r.cpu),
@@ -514,8 +514,8 @@ export function hostsTable(all, view) {
 // The page each kind of thing is listed on, and what it is called there.
 const LISTED = {
   host: ["servers", "section.hosts", "server", "servers"],
-  guest: ["guests", "page.guests", "box", "servers"],
-  stack: ["stacks", "page.stacks", "stack", "servers"],
+  guest: ["servers", "page.guests", "box", "servers"],
+  stack: ["servers", "page.stacks", "stack", "servers"],
   resolver: ["network", "section.resolvers", "network", "network"],
   route: ["network", "section.routes", "plug", "network"],
 };
@@ -551,14 +551,14 @@ export function closeup(kind, c, tool, now, range) {
           ),
         )
       : []),
-    kind === "route" && fact(t("col.sends_to"), h.to ? `<code>${esc(h.to)}</code>` : ""),
+    kind === "route" && fact(t("col.sends_to"), code(h.to)),
     kind === "route" && fact(t("col.kind"), h.kind ? say(h.kind) : ""),
     kind !== "resolver" && fact(t("col.source"), esc(h.source)),
     kind === "guest" && fact(t("col.what"), t(`what.${h.what}`)),
     kind === "stack" && fact(t("col.running"), t("stack.running", { running: h.running, n: h.total })),
     (kind === "host" || kind === "guest") && fact(t("col.up"), h.up === null ? "" : span(h.up)),
-    kind !== "stack" && fact(t("closeup.details"), h.detail ? say(h.detail) : ""),
-    kind === "guest" && fact(t("col.says"), h.says ? say(h.says) : ""),
+    kind !== "stack" && fact(t("closeup.details"), h.detail ? (kind === "guest" ? sayCode : say)(h.detail) : ""),
+    (kind === "host" || kind === "guest") && fact(t("col.says"), h.says ? reading(h) : ""),
   ]
     .filter(Boolean)
     .join("");
@@ -674,7 +674,7 @@ export function appCloseup(c) {
     fact(t("col.check"), check ? `${esc(check.name)}${by(check)}` : t("apps.no_check")),
     fact(t("col.response"), app.ms === null ? "" : ms(app.ms)),
     fact(t("closeup.details"), link.description ? esc(link.description) : ""),
-    fact(t("closeup.address"), `<span class="mono">${esc(link.url)}</span>`),
+    fact(t("closeup.address"), code(link.url)),
   ].join("");
   return frame({
     list: "side.apps",
@@ -691,8 +691,12 @@ export function appCloseup(c) {
   });
 }
 
+// The facts whose values a machine wrote, in code. UniFi's own words are kept
+// for a Segment's VLAN and subnet, as the source names them.
+const MACHINE_FACTS = new Set(["unifi.fact.address", "unifi.fact.vlan", "unifi.fact.subnet"]);
+
 // Storage's kinds of thing, and the icon each leads with.
-const STORAGE_KINDS = { store: "storage", backup: "archive", run: "archive", folder: "refresh" };
+const STORAGE_KINDS = { store: "storage", backup: "archive", backuprun: "archive", folder: "refresh" };
 
 /** How many of the things tied to a thing its close-up names before "N more". */
 const HELD = 12;
@@ -712,9 +716,12 @@ export function thingView(c, tool) {
     fact(t("col.state"), stateCell(h.state)),
     fact(t("col.source"), esc(h.source)),
     fact(t("col.up"), h.up === null ? "" : span(h.up)),
-    ...h.facts.map((f) => fact(t(f.label.key), say(f.value))),
+    ...h.facts.map((f) => fact(t(f.label.key), (MACHINE_FACTS.has(f.label.key) ? sayCode : say)(f.value))),
     // Storage's things say how they are in their value and their detail.
-    fact(t("closeup.details"), [own && h.value, h.detail].filter(Boolean).map(say).join(" · ")),
+    fact(
+      t("closeup.details"),
+      [own && h.value && say(h.value), h.detail && sayCode(h.detail)].filter(Boolean).join(" · "),
+    ),
   ].join("");
   // A store's room is its one meter, which its row draws with no label.
   const bars = h.kind === "store" ? (h.row.meter ? [h.row.meter] : []) : (h.row.meters ?? []);
@@ -812,6 +819,13 @@ const counts = (rows, key) => {
   for (const r of rows) n.set(r[key], (n.get(r[key]) ?? 0) + 1);
   return n;
 };
+
+/**
+ * What a thing's source says of it, such as stopped or offline, in the tone the
+ * source gives it. It is the source's reading, never the thing's state, which
+ * is its check's (ADR 0018). Nothing where the source says nothing is wrong.
+ */
+const reading = (r) => `<span${r.tone ? ` class="tone-${r.tone}"` : ""}>${say(r.says)}</span>`;
 
 const stateCell = (state) =>
   `<span class="state tone-${TONE[state]}">${stateIcon(state, false, 12)}${word(state)}</span>`;
@@ -991,7 +1005,9 @@ export function thingsTable(of, view) {
   const rows = narrow(all, view, fixed);
   // A store that isn't well says why first, as its source words it.
   const said = (r) =>
-    [kind === "store" && r.state === "down" && r.value, r.detail].filter(Boolean).map(say).join(" · ");
+    [kind === "store" && r.tone === "red" && r.value && say(r.value), r.detail && sayCode(r.detail)]
+      .filter(Boolean)
+      .join(" · ");
   const percent = (f) => (f === null ? "" : t("percent", { n: Math.round(100 * f) }));
   const cells = rows.map((r) => ({
     state: stateCell(r.state),
@@ -1000,7 +1016,7 @@ export function thingsTable(of, view) {
     up: r.up === null ? "" : span(r.up),
     cpu: percent(r.cpu),
     ram: percent(r.ram),
-    value: [r.value, kind !== "store" && r.detail].filter(Boolean).map(say).join(" · "),
+    value: [r.value && say(r.value), kind !== "store" && r.detail && sayCode(r.detail)].filter(Boolean).join(" · "),
     ...Object.fromEntries(r.facts.map((f) => [factColumn(f.label), say(f.value)])),
   }));
   const states = counts(all, "state");
@@ -1053,12 +1069,12 @@ export function guestsTable(all, view, hosts) {
   const host = (r) =>
     !r.host
       ? ""
-      : hosts?.some((h) => h.source === r.source && h.name === r.host)
+      : hosts?.some((h) => h.source === r.source && h.ref === r.host)
         ? `<a href="${link("host", r.source, r.host)}">${esc(r.host)}</a>`
         : esc(r.host);
   const cells = rows.map((r) => ({
     state: stateCell(r.state),
-    name: `<a class="name" href="${thingAddress("guest", r.source, r.ref)}">${esc(r.name)}</a>${r.detail ? `<span class="detail">${say(r.detail)}</span>` : ""}<span class="detail also">${[what(r.what), esc(r.source), r.host && esc(r.host), r.says && say(r.says)].filter(Boolean).join(" · ")}</span>`,
+    name: `<a class="name" href="${thingAddress("guest", r.source, r.ref)}">${esc(r.name)}</a>${r.detail ? `<span class="detail">${sayCode(r.detail)}</span>` : ""}<span class="detail also">${[what(r.what), esc(r.source), r.host && esc(r.host), r.says && say(r.says)].filter(Boolean).join(" · ")}</span>`,
     what: what(r.what),
     host: host(r),
     source: esc(r.source),
@@ -1208,7 +1224,6 @@ export function routesTable(all, view) {
     sources.length > 1 && { id: "source", label: "col.source" },
   ].filter(Boolean);
   const rows = narrow(all.rows, view);
-  const code = (to) => (to ? `<code>${esc(to)}</code>` : "");
   const cells = rows.map((r) => ({
     state: stateCell(r.state),
     name: `<a class="name" href="${thingAddress("route", r.source, r.name)}">${r.title.name ? esc(r.name) : say(r.title)}</a>${[
@@ -1372,7 +1387,7 @@ const scales = (marks, end) =>
 
 // A chart by the hour is drawn for the eye: its scale, its hours and its
 // tooltips say nothing to a screen reader, which hears what the figure or the
-// card's line above it says of the hours instead.
+// tile's line above it says of the hours instead.
 
 /**
  * The last day by the hour as bars, oldest first, ending with this hour, in
@@ -1541,7 +1556,7 @@ export function lines(series, colours, now) {
 }
 
 /**
- * A chart in a card, over its last range hours or all it has: its title, the
+ * A chart in a tile, over its last range hours or all it has: its title, the
  * range's sums and busiest hour, or for levels the highest, the switch
  * between the last day and every hour when there are more, the chart, and
  * its legend, in the colours it's drawn in.
@@ -1586,8 +1601,8 @@ export function chart(c, range, now) {
           )
           .join("")}</div>`
       : "";
-  return `<section class="card chart">
-    <div class="chart-head"><div><h2 class="card-title">${say(c.title)}${by(c)}</h2><div class="detail">${sums.join(" · ")}</div></div>${pills}</div>
+  return `<section class="tile chart">
+    <div class="chart-head"><div><h2 class="tile-title">${say(c.title)}${by(c)}</h2><div class="detail">${sums.join(" · ")}</div></div>${pills}</div>
     ${c.measures ? lines(series, colours, now) : areas(series, colours, c.sources.map(cut), now)}
     ${legend(series, colours)}</section>`;
 }

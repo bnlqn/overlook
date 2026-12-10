@@ -142,8 +142,8 @@
   "things.segment": "Segmente",
   "things.store": "Datenspeicher",
   "things.backup": "Backups",
-  "things.run": "Backup-Läufe",
-  "things.folder": "Ordner",
+  "things.backuprun": "Backup-Läufe",
+  "things.folder": "Sync-Ordner",
   "views.label": "Gespeicherte Ansichten",
   "views.all": "Alle",
   "views.not_running": "Läuft nicht",
@@ -152,7 +152,7 @@
   "views.unknown": "Unbekannt",
 
   "closeup.now": "Jetzt",
-  "closeup.details": "Details",
+  "closeup.details": "Mehr",
   "closeup.ties": "Verbindungen",
   "closeup.charts": "Diagramme",
   "closeup.guests": "Gäste",
@@ -250,7 +250,7 @@
     "other": "Alle {n} Checks erfolgreich"
   },
   "week.title": "Diese Woche",
-  "week.hint": "Probleme in Orange, Ereignisse als Rauten",
+  "week.hint": "Probleme als Balken, Ereignisse als Rauten",
   "week.area": "{area:area} diese Woche",
   "week.problems": {
     "one": "{n} Problem",

@@ -164,13 +164,6 @@ type Row struct {
 	Meters []Meter `json:"meters,omitempty"`
 	// Thing says the row is a thing that opens on its own, in a close-up.
 	Thing *Thing `json:"thing,omitempty"`
-	// ID, Host and Stack tie a guest: the id its source knows it by, such as
-	// a VMID, which the page addresses it with where its name may not be
-	// its own; the host it runs on, by the name of that host's row; and the
-	// stack it was started with. Each is empty where the source doesn't say.
-	ID    string `json:"id,omitempty"`
-	Host  string `json:"host,omitempty"`
-	Stack string `json:"stack,omitempty"`
 	// To is where a route sends what it receives, such as
 	// http://10.0.20.14:80, which its close-up says.
 	To *Text `json:"to,omitempty"`
@@ -180,18 +173,28 @@ type Row struct {
 }
 
 // ThingKinds are the kinds of thing a row may be, in the order the page lists
-// them: the Network area's, then Storage's.
-var ThingKinds = []string{"client", "device", "port", "wifi", "segment", "store", "backup", "run", "folder"}
+// them: the Network area's, then Storage's, then Servers' hosts and guests.
+var ThingKinds = []string{"client", "device", "port", "wifi", "segment", "store", "backup", "backuprun", "folder", "host", "guest"}
 
 // Thing is what a row says of the thing it is: the identifier its source
 // gives it, which survives a restart and is its address with its source's name
 // (ADR 0018), the facts its list shows as columns and its close-up as lines,
 // and its ties to other things of the same source, which only the source says.
 type Thing struct {
-	Kind  string `json:"kind"`
-	ID    string `json:"id"`
-	Facts []Fact `json:"facts,omitempty"`
-	Ties  []Tie  `json:"ties,omitempty"`
+	Kind string `json:"kind"`
+	ID   string `json:"id"`
+	// Is says which sort of its kind a thing is where its source does, such
+	// as a guest that is a vm, an lxc container or a docker container.
+	Is string `json:"is,omitempty"`
+	// Host is the ID of the host a guest runs on and Stack the stack it was
+	// started with, each only as its source says.
+	Host  string `json:"host,omitempty"`
+	Stack string `json:"stack,omitempty"`
+	// Uptime is how long it has been up, in milliseconds, where its source
+	// says.
+	Uptime int64  `json:"uptime,omitempty"`
+	Facts  []Fact `json:"facts,omitempty"`
+	Ties   []Tie  `json:"ties,omitempty"`
 }
 
 // Fact is one line of a thing and one column of its list. Its Label's key,

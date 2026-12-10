@@ -138,8 +138,8 @@
   "things.segment": "セグメント",
   "things.store": "保存先",
   "things.backup": "バックアップ",
-  "things.run": "バックアップ実行",
-  "things.folder": "フォルダー",
+  "things.backuprun": "バックアップ実行",
+  "things.folder": "同期フォルダー",
   "views.label": "保存したビュー",
   "views.all": "すべて",
   "views.not_running": "停止中",
@@ -148,7 +148,7 @@
   "views.unknown": "不明",
 
   "closeup.now": "現在",
-  "closeup.details": "詳細",
+  "closeup.details": "その他",
   "closeup.ties": "つながり",
   "closeup.charts": "グラフ",
   "closeup.guests": "ゲスト",
@@ -236,7 +236,7 @@
     "other": "{n}件のチェックが成功"
   },
   "week.title": "今週",
-  "week.hint": "障害はオレンジ、イベントはひし形",
+  "week.hint": "障害は棒、イベントはひし形",
   "week.area": "今週の{area:area}",
   "week.problems": {
     "other": "{n}件の障害"

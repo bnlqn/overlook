@@ -142,8 +142,8 @@
   "things.segment": "Segmentos",
   "things.store": "Armazenamentos",
   "things.backup": "Backups",
-  "things.run": "Execuções de backup",
-  "things.folder": "Pastas",
+  "things.backuprun": "Execuções de backup",
+  "things.folder": "Pastas sincronizadas",
   "views.label": "Visualizações salvas",
   "views.all": "Todos",
   "views.not_running": "Parados",
@@ -152,7 +152,7 @@
   "views.unknown": "Desconhecidos",
 
   "closeup.now": "Agora",
-  "closeup.details": "Detalhes",
+  "closeup.details": "Mais",
   "closeup.ties": "Vínculos",
   "closeup.charts": "Gráficos",
   "closeup.guests": "Convidados",
@@ -250,7 +250,7 @@
     "other": "Todas as {n} verificações passaram"
   },
   "week.title": "Esta semana",
-  "week.hint": "problemas em laranja, eventos como losangos",
+  "week.hint": "problemas como barras, eventos como losangos",
   "week.area": "{area:area} nesta semana",
   "week.problems": {
     "one": "{n} problema",
