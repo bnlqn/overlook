@@ -101,8 +101,11 @@ Built with ADR 0021: the fixed list (`fetch.Control`, sent only through
 afterwards, the toast with Undo for ten seconds where the control has an undo
 that is gentle, rows selected for gentle and disruptive controls, and the record
 (on the Timeline under Controls). Docker declares the first, restart, which
-asks for the proxy to let restarts through; each other comes with the controls
-ticket of its source, after this table.
+asks for the proxy to let restarts through. Proxmox VE declares start and shut
+down, with a token of its own that holds only VM.PowerMgmt (`write_token`); a
+path that holds more than the thing's identifier, such as a guest's node and
+kind, is found by reading the source (`Control.Where`). Each other comes with
+the controls ticket of its source, after this table.
 
 `control:` takes a control's ID or a level, `gentle`, `disruptive` or `stopping`,
 each in a list, as `control: [gentle, restart]`.

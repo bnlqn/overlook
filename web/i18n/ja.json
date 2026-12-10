@@ -1200,5 +1200,19 @@
   "about.readme": "README",
   "about.releases": "リリース",
   "about.adrs": "決定事項",
-  "about.no_update": "Overlookは指定されていない先に接続しないため、更新の確認は行いません。"
+  "about.no_update": "Overlookは指定されていない先に接続しないため、更新の確認は行いません。",
+  "proxmox.control.start.pill": "起動",
+  "proxmox.control.start.signin": "起動するにはサインイン",
+  "proxmox.control.start.title": "{name}を起動しますか？",
+  "proxmox.control.start.about": "Proxmox VEがゲストを起動します。通常は1分以内に動き始めます。",
+  "proxmox.control.start.verb": "{name}を起動",
+  "proxmox.control.start.running": "{name}を起動中",
+  "proxmox.control.start.done": "{name}は動いています",
+  "proxmox.control.shutdown.pill": "シャットダウン",
+  "proxmox.control.shutdown.signin": "シャットダウンするにはサインイン",
+  "proxmox.control.shutdown.title": "{name}をシャットダウンしますか？",
+  "proxmox.control.shutdown.about": "Proxmox VEは、電源ボタンを押したときと同じように、ゲストにシャットダウンを求めます。誰かが起動するまで止まったままで、求めを無視したゲストは動き続けます。",
+  "proxmox.control.shutdown.verb": "{name}をシャットダウン",
+  "proxmox.control.shutdown.running": "{name}をシャットダウン中",
+  "proxmox.control.shutdown.done": "{name}はシャットダウンしました"
 }

@@ -1294,5 +1294,19 @@
   "about.readme": "README",
   "about.releases": "Releases",
   "about.adrs": "Entscheidungen",
-  "about.no_update": "Overlook ruft nichts auf, was du nicht genannt hast, und sucht daher nicht nach Updates."
+  "about.no_update": "Overlook ruft nichts auf, was du nicht genannt hast, und sucht daher nicht nach Updates.",
+  "proxmox.control.start.pill": "Starten",
+  "proxmox.control.start.signin": "Anmelden, um zu starten",
+  "proxmox.control.start.title": "{name} starten?",
+  "proxmox.control.start.about": "Proxmox VE startet den Gast. Meist läuft er in unter einer Minute.",
+  "proxmox.control.start.verb": "{name} starten",
+  "proxmox.control.start.running": "{name} wird gestartet",
+  "proxmox.control.start.done": "{name} läuft",
+  "proxmox.control.shutdown.pill": "Herunterfahren",
+  "proxmox.control.shutdown.signin": "Anmelden, um herunterzufahren",
+  "proxmox.control.shutdown.title": "{name} herunterfahren?",
+  "proxmox.control.shutdown.about": "Proxmox VE bittet den Gast, herunterzufahren, als würde man seinen Einschaltknopf drücken. Er bleibt aus, bis jemand ihn startet, und ein Gast, der die Bitte ignoriert, läuft weiter.",
+  "proxmox.control.shutdown.verb": "{name} herunterfahren",
+  "proxmox.control.shutdown.running": "{name} wird heruntergefahren",
+  "proxmox.control.shutdown.done": "{name} ist heruntergefahren"
 }

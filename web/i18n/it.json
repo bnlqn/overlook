@@ -1297,5 +1297,19 @@
   "about.readme": "README",
   "about.releases": "Release",
   "about.adrs": "Decisioni",
-  "about.no_update": "Overlook non contatta nulla che tu non abbia indicato, quindi non cerca aggiornamenti."
+  "about.no_update": "Overlook non contatta nulla che tu non abbia indicato, quindi non cerca aggiornamenti.",
+  "proxmox.control.start.pill": "Avvia",
+  "proxmox.control.start.signin": "Accedi per avviare",
+  "proxmox.control.start.title": "Avviare {name}?",
+  "proxmox.control.start.about": "Proxmox VE avvia il guest. Di solito è in funzione in meno di un minuto.",
+  "proxmox.control.start.verb": "Avvia {name}",
+  "proxmox.control.start.running": "Avvio di {name}",
+  "proxmox.control.start.done": "{name} è in funzione",
+  "proxmox.control.shutdown.pill": "Spegni",
+  "proxmox.control.shutdown.signin": "Accedi per spegnere",
+  "proxmox.control.shutdown.title": "Spegnere {name}?",
+  "proxmox.control.shutdown.about": "Proxmox VE chiede al guest di spegnersi, come premendo il pulsante di accensione. Resta spento finché qualcuno non lo avvia, e un guest che ignora la richiesta continua a funzionare.",
+  "proxmox.control.shutdown.verb": "Spegni {name}",
+  "proxmox.control.shutdown.running": "Spegnimento di {name}",
+  "proxmox.control.shutdown.done": "{name} è spento"
 }
