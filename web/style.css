@@ -1011,19 +1011,40 @@ main {
 .figure-tile:hover {
   border-color: var(--o-line-2);
 }
-.figure-tile .label {
+/* The tile's head: its icon in a box, its name beside it, the box's height. */
+.figure-tile .head {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font: var(--o-type-label);
-  color: var(--tone-text, var(--o-ink-3));
+  gap: var(--o-space-3);
+  min-width: 0;
 }
-.figure-tile .label .ic {
-  width: 14px;
-  height: 14px;
+.figure-tile .ibox {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--o-line-1);
+  border-radius: var(--o-radius-3);
+  color: var(--tone-text, var(--o-ink-2));
+}
+.figure-tile .ibox .ic {
+  width: 20px;
+  height: 20px;
+}
+.figure-tile .label {
+  min-width: 0;
+  /* Two lines at most, the box's height. */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  font: var(--o-type-title);
+  color: var(--tone-text, var(--o-ink-1));
 }
 .figure-tile .figure {
-  margin-top: 10px;
+  margin-top: var(--o-space-3);
   font: var(--o-type-figure);
   letter-spacing: var(--o-track-display);
   font-variant-numeric: var(--o-figures);
@@ -1097,6 +1118,25 @@ main {
 }
 .figure-tile.tone-red {
   border-color: var(--o-down-line);
+}
+/* A change in a count: an arrow and its number in a pill. Never green or
+   ember, since a change in a count is not a state. */
+.change {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 22px;
+  padding: 0 var(--o-space-2) 0 6px;
+  border: 1px solid var(--o-line-1);
+  border-radius: var(--o-radius-round);
+  font: var(--o-type-meta);
+  font-variant-numeric: var(--o-figures);
+  color: var(--o-ink-2);
+  vertical-align: middle;
+}
+.change .ic {
+  width: 12px;
+  height: 12px;
 }
 .spark {
   display: block;
@@ -1537,35 +1577,41 @@ main {
   transform: scaleY(1.3);
 }
 
-/* This week's events, newest first. */
+/* This week's events, newest first, each a row of the design's event row:
+   its time in a column of its own, its icon, what happened, its source. */
 .feed {
   margin: 0;
-  padding: 8px 16px;
+  padding: var(--o-space-2) var(--o-space-4);
   list-style: none;
 }
 .feed li {
-  position: relative;
   display: flex;
-  gap: 12px;
-  padding: 9px 0;
+  align-items: flex-start;
+  gap: var(--o-space-3);
+  min-height: var(--o-row);
+  padding: var(--o-space-2) 0;
   font: var(--o-type-small);
-  color: var(--o-ink-2);
+  color: var(--o-ink-1);
 }
-.feed li:not(:last-child)::after {
-  content: "";
-  position: absolute;
-  left: 7.5px;
-  top: 30px;
-  bottom: -6px;
-  width: 1px;
-  background: var(--o-line-1);
+.feed li:not(:last-child) {
+  border-bottom: 1px solid var(--o-line-1);
+}
+.feed .at {
+  flex: none;
+  width: 80px;
+  padding-top: 1px;
+  font: var(--o-type-meta);
+  font-variant-numeric: var(--o-figures);
+  color: var(--o-ink-3);
+  white-space: nowrap;
 }
 .feed .mark {
   display: grid;
   place-items: center;
   width: 16px;
-  height: 20px;
+  height: 18px;
   flex: none;
+  color: var(--o-ink-3);
 }
 .feed .mark .ic {
   width: 15px;
@@ -1575,12 +1621,42 @@ main {
   font-weight: 500;
   color: var(--o-ink-1);
 }
-.feed .meta {
+.feed-text {
+  flex: 1;
+  min-width: 0;
+}
+.feed .from {
+  flex: none;
+  max-width: 30%;
+  font: var(--o-type-meta);
   color: var(--o-ink-3);
-  white-space: nowrap;
 }
 .feed .empty {
   color: var(--o-ink-3);
+}
+@media (max-width: 720px) {
+  .figure-tile .head {
+    gap: var(--o-space-2);
+  }
+  .figure-tile .ibox {
+    width: 32px;
+    height: 32px;
+  }
+  .figure-tile .ibox .ic {
+    width: 16px;
+    height: 16px;
+  }
+  .feed li {
+    flex-wrap: wrap;
+  }
+  .feed .at {
+    width: 76px;
+  }
+  .feed .from {
+    max-width: none;
+    margin-left: 116px;
+    flex-basis: calc(100% - 116px);
+  }
 }
 
 /* The week: a lane per area, its problems in ember, its events as diamonds. */
