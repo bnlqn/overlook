@@ -2,7 +2,19 @@
 // several sources added up, then each section its sources add. It writes what
 // page() says of the area (page.js) and decides nothing.
 
-import { chart, checkRows, closeup, hostsTable, section, stateIcon, summary, svg, TONE, viewsBar, word } from "./draw.js";
+import {
+  chart,
+  checkRows,
+  closeup,
+  hostsTable,
+  section,
+  stateIcon,
+  summary,
+  svg,
+  TONE,
+  viewsBar,
+  word,
+} from "./draw.js";
 import { hostCloseup, nextSort, parseHost, parseView, readViews, viewQuery, withoutView, withView } from "./page.js";
 import { HERE, start } from "./shell.js";
 import { t } from "./text.js";
