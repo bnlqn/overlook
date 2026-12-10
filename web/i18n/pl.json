@@ -1281,5 +1281,13 @@
   "finding.notices.ok": "Żadne źródło nie mówi, że w obszarze „{area:area}” coś jest nie tak.",
   "finding.notices.fails": "Coś nie tak w obszarze „{area:area}” ({n}): {names}.",
   "finding.nomemory": "Overlook nie ma pamięci, której to ustalenie potrzebuje.",
-  "finding.room.noreadings": "Overlook nie zapisuje jeszcze odczytów zapełnienia magazynu, więc nie może tego powiedzieć."
+  "finding.room.noreadings": "Overlook nie zapisuje jeszcze odczytów zapełnienia magazynu, więc nie może tego powiedzieć.",
+  "docker.control.restart.pill": "Uruchom ponownie",
+  "docker.control.restart.signin": "Zaloguj się, aby uruchomić ponownie",
+  "docker.control.restart.title": "Uruchomić ponownie {name}?",
+  "docker.control.restart.about": "Docker uruchamia kontener ponownie. Zwykle wraca w mniej niż 20 sekund.",
+  "docker.control.restart.verb": "Uruchom ponownie {name}",
+  "docker.control.restart.running": "Ponowne uruchamianie {name}",
+  "docker.control.restart.done": "{name} znowu działa",
+  "docker.control.restart.exited": "{name} znowu się zakończył ({code})"
 }

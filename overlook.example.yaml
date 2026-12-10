@@ -109,6 +109,7 @@ sources:
   docker:
     - url: http://socket-proxy:2375    # the proxy, over HTTP
       # name: Media                    # with more than one engine, tell them apart
+      # control: [restart]             # off until granted; the proxy must allow restarts
 
   # Each environment Portainer manages, up or down, its containers and
   # stacks, and whether a newer Portainer is out. Its containers add up with

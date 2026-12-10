@@ -1114,5 +1114,13 @@
   "finding.notices.ok": "Nessuna origine dice che in {area:area} qualcosa non va.",
   "finding.notices.fails": "Qualcosa non va in {area:area} ({n}): {names}.",
   "finding.nomemory": "Overlook non ha una memoria, e questo rilevamento ne ha bisogno.",
-  "finding.room.noreadings": "Overlook non conserva ancora le letture di quanto sia pieno uno spazio di archiviazione, quindi non può dirlo."
+  "finding.room.noreadings": "Overlook non conserva ancora le letture di quanto sia pieno uno spazio di archiviazione, quindi non può dirlo.",
+  "docker.control.restart.pill": "Riavvia",
+  "docker.control.restart.signin": "Accedi per riavviare",
+  "docker.control.restart.title": "Riavviare {name}?",
+  "docker.control.restart.about": "Docker riavvia il container. Di solito torna attivo in meno di 20 secondi.",
+  "docker.control.restart.verb": "Riavvia {name}",
+  "docker.control.restart.running": "Riavvio di {name}",
+  "docker.control.restart.done": "{name} è di nuovo in esecuzione",
+  "docker.control.restart.exited": "{name} si è di nuovo arrestato ({code})"
 }
