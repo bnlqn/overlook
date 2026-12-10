@@ -5088,185 +5088,257 @@
         {
           "title": { "key": "proxmox.on_node", "args": { "name": "dns-primary", "node": "alder" } },
           "value": { "key": "proxmox.up_for", "args": { "ms": 1054673000 } },
-          "detail": { "key": "proxmox.container", "args": { "id": 101, "n": 1, "gb": 1 } }
+          "detail": { "key": "proxmox.container", "args": { "id": 101, "n": 1, "gb": 1 } },
+          "id": "101",
+          "host": "alder"
         },
         {
           "title": { "key": "proxmox.on_node", "args": { "name": "dns-iot", "node": "birch" } },
           "value": { "key": "proxmox.up_for", "args": { "ms": 1057587000 } },
-          "detail": { "key": "proxmox.container", "args": { "id": 102, "n": 1, "gb": 1 } }
+          "detail": { "key": "proxmox.container", "args": { "id": 102, "n": 1, "gb": 1 } },
+          "id": "102",
+          "host": "birch"
         },
         {
           "title": { "key": "proxmox.on_node", "args": { "name": "status", "node": "alder" } },
           "value": { "key": "proxmox.up_for", "args": { "ms": 3549326000 } },
-          "detail": { "key": "proxmox.container", "args": { "id": 103, "n": 1, "gb": 1 } }
+          "detail": { "key": "proxmox.container", "args": { "id": 103, "n": 1, "gb": 1 } },
+          "id": "103",
+          "host": "alder"
         },
         {
           "title": { "key": "proxmox.on_node", "args": { "name": "logs", "node": "alder" } },
           "value": { "key": "proxmox.up_for", "args": { "ms": 3549268000 } },
-          "detail": { "key": "proxmox.container", "args": { "id": 104, "n": 2, "gb": 4 } }
+          "detail": { "key": "proxmox.container", "args": { "id": 104, "n": 2, "gb": 4 } },
+          "id": "104",
+          "host": "alder"
         },
         {
           "title": { "key": "proxmox.on_node", "args": { "name": "docker", "node": "cedar" } },
           "value": { "key": "proxmox.up_for", "args": { "ms": 1046904000 } },
-          "detail": { "key": "proxmox.vm", "args": { "id": 105, "n": 8, "gb": 24 } }
+          "detail": { "key": "proxmox.vm", "args": { "id": 105, "n": 8, "gb": 24 } },
+          "id": "105",
+          "host": "cedar"
         },
         {
           "title": { "key": "proxmox.on_node", "args": { "name": "reverse-proxy", "node": "alder" } },
           "value": { "key": "proxmox.up_for", "args": { "ms": 1043471000 } },
-          "detail": { "key": "proxmox.container", "args": { "id": 106, "n": 2, "gb": 2 } }
+          "detail": { "key": "proxmox.container", "args": { "id": 106, "n": 2, "gb": 2 } },
+          "id": "106",
+          "host": "alder"
         },
         {
           "title": { "key": "proxmox.on_node", "args": { "name": "media", "node": "cedar" } },
           "value": { "key": "proxmox.up_for", "args": { "ms": 1054277000 } },
-          "detail": { "key": "proxmox.vm", "args": { "id": 110, "n": 6, "gb": 16 } }
+          "detail": { "key": "proxmox.vm", "args": { "id": 110, "n": 6, "gb": 16 } },
+          "id": "110",
+          "host": "cedar"
         },
         {
           "title": { "key": "proxmox.on_node", "args": { "name": "radarr", "node": "cedar" } },
           "value": { "key": "proxmox.up_for", "args": { "ms": 1050962000 } },
-          "detail": { "key": "proxmox.container", "args": { "id": 111, "n": 2, "gb": 2 } }
+          "detail": { "key": "proxmox.container", "args": { "id": 111, "n": 2, "gb": 2 } },
+          "id": "111",
+          "host": "cedar"
         },
         {
           "title": { "key": "proxmox.on_node", "args": { "name": "radarr-4k", "node": "cedar" } },
           "value": { "key": "proxmox.up_for", "args": { "ms": 1036609000 } },
-          "detail": { "key": "proxmox.container", "args": { "id": 112, "n": 2, "gb": 2 } }
+          "detail": { "key": "proxmox.container", "args": { "id": 112, "n": 2, "gb": 2 } },
+          "id": "112",
+          "host": "cedar"
         },
         {
           "title": { "key": "proxmox.on_node", "args": { "name": "sonarr", "node": "cedar" } },
           "value": { "key": "proxmox.up_for", "args": { "ms": 1054352000 } },
-          "detail": { "key": "proxmox.container", "args": { "id": 113, "n": 2, "gb": 2 } }
+          "detail": { "key": "proxmox.container", "args": { "id": 113, "n": 2, "gb": 2 } },
+          "id": "113",
+          "host": "cedar"
         },
         {
           "title": { "key": "proxmox.on_node", "args": { "name": "sonarr-anime", "node": "cedar" } },
           "value": { "key": "proxmox.up_for", "args": { "ms": 1050590000 } },
-          "detail": { "key": "proxmox.container", "args": { "id": 114, "n": 2, "gb": 2 } }
+          "detail": { "key": "proxmox.container", "args": { "id": 114, "n": 2, "gb": 2 } },
+          "id": "114",
+          "host": "cedar"
         },
         {
           "title": { "key": "proxmox.on_node", "args": { "name": "prowlarr", "node": "cedar" } },
           "value": { "key": "proxmox.up_for", "args": { "ms": 190800000 } },
-          "detail": { "key": "proxmox.container", "args": { "id": 115, "n": 1, "gb": 1 } }
+          "detail": { "key": "proxmox.container", "args": { "id": 115, "n": 1, "gb": 1 } },
+          "id": "115",
+          "host": "cedar"
         },
         {
           "title": { "key": "proxmox.on_node", "args": { "name": "downloads", "node": "cedar" } },
           "value": { "key": "proxmox.up_for", "args": { "ms": 1047533000 } },
-          "detail": { "key": "proxmox.container", "args": { "id": 116, "n": 4, "gb": 4 } }
+          "detail": { "key": "proxmox.container", "args": { "id": 116, "n": 4, "gb": 4 } },
+          "id": "116",
+          "host": "cedar"
         },
         {
           "title": { "key": "proxmox.on_node", "args": { "name": "requests", "node": "cedar" } },
           "value": { "key": "proxmox.up_for", "args": { "ms": 3549224000 } },
-          "detail": { "key": "proxmox.container", "args": { "id": 117, "n": 1, "gb": 2 } }
+          "detail": { "key": "proxmox.container", "args": { "id": 117, "n": 1, "gb": 2 } },
+          "id": "117",
+          "host": "cedar"
         },
         {
           "title": { "key": "proxmox.on_node", "args": { "name": "music", "node": "birch" } },
           "value": { "key": "proxmox.up_for", "args": { "ms": 1058195000 } },
-          "detail": { "key": "proxmox.container", "args": { "id": 118, "n": 2, "gb": 2 } }
+          "detail": { "key": "proxmox.container", "args": { "id": 118, "n": 2, "gb": 2 } },
+          "id": "118",
+          "host": "birch"
         },
         {
           "title": { "key": "proxmox.on_node", "args": { "name": "books", "node": "birch" } },
           "value": { "key": "proxmox.up_for", "args": { "ms": 1050476000 } },
-          "detail": { "key": "proxmox.container", "args": { "id": 119, "n": 2, "gb": 2 } }
+          "detail": { "key": "proxmox.container", "args": { "id": 119, "n": 2, "gb": 2 } },
+          "id": "119",
+          "host": "birch"
         },
         {
           "title": { "key": "proxmox.on_node", "args": { "name": "photos", "node": "birch" } },
           "value": { "key": "proxmox.up_for", "args": { "ms": 1050896000 } },
-          "detail": { "key": "proxmox.vm", "args": { "id": 120, "n": 8, "gb": 16 } }
+          "detail": { "key": "proxmox.vm", "args": { "id": 120, "n": 8, "gb": 16 } },
+          "id": "120",
+          "host": "birch"
         },
         {
           "title": { "key": "proxmox.on_node", "args": { "name": "audiobooks", "node": "birch" } },
           "value": { "key": "proxmox.up_for", "args": { "ms": 1043722000 } },
-          "detail": { "key": "proxmox.container", "args": { "id": 121, "n": 1, "gb": 2 } }
+          "detail": { "key": "proxmox.container", "args": { "id": 121, "n": 1, "gb": 2 } },
+          "id": "121",
+          "host": "birch"
         },
         {
           "title": { "key": "proxmox.on_node", "args": { "name": "podcasts", "node": "birch" } },
           "value": { "key": "proxmox.up_for", "args": { "ms": 1046709000 } },
-          "detail": { "key": "proxmox.container", "args": { "id": 122, "n": 1, "gb": 1 } }
+          "detail": { "key": "proxmox.container", "args": { "id": 122, "n": 1, "gb": 1 } },
+          "id": "122",
+          "host": "birch"
         },
         {
           "title": { "key": "proxmox.on_node", "args": { "name": "home-assistant", "node": "alder" } },
           "value": { "key": "proxmox.up_for", "args": { "ms": 3560203000 } },
-          "detail": { "key": "proxmox.vm", "args": { "id": 130, "n": 2, "gb": 4 } }
+          "detail": { "key": "proxmox.vm", "args": { "id": 130, "n": 2, "gb": 4 } },
+          "id": "130",
+          "host": "alder"
         },
         {
           "title": { "key": "proxmox.on_node", "args": { "name": "zigbee", "node": "alder" } },
           "value": { "key": "proxmox.up_for", "args": { "ms": 1058053000 } },
-          "detail": { "key": "proxmox.container", "args": { "id": 131, "n": 1, "gb": 1 } }
+          "detail": { "key": "proxmox.container", "args": { "id": 131, "n": 1, "gb": 1 } },
+          "id": "131",
+          "host": "alder"
         },
         {
           "title": { "key": "proxmox.on_node", "args": { "name": "documents", "node": "birch" } },
           "value": { "key": "proxmox.up_for", "args": { "ms": 1050463000 } },
-          "detail": { "key": "proxmox.container", "args": { "id": 140, "n": 2, "gb": 4 } }
+          "detail": { "key": "proxmox.container", "args": { "id": 140, "n": 2, "gb": 4 } },
+          "id": "140",
+          "host": "birch"
         },
         {
           "title": { "key": "proxmox.on_node", "args": { "name": "notes", "node": "alder" } },
           "value": { "key": "proxmox.up_for", "args": { "ms": 1043620000 } },
-          "detail": { "key": "proxmox.container", "args": { "id": 141, "n": 1, "gb": 1 } }
+          "detail": { "key": "proxmox.container", "args": { "id": 141, "n": 1, "gb": 1 } },
+          "id": "141",
+          "host": "alder"
         },
         {
           "title": { "key": "proxmox.on_node", "args": { "name": "passwords", "node": "alder" } },
           "value": { "key": "proxmox.up_for", "args": { "ms": 1057725000 } },
-          "detail": { "key": "proxmox.container", "args": { "id": 142, "n": 1, "gb": 1 } }
+          "detail": { "key": "proxmox.container", "args": { "id": 142, "n": 1, "gb": 1 } },
+          "id": "142",
+          "host": "alder"
         },
         {
           "title": { "key": "proxmox.on_node", "args": { "name": "files", "node": "birch" } },
           "value": { "key": "proxmox.up_for", "args": { "ms": 1039813000 } },
-          "detail": { "key": "proxmox.vm", "args": { "id": 143, "n": 4, "gb": 8 } }
+          "detail": { "key": "proxmox.vm", "args": { "id": 143, "n": 4, "gb": 8 } },
+          "id": "143",
+          "host": "birch"
         },
         {
           "title": { "key": "proxmox.on_node", "args": { "name": "wiki", "node": "alder" } },
           "value": { "key": "proxmox.up_for", "args": { "ms": 1036344000 } },
-          "detail": { "key": "proxmox.container", "args": { "id": 144, "n": 1, "gb": 2 } }
+          "detail": { "key": "proxmox.container", "args": { "id": 144, "n": 1, "gb": 2 } },
+          "id": "144",
+          "host": "alder"
         },
         {
           "title": { "key": "proxmox.on_node", "args": { "name": "git", "node": "birch" } },
           "value": { "key": "proxmox.up_for", "args": { "ms": 3548840000 } },
-          "detail": { "key": "proxmox.container", "args": { "id": 145, "n": 2, "gb": 4 } }
+          "detail": { "key": "proxmox.container", "args": { "id": 145, "n": 2, "gb": 4 } },
+          "id": "145",
+          "host": "birch"
         },
         {
           "title": { "key": "proxmox.on_node", "args": { "name": "chat", "node": "birch" } },
           "value": { "key": "proxmox.up_for", "args": { "ms": 3552631000 } },
-          "detail": { "key": "proxmox.container", "args": { "id": 146, "n": 2, "gb": 4 } }
+          "detail": { "key": "proxmox.container", "args": { "id": 146, "n": 2, "gb": 4 } },
+          "id": "146",
+          "host": "birch"
         },
         {
           "title": { "key": "proxmox.on_node", "args": { "name": "calendar", "node": "alder" } },
           "value": { "key": "proxmox.up_for", "args": { "ms": 3553072000 } },
-          "detail": { "key": "proxmox.container", "args": { "id": 147, "n": 1, "gb": 1 } }
+          "detail": { "key": "proxmox.container", "args": { "id": 147, "n": 1, "gb": 1 } },
+          "id": "147",
+          "host": "alder"
         },
         {
           "title": { "key": "proxmox.on_node", "args": { "name": "budget", "node": "alder" } },
           "value": { "key": "proxmox.up_for", "args": { "ms": 1054224000 } },
-          "detail": { "key": "proxmox.container", "args": { "id": 148, "n": 1, "gb": 1 } }
+          "detail": { "key": "proxmox.container", "args": { "id": 148, "n": 1, "gb": 1 } },
+          "id": "148",
+          "host": "alder"
         },
         {
           "title": { "key": "proxmox.on_node", "args": { "name": "bookmarks", "node": "alder" } },
           "value": { "key": "proxmox.up_for", "args": { "ms": 1057614000 } },
-          "detail": { "key": "proxmox.container", "args": { "id": 149, "n": 1, "gb": 1 } }
+          "detail": { "key": "proxmox.container", "args": { "id": 149, "n": 1, "gb": 1 } },
+          "id": "149",
+          "host": "alder"
         },
         {
           "title": { "key": "proxmox.on_node", "args": { "name": "login", "node": "alder" } },
           "value": { "key": "proxmox.up_for", "args": { "ms": 1050588000 } },
-          "detail": { "key": "proxmox.container", "args": { "id": 150, "n": 1, "gb": 1 } }
+          "detail": { "key": "proxmox.container", "args": { "id": 150, "n": 1, "gb": 1 } },
+          "id": "150",
+          "host": "alder"
         },
         {
           "title": { "key": "proxmox.on_node", "args": { "name": "runner", "node": "cedar" } },
           "value": { "key": "proxmox.up_for", "args": { "ms": 780000 } },
-          "detail": { "key": "proxmox.vm", "args": { "id": 160, "n": 4, "gb": 8 } }
+          "detail": { "key": "proxmox.vm", "args": { "id": 160, "n": 4, "gb": 8 } },
+          "id": "160",
+          "host": "cedar"
         },
         {
           "title": { "key": "proxmox.on_node", "args": { "name": "sandbox", "node": "damson" } },
           "value": { "name": "unknown" },
           "detail": { "key": "proxmox.vm", "args": { "id": 170, "n": 4, "gb": 8 } },
-          "tone": "gray"
+          "tone": "gray",
+          "id": "170",
+          "host": "damson"
         },
         {
           "title": { "key": "proxmox.on_node", "args": { "name": "lab-k3s", "node": "damson" } },
           "value": { "name": "unknown" },
           "detail": { "key": "proxmox.vm", "args": { "id": 171, "n": 4, "gb": 16 } },
-          "tone": "gray"
+          "tone": "gray",
+          "id": "171",
+          "host": "damson"
         },
         {
           "title": { "key": "proxmox.on_node", "args": { "name": "win11", "node": "damson" } },
           "value": { "name": "unknown" },
           "detail": { "key": "proxmox.vm", "args": { "id": 172, "n": 4, "gb": 8 } },
-          "tone": "gray"
+          "tone": "gray",
+          "id": "172",
+          "host": "damson"
         }
       ]
     },
@@ -5401,43 +5473,59 @@
         {
           "title": { "name": "nas" },
           "value": { "key": "proxmox.up_for", "args": { "ms": 5446800000 } },
-          "detail": { "key": "proxmox.vm", "args": { "id": 200, "n": 4, "gb": 32 } }
+          "detail": { "key": "proxmox.vm", "args": { "id": 200, "n": 4, "gb": 32 } },
+          "id": "200",
+          "host": "vault"
         },
         {
           "title": { "name": "object-store" },
           "value": { "key": "proxmox.up_for", "args": { "ms": 5446800000 } },
-          "detail": { "key": "proxmox.container", "args": { "id": 201, "n": 2, "gb": 4 } }
+          "detail": { "key": "proxmox.container", "args": { "id": 201, "n": 2, "gb": 4 } },
+          "id": "201",
+          "host": "vault"
         },
         {
           "title": { "name": "postgres" },
           "value": { "key": "proxmox.up_for", "args": { "ms": 1742400000 } },
-          "detail": { "key": "proxmox.container", "args": { "id": 202, "n": 4, "gb": 8 } }
+          "detail": { "key": "proxmox.container", "args": { "id": 202, "n": 4, "gb": 8 } },
+          "id": "202",
+          "host": "vault"
         },
         {
           "title": { "name": "sync" },
           "value": { "key": "proxmox.up_for", "args": { "ms": 5446800000 } },
-          "detail": { "key": "proxmox.container", "args": { "id": 203, "n": 1, "gb": 2 } }
+          "detail": { "key": "proxmox.container", "args": { "id": 203, "n": 1, "gb": 2 } },
+          "id": "203",
+          "host": "vault"
         },
         {
           "title": { "name": "restic" },
           "value": { "key": "proxmox.up_for", "args": { "ms": 5446800000 } },
-          "detail": { "key": "proxmox.container", "args": { "id": 204, "n": 2, "gb": 2 } }
+          "detail": { "key": "proxmox.container", "args": { "id": 204, "n": 2, "gb": 2 } },
+          "id": "204",
+          "host": "vault"
         },
         {
           "title": { "name": "cold-archive" },
           "value": { "key": "proxmox.stopped" },
           "detail": { "key": "proxmox.vm", "args": { "id": 205, "n": 2, "gb": 4 } },
-          "tone": "gray"
+          "tone": "gray",
+          "id": "205",
+          "host": "vault"
         },
         {
           "title": { "name": "iscsi" },
           "value": { "key": "proxmox.up_for", "args": { "ms": 5446800000 } },
-          "detail": { "key": "proxmox.container", "args": { "id": 206, "n": 1, "gb": 1 } }
+          "detail": { "key": "proxmox.container", "args": { "id": 206, "n": 1, "gb": 1 } },
+          "id": "206",
+          "host": "vault"
         },
         {
           "title": { "name": "offsite-sync" },
           "value": { "key": "proxmox.up_for", "args": { "ms": 108000000 } },
-          "detail": { "key": "proxmox.container", "args": { "id": 207, "n": 1, "gb": 1 } }
+          "detail": { "key": "proxmox.container", "args": { "id": 207, "n": 1, "gb": 1 } },
+          "id": "207",
+          "host": "vault"
         }
       ]
     },
@@ -5560,7 +5648,8 @@
         {
           "title": { "name": "actual" },
           "value": { "key": "docker.healthy" },
-          "detail": { "name": "actualbudget/actual-server:26.10.0" }
+          "detail": { "name": "actualbudget/actual-server:26.10.0" },
+          "stack": "household"
         },
         {
           "title": { "name": "beszel-agent" },
@@ -5571,18 +5660,21 @@
           "title": { "name": "browserless" },
           "value": { "key": "docker.restarting" },
           "detail": { "name": "ghcr.io/browserless/chromium:v2.38.2" },
-          "tone": "orange"
+          "tone": "orange",
+          "stack": "tools"
         },
         {
           "title": { "name": "changedetection" },
           "value": { "key": "docker.unhealthy" },
           "detail": { "name": "ghcr.io/dgtlmoon/changedetection.io:0.51.4" },
-          "tone": "red"
+          "tone": "red",
+          "stack": "tools"
         },
         {
           "title": { "name": "cyberchef" },
           "value": { "key": "docker.running" },
-          "detail": { "name": "ghcr.io/gchq/cyberchef:10.19.4" }
+          "detail": { "name": "ghcr.io/gchq/cyberchef:10.19.4" },
+          "stack": "tools"
         },
         {
           "title": { "name": "db-migrate" },
@@ -5593,42 +5685,50 @@
         {
           "title": { "name": "excalidraw" },
           "value": { "key": "docker.running" },
-          "detail": { "name": "excalidraw/excalidraw:0.18.0" }
+          "detail": { "name": "excalidraw/excalidraw:0.18.0" },
+          "stack": "tools"
         },
         {
           "title": { "name": "freshrss" },
           "value": { "key": "docker.healthy" },
-          "detail": { "name": "freshrss/freshrss:1.27.1" }
+          "detail": { "name": "freshrss/freshrss:1.27.1" },
+          "stack": "reading"
         },
         {
           "title": { "name": "homebox" },
           "value": { "key": "docker.running" },
-          "detail": { "name": "ghcr.io/sysadminsmedia/homebox:0.21.0" }
+          "detail": { "name": "ghcr.io/sysadminsmedia/homebox:0.21.0" },
+          "stack": "household"
         },
         {
           "title": { "name": "it-tools" },
           "value": { "key": "docker.running" },
-          "detail": { "name": "corentinth/it-tools:2024.10.22" }
+          "detail": { "name": "corentinth/it-tools:2024.10.22" },
+          "stack": "tools"
         },
         {
           "title": { "name": "kids-corner" },
           "value": { "key": "docker.healthy" },
-          "detail": { "name": "ghcr.io/example/kids-corner:3.2.0" }
+          "detail": { "name": "ghcr.io/example/kids-corner:3.2.0" },
+          "stack": "household"
         },
         {
           "title": { "name": "linkding" },
           "value": { "key": "docker.healthy" },
-          "detail": { "name": "sissbruecker/linkding:1.44.1" }
+          "detail": { "name": "sissbruecker/linkding:1.44.1" },
+          "stack": "reading"
         },
         {
           "title": { "name": "mealie" },
           "value": { "key": "docker.healthy" },
-          "detail": { "name": "ghcr.io/mealie-recipes/mealie:v3.4.0" }
+          "detail": { "name": "ghcr.io/mealie-recipes/mealie:v3.4.0" },
+          "stack": "household"
         },
         {
           "title": { "name": "ntfy" },
           "value": { "key": "docker.healthy" },
-          "detail": { "name": "binwiederhier/ntfy:v2.14.0" }
+          "detail": { "name": "binwiederhier/ntfy:v2.14.0" },
+          "stack": "reading"
         },
         {
           "title": { "name": "socket-proxy" },
@@ -5638,7 +5738,8 @@
         {
           "title": { "name": "stirling-pdf" },
           "value": { "key": "docker.running" },
-          "detail": { "name": "stirlingtools/stirling-pdf:1.5.0" }
+          "detail": { "name": "stirlingtools/stirling-pdf:1.5.0" },
+          "stack": "tools"
         }
       ]
     },
@@ -5650,7 +5751,8 @@
         {
           "title": { "name": "bazarr" },
           "value": { "key": "docker.running" },
-          "detail": { "name": "lscr.io/linuxserver/bazarr:1.5.3" }
+          "detail": { "name": "lscr.io/linuxserver/bazarr:1.5.3" },
+          "stack": "media"
         },
         {
           "title": { "name": "beszel-agent" },
@@ -5661,23 +5763,27 @@
           "title": { "name": "flaresolverr" },
           "value": { "key": "docker.exited", "args": { "code": 137 } },
           "detail": { "name": "ghcr.io/flaresolverr/flaresolverr:v3.4.2" },
-          "tone": "red"
+          "tone": "red",
+          "stack": "media"
         },
         {
           "title": { "name": "jellyfin" },
           "value": { "key": "docker.healthy" },
-          "detail": { "name": "jellyfin/jellyfin:10.11.2" }
+          "detail": { "name": "jellyfin/jellyfin:10.11.2" },
+          "stack": "media"
         },
         {
           "title": { "name": "jellyseerr" },
           "value": { "key": "docker.running" },
-          "detail": { "name": "fallenbagel/jellyseerr:2.7.3" }
+          "detail": { "name": "fallenbagel/jellyseerr:2.7.3" },
+          "stack": "media"
         },
         {
           "title": { "name": "recyclarr" },
           "value": { "key": "docker.exited", "args": { "code": 0 } },
           "detail": { "name": "ghcr.io/recyclarr/recyclarr:8.4.0" },
-          "tone": "gray"
+          "tone": "gray",
+          "stack": "media"
         },
         {
           "title": { "name": "socket-proxy" },
@@ -5687,17 +5793,20 @@
         {
           "title": { "name": "tautulli" },
           "value": { "key": "docker.running" },
-          "detail": { "name": "lscr.io/linuxserver/tautulli:2.16.0" }
+          "detail": { "name": "lscr.io/linuxserver/tautulli:2.16.0" },
+          "stack": "media"
         },
         {
           "title": { "name": "tdarr" },
           "value": { "key": "docker.running" },
-          "detail": { "name": "ghcr.io/haveagitgat/tdarr:2.49.01" }
+          "detail": { "name": "ghcr.io/haveagitgat/tdarr:2.49.01" },
+          "stack": "media"
         },
         {
           "title": { "name": "unpackerr" },
           "value": { "key": "docker.running" },
-          "detail": { "name": "golift/unpackerr:0.14.5" }
+          "detail": { "name": "golift/unpackerr:0.14.5" },
+          "stack": "media"
         }
       ]
     },
@@ -5928,10 +6037,7 @@
           "value": { "key": "qbittorrent.torrents_n", "args": { "n": 1204 } },
           "detail": { "key": "qbittorrent.speed", "args": { "n": 2621440 } }
         },
-        {
-          "title": { "key": "qbittorrent.free" },
-          "value": { "key": "bytes", "args": { "n": 3221225472000 } }
-        },
+        { "title": { "key": "qbittorrent.free" }, "value": { "key": "bytes", "args": { "n": 3221225472000 } } },
         {
           "title": { "key": "qbittorrent.connection" },
           "value": { "key": "qbittorrent.firewalled" },
@@ -6093,11 +6199,7 @@
           "detail": { "name": "Linux x86_64 Firefox" }
         },
         { "title": { "name": "Lena" }, "value": { "name": "Middlemarch" }, "detail": { "name": "Google Pixel 9" } },
-        {
-          "title": { "name": "Theo" },
-          "value": { "name": "The Time Machine" },
-          "detail": { "name": "Apple iPad" }
-        },
+        { "title": { "name": "Theo" }, "value": { "name": "The Time Machine" }, "detail": { "name": "Apple iPad" } },
         {
           "title": { "name": "Audiobooks" },
           "value": { "key": "audiobookshelf.books", "args": { "n": 1460 } },
@@ -8314,10 +8416,7 @@
         "label": { "key": "radarr.films" },
         "value": 10775213952204,
         "rows": [
-          {
-            "title": { "key": "servarr.on_disk" },
-            "value": { "key": "bytes", "args": { "n": 10775213952204 } }
-          },
+          { "title": { "key": "servarr.on_disk" }, "value": { "key": "bytes", "args": { "n": 10775213952204 } } },
           { "title": { "key": "servarr.in_library" }, "value": { "key": "radarr.films_n", "args": { "n": 1240 } } },
           { "title": { "key": "servarr.week" }, "value": { "key": "servarr.plus", "args": { "n": 7 } } }
         ]
@@ -8336,10 +8435,7 @@
         "label": { "key": "sonarr.shows" },
         "value": 16052869765529,
         "rows": [
-          {
-            "title": { "key": "servarr.on_disk" },
-            "value": { "key": "bytes", "args": { "n": 16052869765529 } }
-          },
+          { "title": { "key": "servarr.on_disk" }, "value": { "key": "bytes", "args": { "n": 16052869765529 } } },
           { "title": { "key": "servarr.in_library" }, "value": { "key": "sonarr.shows_n", "args": { "n": 214 } } },
           { "title": { "key": "sonarr.episodes" }, "value": { "key": "number", "args": { "n": 9872 } } },
           { "title": { "key": "servarr.week" }, "value": { "key": "servarr.plus", "args": { "n": 46 } } }

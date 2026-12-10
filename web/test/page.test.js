@@ -8,19 +8,21 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
   AREAS,
+  address,
   asIfNow,
   checkList,
-  hostAddress,
+  guestCloseup,
   hostCloseup,
   hostList,
   narrow,
   narrowTimeline,
   nextSort,
   page,
-  parseHost,
+  parseAddress,
   parseTimeline,
   parseView,
   readViews,
+  stackCloseup,
   timelineQuery,
   viewQuery,
   withoutView,
@@ -1217,14 +1219,68 @@ test("a host's close-up holds its row, the others to go to, its guests and its o
   assert.ok(c.others.length >= 3 && !c.others.includes(c.host));
   assert.equal(c.guests.length, 8);
   assert.ok(c.charts.length && c.charts.every((x) => x.series.length === 1 && x.series[0].label.name === "pve"));
-  // Beszel reads three hosts, so what it gives isn't tied to one by a guess.
+  // No guest says it runs on one of Beszel's hosts.
   assert.deepEqual(hostCloseup(area, "Beszel", "nas").guests, []);
   assert.equal(hostCloseup(area, "Proxmox", "nowhere"), null);
+  // A cluster's guests are each its node's.
+  const lab = homelab("large").areas.find((a) => a.area === "servers");
+  assert.deepEqual([...new Set(hostCloseup(lab, "Cluster", "alder").guests.map((g) => g.host))], ["alder"]);
 });
 
-test("a host's address round-trips, and an address that isn't one names no host", () => {
-  assert.deepEqual(parseHost(hostAddress("Kids' DNS", "a/b c")), { source: "Kids' DNS", name: "a/b c" });
-  for (const bad of ["", "#host/x", "#guest/a/b", "#host/a/b/c", "#host/%E0%A4/b"]) assert.equal(parseHost(bad), null);
+test("an address round-trips, and one that isn't names nothing", () => {
+  assert.deepEqual(parseAddress(address("host", "Kids' DNS", "a/b c")), {
+    kind: "host",
+    source: "Kids' DNS",
+    name: "a/b c",
+  });
+  assert.equal(parseAddress(address("guest", "Proxmox", "105")).kind, "guest");
+  for (const bad of ["", "#host/x", "#vm/a/b", "#host/a/b/c", "#host/%E0%A4/b"]) assert.equal(parseAddress(bad), null);
+});
+
+test("guests are every source's VMs, containers and Docker containers, each tied to its host and stack", () => {
+  const area = homelab("snapshot").areas.find((a) => a.area === "servers");
+  const { rows } = area.guests;
+  assert.equal(rows.length, 17);
+  const by = (what) => rows.filter((g) => g.what === what).length;
+  assert.deepEqual([by("vm"), by("lxc"), by("docker")], [5, 3, 9]);
+  const bazarr = rows.find((g) => g.name === "bazarr");
+  assert.deepEqual([bazarr.state, bazarr.stack, bazarr.host], ["down", "media", null]);
+  const media = rows.find((g) => g.source === "Proxmox" && g.name === "media");
+  assert.deepEqual([media.ref, media.host, media.stack], ["110", "pve", null]);
+  // A stopped guest is not well, but nothing says it is down.
+  assert.equal(rows.find((g) => g.name === "dns-standby").state, "unknown");
+  assert.equal(guestCloseup(area, "Proxmox", "999"), null);
+});
+
+test("a guest's close-up links its host and its stack where they are listed", () => {
+  const area = homelab("snapshot").areas.find((a) => a.area === "servers");
+  assert.equal(guestCloseup(area, "Proxmox", "110").host.name, "pve");
+  assert.equal(guestCloseup(area, "Proxmox", "110").stack, null);
+  const c = guestCloseup(area, "Docker", "bazarr");
+  assert.equal(c.stack.name, "media");
+  assert.equal(c.host, null);
+  // A host a guest names but no row lists is not a link.
+  const lone = { ...area, hosts: { rows: [] } };
+  assert.equal(guestCloseup(lone, "Proxmox", "110").host, null);
+});
+
+test("a stack is the guests one source started together, its state the worst of theirs", () => {
+  const area = homelab("snapshot").areas.find((a) => a.area === "servers");
+  assert.equal(area.stacks.rows.length, 1);
+  const c = stackCloseup(area, "Docker", "media");
+  assert.deepEqual([c.stack.total, c.stack.running, c.stack.state], [8, 6, "down"]);
+  assert.equal(c.stack.guests.length, 8);
+  assert.equal(stackCloseup(area, "Docker", "nowhere"), null);
+  assert.equal(homelab("small").areas.find((a) => a.area === "servers").stacks, null);
+});
+
+test("guests narrow by what they are, and the address keeps it", () => {
+  const { rows } = homelab("snapshot").areas.find((a) => a.area === "servers").guests;
+  assert.equal(narrow(rows, { what: "lxc" }).length, 3);
+  assert.equal(narrow(rows, { what: "docker", state: "down" })[0].name, "bazarr");
+  assert.deepEqual(parseView(viewQuery({ what: "vm" })), { what: "vm" });
+  assert.deepEqual(parseView("?what=boat"), {});
+  assert.deepEqual(nextSort({ what: "vm", q: "x" }, "name"), { what: "vm", q: "x", sort: "name" });
 });
 
 // ── Checks and Unwatched ─────────────────────────────────────────────────

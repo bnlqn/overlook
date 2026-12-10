@@ -82,6 +82,9 @@ func TestRead(t *testing.T) {
 	if len(guests) != 8 {
 		t.Fatalf("eight guests, the template left out: %d", len(guests))
 	}
+	if g := guests[4]; g.ID != "140" || g.Host != "nova" {
+		t.Errorf("a guest has its VMID and the node it runs on: %+v", g)
+	}
 	if g := guests[4]; g.Title.Name != "dns-standby" || g.Detail.Key != "proxmox.container" || g.Detail.Args["gb"] != 1.0 || g.Value.Key != "proxmox.up_for" {
 		t.Errorf("a container, up: %+v", g)
 	}

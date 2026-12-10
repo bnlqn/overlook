@@ -249,6 +249,8 @@ func parts(resources []resource, hosts []*host, nodes int, now time.Time) snapsh
 		row := snapshot.Row{
 			Title:  onNode(g.Name, g.Node),
 			Detail: snapshot.Msg(kind, map[string]any{"id": g.VMID, "n": g.MaxCPU, "gb": gb(g.MaxMem)}),
+			ID:     strconv.Itoa(g.VMID),
+			Host:   g.Node,
 		}
 		switch g.Status {
 		case "running":

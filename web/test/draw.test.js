@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
   areas,
@@ -8,8 +9,10 @@ import {
   chart,
   checkRows,
   checksTable,
+  closeup,
   figureMeter,
   fold,
+  guestsTable,
   lineColours,
   lines,
   listBar,
@@ -20,6 +23,7 @@ import {
   seriesColours,
   shares,
   sparkline,
+  stacksTable,
   stateIcon,
   strip,
   tabIcon,
@@ -29,7 +33,7 @@ import {
   viewsBar,
   word,
 } from "../js/draw.js";
-import { RECENT } from "../js/page.js";
+import { guestCloseup, page, RECENT, stackCloseup } from "../js/page.js";
 import { setWords } from "../js/text.js";
 
 setWords(
@@ -583,4 +587,19 @@ test("the checks list says each check's results in words beside its ticks, and t
   const lone = unwatchedTable({ rows: [{ name: "Wiki", state: "unknown", source: "tool", row: wiki }] }, {});
   assert.match(lone.body, />Tool</);
   assert.doesNotMatch(lone.bar, /data-filter/, "one kind has nothing to filter");
+});
+
+test("a guest's close-up links its host and its stack, each to the page that lists it", () => {
+  const read = JSON.parse(readFileSync(new URL("../../demo/snapshot.json", import.meta.url), "utf8"));
+  const area = page(read, Date.parse(read.at)).areas.find((a) => a.area === "servers");
+  const all = Number.POSITIVE_INFINITY;
+  const vm = closeup("guest", guestCloseup(area, "Proxmox", "110"), null, 0, all);
+  assert.match(vm, /href="servers#host\/Proxmox\/pve"/);
+  const box = closeup("guest", guestCloseup(area, "Docker", "bazarr"), null, 0, all);
+  assert.match(box, /href="stacks#stack\/Docker\/media"/);
+  assert.doesNotMatch(box, /false|undefined/, "a fact a kind lacks leaves no trace");
+  const stack = closeup("stack", stackCloseup(area, "Docker", "media"), null, 0, all);
+  assert.match(stack, /href="guests#guest\/Docker\/bazarr"/);
+  assert.match(guestsTable(area.guests, {}, area.hosts.rows).body, /href="servers#host\/Proxmox\/pve"/);
+  assert.match(stacksTable(area.stacks, {}).body, /href="#stack\/Docker\/media"/);
 });

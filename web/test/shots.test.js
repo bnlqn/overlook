@@ -38,13 +38,20 @@ const PAGES = {
   apps: "apps",
   checks: "checks",
   unwatched: "unwatched",
+  guests: "guests",
+  stacks: "stacks",
   timeline: "timeline",
 };
 const WIDTHS = { desktop: [1280, 800], phone: [390, 844] };
 const THEMES = ["light", "dark"];
-// A host's close-up, over its area's list, of the homelabs that read hosts.
-// It is a panel over the window, so it is shot as the window shows it.
-const CLOSEUPS = { demo: "servers#host/Proxmox/pve", large: "large/servers#host/Cluster/alder" };
+// A host's, a guest's and a stack's close-up, over its list, of the homelabs
+// that read them. It is a panel over the window, so it is shot as the window
+// shows it.
+const CLOSEUPS = {
+  host: { demo: "servers#host/Proxmox/pve", large: "large/servers#host/Cluster/alder" },
+  guest: { demo: "guests#guest/Docker/bazarr", large: "large/guests#guest/Cluster/101" },
+  stack: { demo: "stacks#stack/Docker/media", large: "large/stacks#stack/Docker/tools" },
+};
 
 // The clock the page is drawn at, so that no shot depends on the day.
 const NOW = Date.parse("2026-10-28T10:00:00Z");
@@ -466,9 +473,11 @@ test("a host's close-up opens with Return, follows j and k, and closes with Esca
   }
 });
 
-for (const [lab, path] of Object.entries(CLOSEUPS)) {
-  for (const [width, size] of Object.entries(WIDTHS)) {
-    for (const theme of THEMES) looksAsRecorded(`${lab}-host-${width}-${theme}`, `/${path}`, size, theme, false);
+for (const [kind, labs] of Object.entries(CLOSEUPS)) {
+  for (const [lab, path] of Object.entries(labs)) {
+    for (const [width, size] of Object.entries(WIDTHS)) {
+      for (const theme of THEMES) looksAsRecorded(`${lab}-${kind}-${width}-${theme}`, `/${path}`, size, theme, false);
+    }
   }
 }
 
