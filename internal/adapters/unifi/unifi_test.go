@@ -140,7 +140,7 @@ func TestReadThings(t *testing.T) {
 
 	wired := thing(t, p, "client", "00:00:5e:00:53:41")
 	if wired.Title.Name != "desk-pc" || wired.Detail.Name != "00:00:5e:00:53:41" ||
-		ties(wired) != "port:00:00:5e:00:53:20/2 unifi.tie.port, segment:5f0000000000000000000001 unifi.tie.segment" {
+		ties(wired) != "port:switch-hall/2 unifi.tie.port, segment:Default unifi.tie.segment" {
 		t.Errorf("a wired client, on port 2 of switch-hall in the default segment: %+v, %s", wired, ties(wired))
 	}
 	if f := wired.Thing.Facts[1]; f.Label.Key != "unifi.fact.joins" || f.Value.Args["device"] != "switch-hall" || f.Value.Args["port"] != 2 {
@@ -148,18 +148,18 @@ func TestReadThings(t *testing.T) {
 	}
 	radio := thing(t, p, "client", "00:00:5e:00:53:44")
 	if radio.Title.Name != "Espressif ·53:44" ||
-		ties(radio) != "device:00:00:5e:00:53:23 unifi.tie.access_point, wifi:5f00000000000000000000a2 unifi.tie.wifi, segment:5f0000000000000000000002 unifi.tie.segment" {
+		ties(radio) != "device:00:00:5e:00:53:23 unifi.tie.access_point, wifi:IoT unifi.tie.wifi, segment:IoT unifi.tie.segment" {
 		t.Errorf("a nameless wireless client, named by its maker, on ap-garden's IoT Wi-Fi: %+v, %s", radio, ties(radio))
 	}
-	if r := thing(t, p, "port", "00:00:5e:00:53:20/3"); r.Title.Name != "switch-hall · Port 3" ||
+	if r := thing(t, p, "port", "switch-hall/3"); r.Title.Name != "switch-hall · Port 3" ||
 		r.Thing.Facts[0].Value.Args["n"] != 100 || ties(r) != "device:00:00:5e:00:53:20 unifi.tie.device" {
 		t.Errorf("switch-hall's port 3, at 100 Mbit/s: %+v", r)
 	}
-	if r := thing(t, p, "wifi", "5f00000000000000000000a1"); r.Title.Name != "Home" ||
+	if r := thing(t, p, "wifi", "Home"); r.Title.Name != "Home" ||
 		r.Thing.Facts[0].Value.Name != "2.4 GHz, 5 GHz" || r.Thing.Facts[1].Value.Args["n"] != 3 {
 		t.Errorf("Home, on two bands, with 3 clients: %+v %+v", r, r.Thing.Facts)
 	}
-	if r := thing(t, p, "segment", "5f0000000000000000000002"); r.Title.Name != "IoT" || r.Thing.Facts[0].Value.Name != "20" || r.Thing.Facts[2].Value.Args["n"] != 4 {
+	if r := thing(t, p, "segment", "IoT"); r.Title.Name != "IoT" || r.Thing.Facts[0].Value.Name != "20" || r.Thing.Facts[2].Value.Args["n"] != 4 {
 		t.Errorf("IoT, VLAN 20, with 4 clients: %+v %+v", r, r.Thing.Facts)
 	}
 }
@@ -169,10 +169,10 @@ func TestReadThings(t *testing.T) {
 func TestReadThingsSegmentUnreadable(t *testing.T) {
 	t.Parallel()
 	p := replay(t, "\"ip_subnet\": \"192.0.2.1/24\"", "\"ip_subnet\": 5")
-	if r := thing(t, p, "client", "00:00:5e:00:53:41"); ties(r) != "port:00:00:5e:00:53:20/2 unifi.tie.port" {
+	if r := thing(t, p, "client", "00:00:5e:00:53:41"); ties(r) != "port:switch-hall/2 unifi.tie.port" {
 		t.Errorf("a client left with its port only: %s", ties(r))
 	}
-	if r := thing(t, p, "wifi", "5f00000000000000000000a1"); len(r.Thing.Ties) != 0 {
+	if r := thing(t, p, "wifi", "Home"); len(r.Thing.Ties) != 0 {
 		t.Errorf("Home, tied to no segment: %+v", r.Thing.Ties)
 	}
 }

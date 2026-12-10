@@ -636,10 +636,10 @@ test("a guest's close-up links its host and its stack, each to the page that lis
   const vm = closeup("guest", guestCloseup(area, "Proxmox", "110"), null, 0, all);
   assert.match(vm, /href="servers#host\/Proxmox\/pve"/);
   const box = closeup("guest", guestCloseup(area, "Docker", "bazarr"), null, 0, all);
-  assert.match(box, /href="stacks#stack\/Docker\/media"/);
+  assert.match(box, /href="servers#stack\/Docker\/media"/);
   assert.doesNotMatch(box, /false|undefined/, "a fact a kind lacks leaves no trace");
   const stack = closeup("stack", stackCloseup(area, "Docker", "media"), null, 0, all);
-  assert.match(stack, /href="guests#guest\/Docker\/bazarr"/);
+  assert.match(stack, /href="servers#guest\/Docker\/bazarr"/);
   assert.match(guestsTable(area.guests, {}, area.hosts.rows).body, /href="servers#host\/Proxmox\/pve"/);
   assert.match(stacksTable(area.stacks, {}).body, /href="#stack\/Docker\/media"/);
 });

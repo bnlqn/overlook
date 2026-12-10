@@ -463,10 +463,10 @@ export function hostsTable(all, view) {
   const rows = narrow(all.rows, view);
   const percent = (f) => (f === null ? "" : t("percent", { n: Math.round(100 * f) }));
   const cells = rows.map((r) => ({
-    id: `${r.source}/${r.name}`,
+    id: `${r.source}/${r.ref}`,
     cells: {
       state: `<span class="state tone-${TONE[r.state]}">${stateIcon(r.state, false, 12)}${word(r.state)}</span>`,
-      name: `<a class="name" href="${thingAddress("host", r.source, r.name)}">${esc(r.name)}</a>${r.detail ? `<span class="detail">${say(r.detail)}</span>` : ""}<span class="detail also">${[esc(r.source), r.up !== null && span(r.up)].filter(Boolean).join(" · ")}</span>`,
+      name: `<a class="name" href="${thingAddress("host", r.source, r.ref)}">${esc(r.name)}</a>${r.detail ? `<span class="detail">${say(r.detail)}</span>` : ""}<span class="detail also">${[esc(r.source), r.up !== null && span(r.up)].filter(Boolean).join(" · ")}</span>${r.tone && r.says ? `<span class="detail">${reading(r)}</span>` : ""}`,
       source: esc(r.source),
       up: r.up === null ? "" : span(r.up),
       cpu: percent(r.cpu),
@@ -512,8 +512,8 @@ export function hostsTable(all, view) {
 // The page each kind of thing is listed on, and what it is called there.
 const LISTED = {
   host: ["servers", "section.hosts", "server", "servers"],
-  guest: ["guests", "page.guests", "box", "servers"],
-  stack: ["stacks", "page.stacks", "stack", "servers"],
+  guest: ["servers", "page.guests", "box", "servers"],
+  stack: ["servers", "page.stacks", "stack", "servers"],
   resolver: ["network", "section.resolvers", "network", "network"],
   route: ["network", "section.routes", "plug", "network"],
 };
@@ -556,7 +556,7 @@ export function closeup(kind, c, tool, now, range) {
     kind === "stack" && fact(t("col.running"), t("stack.running", { running: h.running, n: h.total })),
     (kind === "host" || kind === "guest") && fact(t("col.up"), h.up === null ? "" : span(h.up)),
     kind !== "stack" && fact(t("closeup.details"), h.detail ? say(h.detail) : ""),
-    kind === "guest" && fact(t("col.says"), h.says ? say(h.says) : ""),
+    (kind === "host" || kind === "guest") && fact(t("col.says"), h.says ? reading(h) : ""),
   ]
     .filter(Boolean)
     .join("");
@@ -690,7 +690,7 @@ export function appCloseup(c) {
 }
 
 // Storage's kinds of thing, and the icon each leads with.
-const STORAGE_KINDS = { store: "storage", backup: "archive", run: "archive", folder: "refresh" };
+const STORAGE_KINDS = { store: "storage", backup: "archive", backuprun: "archive", folder: "refresh" };
 
 /** How many of the things tied to a thing its close-up names before "N more". */
 const HELD = 12;
@@ -809,6 +809,13 @@ const counts = (rows, key) => {
   for (const r of rows) n.set(r[key], (n.get(r[key]) ?? 0) + 1);
   return n;
 };
+
+/**
+ * What a thing's source says of it, such as stopped or offline, in the tone the
+ * source gives it. It is the source's reading, never the thing's state, which
+ * is its check's (ADR 0018). Nothing where the source says nothing is wrong.
+ */
+const reading = (r) => `<span${r.tone ? ` class="tone-${r.tone}"` : ""}>${say(r.says)}</span>`;
 
 const stateCell = (state) =>
   `<span class="state tone-${TONE[state]}">${stateIcon(state, false, 12)}${word(state)}</span>`;
@@ -986,8 +993,7 @@ export function thingsTable(of, view) {
   ].filter(Boolean);
   const rows = narrow(all, view);
   // A store that isn't well says why first, as its source words it.
-  const said = (r) =>
-    [kind === "store" && r.state === "down" && r.value, r.detail].filter(Boolean).map(say).join(" · ");
+  const said = (r) => [kind === "store" && r.tone === "red" && r.value, r.detail].filter(Boolean).map(say).join(" · ");
   const percent = (f) => (f === null ? "" : t("percent", { n: Math.round(100 * f) }));
   const cells = rows.map((r) => ({
     state: stateCell(r.state),
@@ -1048,7 +1054,7 @@ export function guestsTable(all, view, hosts) {
   const host = (r) =>
     !r.host
       ? ""
-      : hosts?.some((h) => h.source === r.source && h.name === r.host)
+      : hosts?.some((h) => h.source === r.source && h.ref === r.host)
         ? `<a href="${link("host", r.source, r.host)}">${esc(r.host)}</a>`
         : esc(r.host);
   const cells = rows.map((r) => ({

@@ -832,9 +832,16 @@ const HIGHEST_FIRST = new Set(["up", "running", "cpu", "ram", "disk", "ms", "loo
 /** The states a row has, the worst first, which is the order a list opens in. */
 export const STATES = ["down", "failing", "unknown", "up"];
 
-// A row of a source's hosts has a tone only where the host is not well; one
-// the source lists and reads is up.
-const STATE_OF_TONE = { red: "down", orange: "failing", gray: "unknown" };
+// A host, a guest, a store or a route has the state of the check that watches
+// it (ADR 0018), and no check is tied to one yet, since the config's `things:`
+// isn't built: every one is unknown, which is what the page says of what no
+// check watches. What its source says of it, such as stopped, is its tone,
+// shown as the source's reading and never as its state.
+const UNWATCHED = "unknown";
+
+// The tones a source gives a thing that isn't running well: a row with none
+// is one the source lists and reads well.
+const NOT_WELL = new Set(["red", "orange", "gray"]);
 
 // A meter is a host's processor, memory or disk by the end of its label's key.
 const METER_COLUMN = { cpu_meter: "cpu", ram_meter: "ram", disk_meter: "disk" };
@@ -851,12 +858,15 @@ export function hostList(sections) {
       s.rows.map((r) => {
         const row = {
           name: r.title.name ?? "",
+          ref: r.thing.id,
           source: s.source,
           by: s.by,
-          state: STATE_OF_TONE[r.tone] ?? "up",
+          state: UNWATCHED,
+          tone: r.tone ?? null,
           icon: s.icon ?? null,
           detail: r.detail ?? null,
-          up: r.value?.args?.ms ?? null,
+          says: r.value ?? null,
+          up: r.thing.uptime ?? null,
           cpu: null,
           ram: null,
           disk: null,
@@ -875,7 +885,7 @@ export function hostList(sections) {
 // ── Things ───────────────────────────────────────────────────────────────
 
 /** The kinds of thing a list holds, in the order their lists are tabbed. */
-export const THING_KINDS = ["client", "device", "port", "wifi", "segment", "store", "backup", "run", "folder"];
+export const THING_KINDS = ["client", "device", "port", "wifi", "segment", "store", "backup", "backuprun", "folder"];
 
 /** A fact's column, by the last part of its label's key, such as address. */
 export const factColumn = (label) => label.key.split(".").pop();
@@ -904,7 +914,8 @@ export function thingLists(sections) {
         name: r.title.name ?? (r.title.args ? Object.values(r.title.args).join(" · ") : t(r.title.key)),
         source: s.source,
         by: s.by,
-        state: STATE_OF_TONE[r.tone] ?? "up",
+        state: UNWATCHED,
+        tone: r.tone ?? null,
         icon: s.icon ?? null,
         value: r.value ?? null,
         detail: r.detail ?? null,
@@ -957,17 +968,17 @@ function tiedCloseup(area, kind, source, id) {
  * ponytail: the host's lines are found by its name, so two sources' hosts of
  * one name share them; `same:` and the source in each series say which.
  */
-export function hostCloseup(area, source, name) {
+export function hostCloseup(area, source, ref) {
   const rows = area.hosts?.rows ?? [];
-  const host = rows.find((r) => r.source === source && r.name === name);
+  const host = rows.find((r) => r.source === source && r.ref === ref);
   if (!host) return null;
   return {
     host,
     others: rows.filter((r) => r !== host),
-    guests: (area.guests?.rows ?? []).filter((g) => g.source === source && g.host === name),
+    guests: (area.guests?.rows ?? []).filter((g) => g.source === source && g.host === ref),
     charts: area.charts
       .filter((c) => c.measures && c.sources.some((x) => x.name === source))
-      .map((c) => ({ ...c, series: c.series.filter((x) => x.label.name === name) }))
+      .map((c) => ({ ...c, series: c.series.filter((x) => x.label.name === host.name) }))
       .filter((c) => c.series.length),
   };
 }
@@ -982,29 +993,28 @@ const GUEST_SECTIONS = new Set(["proxmox.guests", "docker.containers"]);
 /**
  * The guests of every source that reads them, one list: what each is, the
  * host it runs on and the stack it was started with where its source says
- * (ADR 0024). Null where no source gives guests. Its ref is the id its source
- * knows it by, which a Proxmox VE's guest has and a container hasn't, a
- * container's name being its own.
+ * (ADR 0024). Null where no source gives guests. Its ref is the identifier its
+ * source gives it, a VMID or a container's name.
  */
 export function guestList(sections) {
   const rows = sections
     .filter((s) => GUEST_SECTIONS.has(s.title.key))
     .flatMap((s) =>
       s.rows.map((r) => {
-        const name = r.title.args?.name ?? r.title.name ?? "";
         return {
-          name,
-          ref: r.id ?? name,
+          name: r.title.args?.name ?? r.title.name ?? "",
+          ref: r.thing.id,
           source: s.source,
           by: s.by,
           icon: s.icon ?? null,
-          state: STATE_OF_TONE[r.tone] ?? "up",
-          what: s.title.key === "docker.containers" ? "docker" : r.detail?.key === "proxmox.container" ? "lxc" : "vm",
-          host: r.host ?? null,
-          stack: r.stack ?? null,
+          state: UNWATCHED,
+          tone: r.tone ?? null,
+          what: r.thing.is,
+          host: r.thing.host ?? null,
+          stack: r.thing.stack ?? null,
           says: r.value ?? null,
           detail: r.detail ?? null,
-          up: r.value?.args?.ms ?? null,
+          up: r.thing.uptime ?? null,
           row: r,
         };
       }),
@@ -1027,9 +1037,10 @@ export function stackList(guests) {
   }
   const rows = [...by.values()].map((s) => ({
     ...s,
-    state: STATES.find((x) => s.guests.some((g) => g.state === x)),
+    state: UNWATCHED,
     total: s.guests.length,
-    running: s.guests.filter((g) => g.state === "up").length,
+    // As their source reads them, which is not their state.
+    running: s.guests.filter((g) => !NOT_WELL.has(g.tone)).length,
   }));
   return rows.length ? { rows } : null;
 }
@@ -1040,7 +1051,7 @@ export function guestCloseup(area, source, ref) {
   if (!guest) return null;
   return {
     guest,
-    host: area.hosts?.rows.find((h) => h.source === source && h.name === guest.host) ?? null,
+    host: area.hosts?.rows.find((h) => h.source === source && h.ref === guest.host) ?? null,
     stack: area.stacks?.rows.find((s) => s.source === source && s.name === guest.stack) ?? null,
   };
 }
@@ -1083,7 +1094,8 @@ export function resolverList(sources, sections) {
       return {
         name: s.name,
         source: s.name,
-        state: !s.answered ? "unknown" : noticed ? "failing" : "up",
+        state: UNWATCHED,
+        tone: noticed ? "orange" : null,
         icon: s.icon ?? null,
         detail: s.answered ? null : { name: s.error ?? "" },
         blocking: find("resolver.blocking")?.value ?? null,
@@ -1114,7 +1126,8 @@ export function routeList(sections) {
         title: r.title,
         source: s.source,
         by: s.by,
-        state: STATE_OF_TONE[r.tone] ?? "up",
+        state: UNWATCHED,
+        tone: r.tone ?? null,
         icon: s.icon ?? null,
         detail: r.detail ?? null,
         kind: r.value ?? null,
@@ -1196,6 +1209,11 @@ export function thingCloseup(area, kind, source, name) {
  * A thing's address, which is where its close-up is: its kind, its source
  * and its name or id. A resolver is its own source, so it says its name once;
  * an id keeps its colons, as a MAC address has.
+ *
+ * ponytail: a resolver is its own source, so its address is #resolver/Name,
+ * where the plan has #resolver/AdGuard/Primary DNS, the product and then the
+ * resolver. Overlook has the product only as an adapter's key, never as the
+ * name the plan writes, so the second part waits for `things:`.
  */
 export const thingAddress = (kind, source, name) =>
   kind === "resolver" || kind === "app"
@@ -1207,7 +1225,7 @@ export const thingAddress = (kind, source, name) =>
 /** The thing an address names, an app or a resolver being its own source, { kind, source, name }, or null. */
 export function parseThing(hash) {
   const m =
-    /^#(?:(resolver|app)\/([^/]+)|(host|guest|stack|route|client|device|port|wifi|segment|store|backup|run|folder)\/([^/]+)\/([^/]+))$/.exec(
+    /^#(?:(resolver|app)\/([^/]+)|(host|guest|stack|route|client|device|port|wifi|segment|store|backup|backuprun|folder)\/([^/]+)\/([^/]+))$/.exec(
       hash,
     );
   if (!m) return null;

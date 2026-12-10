@@ -127,7 +127,7 @@
   "things.segment": "セグメント",
   "things.store": "保存先",
   "things.backup": "バックアップ",
-  "things.run": "バックアップ実行",
+  "things.backuprun": "バックアップ実行",
   "things.folder": "フォルダー",
   "views.label": "保存したビュー",
   "views.save": "このビューを保存",

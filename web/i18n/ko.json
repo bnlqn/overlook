@@ -127,7 +127,7 @@
   "things.segment": "세그먼트",
   "things.store": "저장소",
   "things.backup": "백업",
-  "things.run": "백업 실행",
+  "things.backuprun": "백업 실행",
   "things.folder": "폴더",
   "views.label": "저장된 보기",
   "views.save": "이 보기 저장",

@@ -131,7 +131,7 @@
   "things.segment": "Segmente",
   "things.store": "Datenspeicher",
   "things.backup": "Backups",
-  "things.run": "Backup-Läufe",
+  "things.backuprun": "Backup-Läufe",
   "things.folder": "Ordner",
   "views.label": "Gespeicherte Ansichten",
   "views.save": "Diese Ansicht speichern",

@@ -126,7 +126,7 @@
   "things.segment": "Segments",
   "things.store": "Stores",
   "things.backup": "Backups",
-  "things.run": "Backup runs",
+  "things.backuprun": "Backup runs",
   "things.folder": "Folders",
   "views.label": "Saved views",
   "views.save": "Save this view",

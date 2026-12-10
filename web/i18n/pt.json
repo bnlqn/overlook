@@ -131,7 +131,7 @@
   "things.segment": "Segmentos",
   "things.store": "Armazenamentos",
   "things.backup": "Backups",
-  "things.run": "Execuções de backup",
+  "things.backuprun": "Execuções de backup",
   "things.folder": "Pastas",
   "views.label": "Visualizações salvas",
   "views.save": "Salvar esta visualização",

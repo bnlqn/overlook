@@ -59,3 +59,28 @@ func TestHostChartsHalfHourZone(t *testing.T) {
 		t.Errorf("two of Kolkata's, either side of 16:00: %+v", c)
 	}
 }
+
+// A host and a guest are things with the identifier their source gives
+// them, and a guest says the host and the stack it runs on, as typed
+// facts, never as values in its words.
+func TestHostAndGuestRows(t *testing.T) {
+	t.Parallel()
+	h := HostRows([]Host{{ID: "pve", Name: "pve", Says: Msg("up", nil), Uptime: 90 * time.Second}})[0]
+	if h.Thing == nil || h.Thing.Kind != "host" || h.Thing.ID != "pve" || h.Thing.Uptime != 90000 || h.Title.Name != "pve" {
+		t.Errorf("a host is a thing by its id, with its uptime: %+v", h)
+	}
+	guests := GuestRows([]Guest{
+		{ID: "105", Title: Text{Name: "web"}, Is: "lxc", Host: "pve", Stack: "media", Tone: "gray"},
+		{ID: "jellyfin", Title: Text{Name: "jellyfin"}, Is: "docker"},
+	})
+	g := guests[0]
+	if g.Thing.Kind != "guest" || g.Thing.ID != "105" || g.Thing.Is != "lxc" || g.Tone != "gray" {
+		t.Errorf("a guest's id and kind: %+v", g.Thing)
+	}
+	if g.Thing.Host != "pve" || g.Thing.Stack != "media" {
+		t.Errorf("a guest says its host and its stack: %+v", g.Thing)
+	}
+	if th := guests[1].Thing; th.Host != "" || th.Stack != "" {
+		t.Errorf("no host, no stack: %+v", th)
+	}
+}

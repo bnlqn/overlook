@@ -127,7 +127,7 @@
   "things.segment": "网段",
   "things.store": "存储池",
   "things.backup": "备份",
-  "things.run": "备份任务",
+  "things.backuprun": "备份任务",
   "things.folder": "文件夹",
   "views.label": "已保存的视图",
   "views.save": "保存此视图",

@@ -656,8 +656,18 @@ test("two sources of one adapter name their parts; one alone doesn't", () => {
       ],
       sections: [
         { area: "network", title: { key: "adguard.resolver" }, source: "Primary DNS", rows: [] },
-        { area: "servers", title: { key: "section.hosts" }, source: "Proxmox", rows: [{ title: { name: "pve" } }] },
-        { area: "servers", title: { key: "section.hosts" }, source: "Beszel", rows: [{ title: { name: "nas" } }] },
+        {
+          area: "servers",
+          title: { key: "section.hosts" },
+          source: "Proxmox",
+          rows: [{ title: { name: "pve" }, thing: { kind: "host", id: "pve" } }],
+        },
+        {
+          area: "servers",
+          title: { key: "section.hosts" },
+          source: "Beszel",
+          rows: [{ title: { name: "nas" }, thing: { kind: "host", id: "nas" } }],
+        },
         { area: "servers", title: { key: "proxmox.guests" }, source: "Proxmox", rows: [] },
       ],
       charts: [
@@ -1157,8 +1167,9 @@ test("the demo's snapshot moves to now, every time in it, a text's too, and noth
   assert.equal(read.at, "2026-10-28T09:30:00Z", "the snapshot read stays as it was");
 });
 
-// The hosts list: every source's hosts in one list, each with the state its
-// row's tone stands for, sorted, narrowed and kept in the address.
+// The hosts list: every source's hosts in one list, each unknown, since no
+// check watches one, and with the tone its source gave it, sorted, narrowed
+// and kept in the address.
 const hosts = (source, rows) => ({
   area: "servers",
   source,
@@ -1166,12 +1177,13 @@ const hosts = (source, rows) => ({
   rows: rows.map(([name, tone, cpu, ms]) => ({
     title: { name },
     tone,
+    thing: { kind: "host", id: name, uptime: ms },
     value: ms ? { key: "x.up_for", args: { ms } } : { key: "x.offline" },
     meters: cpu === undefined ? undefined : [{ label: { key: "x.cpu_meter" }, used: cpu, total: 10 }],
   })),
 });
 
-test("hostList joins every source's hosts, a row with no tone being up", () => {
+test("hostList joins every source's hosts, each unknown, with what its source says kept apart", () => {
   const list = hostList([
     hosts("Proxmox", [["pve", undefined, 5, 1000]]),
     hosts("Beszel", [
@@ -1180,17 +1192,17 @@ test("hostList joins every source's hosts, a row with no tone being up", () => {
     ]),
   ]);
   assert.deepEqual(
-    list.rows.map((r) => [r.name, r.source, r.state, r.cpu, r.up]),
+    list.rows.map((r) => [r.name, r.source, r.state, r.tone, r.cpu, r.up]),
     [
-      ["pve", "Proxmox", "up", 0.5, 1000],
-      ["nas", "Beszel", "down", null, null],
-      ["vps", "Beszel", "unknown", null, null],
+      ["pve", "Proxmox", "unknown", null, 0.5, 1000],
+      ["nas", "Beszel", "unknown", "red", null, null],
+      ["vps", "Beszel", "unknown", "gray", null, null],
     ],
   );
   assert.equal(hostList([]), null);
 });
 
-test("narrow puts problems first, then sorts, searches and filters", () => {
+test("narrow sorts by state, then by name, and searches, searches and filters", () => {
   const { rows } = hostList([
     hosts("Proxmox", [
       ["pve", undefined, 5, 1000],
@@ -1199,11 +1211,11 @@ test("narrow puts problems first, then sorts, searches and filters", () => {
     hosts("Beszel", [["nas", "red"]]),
   ]);
   const names = (view) => narrow(rows, view).map((r) => r.name);
-  assert.deepEqual(names({}), ["nas", "alder", "pve"]);
+  assert.deepEqual(names({}), ["alder", "nas", "pve"]);
   assert.deepEqual(names({ sort: "cpu", desc: true }), ["alder", "pve", "nas"]);
   assert.deepEqual(names({ sort: "cpu" }), ["pve", "alder", "nas"], "a host with no reading is last either way");
   assert.deepEqual(names({ q: " PV" }), ["pve"]);
-  assert.deepEqual(names({ state: "up" }), ["alder", "pve"]);
+  assert.deepEqual(names({ state: "unknown" }), ["alder", "nas", "pve"]);
   assert.deepEqual(names({ source: "Beszel" }), ["nas"]);
 });
 
@@ -1258,7 +1270,12 @@ test("the network's things are lists by kind, and leave the sections", () => {
     "a section of things is a list, not a section",
   );
   const devices = network.lists[1].rows;
-  assert.deepEqual(devices.find((d) => d.name === "ap-garden").state, "failing");
+  const garden = devices.find((d) => d.name === "ap-garden");
+  assert.deepEqual(
+    [garden.state, garden.tone],
+    ["unknown", "orange"],
+    "what its source says is its tone, not its state",
+  );
   assert.ok(devices.find((d) => d.name === "gateway").cpu > 0, "a device keeps its meters as columns");
   assert.equal(area(homelab("large"), "network").lists, null);
 });
@@ -1314,13 +1331,13 @@ test("Storage lists its stores, backups, backup runs and sync folders, each a cl
   const area = homelab("snapshot").areas.find((a) => a.area === "storage");
   assert.deepEqual(
     area.lists.map((l) => l.kind),
-    ["store", "backup", "run", "folder"],
+    ["store", "backup", "backuprun", "folder"],
   );
   for (const key of ["store.section", "pbs.backups", "backuprun.section", "syncthing.folders"])
     assert.ok(!area.sections.some((s) => s.title.key === key), `${key} is a list, not a section`);
   const stores = area.lists[0].rows;
   const tank = stores.find((r) => r.id === "tank");
-  assert.equal(tank.state, "up");
+  assert.deepEqual([tank.state, tank.tone], ["unknown", null], "no check watches a store");
   assert.equal(tank.health, undefined);
   assert.deepEqual(
     tank.facts.map((f) => [f.label.key, f.value.args.n]),
@@ -1335,14 +1352,21 @@ test("Storage lists its stores, backups, backup runs and sync folders, each a cl
   );
   assert.deepEqual(narrow(stores, { sort: "room", desc: true })[0].id, "tank#2");
   const folder = thingCloseup(area, "folder", "Syncthing", "Documents");
-  assert.equal(folder.thing.state, "down");
+  assert.deepEqual(
+    [folder.thing.state, folder.thing.tone],
+    ["unknown", "red"],
+    "a folder out of sync is what its source says",
+  );
   assert.ok(
     area.lists.every((l) => l.rows.every((r) => r.name)),
     "no row is nameless",
   );
-  assert.equal(thingCloseup(area, "backup", "Backup Server", "vm/100").thing.name, "home");
+  assert.equal(thingCloseup(area, "backup", "Backup Server", "backups/vm/100").thing.name, "home");
   assert.equal(parseThing("#store/Proxmox/rpool").kind, "store");
-  assert.equal(parseThing("#run/Proxmox/last").name, "last");
+  assert.equal(
+    parseThing("#backuprun/Proxmox/UPID:nova:001A2B00:01C00000:6AE14208:vzdump::root@pam:").kind,
+    "backuprun",
+  );
   assert.equal(homelab("small").areas.find((a) => a.area === "storage").lists, null);
 });
 
@@ -1364,11 +1388,14 @@ test("guests are every source's VMs, containers and Docker containers, each tied
   const by = (what) => rows.filter((g) => g.what === what).length;
   assert.deepEqual([by("vm"), by("lxc"), by("docker")], [5, 3, 9]);
   const bazarr = rows.find((g) => g.name === "bazarr");
-  assert.deepEqual([bazarr.state, bazarr.stack, bazarr.host], ["down", "media", null]);
+  assert.deepEqual([bazarr.state, bazarr.tone, bazarr.stack, bazarr.host], ["unknown", "red", "media", null]);
   const media = rows.find((g) => g.source === "Proxmox" && g.name === "media");
   assert.deepEqual([media.ref, media.host, media.stack], ["110", "pve", null]);
-  // A stopped guest is not well, but nothing says it is down.
-  assert.equal(rows.find((g) => g.name === "dns-standby").state, "unknown");
+  // A stopped guest is not well, but only a check says it is down.
+  assert.deepEqual(
+    ["state", "tone"].map((k) => rows.find((g) => g.name === "dns-standby")[k]),
+    ["unknown", "gray"],
+  );
   assert.equal(guestCloseup(area, "Proxmox", "999"), null);
 });
 
@@ -1384,11 +1411,11 @@ test("a guest's close-up links its host and its stack where they are listed", ()
   assert.equal(guestCloseup(lone, "Proxmox", "110").host, null);
 });
 
-test("a stack is the guests one source started together, its state the worst of theirs", () => {
+test("a stack is the guests one source started together, unknown while no check watches it", () => {
   const area = homelab("snapshot").areas.find((a) => a.area === "servers");
   assert.equal(area.stacks.rows.length, 1);
   const c = stackCloseup(area, "Docker", "media");
-  assert.deepEqual([c.stack.total, c.stack.running, c.stack.state], [8, 6, "down"]);
+  assert.deepEqual([c.stack.total, c.stack.running, c.stack.state], [8, 6, "unknown"]);
   assert.equal(c.stack.guests.length, 8);
   assert.equal(stackCloseup(area, "Docker", "nowhere"), null);
   assert.equal(homelab("small").areas.find((a) => a.area === "servers").stacks, null);
@@ -1397,21 +1424,21 @@ test("a stack is the guests one source started together, its state the worst of 
 test("guests narrow by what they are, and the address keeps it", () => {
   const { rows } = homelab("snapshot").areas.find((a) => a.area === "servers").guests;
   assert.equal(narrow(rows, { what: "lxc" }).length, 3);
-  assert.equal(narrow(rows, { what: "docker", state: "down" })[0].name, "bazarr");
+  assert.equal(narrow(rows, { what: "docker", q: "bazarr" })[0].name, "bazarr");
   assert.deepEqual(parseView(viewQuery({ what: "vm" })), { what: "vm" });
   assert.deepEqual(parseView("?what=boat"), {});
   assert.deepEqual(nextSort({ what: "vm", q: "x" }, "name"), { what: "vm", q: "x", sort: "name" });
 });
 
-test("an area lists its resolvers, silent ones unknown, and its routes, where each sends traffic", () => {
+test("an area lists its resolvers, each unknown without a check, and its routes, where each sends traffic", () => {
   const net = homelab("snapshot").areas.find((a) => a.area === "network");
   const resolvers = net.resolvers.rows;
   assert.deepEqual(
-    resolvers.map((r) => [r.name, r.state]),
+    resolvers.map((r) => [r.name, r.state, r.tone]),
     [
-      ["Primary DNS", "up"],
-      ["Standby DNS", "unknown"],
-      ["Kids' DNS", "failing"],
+      ["Primary DNS", "unknown", null],
+      ["Standby DNS", "unknown", null],
+      ["Kids' DNS", "unknown", "orange"],
     ],
   );
   assert.equal(resolvers[0].lookups, 642318);
@@ -1419,14 +1446,14 @@ test("an area lists its resolvers, silent ones unknown, and its routes, where ea
   assert.ok(resolvers.every((r) => r.source === r.name));
   const routes = net.routes.rows;
   const cloud = routes.find((r) => r.name === "cloud.example.com");
-  assert.deepEqual([cloud.source, cloud.state, cloud.to], ["Nginx Proxy Manager", "up", "http://10.0.20.14:80"]);
-  assert.equal(
-    routes.find((r) => r.name === "dash.example.com").state,
-    "down",
-    "refused, and still says where it sends",
+  assert.deepEqual([cloud.source, cloud.state, cloud.to], ["Nginx Proxy Manager", "unknown", "http://10.0.20.14:80"]);
+  assert.deepEqual(
+    ["state", "tone"].map((k) => routes.find((r) => r.name === "dash.example.com")[k]),
+    ["unknown", "red"],
+    "refused, as its source says, and still says where it sends",
   );
   assert.ok(routes.find((r) => r.name === "dash.example.com").to);
-  assert.equal(routes.find((r) => r.name === "notes@docker").state, "down", "Traefik's router in error");
+  assert.equal(routes.find((r) => r.name === "notes@docker").tone, "red", "Traefik's router in error");
   assert.equal(routes.find((r) => r.name === "notes@docker").to, null);
   // What the lists hold is not drawn twice as sections.
   const titles = net.sections.map((s) => s.title.key);

@@ -151,11 +151,11 @@ func parts(systems []system, week []record, now time.Time) snapshot.Parts {
 
 	// The hosts, a row each, by name: how long each has been up and how
 	// busy and full it is, or since when it's down.
-	rows := []snapshot.Row{}
+	var hosts []snapshot.Host
 	up, threads := 0, 0
 	var cpu float64
 	for _, s := range systems {
-		row := snapshot.Row{Title: snapshot.Text{Name: s.Name}}
+		row := snapshot.Host{ID: s.ID, Name: s.Name}
 		switch s.Status {
 		case "up":
 			up++
@@ -164,7 +164,7 @@ func parts(systems []system, week []record, now time.Time) snapshot.Parts {
 			if len(i.Load) > 0 {
 				load = i.Load[0]
 			}
-			row.Value = snapshot.Msg("beszel.up_for", map[string]any{"ms": i.Uptime * 1000})
+			row.Says, row.Uptime = snapshot.Msg("beszel.up_for", map[string]any{"ms": i.Uptime * 1000}), time.Duration(i.Uptime)*time.Second
 			row.Detail = snapshot.Msg("beszel.host_detail", map[string]any{"n": i.Threads, "load": load})
 			row.Meters = []snapshot.Meter{
 				{Label: snapshot.Msg("beszel.cpu_meter", nil), Used: i.CPU, Total: 100},
@@ -177,18 +177,18 @@ func parts(systems []system, week []record, now time.Time) snapshot.Parts {
 			cpu += i.CPU / 100 * float64(i.Threads)
 			threads += i.Threads
 		case "down":
-			row.Value, row.Tone = snapshot.Msg("beszel.down", nil), "red"
+			row.Says, row.Tone = snapshot.Msg("beszel.down", nil), "red"
 			if at, err := time.Parse(pbTime, s.Updated); err == nil {
 				row.Detail = snapshot.Msg("beszel.down_since", map[string]any{"at": at})
 			}
 		case "paused":
-			row.Value, row.Tone = snapshot.Msg("beszel.paused", nil), "gray"
+			row.Says, row.Tone = snapshot.Msg("beszel.paused", nil), "gray"
 		case "pending":
-			row.Value, row.Tone = snapshot.Msg("beszel.pending", nil), "gray"
+			row.Says, row.Tone = snapshot.Msg("beszel.pending", nil), "gray"
 		default:
-			row.Value, row.Tone = &snapshot.Text{Name: s.Status}, "gray"
+			row.Says, row.Tone = &snapshot.Text{Name: s.Status}, "gray"
 		}
-		rows = append(rows, row)
+		hosts = append(hosts, row)
 	}
 
 	// The week, a reading for each of the two hours a record is the mean of,
@@ -236,7 +236,7 @@ func parts(systems []system, week []record, now time.Time) snapshot.Parts {
 		f.Tone = "orange"
 	}
 	return snapshot.Parts{
-		Sections: []snapshot.Section{{Area: Area, Title: snapshot.HostsSection, Rows: rows}},
+		Sections: []snapshot.Section{{Area: Area, Title: snapshot.HostsSection, Rows: snapshot.HostRows(hosts)}},
 		Charts:   snapshot.HostCharts(Area, now, names, readings),
 		Figures:  []snapshot.Figure{f},
 	}

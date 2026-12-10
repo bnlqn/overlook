@@ -139,7 +139,7 @@
   "things.segment": "Сегменты",
   "things.store": "Хранилища",
   "things.backup": "Бэкапы",
-  "things.run": "Запуски бэкапов",
+  "things.backuprun": "Запуски бэкапов",
   "things.folder": "Папки",
   "views.label": "Сохранённые виды",
   "views.save": "Сохранить этот вид",

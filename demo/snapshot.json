@@ -1459,7 +1459,7 @@
       "rows": [
         {
           "title": { "key": "backuprun.last" },
-          "thing": { "kind": "run", "id": "last" },
+          "thing": { "kind": "backuprun", "id": "UPID:last:1A2B01:vzdump::root@pam:" },
           "value": { "key": "backuprun.backups", "args": { "at": "2026-10-28T00:30:00Z", "n": 6 } },
           "detail": { "key": "backuprun.at", "args": { "at": "2026-10-28T00:30:00Z" } },
           "tone": "green"
@@ -1473,7 +1473,7 @@
       "rows": [
         {
           "title": { "name": "home" },
-          "thing": { "kind": "backup", "id": "vm/100" },
+          "thing": { "kind": "backup", "id": "backups/vm/100" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T00:30:00Z", "group": "vm/100", "size": 34359738368 }
@@ -1485,7 +1485,7 @@
         },
         {
           "title": { "name": "media" },
-          "thing": { "kind": "backup", "id": "vm/110" },
+          "thing": { "kind": "backup", "id": "backups/vm/110" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T00:33:21Z", "group": "vm/110", "size": 21474836480 }
@@ -1497,7 +1497,7 @@
         },
         {
           "title": { "name": "photos" },
-          "thing": { "kind": "backup", "id": "vm/120" },
+          "thing": { "kind": "backup", "id": "backups/vm/120" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T00:35:35Z", "group": "vm/120", "size": 42949672960 }
@@ -1509,7 +1509,7 @@
         },
         {
           "title": { "name": "dns-primary" },
-          "thing": { "kind": "backup", "id": "ct/140" },
+          "thing": { "kind": "backup", "id": "backups/ct/140" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T00:39:03Z", "group": "ct/140", "size": 1073741824 }
@@ -1521,7 +1521,7 @@
         },
         {
           "title": { "name": "dns-standby" },
-          "thing": { "kind": "backup", "id": "ct/141" },
+          "thing": { "kind": "backup", "id": "backups/ct/141" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T00:39:03Z", "group": "ct/141", "size": 1073741824 }
@@ -1533,7 +1533,7 @@
         },
         {
           "title": { "name": "status" },
-          "thing": { "kind": "backup", "id": "ct/150" },
+          "thing": { "kind": "backup", "id": "backups/ct/150" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T00:40:10Z", "group": "ct/150", "size": 2147483648 }
@@ -1620,7 +1620,8 @@
           "meters": [
             { "label": { "key": "proxmox.cpu_meter" }, "used": 0.56, "total": 8 },
             { "label": { "key": "proxmox.ram_meter" }, "used": 22548578304, "total": 33554432000, "tone": "blue" }
-          ]
+          ],
+          "thing": { "kind": "host", "id": "pve", "uptime": 1054800000 }
         }
       ]
     },
@@ -1633,58 +1634,50 @@
           "title": { "name": "home" },
           "value": { "key": "proxmox.up_for", "args": { "ms": 1054740000.0 } },
           "detail": { "key": "proxmox.vm", "args": { "id": 100, "n": 2, "gb": 4 } },
-          "id": "100",
-          "host": "pve"
+          "thing": { "kind": "guest", "id": "100", "is": "vm", "host": "pve", "uptime": 1054740000 }
         },
         {
           "title": { "name": "media" },
           "value": { "key": "proxmox.up_for", "args": { "ms": 266400000.0 } },
           "detail": { "key": "proxmox.vm", "args": { "id": 110, "n": 4, "gb": 6 } },
-          "id": "110",
-          "host": "pve"
+          "thing": { "kind": "guest", "id": "110", "is": "vm", "host": "pve", "uptime": 266400000 }
         },
         {
           "title": { "name": "photos" },
           "value": { "key": "proxmox.up_for", "args": { "ms": 1054740000.0 } },
           "detail": { "key": "proxmox.vm", "args": { "id": 120, "n": 4, "gb": 8 } },
-          "id": "120",
-          "host": "pve"
+          "thing": { "kind": "guest", "id": "120", "is": "vm", "host": "pve", "uptime": 1054740000 }
         },
         {
           "title": { "name": "files" },
           "value": { "key": "proxmox.up_for", "args": { "ms": 1054740000.0 } },
           "detail": { "key": "proxmox.vm", "args": { "id": 130, "n": 2, "gb": 4 } },
-          "id": "130",
-          "host": "pve"
+          "thing": { "kind": "guest", "id": "130", "is": "vm", "host": "pve", "uptime": 1054740000 }
         },
         {
           "title": { "name": "dns-primary" },
           "value": { "key": "proxmox.up_for", "args": { "ms": 1054680000.0 } },
           "detail": { "key": "proxmox.container", "args": { "id": 140, "n": 1, "gb": 1 } },
-          "id": "140",
-          "host": "pve"
+          "thing": { "kind": "guest", "id": "140", "is": "lxc", "host": "pve", "uptime": 1054680000 }
         },
         {
           "title": { "name": "dns-standby" },
           "value": { "key": "proxmox.stopped" },
           "detail": { "key": "proxmox.container", "args": { "id": 141, "n": 1, "gb": 1 } },
           "tone": "gray",
-          "id": "141",
-          "host": "pve"
+          "thing": { "kind": "guest", "id": "141", "is": "lxc", "host": "pve" }
         },
         {
           "title": { "name": "status" },
           "value": { "key": "proxmox.up_for", "args": { "ms": 1054680000.0 } },
           "detail": { "key": "proxmox.container", "args": { "id": 150, "n": 1, "gb": 1 } },
-          "id": "150",
-          "host": "pve"
+          "thing": { "kind": "guest", "id": "150", "is": "lxc", "host": "pve", "uptime": 1054680000 }
         },
         {
           "title": { "name": "backup" },
           "value": { "key": "proxmox.up_for", "args": { "ms": 1054620000.0 } },
           "detail": { "key": "proxmox.vm", "args": { "id": 160, "n": 2, "gb": 4 } },
-          "id": "160",
-          "host": "pve"
+          "thing": { "kind": "guest", "id": "160", "is": "vm", "host": "pve", "uptime": 1054620000 }
         }
       ]
     },
@@ -1769,7 +1762,7 @@
       "rows": [
         {
           "title": { "key": "backuprun.last" },
-          "thing": { "kind": "run", "id": "last" },
+          "thing": { "kind": "backuprun", "id": "UPID:last:1A2B02:vzdump::root@pam:" },
           "value": { "key": "backuprun.done" },
           "detail": { "key": "backuprun.at_in", "args": { "at": "2026-10-28T00:30:00Z", "ms": 512000 } },
           "tone": "green"
@@ -1789,7 +1782,8 @@
             { "label": { "key": "beszel.cpu_meter" }, "used": 8.6, "total": 100 },
             { "label": { "key": "beszel.ram_meter" }, "used": 56.7, "total": 100 },
             { "label": { "key": "beszel.disk_meter" }, "used": 18.4, "total": 100 }
-          ]
+          ],
+          "thing": { "kind": "host", "id": "media", "uptime": 266580000 }
         },
         {
           "title": { "name": "nas" },
@@ -1799,7 +1793,8 @@
             { "label": { "key": "beszel.cpu_meter" }, "used": 2.9, "total": 100 },
             { "label": { "key": "beszel.ram_meter" }, "used": 34.7, "total": 100 },
             { "label": { "key": "beszel.disk_meter" }, "used": 71.8, "total": 100 }
-          ]
+          ],
+          "thing": { "kind": "host", "id": "nas", "uptime": 1044180000 }
         },
         {
           "title": { "name": "vps" },
@@ -1809,7 +1804,8 @@
             { "label": { "key": "beszel.cpu_meter" }, "used": 2.4, "total": 100 },
             { "label": { "key": "beszel.ram_meter" }, "used": 45.1, "total": 100 },
             { "label": { "key": "beszel.disk_meter" }, "used": 34.2, "total": 100 }
-          ]
+          ],
+          "thing": { "kind": "host", "id": "vps", "uptime": 3549780000 }
         }
       ]
     },
@@ -1823,55 +1819,56 @@
           "value": { "key": "docker.exited", "args": { "code": 1 } },
           "detail": { "name": "lscr.io/linuxserver/bazarr:1.5.3" },
           "tone": "red",
-          "stack": "media"
+          "thing": { "kind": "guest", "id": "bazarr", "is": "docker", "stack": "media" }
         },
         {
           "title": { "name": "gluetun" },
           "value": { "key": "docker.healthy" },
           "detail": { "name": "qmcgaw/gluetun:v3.41.3" },
-          "stack": "media"
+          "thing": { "kind": "guest", "id": "gluetun", "is": "docker", "stack": "media" }
         },
         {
           "title": { "name": "jellyfin" },
           "value": { "key": "docker.healthy" },
           "detail": { "name": "jellyfin/jellyfin:10.11.2" },
-          "stack": "media"
+          "thing": { "kind": "guest", "id": "jellyfin", "is": "docker", "stack": "media" }
         },
         {
           "title": { "name": "prowlarr" },
           "value": { "key": "docker.running" },
           "detail": { "name": "lscr.io/linuxserver/prowlarr:2.7.0" },
-          "stack": "media"
+          "thing": { "kind": "guest", "id": "prowlarr", "is": "docker", "stack": "media" }
         },
         {
           "title": { "name": "qbittorrent" },
           "value": { "key": "docker.running" },
           "detail": { "name": "lscr.io/linuxserver/qbittorrent:5.2.4" },
-          "stack": "media"
+          "thing": { "kind": "guest", "id": "qbittorrent", "is": "docker", "stack": "media" }
         },
         {
           "title": { "name": "radarr" },
           "value": { "key": "docker.running" },
           "detail": { "name": "lscr.io/linuxserver/radarr:6.4.4" },
-          "stack": "media"
+          "thing": { "kind": "guest", "id": "radarr", "is": "docker", "stack": "media" }
         },
         {
           "title": { "name": "recyclarr" },
           "value": { "key": "docker.exited", "args": { "code": 0 } },
           "detail": { "name": "ghcr.io/recyclarr/recyclarr:8.4.0" },
           "tone": "gray",
-          "stack": "media"
+          "thing": { "kind": "guest", "id": "recyclarr", "is": "docker", "stack": "media" }
         },
         {
           "title": { "name": "socket-proxy" },
           "value": { "key": "docker.running" },
-          "detail": { "name": "lscr.io/linuxserver/socket-proxy:3.4.7" }
+          "detail": { "name": "lscr.io/linuxserver/socket-proxy:3.4.7" },
+          "thing": { "kind": "guest", "id": "socket-proxy", "is": "docker" }
         },
         {
           "title": { "name": "sonarr" },
           "value": { "key": "docker.running" },
           "detail": { "name": "lscr.io/linuxserver/sonarr:4.0.20" },
-          "stack": "media"
+          "thing": { "kind": "guest", "id": "sonarr", "is": "docker", "stack": "media" }
         }
       ]
     },
@@ -2463,14 +2460,14 @@
               },
               {
                 "kind": "wifi",
-                "id": "5f00000000000000000000a2",
+                "id": "IoT",
                 "role": {
                   "key": "unifi.tie.wifi"
                 }
               },
               {
                 "kind": "segment",
-                "id": "5f0000000000000000000002",
+                "id": "IoT",
                 "role": {
                   "key": "unifi.tie.segment"
                 }
@@ -2534,14 +2531,14 @@
               },
               {
                 "kind": "wifi",
-                "id": "5f00000000000000000000a2",
+                "id": "IoT",
                 "role": {
                   "key": "unifi.tie.wifi"
                 }
               },
               {
                 "kind": "segment",
-                "id": "5f0000000000000000000002",
+                "id": "IoT",
                 "role": {
                   "key": "unifi.tie.segment"
                 }
@@ -2605,14 +2602,14 @@
               },
               {
                 "kind": "wifi",
-                "id": "5f00000000000000000000a2",
+                "id": "IoT",
                 "role": {
                   "key": "unifi.tie.wifi"
                 }
               },
               {
                 "kind": "segment",
-                "id": "5f0000000000000000000002",
+                "id": "IoT",
                 "role": {
                   "key": "unifi.tie.segment"
                 }
@@ -2669,14 +2666,14 @@
             "ties": [
               {
                 "kind": "port",
-                "id": "00:00:5e:00:53:24/10",
+                "id": "switch-rack/10",
                 "role": {
                   "key": "unifi.tie.port"
                 }
               },
               {
                 "kind": "segment",
-                "id": "5f0000000000000000000001",
+                "id": "LAN",
                 "role": {
                   "key": "unifi.tie.segment"
                 }
@@ -2740,14 +2737,14 @@
               },
               {
                 "kind": "wifi",
-                "id": "5f00000000000000000000a2",
+                "id": "IoT",
                 "role": {
                   "key": "unifi.tie.wifi"
                 }
               },
               {
                 "kind": "segment",
-                "id": "5f0000000000000000000002",
+                "id": "IoT",
                 "role": {
                   "key": "unifi.tie.segment"
                 }
@@ -2811,14 +2808,14 @@
               },
               {
                 "kind": "wifi",
-                "id": "5f00000000000000000000a2",
+                "id": "IoT",
                 "role": {
                   "key": "unifi.tie.wifi"
                 }
               },
               {
                 "kind": "segment",
-                "id": "5f0000000000000000000002",
+                "id": "IoT",
                 "role": {
                   "key": "unifi.tie.segment"
                 }
@@ -2875,14 +2872,14 @@
             "ties": [
               {
                 "kind": "port",
-                "id": "00:00:5e:00:53:25/6",
+                "id": "switch-study/6",
                 "role": {
                   "key": "unifi.tie.port"
                 }
               },
               {
                 "kind": "segment",
-                "id": "5f0000000000000000000002",
+                "id": "IoT",
                 "role": {
                   "key": "unifi.tie.segment"
                 }
@@ -2939,14 +2936,14 @@
             "ties": [
               {
                 "kind": "port",
-                "id": "00:00:5e:00:53:25/7",
+                "id": "switch-study/7",
                 "role": {
                   "key": "unifi.tie.port"
                 }
               },
               {
                 "kind": "segment",
-                "id": "5f0000000000000000000002",
+                "id": "IoT",
                 "role": {
                   "key": "unifi.tie.segment"
                 }
@@ -3003,14 +3000,14 @@
             "ties": [
               {
                 "kind": "port",
-                "id": "00:00:5e:00:53:25/5",
+                "id": "switch-study/5",
                 "role": {
                   "key": "unifi.tie.port"
                 }
               },
               {
                 "kind": "segment",
-                "id": "5f0000000000000000000002",
+                "id": "IoT",
                 "role": {
                   "key": "unifi.tie.segment"
                 }
@@ -3067,14 +3064,14 @@
             "ties": [
               {
                 "kind": "port",
-                "id": "00:00:5e:00:53:24/3",
+                "id": "switch-rack/3",
                 "role": {
                   "key": "unifi.tie.port"
                 }
               },
               {
                 "kind": "segment",
-                "id": "5f0000000000000000000001",
+                "id": "LAN",
                 "role": {
                   "key": "unifi.tie.segment"
                 }
@@ -3138,14 +3135,14 @@
               },
               {
                 "kind": "wifi",
-                "id": "5f00000000000000000000a2",
+                "id": "IoT",
                 "role": {
                   "key": "unifi.tie.wifi"
                 }
               },
               {
                 "kind": "segment",
-                "id": "5f0000000000000000000002",
+                "id": "IoT",
                 "role": {
                   "key": "unifi.tie.segment"
                 }
@@ -3209,14 +3206,14 @@
               },
               {
                 "kind": "wifi",
-                "id": "5f00000000000000000000a1",
+                "id": "Home",
                 "role": {
                   "key": "unifi.tie.wifi"
                 }
               },
               {
                 "kind": "segment",
-                "id": "5f0000000000000000000001",
+                "id": "LAN",
                 "role": {
                   "key": "unifi.tie.segment"
                 }
@@ -3273,14 +3270,14 @@
             "ties": [
               {
                 "kind": "port",
-                "id": "00:00:5e:00:53:23/4",
+                "id": "gateway/4",
                 "role": {
                   "key": "unifi.tie.port"
                 }
               },
               {
                 "kind": "segment",
-                "id": "5f0000000000000000000003",
+                "id": "Guest",
                 "role": {
                   "key": "unifi.tie.segment"
                 }
@@ -3337,14 +3334,14 @@
             "ties": [
               {
                 "kind": "port",
-                "id": "00:00:5e:00:53:24/8",
+                "id": "switch-rack/8",
                 "role": {
                   "key": "unifi.tie.port"
                 }
               },
               {
                 "kind": "segment",
-                "id": "5f0000000000000000000002",
+                "id": "IoT",
                 "role": {
                   "key": "unifi.tie.segment"
                 }
@@ -3401,14 +3398,14 @@
             "ties": [
               {
                 "kind": "port",
-                "id": "00:00:5e:00:53:23/3",
+                "id": "gateway/3",
                 "role": {
                   "key": "unifi.tie.port"
                 }
               },
               {
                 "kind": "segment",
-                "id": "5f0000000000000000000001",
+                "id": "LAN",
                 "role": {
                   "key": "unifi.tie.segment"
                 }
@@ -3472,14 +3469,14 @@
               },
               {
                 "kind": "wifi",
-                "id": "5f00000000000000000000a3",
+                "id": "Guest",
                 "role": {
                   "key": "unifi.tie.wifi"
                 }
               },
               {
                 "kind": "segment",
-                "id": "5f0000000000000000000003",
+                "id": "Guest",
                 "role": {
                   "key": "unifi.tie.segment"
                 }
@@ -3543,14 +3540,14 @@
               },
               {
                 "kind": "wifi",
-                "id": "5f00000000000000000000a1",
+                "id": "Home",
                 "role": {
                   "key": "unifi.tie.wifi"
                 }
               },
               {
                 "kind": "segment",
-                "id": "5f0000000000000000000001",
+                "id": "LAN",
                 "role": {
                   "key": "unifi.tie.segment"
                 }
@@ -3614,14 +3611,14 @@
               },
               {
                 "kind": "wifi",
-                "id": "5f00000000000000000000a1",
+                "id": "Home",
                 "role": {
                   "key": "unifi.tie.wifi"
                 }
               },
               {
                 "kind": "segment",
-                "id": "5f0000000000000000000001",
+                "id": "LAN",
                 "role": {
                   "key": "unifi.tie.segment"
                 }
@@ -3678,14 +3675,14 @@
             "ties": [
               {
                 "kind": "port",
-                "id": "00:00:5e:00:53:24/7",
+                "id": "switch-rack/7",
                 "role": {
                   "key": "unifi.tie.port"
                 }
               },
               {
                 "kind": "segment",
-                "id": "5f0000000000000000000001",
+                "id": "LAN",
                 "role": {
                   "key": "unifi.tie.segment"
                 }
@@ -3742,14 +3739,14 @@
             "ties": [
               {
                 "kind": "port",
-                "id": "00:00:5e:00:53:24/9",
+                "id": "switch-rack/9",
                 "role": {
                   "key": "unifi.tie.port"
                 }
               },
               {
                 "kind": "segment",
-                "id": "5f0000000000000000000001",
+                "id": "LAN",
                 "role": {
                   "key": "unifi.tie.segment"
                 }
@@ -3813,14 +3810,14 @@
               },
               {
                 "kind": "wifi",
-                "id": "5f00000000000000000000a3",
+                "id": "Guest",
                 "role": {
                   "key": "unifi.tie.wifi"
                 }
               },
               {
                 "kind": "segment",
-                "id": "5f0000000000000000000003",
+                "id": "Guest",
                 "role": {
                   "key": "unifi.tie.segment"
                 }
@@ -3884,14 +3881,14 @@
               },
               {
                 "kind": "wifi",
-                "id": "5f00000000000000000000a3",
+                "id": "Guest",
                 "role": {
                   "key": "unifi.tie.wifi"
                 }
               },
               {
                 "kind": "segment",
-                "id": "5f0000000000000000000003",
+                "id": "Guest",
                 "role": {
                   "key": "unifi.tie.segment"
                 }
@@ -3955,14 +3952,14 @@
               },
               {
                 "kind": "wifi",
-                "id": "5f00000000000000000000a1",
+                "id": "Home",
                 "role": {
                   "key": "unifi.tie.wifi"
                 }
               },
               {
                 "kind": "segment",
-                "id": "5f0000000000000000000001",
+                "id": "LAN",
                 "role": {
                   "key": "unifi.tie.segment"
                 }
@@ -4026,14 +4023,14 @@
               },
               {
                 "kind": "wifi",
-                "id": "5f00000000000000000000a1",
+                "id": "Home",
                 "role": {
                   "key": "unifi.tie.wifi"
                 }
               },
               {
                 "kind": "segment",
-                "id": "5f0000000000000000000001",
+                "id": "LAN",
                 "role": {
                   "key": "unifi.tie.segment"
                 }
@@ -4090,14 +4087,14 @@
             "ties": [
               {
                 "kind": "port",
-                "id": "00:00:5e:00:53:24/6",
+                "id": "switch-rack/6",
                 "role": {
                   "key": "unifi.tie.port"
                 }
               },
               {
                 "kind": "segment",
-                "id": "5f0000000000000000000002",
+                "id": "IoT",
                 "role": {
                   "key": "unifi.tie.segment"
                 }
@@ -4161,14 +4158,14 @@
               },
               {
                 "kind": "wifi",
-                "id": "5f00000000000000000000a2",
+                "id": "IoT",
                 "role": {
                   "key": "unifi.tie.wifi"
                 }
               },
               {
                 "kind": "segment",
-                "id": "5f0000000000000000000002",
+                "id": "IoT",
                 "role": {
                   "key": "unifi.tie.segment"
                 }
@@ -4232,14 +4229,14 @@
               },
               {
                 "kind": "wifi",
-                "id": "5f00000000000000000000a2",
+                "id": "IoT",
                 "role": {
                   "key": "unifi.tie.wifi"
                 }
               },
               {
                 "kind": "segment",
-                "id": "5f0000000000000000000002",
+                "id": "IoT",
                 "role": {
                   "key": "unifi.tie.segment"
                 }
@@ -4296,14 +4293,14 @@
             "ties": [
               {
                 "kind": "port",
-                "id": "00:00:5e:00:53:24/4",
+                "id": "switch-rack/4",
                 "role": {
                   "key": "unifi.tie.port"
                 }
               },
               {
                 "kind": "segment",
-                "id": "5f0000000000000000000002",
+                "id": "IoT",
                 "role": {
                   "key": "unifi.tie.segment"
                 }
@@ -4360,14 +4357,14 @@
             "ties": [
               {
                 "kind": "port",
-                "id": "00:00:5e:00:53:25/8",
+                "id": "switch-study/8",
                 "role": {
                   "key": "unifi.tie.port"
                 }
               },
               {
                 "kind": "segment",
-                "id": "5f0000000000000000000002",
+                "id": "IoT",
                 "role": {
                   "key": "unifi.tie.segment"
                 }
@@ -4431,14 +4428,14 @@
               },
               {
                 "kind": "wifi",
-                "id": "5f00000000000000000000a1",
+                "id": "Home",
                 "role": {
                   "key": "unifi.tie.wifi"
                 }
               },
               {
                 "kind": "segment",
-                "id": "5f0000000000000000000001",
+                "id": "LAN",
                 "role": {
                   "key": "unifi.tie.segment"
                 }
@@ -4495,14 +4492,14 @@
             "ties": [
               {
                 "kind": "port",
-                "id": "00:00:5e:00:53:25/3",
+                "id": "switch-study/3",
                 "role": {
                   "key": "unifi.tie.port"
                 }
               },
               {
                 "kind": "segment",
-                "id": "5f0000000000000000000001",
+                "id": "LAN",
                 "role": {
                   "key": "unifi.tie.segment"
                 }
@@ -4559,14 +4556,14 @@
             "ties": [
               {
                 "kind": "port",
-                "id": "00:00:5e:00:53:25/2",
+                "id": "switch-study/2",
                 "role": {
                   "key": "unifi.tie.port"
                 }
               },
               {
                 "kind": "segment",
-                "id": "5f0000000000000000000001",
+                "id": "LAN",
                 "role": {
                   "key": "unifi.tie.segment"
                 }
@@ -4630,14 +4627,14 @@
               },
               {
                 "kind": "wifi",
-                "id": "5f00000000000000000000a1",
+                "id": "Home",
                 "role": {
                   "key": "unifi.tie.wifi"
                 }
               },
               {
                 "kind": "segment",
-                "id": "5f0000000000000000000001",
+                "id": "LAN",
                 "role": {
                   "key": "unifi.tie.segment"
                 }
@@ -4701,14 +4698,14 @@
               },
               {
                 "kind": "wifi",
-                "id": "5f00000000000000000000a2",
+                "id": "IoT",
                 "role": {
                   "key": "unifi.tie.wifi"
                 }
               },
               {
                 "kind": "segment",
-                "id": "5f0000000000000000000002",
+                "id": "IoT",
                 "role": {
                   "key": "unifi.tie.segment"
                 }
@@ -4772,14 +4769,14 @@
               },
               {
                 "kind": "wifi",
-                "id": "5f00000000000000000000a1",
+                "id": "Home",
                 "role": {
                   "key": "unifi.tie.wifi"
                 }
               },
               {
                 "kind": "segment",
-                "id": "5f0000000000000000000001",
+                "id": "LAN",
                 "role": {
                   "key": "unifi.tie.segment"
                 }
@@ -4836,14 +4833,14 @@
             "ties": [
               {
                 "kind": "port",
-                "id": "00:00:5e:00:53:25/4",
+                "id": "switch-study/4",
                 "role": {
                   "key": "unifi.tie.port"
                 }
               },
               {
                 "kind": "segment",
-                "id": "5f0000000000000000000002",
+                "id": "IoT",
                 "role": {
                   "key": "unifi.tie.segment"
                 }
@@ -4907,14 +4904,14 @@
               },
               {
                 "kind": "wifi",
-                "id": "5f00000000000000000000a2",
+                "id": "IoT",
                 "role": {
                   "key": "unifi.tie.wifi"
                 }
               },
               {
                 "kind": "segment",
-                "id": "5f0000000000000000000002",
+                "id": "IoT",
                 "role": {
                   "key": "unifi.tie.segment"
                 }
@@ -4978,14 +4975,14 @@
               },
               {
                 "kind": "wifi",
-                "id": "5f00000000000000000000a1",
+                "id": "Home",
                 "role": {
                   "key": "unifi.tie.wifi"
                 }
               },
               {
                 "kind": "segment",
-                "id": "5f0000000000000000000001",
+                "id": "LAN",
                 "role": {
                   "key": "unifi.tie.segment"
                 }
@@ -5049,14 +5046,14 @@
               },
               {
                 "kind": "wifi",
-                "id": "5f00000000000000000000a2",
+                "id": "IoT",
                 "role": {
                   "key": "unifi.tie.wifi"
                 }
               },
               {
                 "kind": "segment",
-                "id": "5f0000000000000000000002",
+                "id": "IoT",
                 "role": {
                   "key": "unifi.tie.segment"
                 }
@@ -5113,14 +5110,14 @@
             "ties": [
               {
                 "kind": "port",
-                "id": "00:00:5e:00:53:24/5",
+                "id": "switch-rack/5",
                 "role": {
                   "key": "unifi.tie.port"
                 }
               },
               {
                 "kind": "segment",
-                "id": "5f0000000000000000000001",
+                "id": "LAN",
                 "role": {
                   "key": "unifi.tie.segment"
                 }
@@ -5143,7 +5140,7 @@
           },
           "thing": {
             "kind": "port",
-            "id": "00:00:5e:00:53:23/1",
+            "id": "gateway/1",
             "facts": [
               {
                 "label": {
@@ -5174,7 +5171,7 @@
           },
           "thing": {
             "kind": "port",
-            "id": "00:00:5e:00:53:23/3",
+            "id": "gateway/3",
             "facts": [
               {
                 "label": {
@@ -5205,7 +5202,7 @@
           },
           "thing": {
             "kind": "port",
-            "id": "00:00:5e:00:53:23/4",
+            "id": "gateway/4",
             "facts": [
               {
                 "label": {
@@ -5236,7 +5233,7 @@
           },
           "thing": {
             "kind": "port",
-            "id": "00:00:5e:00:53:24/1",
+            "id": "switch-rack/1",
             "facts": [
               {
                 "label": {
@@ -5267,7 +5264,7 @@
           },
           "thing": {
             "kind": "port",
-            "id": "00:00:5e:00:53:24/2",
+            "id": "switch-rack/2",
             "facts": [
               {
                 "label": {
@@ -5298,7 +5295,7 @@
           },
           "thing": {
             "kind": "port",
-            "id": "00:00:5e:00:53:24/3",
+            "id": "switch-rack/3",
             "facts": [
               {
                 "label": {
@@ -5329,7 +5326,7 @@
           },
           "thing": {
             "kind": "port",
-            "id": "00:00:5e:00:53:24/4",
+            "id": "switch-rack/4",
             "facts": [
               {
                 "label": {
@@ -5360,7 +5357,7 @@
           },
           "thing": {
             "kind": "port",
-            "id": "00:00:5e:00:53:24/5",
+            "id": "switch-rack/5",
             "facts": [
               {
                 "label": {
@@ -5391,7 +5388,7 @@
           },
           "thing": {
             "kind": "port",
-            "id": "00:00:5e:00:53:24/6",
+            "id": "switch-rack/6",
             "facts": [
               {
                 "label": {
@@ -5422,7 +5419,7 @@
           },
           "thing": {
             "kind": "port",
-            "id": "00:00:5e:00:53:24/7",
+            "id": "switch-rack/7",
             "facts": [
               {
                 "label": {
@@ -5453,7 +5450,7 @@
           },
           "thing": {
             "kind": "port",
-            "id": "00:00:5e:00:53:24/8",
+            "id": "switch-rack/8",
             "facts": [
               {
                 "label": {
@@ -5484,7 +5481,7 @@
           },
           "thing": {
             "kind": "port",
-            "id": "00:00:5e:00:53:24/9",
+            "id": "switch-rack/9",
             "facts": [
               {
                 "label": {
@@ -5515,7 +5512,7 @@
           },
           "thing": {
             "kind": "port",
-            "id": "00:00:5e:00:53:24/10",
+            "id": "switch-rack/10",
             "facts": [
               {
                 "label": {
@@ -5546,7 +5543,7 @@
           },
           "thing": {
             "kind": "port",
-            "id": "00:00:5e:00:53:24/11",
+            "id": "switch-rack/11",
             "facts": [
               {
                 "label": {
@@ -5577,7 +5574,7 @@
           },
           "thing": {
             "kind": "port",
-            "id": "00:00:5e:00:53:24/12",
+            "id": "switch-rack/12",
             "facts": [
               {
                 "label": {
@@ -5608,7 +5605,7 @@
           },
           "thing": {
             "kind": "port",
-            "id": "00:00:5e:00:53:25/1",
+            "id": "switch-study/1",
             "facts": [
               {
                 "label": {
@@ -5639,7 +5636,7 @@
           },
           "thing": {
             "kind": "port",
-            "id": "00:00:5e:00:53:25/2",
+            "id": "switch-study/2",
             "facts": [
               {
                 "label": {
@@ -5670,7 +5667,7 @@
           },
           "thing": {
             "kind": "port",
-            "id": "00:00:5e:00:53:25/3",
+            "id": "switch-study/3",
             "facts": [
               {
                 "label": {
@@ -5701,7 +5698,7 @@
           },
           "thing": {
             "kind": "port",
-            "id": "00:00:5e:00:53:25/4",
+            "id": "switch-study/4",
             "facts": [
               {
                 "label": {
@@ -5732,7 +5729,7 @@
           },
           "thing": {
             "kind": "port",
-            "id": "00:00:5e:00:53:25/5",
+            "id": "switch-study/5",
             "facts": [
               {
                 "label": {
@@ -5763,7 +5760,7 @@
           },
           "thing": {
             "kind": "port",
-            "id": "00:00:5e:00:53:25/6",
+            "id": "switch-study/6",
             "facts": [
               {
                 "label": {
@@ -5794,7 +5791,7 @@
           },
           "thing": {
             "kind": "port",
-            "id": "00:00:5e:00:53:25/7",
+            "id": "switch-study/7",
             "facts": [
               {
                 "label": {
@@ -5825,7 +5822,7 @@
           },
           "thing": {
             "kind": "port",
-            "id": "00:00:5e:00:53:25/8",
+            "id": "switch-study/8",
             "facts": [
               {
                 "label": {
@@ -5865,7 +5862,7 @@
           },
           "thing": {
             "kind": "wifi",
-            "id": "5f00000000000000000000a1",
+            "id": "Home",
             "facts": [
               {
                 "label": {
@@ -5890,7 +5887,7 @@
             "ties": [
               {
                 "kind": "segment",
-                "id": "5f0000000000000000000001",
+                "id": "LAN",
                 "role": {
                   "key": "unifi.tie.segment"
                 }
@@ -5904,7 +5901,7 @@
           },
           "thing": {
             "kind": "wifi",
-            "id": "5f00000000000000000000a2",
+            "id": "IoT",
             "facts": [
               {
                 "label": {
@@ -5929,7 +5926,7 @@
             "ties": [
               {
                 "kind": "segment",
-                "id": "5f0000000000000000000002",
+                "id": "IoT",
                 "role": {
                   "key": "unifi.tie.segment"
                 }
@@ -5943,7 +5940,7 @@
           },
           "thing": {
             "kind": "wifi",
-            "id": "5f00000000000000000000a3",
+            "id": "Guest",
             "facts": [
               {
                 "label": {
@@ -5968,7 +5965,7 @@
             "ties": [
               {
                 "kind": "segment",
-                "id": "5f0000000000000000000003",
+                "id": "Guest",
                 "role": {
                   "key": "unifi.tie.segment"
                 }
@@ -5991,7 +5988,7 @@
           },
           "thing": {
             "kind": "segment",
-            "id": "5f0000000000000000000001",
+            "id": "LAN",
             "facts": [
               {
                 "label": {
@@ -6021,7 +6018,7 @@
           },
           "thing": {
             "kind": "segment",
-            "id": "5f0000000000000000000002",
+            "id": "IoT",
             "facts": [
               {
                 "label": {
@@ -6059,7 +6056,7 @@
           },
           "thing": {
             "kind": "segment",
-            "id": "5f0000000000000000000003",
+            "id": "Guest",
             "facts": [
               {
                 "label": {

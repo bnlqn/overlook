@@ -126,6 +126,7 @@ type task struct {
 	Start  int64  `json:"starttime"`
 	End    int64  `json:"endtime"`
 	Status string `json:"status"`
+	UPID   string `json:"upid"`
 }
 
 // Read reads the Proxmox at c: its nodes, then each online node's status,
@@ -200,11 +201,11 @@ func parts(resources []resource, hosts []*host, nodes int, now time.Time) snapsh
 		}
 	}
 	slices.Sort(names)
-	hostRows := []snapshot.Row{}
+	var hostList []snapshot.Host
 	for _, name := range names {
 		h := online[name]
 		if h == nil {
-			hostRows = append(hostRows, snapshot.Row{Title: snapshot.Text{Name: name}, Value: snapshot.Msg("proxmox.offline", nil), Tone: "red"})
+			hostList = append(hostList, snapshot.Host{ID: name, Name: name, Says: snapshot.Msg("proxmox.offline", nil), Tone: "red"})
 			continue
 		}
 		s := h.status
@@ -215,9 +216,10 @@ func parts(resources []resource, hosts []*host, nodes int, now time.Time) snapsh
 		// "pve-manager/9.2.21/…".
 		_, version, _ := strings.Cut(s.PVEVersion, "/")
 		version, _, _ = strings.Cut(version, "/")
-		row := snapshot.Row{
-			Title:  snapshot.Text{Name: name},
-			Value:  snapshot.Msg("proxmox.up_for", map[string]any{"ms": s.Uptime * 1000}),
+		row := snapshot.Host{
+			ID: name, Name: name,
+			Says:   snapshot.Msg("proxmox.up_for", map[string]any{"ms": s.Uptime * 1000}),
+			Uptime: time.Duration(s.Uptime) * time.Second,
 			Detail: snapshot.Msg("proxmox.host_detail", map[string]any{"model": model(s.CPUInfo.Model), "n": s.CPUInfo.CPUs, "load": load, "version": version}),
 		}
 		if s.CPUInfo.CPUs > 0 && s.Memory.Total > 0 {
@@ -228,9 +230,9 @@ func parts(resources []resource, hosts []*host, nodes int, now time.Time) snapsh
 				{Label: snapshot.Msg("proxmox.ram_meter", nil), Used: float64(s.Memory.Used), Total: float64(s.Memory.Total), Tone: "blue"},
 			}
 		}
-		hostRows = append(hostRows, row)
+		hostList = append(hostList, row)
 	}
-	p.Sections = append(p.Sections, snapshot.Section{Area: Area, Title: snapshot.HostsSection, Rows: hostRows})
+	p.Sections = append(p.Sections, snapshot.Section{Area: Area, Title: snapshot.HostsSection, Rows: snapshot.HostRows(hostList)})
 
 	// The guests, by their IDs, leaving out templates, which never run.
 	var guests []resource
@@ -240,31 +242,32 @@ func parts(resources []resource, hosts []*host, nodes int, now time.Time) snapsh
 		}
 	}
 	slices.SortFunc(guests, func(a, b resource) int { return cmp.Compare(a.VMID, b.VMID) })
-	rows, running := []snapshot.Row{}, 0
+	list, running := []snapshot.Guest{}, 0
 	for _, g := range guests {
-		kind := "proxmox.vm"
+		kind, is := "proxmox.vm", "vm"
 		if g.Type == "lxc" {
-			kind = "proxmox.container"
+			kind, is = "proxmox.container", "lxc"
 		}
-		row := snapshot.Row{
+		row := snapshot.Guest{
 			Title:  onNode(g.Name, g.Node),
 			Detail: snapshot.Msg(kind, map[string]any{"id": g.VMID, "n": g.MaxCPU, "gb": gb(g.MaxMem)}),
 			ID:     strconv.Itoa(g.VMID),
+			Is:     is,
 			Host:   g.Node,
 		}
 		switch g.Status {
 		case "running":
 			running++
-			row.Value = snapshot.Msg("proxmox.up_for", map[string]any{"ms": g.Uptime * 1000})
+			row.Says, row.Uptime = snapshot.Msg("proxmox.up_for", map[string]any{"ms": g.Uptime * 1000}), time.Duration(g.Uptime)*time.Second
 		case "stopped":
-			row.Value, row.Tone = snapshot.Msg("proxmox.stopped", nil), "gray"
+			row.Says, row.Tone = snapshot.Msg("proxmox.stopped", nil), "gray"
 		default:
-			row.Value, row.Tone = &snapshot.Text{Name: g.Status}, "gray"
+			row.Says, row.Tone = &snapshot.Text{Name: g.Status}, "gray"
 		}
-		rows = append(rows, row)
+		list = append(list, row)
 	}
 	if len(guests) > 0 {
-		p.Sections = append(p.Sections, snapshot.Section{Area: Area, Title: snapshot.Text{Key: "proxmox.guests"}, Rows: rows})
+		p.Sections = append(p.Sections, snapshot.Section{Area: Area, Title: snapshot.Text{Key: "proxmox.guests"}, Rows: snapshot.GuestRows(list)})
 	}
 
 	// The stores: each host's ZFS pools, then the storage, a shared one
@@ -306,7 +309,7 @@ func parts(resources []resource, hosts []*host, nodes int, now time.Time) snapsh
 	var runs snapshot.BackupRuns
 	for _, h := range hosts {
 		for _, t := range h.runs {
-			run := snapshot.BackupRun{Start: time.Unix(t.Start, 0).UTC(), Running: t.End == 0}
+			run := snapshot.BackupRun{ID: t.UPID, Start: time.Unix(t.Start, 0).UTC(), Running: t.End == 0}
 			if cluster {
 				run.Host = h.name
 			}

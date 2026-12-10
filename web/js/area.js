@@ -170,15 +170,11 @@ function closed() {
   row?.focus();
 }
 
-// The kinds of thing whose own page lists them, so that the page of another draws no close-up of them.
-const PAGED = new Set(["host", "guest", "stack"]);
-
 /** Draws the close-up the address names, or closes it where it names none. */
 function drawCloseup(m) {
   const want = parseThing(location.hash);
   const a = m.areas.find((x) => x.area === AREA);
-  // The page draws the close-ups of the kind of thing its own list holds; another's is a link to its page.
-  const c = want && (!PAGED.has(want.kind) || want.kind === KIND) && thingCloseup(a, want.kind, want.source, want.name);
+  const c = want && thingCloseup(a, want.kind, want.source, want.name);
   const wasHidden = panel.hidden;
   $("cu-scrim").hidden = panel.hidden = !c;
   // The page behind a modal close-up can't be reached, by key or by touch.

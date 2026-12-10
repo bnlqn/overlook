@@ -50,9 +50,13 @@ func (s Stores) Parts() Parts {
 	seen := map[string]int{}
 	for i, st := range s {
 		row := Row{Title: st.Name, on: st.On}
-		// Each store is a thing with an identifier of its own, which a
-		// source with two of one name, such as a pool and the storage on
-		// it, tells apart by their order.
+		// Each store is a thing with an identifier of its own.
+		//
+		// ponytail: two stores of one name in a source, such as a pool and
+		// the storage on it, are told apart by their order, which changes
+		// when a store is added before one. A source that gives each store
+		// its own identifier, such as a node and a kind, should pass it
+		// instead.
 		id := PlainName(st.Name)
 		seen[id]++
 		if seen[id] > 1 {

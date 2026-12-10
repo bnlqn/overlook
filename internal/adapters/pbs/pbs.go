@@ -157,7 +157,7 @@ func parts(datastore string, r room, backups []backup, now time.Time) snapshot.P
 		}
 		rows[i] = snapshot.Row{
 			Title: title, Value: snapshot.Msg("pbs.when", args), Detail: snapshot.Msg("pbs.unverified", args),
-			Thing: &snapshot.Thing{Kind: "backup", ID: b.Type + "/" + b.ID},
+			Thing: &snapshot.Thing{Kind: "backup", ID: datastore + "/" + b.Type + "/" + b.ID},
 		}
 		switch {
 		case b.Verification == nil:

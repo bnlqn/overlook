@@ -139,7 +139,7 @@
   "things.segment": "Segmenty",
   "things.store": "Magazyny",
   "things.backup": "Kopie zapasowe",
-  "things.run": "Tworzenie kopii",
+  "things.backuprun": "Tworzenie kopii",
   "things.folder": "Foldery",
   "views.label": "Zapisane widoki",
   "views.save": "Zapisz ten widok",

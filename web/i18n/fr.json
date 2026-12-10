@@ -131,7 +131,7 @@
   "things.segment": "Segments",
   "things.store": "Espaces de stockage",
   "things.backup": "Sauvegardes",
-  "things.run": "Sessions de sauvegarde",
+  "things.backuprun": "Sessions de sauvegarde",
   "things.folder": "Dossiers",
   "views.label": "Vues enregistrées",
   "views.save": "Enregistrer cette vue",
