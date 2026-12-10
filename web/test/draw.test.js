@@ -439,8 +439,10 @@ test("the seven icons differ in shape, and down alone is filled, the only octago
   const shapes = ["up", "failing", "down", "unknown", "notice", "chore", "new"].map((s) => stateIcon(s));
   assert.equal(new Set(shapes).size, 7);
   assert.equal(stateIcon("failing"), stateIcon("degraded"), "failing and degraded share one");
+  const sprite = readFileSync(new URL("../sprite.svg", import.meta.url), "utf8");
   for (const state of STATES) {
-    const filled = /fill-rule="evenodd"/.test(stateIcon(state));
+    const id = stateIcon(state).match(/#(s-\w+)"/)[1];
+    const filled = /fill-rule="evenodd"/.test(sprite.match(new RegExp(`<symbol id="${id}".*`))[0]);
     assert.equal(filled, state === "down", `${state} filled`);
   }
 });
