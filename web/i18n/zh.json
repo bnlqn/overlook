@@ -3,7 +3,7 @@
   "loading": "加载中…",
   "updated": "更新于{at:clock}",
   "overlook.no_answer": "Overlook未响应",
-  "overlook.undrawn": "无法显示最新数据",
+  "overlook.undrawn": "最新数据显示失败",
   "menu": "菜单",
   "refresh": "刷新",
   "search": "搜索",

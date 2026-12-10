@@ -3,7 +3,7 @@
   "loading": "Загрузка…",
   "updated": "Обновлено в {at:clock}",
   "overlook.no_answer": "Overlook не отвечает",
-  "overlook.undrawn": "Не удалось отобразить последние данные",
+  "overlook.undrawn": "Данные не отображены",
   "menu": "Меню",
   "refresh": "Обновить",
   "search": "Поиск",
