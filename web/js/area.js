@@ -95,12 +95,7 @@ function drawCloseup(m) {
   const at = controls().indexOf(document.activeElement);
   const scrolled = panel.scrollTop;
   const id = `${want.source}/${want.name}`;
-  panel.innerHTML = closeup(
-    c,
-    m.tools.find((x) => x.name === want.source),
-    m.now,
-    range,
-  );
+  panel.innerHTML = closeup(c, m.tools.find((x) => x.link.name === want.source)?.link, m.now, range);
   if (id === shown) panel.scrollTop = scrolled;
   if (wasHidden || (inside && id !== shown)) panel.querySelector("#cu-name").focus();
   else if (inside) controls()[at]?.focus();
