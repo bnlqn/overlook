@@ -318,6 +318,23 @@ func (r *Reader) keepRoom(source string, rows []Row, now time.Time) {
 	}
 }
 
+// NameOf is what a source's thing of a kind is called on the page: the title
+// of its row in the last snapshot. A control that stops asks to have it typed,
+// so it comes from here and not from the request (ADR 0021).
+func (r *Reader) NameOf(source, kind, id string) (string, bool) {
+	for _, s := range r.Snapshot().Sections {
+		if s.Source != source {
+			continue
+		}
+		for _, row := range s.Rows {
+			if row.Thing != nil && row.Thing.Kind == kind && row.Thing.ID == id && row.Title.Name != "" {
+				return row.Title.Name, true
+			}
+		}
+	}
+	return "", false
+}
+
 // Snapshot returns the last snapshot, or a new one if it's older than fresh.
 // Every source is read in parallel, each for at most timeout, and given the
 // same moment, the snapshot's, so all agree on what today is. A request that

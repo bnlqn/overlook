@@ -58,6 +58,11 @@ func newFixture(t *testing.T, grant control.Grant, writes bool) *fixture {
 	f.mem = m
 	f.svc = control.New(t.Context(), []control.Target{{Source: "Fixture", Adapter: "fixture", Src: src, Grant: grant}}, m)
 	f.svc.Every, f.svc.Timeout = 5*time.Millisecond, 200*time.Millisecond
+	// What the snapshot knows: the guest "web" is called "web", and "db" is called "Database".
+	f.svc.Names = func(source, kind, thing string) (string, bool) {
+		name, ok := map[string]string{"web": "web", "db": "Database"}[thing]
+		return name, ok && source == "Fixture" && kind == "guest"
+	}
 	return f
 }
 
@@ -189,6 +194,40 @@ func TestConfirmation(t *testing.T) {
 		t.Fatal(err)
 	}
 	f.wait(t)
+}
+
+// The name a stopping control asks to have typed is the thing's own, as the
+// snapshot has it, never the one the request brings: a request that types
+// what it says the name is has typed nothing.
+func TestTheNameTypedIsTheThingsOwn(t *testing.T) {
+	t.Parallel()
+	f := newFixture(t, control.Grant{"stopping"}, true)
+	for name, r := range map[string]control.Request{
+		"a name the request makes up":         {Source: "Fixture", Control: "stop", Thing: "db", Name: "x", Confirmed: true, Typed: "x", Who: "owner"},
+		"the thing's id, not its name":        {Source: "Fixture", Control: "stop", Thing: "db", Name: "db", Confirmed: true, Typed: "db", Who: "owner"},
+		"a thing the snapshot doesn't have":   {Source: "Fixture", Control: "stop", Thing: "ghost", Name: "ghost", Confirmed: true, Typed: "ghost", Who: "owner"},
+		"the name claimed, another one typed": {Source: "Fixture", Control: "stop", Thing: "db", Name: "Database", Confirmed: true, Typed: "database", Who: "owner"},
+	} {
+		if _, err := f.svc.Run(r); !errors.Is(err, control.ErrUnconfirmed) {
+			t.Errorf("%s: %v", name, err)
+		}
+	}
+	if f.sent.Load() != 0 {
+		t.Fatal("something was sent without the thing's own name typed")
+	}
+	// The thing's own name, with the request's own Name field wrong or empty, is enough,
+	// and the record keeps the real name.
+	if _, err := f.svc.Run(control.Request{Source: "Fixture", Control: "stop", Thing: "db", Confirmed: true, Typed: "Database", Who: "owner"}); err != nil {
+		t.Fatal(err)
+	}
+	f.wait(t)
+	if l := f.lines(); l[0].Name != "Database" {
+		t.Errorf("the record's name: %+v", l[0])
+	}
+	f.svc.Names = nil
+	if _, err := f.svc.Run(control.Request{Source: "Fixture", Control: "stop", Thing: "web", Confirmed: true, Typed: "web", Name: "web", Who: "owner"}); !errors.Is(err, control.ErrUnconfirmed) {
+		t.Errorf("with no way to know a name nothing stops: %v", err)
+	}
 }
 
 // Only one control runs on a thing at a time.

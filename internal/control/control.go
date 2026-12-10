@@ -67,7 +67,8 @@ type Offer struct {
 type Request struct {
 	Source, Control string
 	// Thing is the identifier the control acts on, Name what the page called
-	// it, which a stopping control asks to have typed.
+	// it. Overlook doesn't trust Name: a stopping control asks for the thing's
+	// own name, from the snapshot, to be typed.
 	Thing, Name string
 	// Confirmed says the owner saw the confirmation; Typed is what they
 	// typed in it.
@@ -114,6 +115,10 @@ type Service struct {
 	// Timeout how long that is tried before the control is said to have
 	// failed.
 	Every, Timeout time.Duration
+	// Names says what a source's thing of a kind is called, as the snapshot
+	// has it, or that it has none. A stopping control asks for this name to
+	// be typed, so the name is the server's to know and never the request's.
+	Names func(source, kind, thing string) (string, bool)
 
 	root    context.Context
 	targets []Target
@@ -223,8 +228,18 @@ func (s *Service) Run(r Request) (int64, error) {
 		return refuse(ErrNotOffered, "not_offered")
 	}
 	// The confirmation is the page's to draw and the server's to insist on:
-	// a request that skips it is refused, whoever sent it.
-	if c.Level != fetch.Gentle && !r.Confirmed || c.Level == fetch.Stopping && (r.Name == "" || r.Typed != r.Name) {
+	// a request that skips it is refused, whoever sent it. The name to type
+	// is the thing's own, as the snapshot has it; the request's is only what
+	// the page showed, and a request that types what it says the name is has
+	// typed nothing.
+	name, known := "", false
+	if s.Names != nil {
+		name, known = s.Names(r.Source, c.Kind, r.Thing)
+	}
+	if known {
+		line.Name, r.Name = short(name), name
+	}
+	if c.Level != fetch.Gentle && !r.Confirmed || c.Level == fetch.Stopping && (!known || name == "" || r.Typed != name) {
 		return refuse(ErrUnconfirmed, "unconfirmed")
 	}
 	// Checked and taken under one lock, so that two requests for one thing

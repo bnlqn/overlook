@@ -135,6 +135,7 @@ func New(ctx context.Context, c config.Config, dir string) (http.Handler, error)
 		}
 	}
 	svc := control.New(ctx, c.Targets(), m)
+	svc.Names = reader.NameOf
 	controls(mux, guard, svc)
 	settings(mux, guard, m, svc, c, dir)
 	facts(mux, guard, reader, m, english)

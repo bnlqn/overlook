@@ -57,6 +57,7 @@ func newShop(t *testing.T, grant control.Grant) *shop {
 	g := access.New(hash, nil)
 	svc := control.New(t.Context(), []control.Target{{Source: "Fixture", Adapter: "fixture", Src: src, Grant: grant}}, m)
 	svc.Every, svc.Timeout = 5*time.Millisecond, 200*time.Millisecond
+	svc.Names = func(_, _, thing string) (string, bool) { return map[string]string{"web": "Web server"}[thing], thing == "web" }
 	mux := http.NewServeMux()
 	if err := signin(mux, g, m); err != nil {
 		t.Fatal(err)
@@ -197,5 +198,25 @@ func TestSigninsAreInTheRecord(t *testing.T) {
 	lines := s.mem.Entries(time.Now().Add(-time.Hour), 10)
 	if len(lines) != 1 || lines[0].Control != "signin" || lines[0].Outcome != "done" || lines[0].Who != "owner" {
 		t.Fatalf("%+v", lines)
+	}
+}
+
+// A stopping control is confirmed by the name the server knows the thing by:
+// a request that makes up a name and types it is refused.
+func TestStoppingAsksForTheThingsOwnName(t *testing.T) {
+	t.Parallel()
+	s := newShop(t, control.Grant{"stopping"})
+	token := s.state(t, true).Token
+	stop := func(name, typed string) int {
+		return s.do(t, http.MethodPost, "/control", true, map[string]any{"token": token, "source": "Fixture", "control": "stop", "thing": "web", "name": name, "confirmed": true, "typed": typed}, nil).Code
+	}
+	if code := stop("x", "x"); code != http.StatusUnprocessableEntity {
+		t.Errorf("a made-up name: %d", code)
+	}
+	if s.sent.Load() != 0 {
+		t.Fatal("something was sent")
+	}
+	if code := stop("", "Web server"); code != http.StatusAccepted {
+		t.Errorf("the thing's own name: %d", code)
 	}
 }
