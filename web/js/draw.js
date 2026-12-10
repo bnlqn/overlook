@@ -3,8 +3,8 @@
 // hour as bars or areas, and shares. Every value from the snapshot is escaped
 // here or by t().
 
-import { RECENT } from "./page.js";
-import { clock, compact, day, esc, list, ms, number, say, t, weekday } from "./text.js";
+import { narrow, RECENT, STATES } from "./page.js";
+import { clock, compact, day, esc, list, ms, number, say, span, t, weekday } from "./text.js";
 
 // 16 px strokes for the pages, figures and events; apps and tools show their
 // own logos.
@@ -353,6 +353,129 @@ export function section(s, i) {
     return `<div class="row">${lead}<span class="copy">${title}${detail ? `<span class="detail">${detail}</span>` : ""}</span><span class="value">${value}</span>${meters}</div>`;
   });
   return `<section class="lst${kind ? " kinds" : ""}" style="--i:${i}"><header class="lst-head">${badge(s, "lg")}<div><h2>${say(s.title)}</h2><p>${esc(s.source ?? "")}</p></div></header>${more(rows, kept.size)}</section>`;
+}
+
+/** How many rows a list draws before "N more" and "Show all". */
+export const LIMIT = 200;
+
+/**
+ * The design's table: a head of buttons that sort, rows under it, and, past
+ * LIMIT rows, "N more" with "Show all". columns are { id, label, num } with
+ * a message key for each label; a row is { id, cells } with each column's
+ * cell, already drawn. view is { sort, desc, all }; unsorted, a list is in
+ * the order it opens in, by state. caption is what the list is, with its
+ * count, which the table says aloud with how it is sorted.
+ */
+export function table(columns, rows, view, caption) {
+  const sort = view.sort ?? "state";
+  const sorted = columns.find((c) => c.id === sort);
+  const way = t(view.desc ? "list.descending" : "list.ascending");
+  const head = columns
+    .map((c) => {
+      const on = c.id === sort;
+      return `<th scope="col" class="c-${c.id}${c.num ? " num" : ""}"${on ? ` aria-sort="${view.desc ? "descending" : "ascending"}"` : ""}><button type="button" data-sort="${c.id}">${t(c.label)}${on ? svg(view.desc ? "down" : "up", "ic arrow") : ""}</button></th>`;
+    })
+    .join("");
+  const shown = view.all ? rows : rows.slice(0, LIMIT);
+  const body = shown
+    .map(
+      (r) =>
+        `<tr tabindex="-1" data-id="${esc(r.id)}">${columns.map((c) => `<td class="c-${c.id}${c.num ? " num" : ""}">${r.cells[c.id] ?? ""}</td>`).join("")}</tr>`,
+    )
+    .join("");
+  const rest = rows.length - shown.length;
+  return `<div class="tbl"><table><caption class="spoken">${esc(t("list.caption", { list: caption, column: t(sorted.label), way }))}</caption><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>${
+    rest > 0
+      ? `<div class="more-rows"><span>${t("list.more", { n: rest })}</span><button type="button" class="action" data-all>${t("list.show_all")}</button></div>`
+      : ""
+  }`;
+}
+
+/**
+ * The bar above a table: the search field, a chip for each column worth
+ * filtering by, with a menu of its values and their counts, the count of rows
+ * shown, and Clear while anything is set. chips are { id, label, options:
+ * [[value, said, count]] }; the view's value for a chip is under its id.
+ */
+export function listBar({ label, chips, view, shown, total }) {
+  const set = chips.some((c) => view[c.id]) || view.q;
+  const chip = (c) => {
+    const options = c.options
+      .map(([v, said, n]) => `<option value="${esc(v)}"${view[c.id] === v ? " selected" : ""}>${said} (${n})</option>`)
+      .join("");
+    return `<label class="chip${view[c.id] ? " set" : ""}"><span>${t(c.label)}</span><select data-filter="${c.id}"><option value="">${t("list.any")}</option>${options}</select>${svg("caret", "ic caret")}</label>`;
+  };
+  return `<div class="list-bar"><label class="search">${svg("search")}<input type="search" data-search value="${esc(view.q ?? "")}" placeholder="${esc(t("list.search", { list: label }))}" aria-label="${esc(t("list.search", { list: label }))}" autocomplete="off"></label><span class="chips">${chips.map(chip).join("")}</span><span class="list-count">${t("list.count", { shown, total })}</span>${set ? `<button type="button" class="link" data-clear>${t("list.clear")}</button>` : ""}</div>`;
+}
+
+/**
+ * The Servers area's hosts as the design's list: a head, the list bar, the
+ * table and a line a screen reader is told when the list changes. bar and
+ * body are apart, so that typing in the search field redraws the rows and
+ * not the field. Where only one source reads hosts, its column is left out,
+ * as is a meter no host has.
+ */
+export function hostsTable(all, view) {
+  const sources = [...new Set(all.rows.map((r) => r.source))];
+  const has = (k) => all.rows.some((r) => r[k] !== null);
+  const columns = [
+    { id: "state", label: "col.state" },
+    { id: "name", label: "col.host" },
+    sources.length > 1 && { id: "source", label: "col.source" },
+    { id: "up", label: "col.up", num: true },
+    has("cpu") && { id: "cpu", label: "col.cpu", num: true },
+    has("ram") && { id: "ram", label: "col.ram", num: true },
+    has("disk") && { id: "disk", label: "col.disk", num: true },
+  ].filter(Boolean);
+  // An address can name a column this list doesn't have.
+  if (view.sort && !columns.some((c) => c.id === view.sort)) view = { ...view, sort: undefined, desc: false };
+  const rows = narrow(all.rows, view);
+  const percent = (f) => (f === null ? "" : t("percent", { n: Math.round(100 * f) }));
+  const cells = rows.map((r) => ({
+    id: `${r.source}/${r.name}`,
+    cells: {
+      state: `<span class="state tone-${TONE[r.state]}">${stateIcon(r.state, false, 12)}${word(r.state)}</span>`,
+      name: `<span class="name">${esc(r.name)}</span>${r.detail ? `<span class="detail">${say(r.detail)}</span>` : ""}<span class="detail also">${[esc(r.source), r.up !== null && span(r.up)].filter(Boolean).join(" · ")}</span>`,
+      source: esc(r.source),
+      up: r.up === null ? "" : span(r.up),
+      cpu: percent(r.cpu),
+      ram: percent(r.ram),
+      disk: percent(r.disk),
+    },
+  }));
+  const title = t("section.hosts");
+  const counted = `${title}, ${t("list.count", { shown: rows.length, total: all.rows.length })}`;
+  const count = (key) => {
+    const n = new Map();
+    for (const r of all.rows) n.set(r[key], (n.get(r[key]) ?? 0) + 1);
+    return n;
+  };
+  const states = count("state");
+  const chips = [
+    {
+      id: "state",
+      label: "col.state",
+      options: STATES.filter((s) => states.has(s)).map((s) => [s, word(s), states.get(s)]),
+    },
+    sources.length > 1 && {
+      id: "source",
+      label: "col.source",
+      options: [...count("source")].map(([s, n]) => [s, esc(s), n]),
+    },
+  ].filter(Boolean);
+  const sorted = columns.find((c) => c.id === (view.sort ?? "state"));
+  return {
+    head: `<span class="ibox">${svg("server")}</span><div><h2 id="hosts-title">${title}</h2><p>${esc(list(sources))}</p></div>`,
+    bar: listBar({ label: title, chips, view, shown: rows.length, total: all.rows.length }),
+    body: rows.length
+      ? table(columns, cells, view, counted)
+      : `${table(columns, [], view, counted)}<p class="empty">${t("list.empty")}</p>`,
+    said: t("list.caption", {
+      list: counted,
+      column: t(sorted.label),
+      way: t(view.desc ? "list.descending" : "list.ascending"),
+    }),
+  };
 }
 
 /** How many rows a section shows before the rest wait behind "Show N more". */

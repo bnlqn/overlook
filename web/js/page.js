@@ -310,7 +310,8 @@ function areaOf(area, snap, checks, engines) {
         c.sources.map((s) => s.name),
       ),
     })),
-    sections: snap.sections.filter((s) => s.area === area),
+    sections: snap.sections.filter((s) => s.area === area && s.title.key !== "section.hosts"),
+    hosts: hostList(snap.sections.filter((s) => s.area === area)),
     silent: silence,
   };
 }
@@ -748,4 +749,110 @@ export function asIfNow(snap, now) {
     if (DATE.test(v)) return new Date(Date.parse(v) + days * DAY).toISOString().slice(0, 10);
     return v;
   });
+}
+
+// ── Lists ────────────────────────────────────────────────────────────────
+// A list the owner can sort, filter and search: its rows, then what they
+// look like once narrowed by a view, which the address keeps.
+
+/** The columns a list can be sorted by, and the ones a list sorts highest first. */
+const SORTS = ["state", "name", "source", "up", "cpu", "ram", "disk"];
+const HIGHEST_FIRST = new Set(["up", "cpu", "ram", "disk"]);
+
+/** The states a row has, the worst first, which is the order a list opens in. */
+export const STATES = ["down", "failing", "unknown", "up"];
+
+// A row of a source's hosts has a tone only where the host is not well; one
+// the source lists and reads is up.
+const STATE_OF_TONE = { red: "down", orange: "failing", gray: "unknown" };
+
+// A meter is a host's processor, memory or disk by the end of its label's key.
+const METER_COLUMN = { cpu_meter: "cpu", ram_meter: "ram", disk_meter: "disk" };
+
+/**
+ * The hosts of every source that reads them, as one list with a source
+ * column, so that a host two sources read shows each source's reading (ADR
+ * 0018). Null where no source gives hosts.
+ */
+export function hostList(sections) {
+  const rows = sections
+    .filter((s) => s.title.key === "section.hosts")
+    .flatMap((s) =>
+      s.rows.map((r) => {
+        const row = {
+          name: r.title.name ?? "",
+          source: s.source,
+          by: s.by,
+          state: STATE_OF_TONE[r.tone] ?? "up",
+          detail: r.detail ?? null,
+          up: r.value?.args?.ms ?? null,
+          cpu: null,
+          ram: null,
+          disk: null,
+          row: r,
+        };
+        for (const m of r.meters ?? []) {
+          const column = METER_COLUMN[m.label?.key?.split(".").pop()];
+          if (column && m.total > 0) row[column] = m.used / m.total;
+        }
+        return row;
+      }),
+    );
+  return rows.length ? { rows } : null;
+}
+
+const plain = (s) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+/**
+ * A list's rows narrowed by its view, { q, state, source, sort, desc }, and
+ * sorted: by state, worst first, then name, unless a column is chosen. A row
+ * with no reading in a column is last whichever way it sorts.
+ */
+export function narrow(rows, { q = "", state, source, sort = "state", desc = false } = {}) {
+  const want = plain(q.trim());
+  const kept = rows.filter(
+    (r) => (!state || r.state === state) && (!source || r.source === source) && plain(r.name).includes(want),
+  );
+  const rank = (r) => (sort === "state" ? STATES.indexOf(r.state) : r[sort]);
+  const byName = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true });
+  return kept.sort((a, b) => {
+    const [x, y] = [rank(a), rank(b)];
+    if (x === null || y === null) return x === y ? byName(a, b) : x === null ? 1 : -1;
+    const order = typeof x === "string" ? x.localeCompare(y, undefined, { numeric: true }) : x - y;
+    return (desc ? -order : order) || byName(a, b);
+  });
+}
+
+/** The view a click on a column's head makes: sorted by it, or the same reversed. */
+export function nextSort(view, column) {
+  const { q, state, source } = view;
+  const keep = Object.fromEntries(Object.entries({ q, state, source }).filter(([, v]) => v));
+  const desc = view.sort === column ? !view.desc : HIGHEST_FIRST.has(column);
+  return { ...keep, sort: column, ...(desc ? { desc } : {}) };
+}
+
+/** A view as the address's query, "" where it is the list as it opens. */
+export function viewQuery({ q, state, source, sort, desc }) {
+  const p = new URLSearchParams();
+  if (q) p.set("q", q);
+  if (state) p.set("state", state);
+  if (source) p.set("source", source);
+  if (sort) p.set("sort", sort);
+  if (desc) p.set("desc", "1");
+  const s = p.toString();
+  return s ? `?${s}` : "";
+}
+
+/** The view an address's query says, leaving out what it has wrong. */
+export function parseView(query) {
+  const p = new URLSearchParams(query);
+  const view = {};
+  if (p.get("q")) view.q = p.get("q");
+  if (STATES.includes(p.get("state"))) view.state = p.get("state");
+  if (p.get("source")) view.source = p.get("source");
+  if (SORTS.includes(p.get("sort"))) {
+    view.sort = p.get("sort");
+    if (p.get("desc")) view.desc = true;
+  }
+  return view;
 }

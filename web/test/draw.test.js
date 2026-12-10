@@ -11,6 +11,7 @@ import {
   fold,
   lineColours,
   lines,
+  listBar,
   MARK,
   meter,
   rise,
@@ -21,6 +22,7 @@ import {
   stateIcon,
   strip,
   tabIcon,
+  table,
   tip,
   word,
 } from "../js/draw.js";
@@ -43,6 +45,18 @@ setWords(
     "state.notice": "Notice",
     "state.chore": "Chore",
     "state.new": "New",
+    "col.state": "State",
+    "col.host": "Host",
+    "col.cpu": "CPU",
+    "list.caption": "{list}, sorted by {column}, {way}",
+    "list.ascending": "ascending",
+    "list.descending": "descending",
+    "list.count": "{shown} of {total}",
+    "list.any": "Any",
+    "list.clear": "Clear",
+    "list.search": "Search {list}",
+    "list.more": "{n} more",
+    "list.show_all": "Show all",
     "results.last_failed": "{passed} of {n} results passed, and the last failure was at {at:clock}",
   },
   {},
@@ -454,6 +468,43 @@ test("a sparkline ends in a dot, and only a failing stretch is drawn apart", () 
   assert.doesNotMatch(plain, /class="line down"/);
   const failed = sparkline([1, 2, 3, 4], "var(--o-ink-3)", [], [false, true, true, false]);
   assert.equal(failed.match(/class="line down"/g).length, 1, "one failing stretch, joined to its neighbours");
+});
+
+const COLUMNS = [
+  { id: "state", label: "col.state" },
+  { id: "name", label: "col.host" },
+  { id: "cpu", label: "col.cpu", num: true },
+];
+const rowsOf = (n) =>
+  Array.from({ length: n }, (_, i) => ({ id: `r${i}`, cells: { state: "s", name: `h${i}`, cpu: "1%" } }));
+
+test("a table names its sorted column to a screen reader and puts it in its caption", () => {
+  const html = table(COLUMNS, rowsOf(2), { sort: "cpu", desc: true }, "Hosts, 2 of 3");
+  assert.match(html, /<caption class="spoken">Hosts, 2 of 3, sorted by CPU, descending<\/caption>/);
+  assert.equal(html.match(/aria-sort/g).length, 1);
+  assert.match(html, /<th[^>]*aria-sort="descending"[^>]*><button[^>]*data-sort="cpu"/);
+  assert.equal(html.match(/<tr[ >]/g).length, 3, "its head and two rows");
+  // With nothing chosen, the list is in the order it opens in: by state.
+  assert.match(table(COLUMNS, [], {}, "Hosts"), /aria-sort="ascending"[^>]*><button[^>]*data-sort="state"/);
+});
+
+test("a long list shows its first 200 rows, then how many more, until all are asked for", () => {
+  const long = table(COLUMNS, rowsOf(250), {}, "Hosts");
+  assert.equal(long.match(/<tr[ >]/g).length, 201);
+  assert.match(long, /50 more/);
+  assert.match(long, /data-all/);
+  assert.equal(table(COLUMNS, rowsOf(250), { all: true }, "Hosts").match(/<tr[ >]/g).length, 251);
+  assert.doesNotMatch(table(COLUMNS, rowsOf(200), {}, "Hosts"), /data-all/);
+});
+
+test("a list bar says how many rows are shown, and offers Clear only when something is set", () => {
+  const chips = [{ id: "state", label: "col.state", options: [["up", "Up", 3]] }];
+  const bar = (view) => listBar({ label: "Hosts", chips, view, shown: 3, total: 4 });
+  assert.match(bar({}), /3 of 4/);
+  assert.doesNotMatch(bar({}), /data-clear/);
+  assert.match(bar({ state: "up" }), /data-clear/);
+  assert.match(bar({ q: "pv" }), /value="pv"/);
+  assert.match(bar({ state: "up" }), /<option value="up" selected>Up \(3\)<\/option>/);
 });
 
 test("a rise is an arrow and its number, the words beside it left as they are", () => {

@@ -2590,6 +2590,248 @@ main > :nth-child(n + 6) {
   }
 }
 
+/* The design's list: a bar to narrow it, then a table. The section's own
+   edge clips its corners, and a table that is wider than the page scrolls
+   inside it, never the page. */
+.list-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--o-space-2) var(--o-space-3);
+  padding: var(--o-space-3) var(--o-space-5);
+  border-bottom: 1px solid var(--o-line-1);
+}
+.search {
+  display: flex;
+  align-items: center;
+  gap: var(--o-space-2);
+  flex: 0 1 260px;
+  min-width: 0;
+  height: var(--o-field);
+  padding: 0 var(--o-space-3);
+  border-radius: var(--o-radius-3);
+  background: var(--o-sunk);
+  box-shadow: inset 0 0 0 1px var(--o-line-1);
+  color: var(--o-ink-3);
+}
+.search:hover {
+  box-shadow: inset 0 0 0 1px var(--o-line-2);
+}
+.search:focus-within {
+  outline: 2px solid var(--o-focus);
+  outline-offset: 0;
+}
+.search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--o-ink-1);
+  /* 16 px, so that a phone doesn't zoom in on it. */
+  font: var(--o-type-body);
+}
+.search input::placeholder {
+  color: var(--o-ink-3);
+}
+.chips {
+  display: flex;
+  gap: var(--o-space-2);
+}
+/* A filter chip: the column's name, then its value, which a select draws and
+   a keyboard or a screen reader reaches as a select. */
+.chip {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px 0 var(--o-space-3);
+  border-radius: var(--o-radius-round);
+  box-shadow: inset 0 0 0 1px var(--o-line-2);
+  font: var(--o-type-label);
+  color: var(--o-ink-3);
+}
+.chip.set {
+  background: var(--o-chosen);
+  box-shadow: inset 0 0 0 1px var(--o-chosen-line);
+}
+.chip:focus-within {
+  outline: 2px solid var(--o-focus);
+  outline-offset: 2px;
+}
+.chip select {
+  appearance: none;
+  padding: 0 14px 0 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--o-ink-1);
+  font: inherit;
+  cursor: pointer;
+}
+.chip .caret {
+  position: absolute;
+  right: 8px;
+  width: 12px;
+  height: 12px;
+  color: var(--o-ink-ash);
+  pointer-events: none;
+}
+.list-count {
+  margin-left: auto;
+  font: var(--o-type-meta);
+  color: var(--o-ink-3);
+}
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--o-ink-1);
+  font: var(--o-type-label);
+  cursor: pointer;
+}
+.link:hover {
+  text-decoration: underline;
+}
+.tbl {
+  overflow-x: auto;
+}
+.tbl table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.tbl th {
+  height: 36px;
+  padding: 0 var(--o-space-3);
+  background: var(--o-section);
+  border-bottom: 1px solid var(--o-line-1);
+  font: var(--o-type-eyebrow);
+  letter-spacing: var(--o-track-eyebrow);
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--o-ink-3);
+}
+.tbl th[aria-sort] {
+  color: var(--o-ink-1);
+}
+.tbl th button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+.tbl th button:hover {
+  color: var(--o-ink-1);
+}
+.tbl th .arrow {
+  width: 12px;
+  height: 12px;
+}
+.tbl td {
+  height: var(--o-row-two);
+  padding: 8px var(--o-space-3);
+  border-top: 1px solid var(--o-line-1);
+  font: var(--o-type-cell);
+  color: var(--o-ink-2);
+  vertical-align: middle;
+}
+.tbl th:first-child,
+.tbl td:first-child {
+  padding-left: var(--o-space-5);
+}
+.tbl th:last-child,
+.tbl td:last-child {
+  padding-right: var(--o-space-5);
+}
+.tbl tbody tr:hover {
+  background: var(--o-hover);
+}
+/* The row j and k walked to: a ring inside its edge. */
+.tbl tbody tr:focus-visible {
+  outline: 2px solid var(--o-focus);
+  outline-offset: -2px;
+}
+.tbl .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+}
+.tbl .num button {
+  flex-direction: row-reverse;
+}
+.tbl td .state {
+  white-space: nowrap;
+}
+.tbl .name {
+  display: block;
+  font: var(--o-type-name);
+  color: var(--o-ink-1);
+  overflow-wrap: anywhere;
+}
+.tbl td .detail {
+  display: block;
+}
+/* The source and how long it has been up, which a phone's row has no
+   columns for. */
+.tbl td .also {
+  display: none;
+}
+@media (max-width: 600px) {
+  .list-bar {
+    padding: var(--o-space-3) var(--o-space-4);
+  }
+  .search {
+    flex: 1 0 100%;
+  }
+  /* The chips scroll sideways. */
+  .chips {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .tbl .c-source,
+  .tbl .c-up,
+  .tbl .c-disk {
+    display: none;
+  }
+  .tbl td .also {
+    display: block;
+  }
+  .tbl th:first-child,
+  .tbl td:first-child {
+    padding-left: var(--o-space-4);
+  }
+  .tbl th:last-child,
+  .tbl td:last-child {
+    padding-right: var(--o-space-4);
+  }
+  .tbl th,
+  .tbl td {
+    padding-right: var(--o-space-2);
+    padding-left: var(--o-space-2);
+  }
+}
+/* "112 more" and "Show all", under the last row. */
+.more-rows {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--o-space-3);
+  padding: var(--o-space-4);
+  border-top: 1px solid var(--o-line-1);
+  font: var(--o-type-small);
+  color: var(--o-ink-3);
+}
+
 /* The rows past a list's first ones, behind "Show N more", shown in place. */
 .more > summary {
   list-style: none;

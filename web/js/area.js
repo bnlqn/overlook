@@ -2,7 +2,8 @@
 // several sources added up, then each section its sources add. It writes what
 // page() says of the area (page.js) and decides nothing.
 
-import { chart, checkRows, section, stateIcon, summary, svg, TONE, word } from "./draw.js";
+import { chart, checkRows, hostsTable, section, stateIcon, summary, svg, TONE, word } from "./draw.js";
+import { nextSort, parseView, viewQuery } from "./page.js";
 import { HERE, start } from "./shell.js";
 import { t } from "./text.js";
 
@@ -10,6 +11,49 @@ import { t } from "./text.js";
 // the owner picks.
 let range = Number.POSITIVE_INFINITY;
 let last = null;
+
+// How the hosts list is looked at, kept in the address, so that a link or a
+// reload shows the same rows.
+let view = parseView(location.search);
+
+const $ = (id) => document.getElementById(id);
+
+/**
+ * The hosts list. All of it, or with typing only its rows, so that the field
+ * stays under the owner's hands; said is what a screen reader is told, which
+ * is only after the owner changed the list, never on every new snapshot.
+ */
+function drawHosts(a, { all = true, said = false } = {}) {
+  $("hosts").hidden = !a.hosts;
+  if (!a.hosts) return;
+  const h = hostsTable(a.hosts, view);
+  if (all) {
+    document.querySelector("#hosts .lst-head").innerHTML = h.head;
+    $("hosts-bar").innerHTML = h.bar;
+  } else {
+    // The count and Clear change as the owner types; the field stays.
+    const fresh = document.createElement("div");
+    fresh.innerHTML = h.bar;
+    const bar = $("hosts-bar");
+    bar.querySelector(".list-count").replaceWith(fresh.querySelector(".list-count"));
+    const [had, has] = [bar.querySelector("[data-clear]"), fresh.querySelector("[data-clear]")];
+    if (had && !has) had.remove();
+    else if (!had && has) bar.querySelector(".list-bar").append(has);
+  }
+  $("hosts-body").innerHTML = h.body;
+  if (said) $("hosts-status").textContent = h.said;
+}
+
+/** Keeps the view in the address and draws the list again, the keyboard where it was. */
+function change(next, { all = true, focus = null } = {}) {
+  view = next;
+  history.replaceState(null, "", `${location.pathname}${viewQuery(view)}${location.hash}`);
+  drawHosts(
+    last.areas.find((x) => x.area === HERE.area),
+    { all, said: true },
+  );
+  if (focus) document.querySelector(focus)?.focus();
+}
 
 function draw(m) {
   last = m;
@@ -24,6 +68,7 @@ function draw(m) {
     ? `<span class="state tone-${TONE[a.state]}">${stateIcon(a.state, false, 12)}${word(a.state)}</span>`
     : "";
   document.getElementById("summary").innerHTML = [state, summary(a.summary)].filter(Boolean).join(" · ");
+  drawHosts(a);
   document.getElementById("charts").innerHTML = a.charts.map((c) => chart(c, range, m.now)).join("");
   // The sections in the order their sources gave them, each source's
   // together, flowing down two columns of about the same height.
@@ -35,6 +80,47 @@ document.addEventListener("click", (e) => {
   if (!b || !last) return;
   range = b.dataset.hours === "all" ? Number.POSITIVE_INFINITY : +b.dataset.hours;
   draw(last);
+});
+
+const list = $("hosts");
+
+// The view with one of its facts set, or left out when it is empty.
+const set = (key, value) => ({
+  ...Object.fromEntries(Object.entries(view).filter(([k]) => k !== key)),
+  ...(value ? { [key]: value } : {}),
+});
+
+list.addEventListener("input", (e) => {
+  if (!e.target.matches("[data-search]")) return;
+  change(set("q", e.target.value), { all: false });
+});
+
+list.addEventListener("change", (e) => {
+  const key = e.target.dataset.filter;
+  if (!key) return;
+  change(set(key, e.target.value), { focus: `[data-filter="${key}"]` });
+});
+
+list.addEventListener("click", (e) => {
+  const sort = e.target.closest("[data-sort]");
+  if (sort) return change(nextSort(view, sort.dataset.sort), { focus: `[data-sort="${sort.dataset.sort}"]` });
+  if (e.target.closest("[data-clear]"))
+    return change(
+      { ...(view.sort ? { sort: view.sort } : {}), ...(view.desc ? { desc: true } : {}) },
+      { focus: "[data-search]" },
+    );
+  if (e.target.closest("[data-all]")) return change({ ...view, all: true }, { focus: "[data-all]" });
+});
+
+// j and k walk the rows, the one reached showing its ring.
+document.addEventListener("keydown", (e) => {
+  if (e.target.closest("input, select, textarea, [contenteditable]") || e.metaKey || e.ctrlKey || e.altKey) return;
+  const step = { j: 1, k: -1 }[e.key];
+  const rows = [...list.querySelectorAll("tbody tr")];
+  if (!step || !rows.length) return;
+  e.preventDefault();
+  const at = rows.indexOf(document.activeElement);
+  rows[Math.min(rows.length - 1, Math.max(0, at < 0 ? (step > 0 ? 0 : rows.length - 1) : at + step))].focus();
 });
 
 start(draw);
