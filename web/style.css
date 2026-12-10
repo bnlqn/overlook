@@ -200,28 +200,25 @@ kbd {
   --tone: var(--m-blue);
   --tone-text: var(--m-blue-text);
 }
+.tone-ink {
+  --tone: var(--m-label-2);
+  --tone-text: var(--m-label-2);
+}
 span[class^="tone-"] {
   display: inline-grid;
   color: var(--tone-text);
 }
+/* A state's icon: 16 px where it leads a row, 12 beside a word, a logo or in
+   the sidebar, never smaller. It never animates. */
 .si {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   flex: none;
   color: var(--tone);
 }
-.dot {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  flex: none;
-  background: var(--tone, var(--m-label-3));
-}
-.tone-red.dot,
-.tone-red .dot {
-  box-shadow: 0 0 0 0 var(--m-red);
-  animation: beat 1.6s var(--m-ease) infinite;
+.si.s12 {
+  width: 12px;
+  height: 12px;
 }
 @keyframes beat {
   70% {
@@ -378,9 +375,9 @@ span[class^="tone-"] {
 .nav[aria-current="page"] > .ic {
   color: var(--m-label);
 }
-.nav .dot {
-  width: 6px;
-  height: 6px;
+.nav .slot {
+  display: inline-grid;
+  flex: none;
 }
 .nav .count {
   min-width: 18px;
@@ -1896,7 +1893,7 @@ main {
       minmax(max(150px, calc((100% - (var(--cols, 3) - 1) * 10px) / var(--cols, 3))), 1fr)
     );
 }
-/* Past twelve, each app is its logo, its name, its dot and its time. */
+/* Past twelve, each app is its logo, its name, its state icon and its time. */
 .launch.compact .app {
   padding: 10px;
 }
@@ -2364,12 +2361,11 @@ main > :nth-child(n + 6) {
 /* In forced colours the page's colours give way to the few the owner picked,
    which leave a background unpainted. What says how a check, an area or a
    week went by colour alone is painted in theirs, a failure in their
-   highlight and in a shape of its own: a tall tick, a square dot, a filled
+   highlight and in a shape of its own: a tall tick and a filled
    diamond. Charts and shares keep their own colours, as many as they need
    to tell their parts apart. */
 @media (forced-colors: active) {
   .strip i,
-  .dot,
   .meter,
   .tl-track,
   .hour-chart,
@@ -2389,25 +2385,6 @@ main > :nth-child(n + 6) {
   .strip i.part {
     height: 18px;
     background: Highlight;
-  }
-  /* A dot takes its state glyph's shape: filled for up, half filled, a
-     square for down, or, unknown or with no check, a faint ring. */
-  .dot {
-    background: transparent;
-    box-shadow: inset 0 0 0 1px GrayText;
-  }
-  .dot.tone-green {
-    background: CanvasText;
-    box-shadow: none;
-  }
-  .dot.tone-orange {
-    background: linear-gradient(90deg, CanvasText 50%, transparent 0);
-    box-shadow: inset 0 0 0 1.5px CanvasText;
-  }
-  .dot.tone-red {
-    border-radius: 1px;
-    background: Highlight;
-    box-shadow: none;
   }
   .meter {
     background: Canvas;

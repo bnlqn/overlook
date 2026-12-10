@@ -4,7 +4,7 @@
 
 import { choiceItems, choices, listen } from "./choices.js";
 import { REPO } from "./config.js";
-import { badge, by, stateIcon, svg, TONE, WORDMARK, word } from "./draw.js";
+import { badge, by, stateIcon, svg, WORDMARK } from "./draw.js";
 import { asIfNow, page } from "./page.js";
 import { drawnAt, esc, loadWords, matches, number, t, translate } from "./text.js";
 
@@ -37,7 +37,7 @@ function shell() {
     `<details class="sec" id="${id}" open hidden><summary>${t(name)}${svg("caret", "ic caret")}</summary><div></div></details>`;
   const areas = PAGES.filter((p) => p.area).map(
     (p) =>
-      `<a class="nav" href="${p.href}"${p === HERE ? ' aria-current="page"' : ""} data-area="${p.area}" hidden>${svg(p.icon)}<span>${pageName(p)}</span><i class="dot"></i></a>`,
+      `<a class="nav" href="${p.href}"${p === HERE ? ' aria-current="page"' : ""} data-area="${p.area}" hidden>${svg(p.icon)}<span>${pageName(p)}</span><i class="slot"></i></a>`,
   );
   document.documentElement.classList.add("boot");
   document.body.insertAdjacentHTML(
@@ -114,21 +114,17 @@ function gaze() {
   name.addEventListener("pointercancel", settle);
 }
 
-// The sidebar from what the page says: the areas shown, their dots, the
-// count of problems, and the apps and tools, a dot for each with a check.
-// A dot's state is spoken, as the count's problems are.
+// The sidebar from what the page says: the areas shown, their state icons, the
+// count of problems, and the apps and tools, a state icon for each with a check.
+// An icon's state is spoken, as the count's problems are.
 function paintShell(m) {
   for (const a of document.querySelectorAll(".side [data-area]")) {
     const area = m.areas.find((x) => x.area === a.dataset.area);
     a.hidden = !area.shown;
-    const dot = a.querySelector(".dot");
-    dot.className = `dot tone-${TONE[area.state]}`;
-    dot.innerHTML = `<span class="spoken">${word(area.state)}</span>`;
+    a.querySelector(".slot").innerHTML = stateIcon(area.state, true, 12);
   }
   const link = ({ link: s, state }) => `<a class="nav" href="${esc(s.url)}" target="_blank" rel="noopener">
-    ${badge(s, "xs")}<span>${esc(s.name)}</span><i class="dot tone-${s.check ? TONE[state] : ""}">${
-      s.check ? `<span class="spoken">${word(state)}</span>` : ""
-    }</i></a>`;
+    ${badge(s, "xs")}<span>${esc(s.name)}</span><i class="slot">${s.check ? stateIcon(state, true, 12) : ""}</i></a>`;
   for (const [id, links] of [
     ["side-apps", m.apps.links],
     ["side-tools", m.tools],

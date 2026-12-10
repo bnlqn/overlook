@@ -64,29 +64,44 @@ export const WORDMARK = `<svg class="o" viewBox="0 0 610 610" aria-hidden="true"
   <path fill="url(#o-right)" d="M305 0a305 305 0 0 1 0 610 265 305 0 0 0 0-610z"/>
 </svg><span aria-hidden="true">verl<span class="eyes"><span class="eye">o<i></i></span><span class="eye">o<i></i></span></span>k</span>`;
 
-// A state's glyph: a filled circle with a tick, a half-filled ring, a filled
-// circle with a bang, or a dashed ring. A failing check and a degraded area
-// share the half-filled ring: each works, but not wholly.
-const HALF =
-  '<circle cx="7" cy="7" r="5.25" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M7 3.5a3.5 3.5 0 0 1 0 7Z" fill="currentColor"/>';
+// The state icons, one set of line icons on a 16 px grid, stroked with
+// currentColor so that forced colours keep them. A failing check and a
+// degraded area share the "!" in a circle: each works, but not wholly. Down
+// alone is filled, an octagon with its "!" cut out, and a "!" says something
+// is wrong while its outline says how.
+const BANG = '<path d="M8 4.75v4M8 11.25h.01"/>';
+const TICK = '<path d="m5.25 8.25 1.9 1.9 3.6-4"/>';
 const STATE_ICON = {
-  up: '<circle cx="7" cy="7" r="6" fill="currentColor"/><path d="m4.4 7.2 1.8 1.8 3.5-3.7" style="stroke:var(--m-panel)" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
-  degraded: HALF,
-  failing: HALF,
-  down: '<circle cx="7" cy="7" r="6" fill="currentColor"/><path d="M7 3.9v3.6M7 10h.01" style="stroke:var(--m-panel)" stroke-width="1.7" stroke-linecap="round"/>',
+  up: `<circle cx="8" cy="8" r="6.25"/>${TICK}`,
+  failing: `<circle cx="8" cy="8" r="6.25"/>${BANG}`,
+  down: '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M5.31 1.5h5.38L14.5 5.31v5.38l-3.81 3.81H5.31L1.5 10.69V5.31ZM7.25 5.25v3.25a.75.75 0 0 0 1.5 0V5.25a.75.75 0 0 0-1.5 0ZM8 10.4a.85.85 0 1 0 0 1.7.85.85 0 0 0 0-1.7Z"/>',
   unknown:
-    '<circle cx="7" cy="7" r="5.25" stroke="currentColor" stroke-width="1.5" fill="none" stroke-dasharray="2 2.1"/>',
+    '<circle cx="8" cy="8" r="6.25"/><path d="M6.25 6.4a1.8 1.8 0 1 1 2.6 1.6c-.5.3-.85.65-.85 1.25M8 11.25h.01"/>',
+  notice: '<path d="M8 2.25 14.25 13H1.75Z"/><path d="M8 6.5v3M8 11.25h.01"/>',
+  chore: `<rect x="2" y="2" width="12" height="12" rx="3.5"/>${TICK}`,
+  new: '<path d="M8 1.75c.4 3.3 1.95 4.85 5.25 6.25-3.3 1.4-4.85 2.95-5.25 6.25-.4-3.3-1.95-4.85-5.25-6.25C6.05 6.6 7.6 5.05 8 1.75Z"/>',
+};
+STATE_ICON.degraded = STATE_ICON.failing;
+
+/** Each state's tone. A notice is yellow as a failure is; a chore is ink, as doing is. */
+export const TONE = {
+  up: "green",
+  degraded: "orange",
+  failing: "orange",
+  down: "red",
+  unknown: "gray",
+  notice: "orange",
+  chore: "ink",
+  new: "blue",
 };
 
-/** Each state's tone. */
-export const TONE = { up: "green", degraded: "orange", failing: "orange", down: "red", unknown: "gray" };
-
 /**
- * A state's glyph, in its tone. Where no word beside it says the state, it
- * is spoken: a screen reader says the word its shape shows.
+ * A state's icon, in its tone, at 16 px where it leads a row on its own and
+ * 12 beside a word, a logo or in the sidebar. Where no word beside it says
+ * the state, it is spoken; beside its word it is hidden.
  */
-export const stateIcon = (state, spoken = false) =>
-  `<svg class="si tone-${TONE[state]}" viewBox="0 0 14 14" aria-hidden="true">${STATE_ICON[state]}</svg>${
+export const stateIcon = (state, spoken = false, size = 16) =>
+  `<svg class="si${size === 12 ? " s12" : ""} tone-${TONE[state]}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${STATE_ICON[state]}</svg>${
     spoken ? `<span class="spoken">${word(state)}</span>` : ""
   }`;
 

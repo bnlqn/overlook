@@ -47,6 +47,9 @@
   "state.failing": "异常",
   "state.down": "故障",
   "state.unknown": "未知",
+  "state.notice": "提示",
+  "state.chore": "待办",
+  "state.new": "新增",
   "span.minutes": "{n}分钟",
   "span.hours": "{n}小时",
   "span.days": {

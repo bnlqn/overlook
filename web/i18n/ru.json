@@ -53,6 +53,9 @@
   "state.failing": "Сбоит",
   "state.down": "Не работает",
   "state.unknown": "Неизвестно",
+  "state.notice": "Уведомление",
+  "state.chore": "Дело",
+  "state.new": "Новое",
   "span.minutes": "{n} мин",
   "span.hours": "{n} ч",
   "span.days": {
