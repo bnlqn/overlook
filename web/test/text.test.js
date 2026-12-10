@@ -12,6 +12,7 @@ import {
   span,
   stamp,
   t,
+  tabTitle,
   viewerLanguage,
   when,
 } from "../js/text.js";
@@ -147,4 +148,12 @@ test("the footer names each language as it names itself, and keeps a browser's r
   assert.equal(viewerLanguage("pt", "en-US"), "pt-BR", "its numbers and dates as its words");
   assert.equal(viewerLanguage("zh", "fr"), "zh-Hans");
   assert.equal(viewerLanguage("xx", "en-GB"), "en-GB", "one the page doesn't speak is no choice");
+});
+
+test("the tab title is the number of problems, then Overlook, an area page's name first", () => {
+  setWords({ title: "Overlook" }, {}, "en-GB");
+  assert.equal(tabTitle(0), "Overlook");
+  assert.equal(tabTitle(3), "(3) Overlook");
+  assert.equal(tabTitle(1, "Network"), "(1) Network · Overlook");
+  assert.equal(tabTitle(0, "Network"), "Network · Overlook");
 });

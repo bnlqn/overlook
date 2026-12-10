@@ -229,3 +229,13 @@ const FORMAT = {
       links.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${say(l)}</a>`),
     ),
 };
+
+/**
+ * The tab's title: how many problems there are, then Overlook, so that a tab
+ * among many says something is wrong without being opened. An area's page
+ * puts its name before Overlook's.
+ */
+export function tabTitle(problems, name = "") {
+  const overlook = [name, t("title")].filter(Boolean).join(" · ");
+  return problems ? `(${number(problems)}) ${overlook}` : overlook;
+}

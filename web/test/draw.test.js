@@ -20,6 +20,7 @@ import {
   sparkline,
   stateIcon,
   strip,
+  tabIcon,
   tip,
   word,
 } from "../js/draw.js";
@@ -365,6 +366,14 @@ test("the mark is nine squares, its far corner lit by the homelab's state", () =
   assert.match(MARK("down"), /fill="var\(--o-down\)"/);
   assert.match(MARK("degraded"), /fill="var\(--o-between\)"/);
   assert.match(MARK("unknown"), /<svg[^>]*aria-hidden="true"/);
+});
+
+test("the tab's icon is the mark, its far corner lit by the homelab's state", () => {
+  const icon = (state) => decodeURIComponent(tabIcon(state).replace("data:image/svg+xml,", ""));
+  assert.equal(icon("up").match(/<rect/g).length, 1 + 9);
+  assert.doesNotMatch(icon("up"), /#fa681d|#f2c03c/);
+  assert.match(icon("down"), /#fa681d/);
+  assert.match(icon("degraded"), /#f2c03c/);
 });
 
 const STATES = ["up", "failing", "degraded", "down", "unknown", "notice", "chore", "new"];
