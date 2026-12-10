@@ -127,7 +127,7 @@
   "things.store": "Stores",
   "things.backup": "Backups",
   "things.backuprun": "Backup runs",
-  "things.folder": "Folders",
+  "things.folder": "Sync folders",
   "views.label": "Saved views",
   "views.save": "Save this view",
   "views.name": "Name",
@@ -141,7 +141,7 @@
   "views.deleted": "Deleted the view {name}",
 
   "closeup.facts": "Facts",
-  "closeup.details": "Details",
+  "closeup.details": "More",
   "closeup.ties": "Ties",
   "closeup.charts": "Charts",
   "closeup.guests": "Guests",
@@ -225,7 +225,7 @@
   "areas.all_passed": { "one": "{n} check passed", "other": "All {n} checks passed" },
 
   "week.title": "This week",
-  "week.hint": "problems in orange, events as diamonds",
+  "week.hint": "problems as bars, events as diamonds",
   "week.area": "{area:area} this week",
   "week.problems": { "one": "{n} problem", "other": "{n} problems" },
   "week.in_all": "{ms:span} in all",

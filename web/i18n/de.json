@@ -132,7 +132,7 @@
   "things.store": "Datenspeicher",
   "things.backup": "Backups",
   "things.backuprun": "Backup-Läufe",
-  "things.folder": "Ordner",
+  "things.folder": "Sync-Ordner",
   "views.label": "Gespeicherte Ansichten",
   "views.save": "Diese Ansicht speichern",
   "views.name": "Name",
@@ -146,7 +146,7 @@
   "views.deleted": "Ansicht {name} gelöscht",
 
   "closeup.facts": "Fakten",
-  "closeup.details": "Details",
+  "closeup.details": "Mehr",
   "closeup.ties": "Verbindungen",
   "closeup.charts": "Diagramme",
   "closeup.guests": "Gäste",
@@ -244,7 +244,7 @@
     "other": "Alle {n} Checks erfolgreich"
   },
   "week.title": "Diese Woche",
-  "week.hint": "Probleme in Orange, Ereignisse als Rauten",
+  "week.hint": "Probleme als Balken, Ereignisse als Rauten",
   "week.area": "{area:area} diese Woche",
   "week.problems": {
     "one": "{n} Problem",

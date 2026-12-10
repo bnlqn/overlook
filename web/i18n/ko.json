@@ -128,7 +128,7 @@
   "things.store": "저장소",
   "things.backup": "백업",
   "things.backuprun": "백업 실행",
-  "things.folder": "폴더",
+  "things.folder": "동기화 폴더",
   "views.label": "저장된 보기",
   "views.save": "이 보기 저장",
   "views.name": "이름",
@@ -142,7 +142,7 @@
   "views.deleted": "보기 {name}을(를) 삭제했습니다",
 
   "closeup.facts": "사실",
-  "closeup.details": "세부 정보",
+  "closeup.details": "기타",
   "closeup.ties": "연결",
   "closeup.charts": "차트",
   "closeup.guests": "게스트",
@@ -230,7 +230,7 @@
     "other": "모든 검사 통과({n}개)"
   },
   "week.title": "이번 주",
-  "week.hint": "주황색은 문제, 마름모는 이벤트",
+  "week.hint": "문제는 막대, 이벤트는 마름모",
   "week.area": "이번 주 {area:area}",
   "week.problems": {
     "other": "문제 {n}개"

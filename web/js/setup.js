@@ -76,7 +76,7 @@ function field(ask) {
 function adapter(a) {
   const asks = [...a.asks.filter((k) => !k.optional), ...a.asks.filter((k) => k.optional)];
   const link = `${base}#${anchor(english(`setup.adapter.${a.key}`))}`;
-  return `<details class="card adapter" id="adapter-${a.key}">
+  return `<details class="tile adapter" id="adapter-${a.key}">
     <summary>${svg("caret", "ic caret")}${badge({ icon: a.icon }, "xs")}<span class="adapter-name">${t(`setup.adapter.${a.key}`)}</span><span class="n"></span></summary>
     <ul class="added"></ul>
     <form class="asks" data-key="${a.key}">

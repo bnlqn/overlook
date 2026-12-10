@@ -52,7 +52,6 @@ function shell() {
     (p) =>
       `<a class="nav" href="${p.href}"${p.area === inArea ? ' aria-current="page"' : ""} data-area="${p.area}" data-tip="${pageName(p)}" hidden>${svg(p.icon)}<span class="nm">${pageName(p)}</span><i class="slot"></i><span class="count" hidden></span></a>`,
   );
-  document.documentElement.classList.add("boot");
   document.body.insertAdjacentHTML(
     "afterbegin",
     `<aside class="side" id="side">
@@ -74,7 +73,6 @@ function shell() {
         ${group("side-tools", "side.tools")}
       </nav>
       <div class="side-foot">
-        <svg class="ring" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="6"/></svg>
         <span id="refreshed">${t("loading")}</span>${key("command", "K")}
       </div>
     </aside>
@@ -422,8 +420,7 @@ function whereFocused() {
 
 /**
  * Draws the page from a new snapshot now, every minute while it shows, on
- * coming back to it, and on ↻. The ring in the sidebar runs down to the next
- * read. draw gets what page() says of the snapshot, at the moment it was
+ * coming back to it, and on ↻. draw gets what page() says of the snapshot, at the moment it was
  * read.
  */
 export async function start(draw) {
@@ -451,11 +448,6 @@ export async function start(draw) {
       place?.();
     } finally {
       document.body.classList.remove("loading");
-      const ring = document.querySelector(".ring circle:last-child");
-      ring.style.animation = "none";
-      ring.getBoundingClientRect();
-      ring.style.animation = "";
-      setTimeout(() => document.documentElement.classList.remove("boot"), 1200);
     }
   };
   run();

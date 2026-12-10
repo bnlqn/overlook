@@ -128,7 +128,7 @@
   "things.store": "保存先",
   "things.backup": "バックアップ",
   "things.backuprun": "バックアップ実行",
-  "things.folder": "フォルダー",
+  "things.folder": "同期フォルダー",
   "views.label": "保存したビュー",
   "views.save": "このビューを保存",
   "views.name": "名前",
@@ -142,7 +142,7 @@
   "views.deleted": "ビュー「{name}」を削除しました",
 
   "closeup.facts": "事実",
-  "closeup.details": "詳細",
+  "closeup.details": "その他",
   "closeup.ties": "つながり",
   "closeup.charts": "グラフ",
   "closeup.guests": "ゲスト",
@@ -230,7 +230,7 @@
     "other": "{n}件のチェックが成功"
   },
   "week.title": "今週",
-  "week.hint": "障害はオレンジ、イベントはひし形",
+  "week.hint": "障害は棒、イベントはひし形",
   "week.area": "今週の{area:area}",
   "week.problems": {
     "other": "{n}件の障害"

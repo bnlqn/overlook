@@ -132,7 +132,7 @@
   "things.store": "Espaces de stockage",
   "things.backup": "Sauvegardes",
   "things.backuprun": "Sessions de sauvegarde",
-  "things.folder": "Dossiers",
+  "things.folder": "Dossiers synchronisés",
   "views.label": "Vues enregistrées",
   "views.save": "Enregistrer cette vue",
   "views.name": "Nom",
@@ -146,7 +146,7 @@
   "views.deleted": "Vue {name} supprimée",
 
   "closeup.facts": "Faits",
-  "closeup.details": "Détails",
+  "closeup.details": "Autres",
   "closeup.ties": "Liens",
   "closeup.charts": "Graphiques",
   "closeup.guests": "Invités",
@@ -244,7 +244,7 @@
     "other": "Les {n} contrôles ont réussi"
   },
   "week.title": "Cette semaine",
-  "week.hint": "problèmes en orange, événements en losanges",
+  "week.hint": "problèmes en barres, événements en losanges",
   "week.area": "{area:area} cette semaine",
   "week.problems": {
     "one": "{n} problème",
