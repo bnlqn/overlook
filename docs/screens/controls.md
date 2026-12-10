@@ -93,6 +93,19 @@ things, change only Overlook (`memory`). They need no grant and no confirmation.
   to the session, and refused from any other `Origin`, as `/setup` and `/mcp` refuse
   today.
 
+## What the frame holds
+
+Built with ADR 0021: the fixed list (`fetch.Control`, sent only through
+`Source.Do`), a grant as `control:` in a source's config, the key that writes
+(`Source.Write`), the confirmation by level, the band while it runs, the check
+afterwards, the toast with Undo for ten seconds where the control has an undo
+that is gentle, rows selected for gentle and disruptive controls, and the record
+(on the Timeline under Controls). No source declares a control yet: each one
+comes with the controls ticket of its source, after this table.
+
+`control:` takes a control's ID or a level, `gentle`, `disruptive` or `stopping`,
+each in a list, as `control: [gentle, restart]`.
+
 ## Every control, by source
 
 | Source | Control | Level | Undo | Sits on |

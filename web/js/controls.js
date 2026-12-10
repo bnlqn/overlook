@@ -1,0 +1,393 @@
+// Controls (ADR 0021): the changes the owner has granted Overlook to make in a
+// source, asked for on the page. This file draws a control where it sits, the
+// confirmation before it, the band while it runs, the toast after it and the
+// bar that works on selected rows, and sends the asking to /control. It
+// decides nothing: what is offered, whether the owner is signed in and what
+// each level asks are the server's, which refuses what the page forgets. The
+// words of each control are its adapter's, in web/i18n/en/<adapter>.json.
+
+import { stateIcon, svg } from "./draw.js";
+import { to } from "./pages.js";
+import { age, esc, t } from "./text.js";
+
+/**
+ * The demo, which has no server to ask, offers no control (demo/main.go marks
+ * its pages); so does a server that doesn't answer.
+ */
+const DEMO = globalThis.document?.documentElement.hasAttribute("data-demo") ?? false;
+
+/** How long a toast with an Undo stays, the plan's ten seconds; one without stays six. */
+export const UNDO_FOR = 10e3;
+export const TOAST_FOR = 6e3;
+
+/** How often a running control is asked about, in milliseconds. */
+const EVERY = 2e3;
+
+const NONE = { password: false, signed: false, token: "", offers: [], running: [], finished: [] };
+let state = NONE;
+// The results the toast has already told of, so that each is told once.
+const told = new Set();
+let polling = false;
+
+/**
+ * The page's words for one part of a control: its adapter's, for its id,
+ * which an offer calls id and a run or a result calls control.
+ */
+export const wording = (o, part) => `${o.adapter}.control.${o.control ?? o.id}.${part}`;
+
+/** One part of a control's words, written. */
+const said = (o, part, args = {}) => t(wording(o, part), args);
+
+/** What a kind of thing is called in a list, where it isn't things.<kind>. */
+const KIND_WORD = { host: "section.hosts", guest: "page.guests", stack: "page.stacks" };
+
+/** The kinds' icons, for the rows of a reach. */
+const KIND_ICON = { guest: "box", host: "server", stack: "stack", client: "network", app: "apps", route: "plug" };
+
+// ── What is offered, where ───────────────────────────────────────────────
+
+/** The offers that act on a thing of kind, in source, as the server says. */
+export const offersFor = (offers, kind, source) => offers.filter((o) => o.kind === kind && o.source === source);
+
+/**
+ * The controls in a close-up's head: an outlined pill for each, or, where
+ * the owner isn't signed in, "Sign in to …" for each, which leads to the
+ * sign-in. Ungranted controls are not shown at all. A control on a thing
+ * that has one running is greyed, with its reason, and still focusable.
+ * busy says whether one runs on this thing.
+ */
+export function headControls(offers, { signed, password }, busy = false) {
+  if (!offers.length) return "";
+  const pill = (o) => {
+    const data = `data-control="${esc(o.id)}" data-source="${esc(o.source)}"`;
+    if (!signed) return password ? `<a class="action" href="${to("signin")}">${said(o, "signin")}</a>` : "";
+    const wait = busy ? `aria-disabled="true" title="${esc(t("control.busy"))}"` : "";
+    return `<button type="button" class="action" ${data} ${wait}>${svg("bolt")}${said(o, "pill")}</button>`;
+  };
+  const pills = offers.map(pill).join("");
+  return pills ? `<div class="cu-controls">${pills}</div>` : "";
+}
+
+/**
+ * What a thing holds up, from its close-up's ties, as [{kind, n}]: the things
+ * tied to it the other way. Empty where the ties don't say, which the
+ * confirmation then says, never a guess.
+ */
+export function reachRows(reach) {
+  if (!reach.length) return `<p class="detail">${t("control.reach_unknown")}</p>`;
+  return `<ul class="reach">${reach
+    .map(
+      (r) =>
+        `<li>${svg(KIND_ICON[r.kind] ?? "pulse")}<span>${t("control.reach", { kind: t(KIND_WORD[r.kind] ?? `things.${r.kind}`), n: r.n })}</span></li>`,
+    )
+    .join("")}</ul>`;
+}
+
+// ── The confirmation ─────────────────────────────────────────────────────
+
+/**
+ * The confirmation's HTML. offer is what the server offers, items the things
+ * it will change, [{name}], and reach what they hold up. A stopping control
+ * also asks for the name typed, which is only offered for one thing.
+ */
+export function dialog(offer, items, reach) {
+  const name = items.length === 1 ? items[0].name : "";
+  const list =
+    items.length > 1
+      ? `<ul class="reach">${items.map((i) => `<li>${svg("bolt")}<span>${esc(i.name)}</span></li>`).join("")}</ul>`
+      : "";
+  const typed =
+    offer.level === "stopping"
+      ? `<label class="ask"><span>${t("control.type", { name })}</span><input data-typed autocomplete="off" spellcheck="false"></label>`
+      : "";
+  const args = { name: name || t("control.these", { n: items.length }), n: items.length };
+  return `<div class="ctl-icon"><span class="ibox">${svg("bolt")}</span></div>
+    <h2 id="ctl-title">${said(offer, "title", args)}</h2>
+    <p class="body" id="ctl-about">${said(offer, "about", args)}</p>
+    <h3 class="eyebrow">${t("control.touches")}</h3>${list}${reachRows(reach)}
+    ${typed}
+    <p class="meta">${t("control.source", { source: offer.source })}</p>
+    <div class="ctl-foot"><button type="button" class="action" data-cancel>${t("control.cancel")}</button><button type="button" class="action strong" data-go${typed ? " disabled" : ""}>${said(offer, "verb", args)}</button></div>`;
+}
+
+// ── The band and the toast ───────────────────────────────────────────────
+
+/**
+ * The band's rows for the controls running: the words the adapter gives for
+ * it, and a still bar along the foot that is as full as the time Overlook
+ * gives the source to show the change has run, redrawn at each answer.
+ */
+export function bandRows(running, now) {
+  return running.map((r) => {
+    const done = Math.min(1, Math.max(0, (now - Date.parse(r.since)) / (r.timeout / 1e6)));
+    return `<p class="run"><span>${said(r, "running", { name: r.name })}</span><i class="run-bar" style="--run: ${Math.round(done * 100)}%"></i></p>`;
+  });
+}
+
+/**
+ * A toast: the outcome's icon (up's for done, down's for failed, not in the
+ * colour of a problem, which a control that failed is not), what was asked, and
+ * what the source said, with an Undo where the source can take it back.
+ */
+export function toast(r, undo = false) {
+  const icon = r.done ? stateIcon("up") : stateIcon("down").replace("tone-red", "tone-orange");
+  const says = t(r.said, { name: r.name, ...r.args });
+  const asked = said(r, "verb", { name: r.name });
+  return `<div class="toast" role="${r.done ? "status" : "alert"}">${icon}<div><b>${asked}</b><p>${says} · ${age(r.took / 1e6)}</p></div>${undo ? `<button type="button" class="action" data-undo>${t("control.undo")}</button>` : ""}<button type="button" class="icon-btn" data-toast-close aria-label="${esc(t("closeup.close"))}">${svg("close")}</button></div>`;
+}
+
+/** A toast for a request the server refused, or couldn't be asked. It stays until it is closed. */
+export function problem(key) {
+  return `<div class="toast" role="alert">${stateIcon("down").replace("tone-red", "tone-orange")}<div><p>${t(key)}</p></div><button type="button" class="icon-btn" data-toast-close aria-label="${esc(t("closeup.close"))}">${svg("close")}</button></div>`;
+}
+
+/** The bar that replaces a list's own while rows are selected: how many, a pill for each control, and Clear. */
+export function selectionBar(n, offers) {
+  const pills = offers
+    .map(
+      (o) =>
+        `<button type="button" class="action" data-many="${esc(o.id)}" data-source="${esc(o.source)}">${svg("bolt")}${said(o, "pill")}</button>`,
+    )
+    .join("");
+  return `<div class="sel-bar"><b>${t("control.selected", { n })}</b>${pills}<button type="button" class="link" data-sel-clear>${t("list.clear")}</button></div>`;
+}
+
+// ── Talking to the server ────────────────────────────────────────────────
+
+/** What the server says of controls now, or nothing offered where it doesn't answer. */
+async function read() {
+  if (DEMO) return NONE;
+  try {
+    const r = await fetch(to("controls"), { cache: "no-store" });
+    return r.ok ? await r.json() : NONE;
+  } catch {
+    return NONE;
+  }
+}
+
+/** Reads what is offered, and starts watching any control already running. */
+export async function load() {
+  use(await read());
+}
+
+/** Takes what the server said (or, in the smoke test, a state of its own) and tells the page. */
+export function use(next) {
+  state = { ...NONE, ...next };
+  document.dispatchEvent(new Event("overlook:controls"));
+  if (state.running.length && !polling) watch();
+}
+
+export const current = () => state;
+
+async function watch() {
+  // The demo has no server to ask how a control is going.
+  if (DEMO) return;
+  polling = true;
+  while (state.running.length) {
+    await new Promise((r) => setTimeout(r, EVERY));
+    const next = await read();
+    const fresh = next.finished.filter((f) => !told.has(f.id) && state.running.some((r) => r.id === f.id));
+    state = { ...NONE, ...next };
+    for (const f of fresh) {
+      told.add(f.id);
+      const key = `${f.source}/${f.thing}`;
+      show(f, pending.get(key));
+      pending.delete(key);
+    }
+    document.dispatchEvent(new Event("overlook:controls"));
+    if (fresh.length) document.querySelector("[data-refresh]")?.click();
+  }
+  polling = false;
+}
+
+/** Asks the server for one control on one thing. Says why where it was refused. */
+async function send(offer, item, confirmed, typed = "") {
+  let r;
+  try {
+    r = await fetch(to("control"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        token: state.token,
+        source: offer.source,
+        control: offer.id,
+        thing: item.id,
+        name: item.name,
+        confirmed,
+        typed,
+      }),
+    });
+  } catch {
+    r = undefined;
+  }
+  if (r?.ok) return null;
+  return (
+    {
+      401: "control.error.signin",
+      403: "control.error.expired",
+      409: "control.error.busy",
+      422: "control.error.confirm",
+    }[r?.status] ?? "control.error.other"
+  );
+}
+
+// ── What the owner does ──────────────────────────────────────────────────
+
+const $ = (id) => document.getElementById(id);
+
+/** Shows a toast; a failure stays until it is closed, the rest for six seconds, ten with an Undo. */
+export function show(r, undo = null, html = toast(r, !!undo && r.done)) {
+  const box = $("toasts");
+  if (!box) return;
+  const el = document.createElement("div");
+  el.innerHTML = html;
+  const node = el.firstElementChild;
+  box.append(node);
+  const gone = () => node.remove();
+  node.addEventListener("click", (e) => {
+    if (e.target.closest("[data-toast-close]")) gone();
+    if (e.target.closest("[data-undo]")) {
+      gone();
+      undo();
+    }
+  });
+  if (r.done) setTimeout(gone, undo ? UNDO_FOR : TOAST_FOR);
+}
+
+/** Says why a request was refused, in a toast that stays until it is closed. */
+const refused = (key) => show({ done: false }, null, problem(key));
+
+/**
+ * Asks for offer on items, [{id, name}]: at once for a gentle control, after
+ * the confirmation for the others, which names what it will touch. reach is
+ * what the things hold up, from their ties.
+ */
+export async function ask(offer, items, reach = []) {
+  if (offer.level === "gentle") return run(offer, items, false, "");
+  const box = document.createElement("dialog");
+  box.className = "ctl";
+  box.setAttribute("role", "alertdialog");
+  box.setAttribute("aria-labelledby", "ctl-title");
+  box.setAttribute("aria-describedby", "ctl-about");
+  box.innerHTML = dialog(offer, items, reach);
+  document.body.append(box);
+  const go = box.querySelector("[data-go]");
+  const field = box.querySelector("[data-typed]");
+  field?.addEventListener("input", () => {
+    go.disabled = field.value !== items[0].name;
+  });
+  const close = () => {
+    box.close();
+    box.remove();
+  };
+  box.addEventListener("cancel", () => setTimeout(() => box.remove()));
+  box.querySelector("[data-cancel]").addEventListener("click", close);
+  go.addEventListener("click", () => {
+    const typed = field?.value ?? "";
+    close();
+    run(offer, items, true, typed);
+  });
+  box.showModal();
+  // Focus starts on Cancel, and Return doesn't confirm until the primary is
+  // focused, since neither button is in a form.
+  box.querySelector("[data-cancel]").focus();
+  return box;
+}
+
+async function run(offer, items, confirmed, typed) {
+  for (const item of items) {
+    const why = await send(offer, item, confirmed, typed);
+    if (why) refused(why);
+  }
+  // The band follows what the server says is running.
+  use(await read());
+  const undo = state.offers.find((o) => o.source === offer.source && o.id === offer.undo && o.level === "gentle");
+  // An undo is told of once the control has ended, with its result.
+  if (undo && items.length === 1) pending.set(`${offer.source}/${items[0].id}`, () => ask(undo, items));
+}
+
+// The undo of the control running on a thing, kept to hand to its toast.
+const pending = new Map();
+
+// ── Where controls sit ───────────────────────────────────────────────────
+
+/**
+ * Puts the controls of a thing into the close-up panel's head: where it
+ * says "Open in …", or at the end of the title row. thing is {kind, source,
+ * id, name, reach}.
+ */
+export function decorate(panel, thing) {
+  panel.querySelector(".cu-controls")?.remove();
+  const offers = offersFor(state.offers, thing.kind, thing.source);
+  const busy = state.running.some((r) => r.source === thing.source && r.thing === thing.id);
+  const html = headControls(offers, state, busy);
+  if (!html) return;
+  panel.querySelector(".cu-title").insertAdjacentHTML("afterend", html);
+  panel.querySelector(".cu-controls").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-control]");
+    if (!b || b.getAttribute("aria-disabled") === "true") return;
+    const offer = offers.find((o) => o.id === b.dataset.control);
+    ask(offer, [{ id: thing.id, name: thing.name }], thing.reach);
+  });
+}
+
+// ── Rows selected, many at once ──────────────────────────────────────────
+
+const selected = new Set();
+
+/**
+ * Adds a checkbox to each row of a list whose kind has gentle or disruptive
+ * controls the owner may ask for, and a bar for what works on the rows
+ * selected, in place of the list bar. A stopping control is for one thing at
+ * a time, from its close-up. Where nothing is offered, or the owner isn't
+ * signed in, the list is as it was.
+ */
+export function selectable(list, kind) {
+  const bar = list.querySelector("[id$='-bar']");
+  const rows = [...list.querySelectorAll("tbody tr")];
+  const offers = state.offers.filter((o) => o.kind === kind && o.level !== "stopping");
+  list.querySelector(".sel-bar")?.remove();
+  if (!state.signed || !offers.length || !rows.length) return;
+  const head = list.querySelector("thead tr");
+  if (head && !head.querySelector(".c-sel"))
+    head.insertAdjacentHTML("afterbegin", `<th class="c-sel"><span class="spoken">${t("control.select")}</span></th>`);
+  for (const row of rows) {
+    if (row.querySelector(".c-sel")) continue;
+    const name = row.querySelector("a.name")?.textContent ?? "";
+    row.insertAdjacentHTML(
+      "afterbegin",
+      `<td class="c-sel"><input type="checkbox" data-select aria-label="${esc(t("control.select_row", { name }))}"${selected.has(row.dataset.id) ? " checked" : ""}></td>`,
+    );
+  }
+  const names = new Map(rows.map((r) => [r.dataset.id, r.querySelector("a.name")?.textContent ?? ""]));
+  for (const id of [...selected]) if (!names.has(id)) selected.delete(id);
+  const paint = () => {
+    list.querySelector(".sel-bar")?.remove();
+    const some = selected.size > 0;
+    bar.querySelector(".list-bar")?.toggleAttribute("hidden", some);
+    if (some) bar.insertAdjacentHTML("beforeend", selectionBar(selected.size, offers));
+  };
+  paint();
+  list.onchange = (e) => {
+    const box = e.target.closest("[data-select]");
+    if (!box) return;
+    const id = box.closest("tr").dataset.id;
+    box.checked ? selected.add(id) : selected.delete(id);
+    paint();
+  };
+  bar.onclick = (e) => {
+    if (e.target.closest("[data-sel-clear]")) {
+      selected.clear();
+      for (const b of list.querySelectorAll("[data-select]")) b.checked = false;
+      return paint();
+    }
+    const many = e.target.closest("[data-many]");
+    if (!many) return;
+    const offer = offers.find((o) => o.id === many.dataset.many && o.source === many.dataset.source);
+    // The row's id is its source's name, then the thing's own identifier.
+    const items = [...selected]
+      .filter((id) => id.startsWith(`${offer.source}/`))
+      .map((id) => ({ id: id.slice(offer.source.length + 1), name: names.get(id) }));
+    ask(offer, items);
+  };
+}

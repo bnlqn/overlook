@@ -154,6 +154,62 @@ async function connect(url) {
   };
 }
 
+// ── The controls' frame ─────────────────────────────────────────────────
+// No adapter declares a control yet, so the page is shown what the server
+// would say of a Docker source that did, and the words that adapter would
+// bring, which belong to this test and to no real source.
+const CONTROL_WORDS = {
+  "docker.control.restart.pill": "Restart",
+  "docker.control.restart.signin": "Sign in to restart",
+  "docker.control.restart.title": "Restart {name}?",
+  "docker.control.restart.about": "Docker restarts the container. It is usually back in under 20 seconds.",
+  "docker.control.restart.verb": "Restart {name}",
+  "docker.control.restart.running": "Restarting {name}…",
+  "docker.control.restart.done": "{name} is running again",
+  "docker.control.stop.pill": "Stop",
+  "docker.control.stop.signin": "Sign in to stop",
+  "docker.control.stop.title": "Stop {name}?",
+  "docker.control.stop.about": "Docker stops the container. It stays stopped until someone starts it again.",
+  "docker.control.stop.verb": "Stop {name}",
+  "docker.control.stop.running": "Stopping {name}…",
+  "docker.control.pause.pill": "Pause",
+  "docker.control.pause.signin": "Sign in to pause",
+  "docker.control.pause.title": "Pause {name}?",
+  "docker.control.pause.about": "Docker pauses the container.",
+  "docker.control.pause.verb": "Pause {name}",
+  "docker.control.pause.running": "Pausing {name}…",
+};
+const OFFERS = [
+  { source: "Docker", adapter: "docker", id: "restart", level: "disruptive", kind: "guest" },
+  { source: "Docker", adapter: "docker", id: "stop", level: "stopping", kind: "guest" },
+  { source: "Docker", adapter: "docker", id: "pause", level: "gentle", kind: "guest" },
+];
+const SIGNED = { password: true, signed: true, token: "t", offers: OFFERS };
+const RUNNING = {
+  ...SIGNED,
+  running: [
+    {
+      id: 1,
+      source: "Docker",
+      adapter: "docker",
+      control: "restart",
+      thing: "bazarr",
+      name: "bazarr",
+      since: new Date(NOW - 14e3).toISOString(),
+      timeout: 30e9,
+    },
+  ],
+};
+// What the owner does with the page: gives it words and state, then acts.
+const controlsAct = (state, then = "") => `(async () => {
+  const text = await import("/js/text.js");
+  const controls = await import("/js/controls.js");
+  const en = await (await fetch("/i18n/en.json")).json();
+  text.setWords({ ...en, ...${JSON.stringify(CONTROL_WORDS)} });
+  controls.use(${JSON.stringify(state)});
+  ${then}
+})()`;
+
 // ── The test ────────────────────────────────────────────────────────────
 
 const browser = findBrowser();
@@ -179,6 +235,27 @@ before(async () => {
   // (Copied aside first, since a folder can't be copied into itself.)
   cpSync(site, join(scratch, "bare"), { recursive: true, filter: (from) => !/\/(small|large)$/.test(from) });
   cpSync(join(scratch, "bare"), join(site, "nomemory"), { recursive: true });
+  // The demo again with the record's lines among its events, as Overlook gives
+  // them once a control has been taken, so that the Timeline's Controls can be
+  // looked at: one done, one that didn't show, one refused, one still asked for.
+  cpSync(join(scratch, "bare"), join(site, "controls"), { recursive: true });
+  const taken = JSON.parse(readFileSync(join(site, "snapshot.json"), "utf8"));
+  const line = (hours, key, args = {}) => ({
+    at: new Date(Date.parse(taken.at) - hours * 3600e3).toISOString(),
+    area: "servers",
+    source: "Docker",
+    icon: "bolt",
+    text: { key, args: { name: "jellyfin", ...args } },
+    control: true,
+    who: "owner",
+  });
+  taken.events.unshift(
+    line(0.2, "control.asked"),
+    line(1, "control.failed.unseen"),
+    line(3, "control.refused.not_offered"),
+    line(5, "control.event.done"),
+  );
+  writeFileSync(join(site, "controls", "snapshot.json"), JSON.stringify(taken));
   const bare = JSON.parse(readFileSync(join(site, "snapshot.json"), "utf8"));
   bare.memory = { kept: false, why: { key: "memory.why.folder", args: { path: "/etc/overlook" } } };
   for (const s of bare.sections) for (const r of s.rows) if (r.thing) delete r.thing.seen;
@@ -452,6 +529,49 @@ for (const theme of THEMES) {
   list.push([`rail-${theme}`, "/network", [900, 800], theme, false]);
   list.push([`bottom-bar-${theme}`, "/network", [390, 844], theme, false, "", "", 3]);
 }
+// The controls' frame: a guest's close-up with its controls, signed in and not;
+// the confirmation of a disruptive control and of a stopping one, which asks
+// for the name typed; the band while a control runs, over the list; the toast
+// that answers; rows selected, with the bar that works on them; and the
+// Timeline's Controls.
+const GUEST = "/servers#guest/Docker/bazarr";
+const click = (selector) => `document.querySelector(${JSON.stringify(selector)}).click()`;
+for (const [width, size] of Object.entries(WIDTHS)) {
+  for (const theme of THEMES) {
+    const at = (name) => `controls-${name}-${width}-${theme}`;
+    list.push([at("closeup"), GUEST, size, theme, false, "", controlsAct(SIGNED)]);
+    list.push([at("signedout"), GUEST, size, theme, false, "", controlsAct({ ...SIGNED, signed: false })]);
+    list.push([at("confirm"), GUEST, size, theme, false, "", controlsAct(SIGNED, click('[data-control="restart"]'))]);
+    list.push([at("stopping"), GUEST, size, theme, false, "", controlsAct(SIGNED, click('[data-control="stop"]'))]);
+    list.push([at("band"), "/servers/guests", size, theme, false, "", controlsAct(RUNNING)]);
+    list.push([at("running"), GUEST, size, theme, false, "", controlsAct(RUNNING)]);
+    list.push([
+      at("toast"),
+      "/servers/guests",
+      size,
+      theme,
+      false,
+      "",
+      controlsAct(
+        SIGNED,
+        `controls.show({ adapter: "docker", control: "restart", source: "Docker", thing: "jellyfin", done: true, said: "docker.control.restart.done", name: "jellyfin", args: {}, took: 14e9 }, () => {})`,
+      ),
+    ]);
+    list.push([
+      at("selected"),
+      "/servers/guests",
+      size,
+      theme,
+      false,
+      "",
+      controlsAct(
+        SIGNED,
+        `for (const box of [...document.querySelectorAll("[data-select]")].slice(0, 3)) box.click();`,
+      ),
+    ]);
+    list.push([at("timeline"), "/controls/timeline", size, theme, true]);
+  }
+}
 for (const [name, path] of Object.entries(CLOSEUPS)) {
   for (const [width, size] of Object.entries(WIDTHS)) {
     for (const theme of THEMES) list.push([`${name}-${width}-${theme}`, `/${path}`, size, theme, false]);
@@ -459,7 +579,7 @@ for (const [name, path] of Object.entries(CLOSEUPS)) {
 }
 
 // A visit is a test of its own; a few run at once, each in a tab of its own.
-describe("the page's visits", { concurrency: 16 }, () => {
+describe("the page's visits", { concurrency: 8 }, () => {
   for (const [name, path, size, theme, whole, before, act, scale] of list)
     test(`${name} draws without trouble`, { skip }, () =>
       visit(name, typeof path === "function" ? path() : path, size, theme, whole, before, act, scale),
@@ -647,6 +767,73 @@ test("a host's close-up opens with Return, follows j and k, and closes with Esca
     await press("Escape");
     assert.equal(await open(), "");
     assert.equal(await run(`document.getElementById("closeup").hidden`), true);
+  } finally {
+    await cdp.send("Target.closeTarget", { targetId });
+  }
+});
+
+test("controls: none shown until offered; then pills, a band while one runs, a toast, and the lists' selection", {
+  skip,
+}, async () => {
+  const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank" });
+  const { sessionId } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });
+  const to = (method, params) => cdp.send(method, params, sessionId);
+  const run = async (expression) => {
+    const { result, exceptionDetails } = await to("Runtime.evaluate", {
+      expression,
+      awaitPromise: true,
+      returnByValue: true,
+    });
+    assert.ok(!exceptionDetails, exceptionDetails?.exception?.description);
+    return result.value;
+  };
+  const wait = async (expression, why) => {
+    for (let i = 0; !(await run(expression)); i++) {
+      assert.ok(i < 200, why);
+      await new Promise((r) => setTimeout(r, 50));
+    }
+  };
+  try {
+    await to("Page.enable");
+    await to("Page.navigate", { url: `http://127.0.0.1:${server.address().port}${GUEST}` });
+    await cdp.event("Page.loadEventFired", sessionId);
+    await wait(`!!document.querySelector("#closeup .cu-title")`, "the close-up never drew");
+    // Nothing offered, so nothing: no pill, no checkbox, and no request for them.
+    assert.equal(await run(`document.querySelector(".cu-controls, [data-select], .sel-bar") === null`), true);
+    await run(controlsAct(SIGNED));
+    // Each control as a pill in the head, the stopping one asking for the name typed.
+    assert.deepEqual(
+      await run(`[...document.querySelectorAll(".cu-controls .action")].map((b) => b.textContent.trim())`),
+      ["Restart", "Stop", "Pause"],
+    );
+    await run(click('[data-control="stop"]'));
+    assert.equal(await run(`document.querySelector("dialog.ctl[open]") !== null`), true);
+    assert.equal(await run(`document.activeElement.matches("[data-cancel]")`), true, "focus starts on Cancel");
+    assert.equal(await run(`document.querySelector("[data-go]").disabled`), true);
+    await run(
+      `const f = document.querySelector("[data-typed]"); f.value = "bazarr"; f.dispatchEvent(new Event("input"))`,
+    );
+    assert.equal(await run(`document.querySelector("[data-go]").disabled`), false);
+    await run(click("[data-cancel]"));
+    assert.equal(await run(`document.querySelector("dialog.ctl") === null`), true);
+    // Signed out, a pill leads to the sign-in and nothing can be asked for.
+    await run(controlsAct({ ...SIGNED, signed: false }));
+    assert.equal(await run(`document.querySelectorAll(".cu-controls a[href$='signin']").length`), 3);
+    assert.equal(await run(`document.querySelectorAll(".cu-controls button").length`), 0);
+    // A control running is in the band, above the source that didn't answer, and greys the thing's own controls.
+    await run(controlsAct(RUNNING));
+    assert.match(await run(`document.querySelector("#band .run").textContent`), /Restarting bazarr…/);
+    assert.match(await run(`document.querySelector("#band .silent").textContent`), /didn't answer/);
+    assert.equal(
+      await run(`document.querySelectorAll(".cu-controls [aria-disabled]").length`),
+      3,
+      "greyed while one runs on it",
+    );
+    // The page only reads until the owner asks: nothing it did was a write.
+    assert.ok(
+      asked.every((r) => r.startsWith("GET ")),
+      asked.join("\n"),
+    );
   } finally {
     await cdp.send("Target.closeTarget", { targetId });
   }

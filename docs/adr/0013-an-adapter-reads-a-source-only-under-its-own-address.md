@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: accepted, amended by ADR 0021
 ---
 
 # An adapter reads a source only under its own address

@@ -4,6 +4,7 @@
 
 import { choiceItems, choices, listen } from "./choices.js";
 import { REPO } from "./config.js";
+import { bandRows, current, load } from "./controls.js";
 import { badge, by, key, kindIcon, kindWords, MARK, stateIcon, svg, tabIcon, link as thingLink, word } from "./draw.js";
 import { asIfNow, everyThing, OPENED, PINNED, page, readOpened, readPins, searchThings } from "./page.js";
 import { HERE, PAGES, to } from "./pages.js";
@@ -129,6 +130,8 @@ function shell() {
   const main = document.querySelector("main");
   main.before(panel);
   panel.append(main);
+  // What a control says when it ends, bottom right, over everything (docs/design/pieces.md, Toast).
+  panel.insertAdjacentHTML("beforeend", `<div class="toasts" id="toasts" aria-live="polite"></div>`);
   panel.insertAdjacentHTML("beforeend", `<footer class="foot"><span id="powered"></span>${choices()}</footer>`);
   // The areas and the overview's menu open over the page, and shut again with
   // a tap beside them or Esc.
@@ -241,16 +244,22 @@ addEventListener("storage", (e) => e.key === PINNED && last && paintPinned(last)
 // The band under the bar, only while a source didn't answer: which one, when,
 // and which area is missing what it gives. Two at most, then how many more.
 function paintBand(m) {
-  const rows = m.missing
-    .slice(0, 2)
-    .map(
+  // The reasons, a control running first: two are shown, then how many more.
+  const reasons = [
+    ...bandRows(current().running, Date.now()),
+    ...m.missing.map(
       (s) =>
-        `<p>${stateIcon("notice", false, 16)}<span>${t(s.area ? "band.silent_area" : "band.silent", { name: s.name, at: m.read ?? m.now, area: s.area })}</span></p>`,
-    );
-  if (m.missing.length > 2) rows.push(`<p class="rest">${t("band.more", { n: m.missing.length - 2 })}</p>`);
+        `<p class="silent">${stateIcon("notice", false, 16)}<span>${t(s.area ? "band.silent_area" : "band.silent", { name: s.name, at: m.read ?? m.now, area: s.area })}</span></p>`,
+    ),
+  ];
+  const rows = reasons.slice(0, 2);
+  if (reasons.length > 2) rows.push(`<p class="rest">${t("band.more", { n: reasons.length - 2 })}</p>`);
   $("band").hidden = !rows.length;
   $("band").innerHTML = rows.join("");
 }
+
+// A control starting or ending changes the band at once, not at the next reading.
+document.addEventListener("overlook:controls", () => last && paintBand(last));
 
 // The freshness in the top bar: how old the reading is, written, and
 // counted up every second; when a source didn't answer, how many are missing.
@@ -569,6 +578,7 @@ export async function start(draw) {
   await loadWords();
   translate(document);
   shell();
+  load();
   const run = async () => {
     document.body.classList.add("loading");
     try {

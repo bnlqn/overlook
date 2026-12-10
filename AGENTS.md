@@ -11,7 +11,7 @@ Overlook is one fixed page that tells a homelab's owner what is wrong, read from
 - **Scope is the road.** [README.md](README.md)'s road, under What's next, says which step is open. Work inside it, and name anything beyond it as a follow-up.
 - **Plain words, short sentences, British spelling.** Comments say why, in full sentences, and describe what the page does in its own terms, never by the product it resembles.
 - **Invented data only.** Hosts are `*.example.com`, names and numbers are made up, and an answer recorded from a real source has its keys, hosts and people removed before it lands in `testdata/`.
-- **Overlook only reads.** Adapters reach a source only through a `fetch.Source`, under its own address (ADR 0001, ADR 0013).
+- **Overlook only reads, until its owner grants a control.** Adapters reach a source only through a `fetch.Source`, under its own address (ADR 0001, ADR 0013), and send a change only as a control from the source's fixed list, through `Source.Do` (ADR 0021).
 - **Every word goes through the table.** The page's words live in `web/i18n/en/page.json`; an adapter returns `snapshot.Text`, its words in `web/i18n/en/<adapter>.json` (ADR 0006).
 - **Translations follow English.** A change that adds or rewords English updates every translation in `web/i18n/` in the same pull request, in two passes, a translator's then a fresh reviewer's reading as a native speaker would, and records it with `make translated` (ADR 0020).
 - **Dependencies stay at two.** Go's standard library, the YAML parser and SQLite in pure Go for the memory (and the modules it brings); Node and Biome are tools, never dependencies (ADR 0003, ADR 0007, ADR 0022). A new dependency is the maintainer's call.

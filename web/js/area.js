@@ -4,6 +4,7 @@
 // page of its own beneath the area's, with that list alone. It writes what
 // page() says of the area (page.js) and decides nothing.
 
+import { decorate, selectable } from "./controls.js";
 import {
   appCloseup,
   appsTable,
@@ -30,6 +31,7 @@ import {
   OPENED,
   parseThing,
   parseView,
+  reachOf,
   readOpened,
   rememberOpened,
   THING_KINDS,
@@ -115,6 +117,7 @@ function drawList(l, a, { all = true, said = false } = {}) {
     else if (!had && has) bar.querySelector(".list-bar").append(has);
   }
   $(`${l.id}-body`).innerHTML = h.body;
+  selectable($(l.id), l.id === "hosts" ? KIND : l.id.replace(/s$/, ""));
   if (said) $(`${l.id}-status`).textContent = h.said;
 }
 
@@ -192,6 +195,13 @@ function drawCloseup(m) {
     : c.thing
       ? thingView(c, tool, m.now, range)
       : closeup(want.kind, c, tool, m.now, range);
+  decorate(panel, {
+    kind: want.kind,
+    source: want.source,
+    id: want.name,
+    name: panel.querySelector("#cu-name").textContent,
+    reach: reachOf(c),
+  });
   if (id === shown) panel.scrollTop = scrolled;
   if (wasHidden || (inside && id !== shown)) panel.querySelector("#cu-name").focus();
   else if (inside) controls()[at]?.focus();
@@ -249,6 +259,12 @@ document.addEventListener("click", (e) => {
 });
 
 addEventListener("hashchange", () => last && drawCloseup(last));
+// What is offered, and what is running, changes the controls the close-up and the lists show.
+document.addEventListener("overlook:controls", () => {
+  if (!last) return;
+  drawCloseup(last);
+  for (const l of LISTS) selectable($(l.id), l.id === "hosts" ? KIND : l.id.replace(/s$/, ""));
+});
 
 panel.addEventListener("click", (e) => {
   if (e.target.closest("[data-close]")) {
@@ -277,7 +293,7 @@ for (const l of LISTS) {
   // A row opens its thing, wherever it is pressed but on its own link.
   list.addEventListener("click", (e) => {
     const row = e.target.closest("tbody tr");
-    if (row && !e.target.closest("a")) row.querySelector("a.name")?.click();
+    if (row && !e.target.closest("a, .c-sel")) row.querySelector("a.name")?.click();
   });
 
   // The view with one of its facts set, or left out when it is empty.

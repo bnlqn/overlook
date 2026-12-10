@@ -25,6 +25,7 @@ import (
 
 	"github.com/bnlqn/overlook/internal/access"
 	"github.com/bnlqn/overlook/internal/config"
+	"github.com/bnlqn/overlook/internal/control"
 	"github.com/bnlqn/overlook/internal/fetch"
 	"github.com/bnlqn/overlook/internal/memory"
 	"github.com/bnlqn/overlook/internal/snapshot"
@@ -122,11 +123,17 @@ func New(ctx context.Context, c config.Config, dir string) (http.Handler, error)
 			http.Error(w, "MCP is answered to POST", http.StatusMethodNotAllowed)
 		})
 	}
+	// What the page needs to draw controls and to ask for one (ADR 0021): it
+	// is served whether or not any is offered, so the page asks the same
+	// question of every Overlook.
+	var guard *access.Guard
 	if c.PasswordHash != "" {
-		if err := signin(mux, access.New(c.PasswordHash)); err != nil {
+		guard = access.New(c.PasswordHash)
+		if err := signin(mux, guard, m); err != nil {
 			return nil, err
 		}
 	}
+	controls(mux, guard, control.New(ctx, c.Targets(), m))
 	return secure(mux), nil
 }
 

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io/fs"
+	"log/slog"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -11,6 +12,7 @@ import (
 	"time"
 
 	"github.com/bnlqn/overlook/internal/access"
+	"github.com/bnlqn/overlook/internal/memory"
 	"github.com/bnlqn/overlook/web"
 )
 
@@ -18,8 +20,18 @@ import (
 // The page carries a token that the password must come back with, and only
 // the page itself may post: a website the owner visits can do neither, so it
 // can't try passwords through their browser. The password is read from the
-// body and goes nowhere but into the comparison: it is never logged.
-func signin(mux *http.ServeMux, g *access.Guard) error {
+// body and goes nowhere but into the comparison: it is never logged, and
+// never in the record, which holds each sign-in, and each wrong password
+// that wasn't turned away by the wait, with no more than that it happened.
+func signin(mux *http.ServeMux, g *access.Guard, m *memory.Memory) error {
+	record := func(outcome string) {
+		if m == nil {
+			return
+		}
+		if _, err := m.Asked(memory.Entry{At: time.Now(), Who: access.Who(), Control: "signin", Outcome: outcome}); err != nil {
+			slog.Warn("recording a sign-in", "error", err)
+		}
+	}
 	page, err := fs.ReadFile(web.FS, "signin.html")
 	if err != nil {
 		return err
@@ -51,10 +63,12 @@ func signin(mux *http.ServeMux, g *access.Guard) error {
 			// header; a client that forges it only tightens its own cookie.
 			cookie.Secure = r.TLS != nil || strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https")
 			http.SetCookie(w, cookie)
+			record("done")
 			w.WriteHeader(http.StatusNoContent)
 		case errors.Is(err, access.ErrWait):
 			http.Error(w, "wait", http.StatusTooManyRequests)
 		default:
+			record("refused")
 			http.Error(w, "wrong", http.StatusUnauthorized)
 		}
 	})

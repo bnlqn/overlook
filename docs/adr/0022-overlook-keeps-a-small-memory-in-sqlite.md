@@ -22,7 +22,7 @@ Decided on 10 December 2026, as the first step of the second road of the plan in
 
 - Overlook needs a folder it can write to, beside its config or at `memory: path:`. Deleting the container still loses nothing; deleting `overlook.db` loses the history and the owner's facts set on the page, but not the sources, which stay in the config (ADR 0028). The README says how to back it up.
 - An Overlook nobody looks at now reads its client sources every 5 minutes. The README says so where it said that an idle Overlook sends nothing.
-- The file carries its version. A release that changes it moves the file on at start, after copying it beside itself, and a test reads every version that has shipped.
+- The file carries its version. A release that changes it moves the file on at start, after copying it beside itself, and a test reads every version that has shipped. Version 2 added the readings and the record of controls together; neither had shipped in a release before.
 - `modernc.org/sqlite` brings modules of its own, among them `modernc.org/libc`, a larger supply chain than the YAML parser; Dependabot watches them as it does the rest. AGENTS.md and CONTRIBUTING.md say two dependencies.
 - The binary and the image grow by a few megabytes.
 - Where the memory has a fact a source didn't answer with, the page shows it as last read, greyed, with the time.

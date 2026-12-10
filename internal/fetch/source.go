@@ -36,6 +36,14 @@ type Source struct {
 	// ServerName is the name the certificate is for, with CA, when URL
 	// reaches the source by another, such as its address.
 	ServerName string
+	// Controls are the changes the source may be asked for, in the fixed list
+	// beside its adapter (ADR 0021). Do sends one of these and nothing else.
+	Controls []Control
+	// Write is sent with a control in place of Header: the key that can
+	// write, where the source has one apart from the key that reads. An
+	// adapter whose one key does both sets it to Header, which makes the
+	// list and the grant the only fence; with none, no control is sent.
+	Write http.Header
 	// Login is the source's one login, where it offers no other way in
 	// (ADR 0009).
 	Login *Login
@@ -67,6 +75,9 @@ func (s *Source) Check() error {
 		t := http.DefaultTransport.(*http.Transport).Clone()
 		t.TLSClientConfig = &tls.Config{RootCAs: pool, ServerName: s.ServerName, MinVersion: tls.VersionTLS12}
 		next = t
+	}
+	if err := s.CheckControls(); err != nil {
+		return err
 	}
 	var login string
 	if s.Login != nil {

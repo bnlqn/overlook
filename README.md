@@ -10,9 +10,10 @@ Your whole homelab on one page, laid out for you.
 
 What's wrong, how each area of the homelab is, and what it did today and
 this week, on a page that is the same for every homelab. Overlook reads
-the tools you already run and changes nothing. If you
+the tools you already run, and changes only what you grant it to, from a
+fixed list, and records it. A config with no grants changes nothing. If you
 [turn on MCP](#agents-through-mcp), your AI agent can ask it what the page
-shows, and can't change anything either.
+shows, and can't change anything.
 [See the demo](https://bnlqn.github.io/overlook/), drawn from a homelab
 that doesn't exist.
 
@@ -78,15 +79,28 @@ on each row it reaches.
 
 ## What it never does
 
-- **It never changes anything.** Overlook sends a source only GET requests,
-  and a login where a source offers no other way in, which changes nothing
-  but a session; it sends NUT only LIST VAR, which reads. The client it
-  reads with refuses every other request. Some keys it holds could do
-  anything (AdGuard Home has no read-only users, and Radarr's and Sonarr's
-  keys are admin keys), and this is what keeps them harmless. Tautulli
-  changes things on GET too, and Gitea and Forgejo for a few paths, so
-  their adapters send only the commands and paths that read, from a list
-  their tests check (ADR 0011).
+- **It changes only what you grant, from a list, and records it.** With no
+  grant in your config, Overlook sends a source only GET requests, and a
+  login where a source offers no other way in, which changes nothing but a
+  session; it sends NUT only LIST VAR, which reads. The client it reads with
+  refuses every other request. Some keys it holds could do anything
+  (AdGuard Home has no read-only users, and Radarr's and Sonarr's keys are
+  admin keys), and this is what keeps them harmless. Tautulli changes
+  things on GET too, and Gitea and Forgejo for a few paths, so their
+  adapters send only the commands and paths that read, from a list their
+  tests check (ADR 0011). A source whose adapter declares controls, such as
+  restarting a container, has them in a fixed list beside the adapter, each
+  with the one method and path it sends, its level (gentle, disruptive or
+  stopping) and how Overlook checks afterwards that it happened. Every one
+  is off until you grant it, in that source's `control:` in the config, by
+  level or by name, with a key that can write, and you signed in with a
+  password (`overlook password`). It is asked for on the page, after a
+  confirmation that says what it will touch, and Overlook reads the source
+  again to say whether it happened. Every control asked for, refused, done
+  or failed, and every sign-in, is in the record, and the Timeline shows it.
+  Deleting anything, changing a source's settings, running a command inside
+  a machine and touching a key are on no list. An agent never takes one
+  (ADR 0021).
 - **It never runs a check or sends an alert.** Your check engine does both.
 - **It remembers only what no source keeps.** Today that is the clients it
   has seen and each store's room by the hour, in a small SQLite file in a folder you give it
