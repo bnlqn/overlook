@@ -251,16 +251,13 @@ span[class^="tone-"] {
   gap: 4px;
   padding: 2px 4px 10px;
 }
-/* Overlook's name (WORDMARK in js/draw.js), its O a cap high and in the
-   accent: the ring halfway to the words' colour, so that it reads as a
-   letter on the dark page and the light one, its edges shaded through the
-   accent. */
+/* Overlook's name: the mark (MARK in js/draw.js), in ink, beside the name in
+   the page's own face. */
 .ws-name {
-  --o-pale: color-mix(in oklab, var(--m-accent-2) 45%, var(--m-label));
-  --o-deep: color-mix(in oklab, var(--m-accent-2) 80%, var(--m-bg));
-  --gaze-x: 0em;
-  --gaze-y: 0em;
+  display: flex;
   flex: 1;
+  align-items: center;
+  gap: 8px;
   min-width: 0;
   padding: 4px;
   border-radius: 6px;
@@ -268,58 +265,13 @@ span[class^="tone-"] {
   letter-spacing: -0.045em;
   white-space: nowrap;
 }
-.ws-name .o {
-  width: 1cap;
-  height: 1cap;
-  margin-inline-end: 0.012em;
-  vertical-align: baseline;
+.ws-mark {
+  display: inline-flex;
+  color: var(--o-ink-1);
 }
-.o-ring,
-.o-pale {
-  fill: var(--o-pale);
-  stop-color: var(--o-pale);
-}
-.o-mid {
-  stop-color: var(--m-accent-2);
-}
-.o-deep {
-  stop-color: var(--o-deep);
-}
-/* Each eye's pupil sits half an x-height above the baseline, inside the
-   o, hidden until the pointer is over the name or the keyboard is on it.
-   An empty inline block's bottom is on the baseline in every browser, so
-   the pupil starts from the top of one of no size. Its size is a whole
-   pixel, since a browser draws each edge on the nearest one, and the two
-   would otherwise differ. */
-.eye {
-  position: relative;
-  display: inline-block;
-}
-.eye i {
-  display: inline-block;
-  width: 0;
-  height: 0;
-}
-.eye i::after {
-  content: "";
-  position: absolute;
-  left: calc(50% + 0.018em);
-  margin-top: -0.5ex;
-  width: round(0.17em, 1px);
-  height: round(0.17em, 1px);
-  border-radius: 50%;
-  background: var(--m-accent-2);
-  opacity: 0;
-  pointer-events: none;
-  transform: translate(-50%, -50%) translate(var(--gaze-x), var(--gaze-y));
-  transition:
-    transform 180ms ease-out,
-    opacity 180ms ease-out;
-}
-.ws-name[data-looking] .eye i::after,
-.ws-name:focus-visible .eye i::after {
-  opacity: 1;
-  transition-duration: 75ms, 110ms;
+.mark {
+  width: 20px;
+  height: 20px;
 }
 .icon-btn {
   display: inline-grid;

@@ -11,6 +11,7 @@ import {
   fold,
   lineColours,
   lines,
+  MARK,
   section,
   seriesColours,
   shares,
@@ -345,4 +346,12 @@ test("a wide tile names each figure under its bar, in its part's colour", () => 
     ],
     "a part's tone, its slot's colour from where the tile starts, or grey with no part",
   );
+});
+
+test("the mark is nine squares, its far corner lit by the homelab's state", () => {
+  assert.equal(MARK("up").match(/<rect/g).length, 9);
+  assert.doesNotMatch(MARK("up"), /var\(--o-(down|between)\)/);
+  assert.match(MARK("down"), /fill="var\(--o-down\)"/);
+  assert.match(MARK("degraded"), /fill="var\(--o-between\)"/);
+  assert.match(MARK("unknown"), /<svg[^>]*aria-hidden="true"/);
 });

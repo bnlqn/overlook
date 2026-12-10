@@ -50,19 +50,25 @@ const ICON = {
 export const svg = (name, cls = "ic") =>
   `<svg class="${cls}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[name] || ICON.pulse}</svg>`;
 
+// How faint each of the mark's nine squares is, from the near corner, in ink,
+// to the far one.
+const FADE = [1, 0.66, 0.42, 0.66, 0.42, 0.26, 0.42, 0.26, 0.16];
+const LIT = { down: "down", degraded: "between", failing: "between" };
+
 /**
- * Overlook's name, its O a ring shaded at the edges and its two o's eyes,
- * whose pupils style.css shows and shell.js turns to the pointer. It is a
- * name, the same in every language, so a screen reader is told it once and
- * not the letters drawn.
+ * The mark (docs/design/README.md section 7): nine squares fading from ink
+ * towards one corner, which is lit in the homelab's state's colour while it
+ * is down or degraded. It is the page's sign, the name beside it is said by
+ * its link, so a screen reader is told nothing of the squares.
  */
-export const WORDMARK = `<svg class="o" viewBox="0 0 610 610" aria-hidden="true"><defs>
-  <linearGradient id="o-left" x2="0" y2="1"><stop class="o-pale"/><stop class="o-mid" offset=".5"/><stop class="o-deep" offset="1"/></linearGradient>
-  <linearGradient id="o-right" href="#o-left" x1="0" y1="1" x2="0" y2="0"/></defs>
-  <path class="o-ring" fill-rule="evenodd" d="M305 0a305 305 0 1 1 0 610 305 305 0 1 1 0-610zM305 126.25a178.75 178.75 0 1 1 0 357.5 178.75 178.75 0 1 1 0-357.5z"/>
-  <path fill="url(#o-left)" d="M305 0a305 305 0 0 0 0 610 265 305 0 0 1 0-610z"/>
-  <path fill="url(#o-right)" d="M305 0a305 305 0 0 1 0 610 265 305 0 0 0 0-610z"/>
-</svg><span aria-hidden="true">verl<span class="eyes"><span class="eye">o<i></i></span><span class="eye">o<i></i></span></span>k</span>`;
+export const MARK = (state) => {
+  const lit = LIT[state];
+  const squares = FADE.map((o, i) => {
+    const fill = i === 8 && lit ? `var(--o-${lit})` : `currentColor" opacity="${o}`;
+    return `<rect x="${(i % 3) * 5}" y="${Math.floor(i / 3) * 5}" width="3" height="3" rx=".5" fill="${fill}"/>`;
+  });
+  return `<svg class="mark" viewBox="0 0 13 13" aria-hidden="true">${squares.join("")}</svg>`;
+};
 
 // A state's glyph: a filled circle with a tick, a half-filled ring, a filled
 // circle with a bang, or a dashed ring. A failing check and a degraded area
