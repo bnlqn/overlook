@@ -19,6 +19,8 @@ You need:
 | [Biome](https://biomejs.dev/guides/manual-installation/) | 2.6.3 | linting and formatting the page |
 | [golangci-lint](https://golangci-lint.run/welcome/install/) | 2.15.0 | linting and formatting the Go code |
 
+`go.mod` says `go 1.26.0` because the memory's SQLite driver, `modernc.org/sqlite`, requires it (ADR 0022); `go mod tidy` would raise a lower line again.
+
 Then:
 
 ```bash
