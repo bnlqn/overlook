@@ -51,6 +51,9 @@ func TestReader(t *testing.T) {
 	if len(snap.Updates) != 2 || snap.Updates[0].Name != "newer" {
 		t.Errorf("the updates are newest first, whichever source they wait in: %+v", snap.Updates)
 	}
+	if snap.Updates[0].Source != "Forge" || snap.Updates[1].Source != "Up" {
+		t.Errorf("an update is named by the source it waits in: %+v", snap.Updates)
+	}
 	if len(snap.Chores) != 1 || snap.Chores[0].Name != "Dust" || snap.Chores[0].Source != "Up" {
 		t.Errorf("a source's chores are the snapshot's: %+v", snap.Chores)
 	}

@@ -1,0 +1,39 @@
+<!doctype html>
+<!--
+  The Chores screen, at /chores: what waits for the owner, the updates to
+  merge, the chores due and those this week, each saying where to do it.
+  Drawn by js/chores.js from the snapshot.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<!-- The bar a phone draws above the page, in the panel's colour, light or
+     dark (style.css), as theme.js picks. -->
+<meta name="theme-color" content="#f9fbff" media="(prefers-color-scheme: light)" data-theme="light">
+<meta name="theme-color" content="#161616" data-theme="dark">
+<!-- The look the viewer chose, or the system's, before anything is drawn. -->
+<script src="js/theme.js"></script>
+<title></title>
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="custom.css">
+</head>
+<body>
+<main>
+  <header class="screen-head">
+    <span class="ibox" id="chores-icon"></span>
+    <div>
+      <h1 data-t="chores.title"></h1>
+      <p id="summary" data-t="loading"></p>
+    </div>
+  </header>
+  <div class="chores" id="chores"></div>
+</main>
+<script type="module" src="js/chores.js"></script>
+</body>
+</html>

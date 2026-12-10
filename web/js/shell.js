@@ -11,6 +11,7 @@ import { drawnAt, esc, loadWords, matches, number, t, tabTitle, translate } from
 /** The pages, in the sidebar's order; key goes after G to jump there. */
 export const PAGES = [
   { href: "./", icon: "pulse", key: "o" },
+  { href: "chores", icon: "chore", key: "c" },
   { href: "servers", area: "servers", icon: "server", key: "s" },
   { href: "network", area: "network", icon: "network", key: "n" },
   { href: "storage", area: "storage", icon: "storage", key: "t" },
@@ -21,7 +22,8 @@ export const PAGES = [
 ];
 
 /** A page's name. */
-export const pageName = (p) => t(p.area ? `area.${p.area}` : p.page ? `page.${p.page}` : "page.overview");
+export const pageName = (p) =>
+  t(p.area ? `area.${p.area}` : p.page ? `page.${p.page}` : p.href === "chores" ? "chores.title" : "page.overview");
 
 /**
  * The demo, which has no server, marks its pages (demo/main.go): it reads an
@@ -30,7 +32,7 @@ export const pageName = (p) => t(p.area ? `area.${p.area}` : p.page ? `page.${p.
 const DEMO = document.documentElement.hasAttribute("data-demo");
 
 /** The page showing. */
-export const HERE = PAGES.find((p) => (p.area ?? p.page) === location.pathname.split("/").pop()) || PAGES[0];
+export const HERE = PAGES.find((p) => p.href !== "./" && p.href === location.pathname.split("/").pop()) || PAGES[0];
 
 // What the page last said, for ⌘K.
 let last = null;
@@ -54,9 +56,10 @@ function shell() {
         ${PAGES.filter((p) => p.page === "checks")
           .map(
             (p) =>
-              `<a class="nav" href="${p.href}"${HERE.page ? ' aria-current="page"' : ""} data-tip="${pageName(p)}">${svg(p.icon)}<span class="nm">${pageName(p)}</span></a>`,
+              `<a class="nav" href="${p.href}"${["checks", "unwatched"].includes(HERE.page) ? ' aria-current="page"' : ""} data-tip="${pageName(p)}">${svg(p.icon)}<span class="nm">${pageName(p)}</span></a>`,
           )
           .join("")}
+        <a class="nav" href="chores"${HERE.href === "chores" ? ' aria-current="page"' : ""} data-tip="${pageName(PAGES[1])}">${svg("chore")}<span class="nm">${pageName(PAGES[1])}</span><span class="count calm" id="chore-count" hidden></span></a>
         <details class="sec" open><summary>${t("side.areas")}${svg("caret", "ic caret")}</summary>${areas.join("")}</details>
         ${group("side-apps", "side.apps")}
         ${group("side-tools", "side.tools")}
@@ -68,7 +71,7 @@ function shell() {
     </aside>
     <nav class="bbar" aria-label="Overlook">
       <a class="bb" href="./"${HERE === PAGES[0] ? ' aria-current="page"' : ""}>${svg("pulse")}${pageName(PAGES[0])}<span class="count" id="bar-count" hidden></span></a>
-      <button class="bb" type="button" data-areas aria-expanded="false" aria-controls="areas-sheet"${HERE.area ? ' aria-current="page"' : ""}>${svg("apps")}${t("side.areas")}</button>
+      <button class="bb" type="button" data-areas aria-expanded="false" aria-controls="areas-sheet"${HERE !== PAGES[0] ? ' aria-current="page"' : ""}>${svg("apps")}${t("side.areas")}</button>
       <button class="bb" type="button" data-palette>${svg("search")}${t("search")}</button>
     </nav>
     <div class="sheet" id="areas-sheet" role="group" aria-label="${t("side.areas")}"></div>
@@ -135,14 +138,24 @@ function paintShell(m) {
       ? `<span aria-hidden="true">${number(area.problems.length)}</span><span class="spoken">${problems(area)}</span>`
       : "";
   }
-  document.getElementById("areas-sheet").innerHTML = PAGES.filter((p) => p.area)
+  // What waits for the owner, said with its noun, beside Chores.
+  const waits = m.chores.waiting;
+  const waiting = waits ? t("chores.waiting", { n: waits }) : "";
+  const chore = document.getElementById("chore-count");
+  chore.hidden = !waits;
+  chore.innerHTML = waits
+    ? `<span aria-hidden="true">${number(waits)}</span><span class="spoken">${waiting}</span>`
+    : "";
+  document.getElementById("areas-sheet").innerHTML = `${PAGES.filter((p) => p.area)
     .map((p) => [p, m.areas.find((x) => x.area === p.area)])
     .filter(([, area]) => area.shown)
     .map(
       ([p, area]) =>
         `<a href="${p.href}"${p === HERE ? ' aria-current="page"' : ""}>${svg(p.icon)}<span class="nm">${pageName(p)}</span>${area.state === "up" ? "" : problems(area) ? `<span>${problems(area)}</span>` : ""}${stateOf(area)}</a>`,
     )
-    .join("");
+    .join(
+      "",
+    )}<a href="chores"${HERE.href === "chores" ? ' aria-current="page"' : ""}>${svg("chore")}<span class="nm">${pageName(PAGES[1])}</span>${waiting ? `<span>${waiting}</span>` : ""}</a>`;
   const link = ({
     link: s,
     state,

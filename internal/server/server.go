@@ -63,6 +63,9 @@ func New(c config.Config, dir string) (http.Handler, error) {
 			http.ServeFileFS(w, r, web.FS, "checks.html")
 		})
 	}
+	mux.HandleFunc("GET /chores", func(w http.ResponseWriter, r *http.Request) {
+		http.ServeFileFS(w, r, web.FS, "chores.html")
+	})
 	mux.HandleFunc("GET /snapshot", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Cache-Control", "no-store")
