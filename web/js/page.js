@@ -345,6 +345,8 @@ function areaOf(area, snap, checks, engines, told) {
     lists: thingLists(own, told),
     // Whether Overlook has a memory, and why not, which a client's close-up says.
     memory: snap.memory ?? { kept: false },
+    // Whether the owner has turned lookups on, without which no lookup is shown (ADR 0025).
+    lookups: snap.lookups === true,
     guests,
     stacks: stackList(guests),
     resolvers: resolverList(
@@ -963,6 +965,8 @@ export function thingLists(sections, told = new Map()) {
         disk: null,
         facts: r.thing.facts ?? [],
         ties: r.thing.ties ?? [],
+        // The lookups of the resolvers tied to a client by its address, where the owner has them on.
+        lookups: r.thing.lookups ?? [],
         // What Overlook's memory knows of a client, where it has one.
         seen: r.thing.seen ?? null,
         // What the memory keeps of it by the hour, such as a store's room.
@@ -995,6 +999,12 @@ function tiedCloseup(area, kind, source, id) {
     thing,
     memory: area.memory,
     ties: thing.ties.map((t) => ({ role: t.role, row: at(t.kind, t.id) })).filter((t) => t.row),
+    // The resolvers its lookups came through, each a resolver this area lists.
+    lookups: !area.lookups
+      ? []
+      : thing.lookups
+          .map((l) => ({ ...l, resolver: area.resolvers?.rows.find((x) => x.source === l.source) }))
+          .filter((l) => l.resolver),
     held: THING_KINDS.map((k) => ({
       kind: k,
       rows: all.filter((r) => r.kind === k && r.ties.some((t) => t.kind === kind && t.id === id)),
@@ -1194,6 +1204,13 @@ function rowCloseup(area, kind, source, name) {
     others: rows.filter((r) => r !== row),
     facts: row.facts ?? [],
     busiest: row.busiest ?? [],
+    // The clients that look up through a resolver, by the address each holds, where lookups are on.
+    clients:
+      kind === "resolver" && area.lookups
+        ? (area.lists ?? [])
+            .flatMap((l) => l.rows)
+            .flatMap((r) => r.lookups.filter((l) => l.source === source).map((l) => ({ ...l, client: r })))
+        : [],
     // A chart as its source gave it, which is its own whole.
     charts:
       kind === "resolver"

@@ -175,6 +175,12 @@
   "memory.why.newer": "없음. 기록 파일이 더 새로운 Overlook에서 만들어져, 이 버전은 그대로 둡니다.",
   "memory.why.other": "없음. Overlook이 기록 파일을 열지 못했습니다.",
   "closeup.guests": "게스트",
+  "closeup.lookups_through": "조회 경로",
+  "closeup.lookups_from": "클라이언트별 조회",
+  "lookups.tie": {
+    "other": "최근 {ms:span} 동안 {n}건 조회"
+  },
+  "lookups.note": "클라이언트가 지금 쓰는 주소로 연결했습니다.",
   "closeup.others": "다른 호스트",
   "closeup.busiest": "상위",
   "closeup.others_resolvers": "다른 리졸버",

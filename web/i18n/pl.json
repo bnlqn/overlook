@@ -193,6 +193,15 @@
   "memory.why.newer": "Brak. Plik pamięci utworzył nowszy Overlook, a ten zostawia go bez zmian.",
   "memory.why.other": "Brak. Overlook nie mógł otworzyć swojego pliku pamięci.",
   "closeup.guests": "Goście",
+  "closeup.lookups_through": "Zapytania przez",
+  "closeup.lookups_from": "Zapytania według klientów",
+  "lookups.tie": {
+    "one": "{n} zapytanie w ostatnich {ms:span}",
+    "few": "{n} zapytania w ostatnich {ms:span}",
+    "many": "{n} zapytań w ostatnich {ms:span}",
+    "other": "{n} zapytania w ostatnich {ms:span}"
+  },
+  "lookups.note": "Powiązano przez adres, który klient ma teraz.",
   "closeup.others": "Inne hosty",
   "closeup.busiest": "Najaktywniejsze",
   "closeup.others_resolvers": "Inne resolvery",

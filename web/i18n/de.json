@@ -181,6 +181,13 @@
   "memory.why.newer": "Keine. Die Gedächtnisdatei stammt von einem neueren Overlook, das diese Version unverändert lässt.",
   "memory.why.other": "Keine. Overlook konnte seine Gedächtnisdatei nicht öffnen.",
   "closeup.guests": "Gäste",
+  "closeup.lookups_through": "Abgefragt über",
+  "closeup.lookups_from": "Abfragen nach Client",
+  "lookups.tie": {
+    "one": "{n} Abfrage in den letzten {ms:span}",
+    "other": "{n} Abfragen in den letzten {ms:span}"
+  },
+  "lookups.note": "Zugeordnet über die Adresse, die der Client jetzt hat.",
   "closeup.others": "Andere Hosts",
   "closeup.busiest": "Am aktivsten",
   "closeup.others_resolvers": "Andere Resolver",

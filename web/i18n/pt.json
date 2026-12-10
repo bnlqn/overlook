@@ -181,6 +181,13 @@
   "memory.why.newer": "Nenhum. O arquivo de memória foi criado por um Overlook mais novo, que esta versão deixa como está.",
   "memory.why.other": "Nenhum. O Overlook não conseguiu abrir o arquivo de memória.",
   "closeup.guests": "Convidados",
+  "closeup.lookups_through": "Consultado por meio de",
+  "closeup.lookups_from": "Consultas por cliente",
+  "lookups.tie": {
+    "one": "{n} consulta em {ms:span}",
+    "other": "{n} consultas em {ms:span}"
+  },
+  "lookups.note": "Vinculado pelo endereço que o cliente tem agora.",
   "closeup.others": "Outros hosts",
   "closeup.busiest": "Mais ativos",
   "closeup.others_resolvers": "Outros resolvedores",

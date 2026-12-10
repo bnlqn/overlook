@@ -4979,6 +4979,8 @@
           "thing": {
             "kind": "client",
             "id": "00:00:5e:00:53:43",
+            "address": "192.0.2.21",
+            "lookups": [{ "source": "Primary DNS", "n": 112480, "over": 86400000 }],
             "seen": {
               "first": "2026-09-30T23:30:00Z",
               "last": "2026-10-28T09:30:00Z",
@@ -6666,6 +6668,8 @@
           "thing": {
             "kind": "client",
             "id": "00:00:5e:00:53:53",
+            "address": "192.0.2.51",
+            "lookups": [{ "source": "Primary DNS", "n": 58377, "over": 86400000 }],
             "seen": {
               "first": "2026-08-11T11:30:00Z",
               "last": "2026-10-28T09:30:00Z",
@@ -7157,6 +7161,8 @@
           "thing": {
             "kind": "client",
             "id": "00:00:5e:00:53:41",
+            "address": "192.0.2.12",
+            "lookups": [{ "source": "Primary DNS", "n": 96215, "over": 86400000 }],
             "seen": {
               "first": "2026-09-09T01:30:00Z",
               "last": "2026-10-28T09:30:00Z",
@@ -8123,6 +8129,8 @@
           "thing": {
             "kind": "client",
             "id": "00:00:5e:00:53:52",
+            "address": "192.0.2.50",
+            "lookups": [{ "source": "Primary DNS", "n": 71904, "over": 86400000 }],
             "seen": {
               "first": "2026-10-18T00:30:00Z",
               "last": "2026-10-28T09:30:00Z",
@@ -13477,17 +13485,17 @@
         {
           "title": { "name": "media.lan" },
           "value": { "key": "resolver.share", "args": { "n": 96215, "share": 15.0 } },
-          "detail": { "name": "192.0.2.110" }
+          "detail": { "name": "192.0.2.12" }
         },
         {
           "title": { "name": "kims-phone.lan" },
           "value": { "key": "resolver.share", "args": { "n": 71904, "share": 11.2 } },
-          "detail": { "name": "192.0.2.31" }
+          "detail": { "name": "192.0.2.50" }
         },
         {
           "title": { "name": "noors-laptop.lan" },
           "value": { "key": "resolver.share", "args": { "n": 58377, "share": 9.1 } },
-          "detail": { "name": "192.0.2.32" }
+          "detail": { "name": "192.0.2.51" }
         },
         {
           "title": { "name": "home.lan" },
@@ -15274,5 +15282,6 @@
       "why": "name"
     }
   ],
+  "lookups": true,
   "homelab": { "state": "degraded" }
 }

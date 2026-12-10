@@ -639,6 +639,13 @@ export function closeup(kind, c, tool, now, range) {
         ]),
       );
   } else ties.push(tied("closeup.guests", h.guests.map(guest)));
+  if (kind === "resolver")
+    ties.unshift(
+      ...lookupTies(
+        "closeup.lookups_from",
+        (c.clients ?? []).map((l) => [l.client, "client", l]),
+      ),
+    );
   if (ties.length)
     sections.push([
       "ties",
@@ -762,6 +769,23 @@ function ownTies(h, owned) {
   return rows.length ? [`<ul class="tied">${rows.join("")}</ul>`] : [];
 }
 
+/**
+ * The ties a resolver and a client have by the lookups that came from the
+ * client's address (ADR 0025): a heading, a list of the things on the other
+ * side each with its lookups, and what the tie rests on, said once. pairs are
+ * [row, kind, lookups], the row being the other thing, as the lists have it.
+ */
+function lookupTies(head, pairs) {
+  if (!pairs.length) return [];
+  const items = pairs.map(
+    ([r, kind, l]) =>
+      `<li><span class="state tone-${TONE[r.state]}">${stateIcon(r.state, true, 12)}</span><a class="title" href="${link(kind, r.source, kind === "resolver" ? r.name : r.id, r.product)}">${esc(r.name)}</a><span class="detail">${t("lookups.tie", { n: l.n, ms: l.over })}</span></li>`,
+  );
+  return [
+    `<h4 class="eyebrow">${t(head)}</h4><ul class="tied">${items.join("")}</ul><p class="detail">${t("lookups.note")}</p>`,
+  ];
+}
+
 /** The new icon after a new thing's name, with its word spoken. */
 const newMark = () => `<span class="new">${stateIcon("new", true, 12)}</span>`;
 
@@ -882,6 +906,10 @@ export function thingView(c, tool, now = Date.now(), range = Number.POSITIVE_INF
   const ties = [
     ...ownTies(h, c.owned),
     c.ties.length && `<ul class="tied">${c.ties.map((x) => li(x.row, say(x.role))).join("")}</ul>`,
+    ...lookupTies(
+      "closeup.lookups_through",
+      (c.lookups ?? []).map((l) => [l.resolver, "resolver", l]),
+    ),
     ...c.held.map((x) =>
       tied(
         t(`things.${x.kind}`),

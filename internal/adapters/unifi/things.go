@@ -115,6 +115,7 @@ func things(r read, devices []device) []snapshot.Section {
 			}
 			seen[s.MAC] = true
 			t := &snapshot.Thing{Kind: "client", ID: s.MAC}
+			t.Address = s.IP
 			if s.IP != "" {
 				t.Facts = append(t.Facts, fact("address", snapshot.Text{Name: s.IP}))
 			}

@@ -171,6 +171,18 @@ type Row struct {
 	// on is a store's On, kept for the reader, which leaves the row out
 	// while a source of that adapter answers.
 	on string
+	// asked is a resolver's top client: the address its lookups came from,
+	// kept for the reader, which gives them to the client that holds it
+	// once the owner turns lookups on (ADR 0025).
+	asked *asked
+}
+
+// asked is the lookups a resolver says came from one address, over how long
+// its statistics reach.
+type asked struct {
+	address string
+	n       int
+	over    time.Duration
 }
 
 // ThingKinds are the kinds of thing a row may be, in the order the page lists
@@ -196,12 +208,26 @@ type Thing struct {
 	Uptime int64  `json:"uptime,omitempty"`
 	Facts  []Fact `json:"facts,omitempty"`
 	Ties   []Tie  `json:"ties,omitempty"`
+	// Address is the IP address a client holds now, where its source says,
+	// which a resolver's lookups are tied by (ADR 0025).
+	Address string `json:"address,omitempty"`
+	// Lookups are the lookups of a resolver tied to a client by its address,
+	// which the reader gives only while the owner has them on.
+	Lookups []Lookups `json:"lookups,omitempty"`
 	// Seen is what Overlook's memory knows of a client; none where there is
 	// no memory (ADR 0022).
 	Seen *Seen `json:"seen,omitempty"`
 	// Charts are what the memory keeps by the hour of it where its source
 	// keeps none, such as a store's room, over as many hours as it has.
 	Charts []Chart `json:"charts,omitempty"`
+}
+
+// Lookups are the lookups one resolver counted from the address a client
+// holds: N of them over Over milliseconds, through the resolver named Source.
+type Lookups struct {
+	Source string `json:"source"`
+	N      int    `json:"n"`
+	Over   int64  `json:"over"`
 }
 
 // NewFor is how long after it was first seen a client is new, unless the

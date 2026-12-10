@@ -335,7 +335,9 @@ func (r *Reader) withRecord(snap Snapshot) Snapshot {
 	if r.mem == nil {
 		return snap
 	}
-	snap.Lookups = r.mem.Lookups()
+	if snap.Lookups = r.mem.Lookups(); snap.Lookups {
+		snap.Sections = tieLookups(snap.Sections)
+	}
 	area := map[string]string{}
 	for _, s := range r.sources {
 		area[s.Name] = s.Area

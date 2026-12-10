@@ -690,6 +690,40 @@ test("a client's close-up says when it was first and last seen, whether it is ne
   assert.doesNotMatch(view, /Memory/);
 });
 
+test("a client's close-up and its resolver's tie each other by lookups, only while lookups are on", () => {
+  const on = demoNetwork();
+  const kim = on.lists.find((l) => l.kind === "client").rows.find((r) => r.name === "phone-kim");
+  const view = thingView(thingCloseup(on, "client", kim.source, kim.id));
+  assert.match(view, /<h4 class="eyebrow">Looked up through<\/h4>/);
+  assert.match(
+    view,
+    /<a class="title" href="[^"]*#resolver\/AdGuard%20Home\/Primary%20DNS">Primary DNS<\/a><span class="detail">71,904 lookups over the last 24 h/,
+  );
+  assert.match(view, /Tied by the address the client holds now/);
+
+  const resolver = closeup("resolver", thingCloseup(on, "resolver", "Primary DNS", "Primary DNS"));
+  assert.match(resolver, /<h4 class="eyebrow">Lookups by client<\/h4>/);
+  for (const name of ["desk-pc", "media", "phone-kim", "Kim&#39;s laptop"])
+    assert.match(resolver, new RegExp(`href="[^"]*#client/UniFi/[^"]+">${name}</a>`));
+  assert.doesNotMatch(
+    closeup("resolver", thingCloseup(on, "resolver", "Kids' DNS", "Kids' DNS")),
+    /Lookups by client/,
+    "no client's lookups came through it",
+  );
+
+  // Off, the snapshot carries none, and the page shows none even if it did.
+  const off = demoNetwork((read) => {
+    read.lookups = false;
+    return read;
+  });
+  const quiet = thingView(thingCloseup(off, "client", kim.source, kim.id));
+  assert.doesNotMatch(quiet, /Looked up through|lookups over/);
+  assert.doesNotMatch(
+    closeup("resolver", thingCloseup(off, "resolver", "Primary DNS", "Primary DNS")),
+    /Lookups by client/,
+  );
+});
+
 test("a client's close-up says why there is no memory, and shows nothing it would have kept", () => {
   const network = demoNetwork((read) => {
     read.memory = { kept: false, why: { key: "memory.why.folder", args: { path: "/etc/overlook" } } };
@@ -820,7 +854,7 @@ test("a route's close-up says where it sends traffic, and a resolver's list link
     },
     {},
   );
-  assert.match(list.body, /href="#resolver\/AdGuard%20Home\/Primary%20DNS"/);
+  assert.match(list.body, /href="[^"]*#resolver\/AdGuard%20Home\/Primary%20DNS"/);
   assert.match(list.body, /31.4%/);
 });
 

@@ -175,6 +175,12 @@
   "memory.why.newer": "なし。記録ファイルはより新しいOverlookが作成したため、このOverlookはそのままにしています。",
   "memory.why.other": "なし。Overlookは記録ファイルを開けませんでした。",
   "closeup.guests": "ゲスト",
+  "closeup.lookups_through": "問い合わせ先",
+  "closeup.lookups_from": "クライアント別のクエリ",
+  "lookups.tie": {
+    "other": "過去{ms:span}で{n}件のクエリ"
+  },
+  "lookups.note": "クライアントがいま使っているアドレスで結び付けています。",
   "closeup.others": "ほかのホスト",
   "closeup.busiest": "上位",
   "closeup.others_resolvers": "ほかのリゾルバー",

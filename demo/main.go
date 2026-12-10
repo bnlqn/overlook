@@ -316,7 +316,7 @@ func settingsOf(s snapshot.Snapshot) map[string]any {
 	if s.Memory.Kept {
 		at := func(ago time.Duration) time.Time { return s.At.Add(-ago) }
 		record = []map[string]any{
-			{"at": at(26 * time.Minute), "who": "owner", "control": "lookups", "name": "off", "outcome": "done"},
+			{"at": at(26 * time.Minute), "who": "owner", "control": "lookups", "name": map[bool]string{true: "on", false: "off"}[s.Lookups], "outcome": "done"},
 			{"at": at(3 * time.Hour), "who": "owner", "control": "signin", "outcome": "refused"},
 			{"at": at(3*time.Hour + time.Minute), "who": "owner", "control": "signin", "outcome": "done"},
 		}
@@ -329,7 +329,7 @@ func settingsOf(s snapshot.Snapshot) map[string]any {
 		memory["path"], memory["size"] = "/config/overlook.db", 1_310_720
 	}
 	return map[string]any{
-		"folder": "/config", "mcp": false, "password": false, "memory": memory, "lookups": false,
+		"folder": "/config", "mcp": false, "password": false, "memory": memory, "lookups": s.Lookups,
 		"controls": controls, "record": record,
 	}
 }

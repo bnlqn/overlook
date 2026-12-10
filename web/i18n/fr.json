@@ -181,6 +181,13 @@
   "memory.why.newer": "Aucun. Le fichier de mémoire a été créé par un Overlook plus récent, que celui-ci laisse tel quel.",
   "memory.why.other": "Aucun. Overlook n'a pas pu ouvrir son fichier de mémoire.",
   "closeup.guests": "Invités",
+  "closeup.lookups_through": "Interrogé via",
+  "closeup.lookups_from": "Requêtes par client",
+  "lookups.tie": {
+    "one": "{n} requête sur {ms:span}",
+    "other": "{n} requêtes sur {ms:span}"
+  },
+  "lookups.note": "Lié par l’adresse que le client a maintenant.",
   "closeup.others": "Autres hôtes",
   "closeup.busiest": "Les plus actifs",
   "closeup.others_resolvers": "Autres résolveurs",

@@ -175,6 +175,12 @@
   "memory.why.newer": "无。记录文件由更新版本的 Overlook 创建，当前版本不会改动它。",
   "memory.why.other": "无。Overlook 无法打开它的记录文件。",
   "closeup.guests": "客户机",
+  "closeup.lookups_through": "查询经由",
+  "closeup.lookups_from": "按客户端查看查询",
+  "lookups.tie": {
+    "other": "过去{ms:span}内 {n} 次查询"
+  },
+  "lookups.note": "按客户端当前的地址关联。",
   "closeup.others": "其他主机",
   "closeup.busiest": "最活跃",
   "closeup.others_resolvers": "其他解析器",

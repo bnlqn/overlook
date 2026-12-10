@@ -193,6 +193,15 @@
   "memory.why.newer": "Нет. Файл памяти создан более новым Overlook, и этот его не трогает.",
   "memory.why.other": "Нет. Overlook не смог открыть свой файл памяти.",
   "closeup.guests": "Гостевые системы",
+  "closeup.lookups_through": "Запросы через",
+  "closeup.lookups_from": "Запросы по клиентам",
+  "lookups.tie": {
+    "one": "{n} запрос за {ms:span}",
+    "few": "{n} запроса за {ms:span}",
+    "many": "{n} запросов за {ms:span}",
+    "other": "{n} запроса за {ms:span}"
+  },
+  "lookups.note": "Связано по адресу, который сейчас у клиента.",
   "closeup.others": "Другие хосты",
   "closeup.busiest": "Самые активные",
   "closeup.others_resolvers": "Другие резолверы",

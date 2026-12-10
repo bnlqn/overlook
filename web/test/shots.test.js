@@ -84,6 +84,10 @@ const CLOSEUPS = {
   // in a homelab whose folder Overlook can't write in, so with no memory.
   "demo-new-client": "network#client/UniFi/00:00:5e:00:53:55",
   "nomemory-client": "nomemory/network#client/UniFi/00:00:5e:00:53:55",
+  // A client and a resolver with lookups on (the demo's own) and with them off, which shows no lookup at all.
+  "nolookups-client": "nolookups/network#client/UniFi/00:00:5e:00:53:52",
+  "nolookups-resolver": "nolookups/network#resolver/AdGuard%20Home/Primary%20DNS",
+  "demo-lookups-resolver": "network#resolver/AdGuard%20Home/Primary%20DNS",
   "demo-devices": "network/devices",
   "demo-resolver": "network#resolver/Primary%20DNS",
   "large-resolver": "large/network#resolver/Primary%20DNS",
@@ -313,6 +317,15 @@ before(async () => {
   bare.memory = { kept: false, why: { key: "memory.why.folder", args: { path: "/etc/overlook" } } };
   for (const s of bare.sections) for (const r of s.rows) if (r.thing) delete r.thing.seen;
   writeFileSync(join(site, "nomemory", "snapshot.json"), JSON.stringify(bare));
+  // The demo with lookups off, as the server gives it: no flag and no client with a lookup.
+  cpSync(join(scratch, "bare"), join(site, "nolookups"), { recursive: true });
+  const quiet = JSON.parse(readFileSync(join(scratch, "bare", "snapshot.json"), "utf8"));
+  delete quiet.lookups;
+  for (const s of quiet.sections) for (const r of s.rows) if (r.thing) delete r.thing.lookups;
+  writeFileSync(join(site, "nolookups", "snapshot.json"), JSON.stringify(quiet));
+  const quietSettings = JSON.parse(readFileSync(join(scratch, "bare", "settings.json"), "utf8"));
+  quietSettings.lookups = false;
+  writeFileSync(join(site, "nolookups", "settings.json"), JSON.stringify(quietSettings));
 
   const binary = join(scratch, "overlook");
   execFileSync("go", ["build", "-o", binary, "./cmd/overlook"], { cwd: ROOT, stdio: "inherit" });
@@ -785,6 +798,22 @@ for (const [width, size] of Object.entries(WIDTHS)) {
 for (const [name, path] of Object.entries(CLOSEUPS)) {
   for (const [width, size] of Object.entries(WIDTHS)) {
     for (const theme of THEMES) list.push([`${name}-${width}-${theme}`, `/${path}`, size, theme, false]);
+  }
+}
+
+// The same close-ups scrolled to their Ties, where lookups are tied by address (ADR 0025): on in the demo, off beside it.
+for (const name of ["demo-client", "demo-lookups-resolver", "nolookups-client", "nolookups-resolver"]) {
+  for (const [width, size] of Object.entries(WIDTHS)) {
+    for (const theme of THEMES)
+      list.push([
+        `${name}-ties-${width}-${theme}`,
+        `/${CLOSEUPS[name]}`,
+        size,
+        theme,
+        false,
+        "",
+        `document.querySelector("#cu-ties").scrollIntoView()`,
+      ]);
   }
 }
 

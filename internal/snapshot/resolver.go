@@ -1,6 +1,7 @@
 package snapshot
 
 import (
+	"cmp"
 	"math"
 	"time"
 )
@@ -107,11 +108,18 @@ func (r Resolver) Parts(area string, now time.Time) Parts {
 		}
 		return out
 	}
+	clients := top(r.Clients, share)
+	// ponytail: the address is the row's own where the source gave no name,
+	// so a name that isn't an address is skipped by the reader; the rows are
+	// the first TopRows, so a busier client further down is not tied.
+	for i, t := range r.Clients[:min(TopRows, len(r.Clients))] {
+		clients[i].asked = &asked{address: cmp.Or(t.Address, t.Name), n: t.N, over: r.Over}
+	}
 	// The same titles as any resolver's, so that the page names each by
 	// its source beside another's.
 	p := Parts{Sections: []Section{
 		{Area: area, Title: Text{Key: "resolver.section"}, Rows: rows},
-		{Area: area, Title: Text{Key: "resolver.top_clients"}, Rows: top(r.Clients, share)},
+		{Area: area, Title: Text{Key: "resolver.top_clients"}, Rows: clients},
 		{Area: area, Title: Text{Key: "resolver.top_domains"}, Rows: top(r.Domains, share)},
 		{Area: area, Title: Text{Key: "resolver.top_blocked"}, Rows: top(r.BlockedDomains, Number[int])},
 	}}

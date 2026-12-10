@@ -24,6 +24,9 @@ func things(s Snapshot) map[string]*Thing {
 	out := map[string]*Thing{}
 	for _, sec := range s.Sections {
 		for _, r := range sec.Rows {
+			if r.Thing == nil {
+				continue
+			}
 			out[r.Thing.ID] = r.Thing
 		}
 	}
