@@ -1195,5 +1195,19 @@
   "seerr.control.approve.verb": "{name} genehmigen",
   "seerr.control.approve.running": "{name} wird genehmigt",
   "seerr.control.approve.done": "{name} ist genehmigt",
-  "seerr.control.approve.declined": "{name} wurde in Seerr abgelehnt"
+  "seerr.control.approve.declined": "{name} wurde in Seerr abgelehnt",
+  "proxmox.control.start.pill": "Starten",
+  "proxmox.control.start.signin": "Anmelden, um zu starten",
+  "proxmox.control.start.title": "{name} starten?",
+  "proxmox.control.start.about": "Proxmox VE startet den Gast. Meist läuft er in unter einer Minute.",
+  "proxmox.control.start.verb": "{name} starten",
+  "proxmox.control.start.running": "{name} wird gestartet",
+  "proxmox.control.start.done": "{name} läuft",
+  "proxmox.control.shutdown.pill": "Herunterfahren",
+  "proxmox.control.shutdown.signin": "Anmelden, um herunterzufahren",
+  "proxmox.control.shutdown.title": "{name} herunterfahren?",
+  "proxmox.control.shutdown.about": "Proxmox VE bittet den Gast, herunterzufahren, als würde man seinen Einschaltknopf drücken. Er bleibt aus, bis jemand ihn startet, und ein Gast, der die Bitte ignoriert, läuft weiter.",
+  "proxmox.control.shutdown.verb": "{name} herunterfahren",
+  "proxmox.control.shutdown.running": "{name} wird heruntergefahren",
+  "proxmox.control.shutdown.done": "{name} ist heruntergefahren"
 }

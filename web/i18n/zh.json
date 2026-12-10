@@ -1104,5 +1104,19 @@
   "seerr.control.approve.verb": "批准{name}",
   "seerr.control.approve.running": "正在批准{name}",
   "seerr.control.approve.done": "{name}已获批准",
-  "seerr.control.approve.declined": "{name}已在 Seerr 中被拒绝"
+  "seerr.control.approve.declined": "{name}已在 Seerr 中被拒绝",
+  "proxmox.control.start.pill": "启动",
+  "proxmox.control.start.signin": "登录后启动",
+  "proxmox.control.start.title": "启动 {name}？",
+  "proxmox.control.start.about": "Proxmox VE 会启动该客户机，通常不到一分钟就会运行。",
+  "proxmox.control.start.verb": "启动 {name}",
+  "proxmox.control.start.running": "正在启动 {name}",
+  "proxmox.control.start.done": "{name} 正在运行",
+  "proxmox.control.shutdown.pill": "关机",
+  "proxmox.control.shutdown.signin": "登录后关机",
+  "proxmox.control.shutdown.title": "关闭 {name}？",
+  "proxmox.control.shutdown.about": "Proxmox VE 会请客户机关机，就像按下电源按钮一样。它会一直保持关闭，直到有人启动它；忽略请求的客户机会继续运行。",
+  "proxmox.control.shutdown.verb": "关闭 {name}",
+  "proxmox.control.shutdown.running": "正在关闭 {name}",
+  "proxmox.control.shutdown.done": "{name} 已关机"
 }

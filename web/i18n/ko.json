@@ -1104,5 +1104,19 @@
   "seerr.control.approve.verb": "{name} 승인",
   "seerr.control.approve.running": "{name} 승인 중",
   "seerr.control.approve.done": "{name}이(가) 승인되었습니다",
-  "seerr.control.approve.declined": "{name}이(가) Seerr에서 거절되었습니다"
+  "seerr.control.approve.declined": "{name}이(가) Seerr에서 거절되었습니다",
+  "proxmox.control.start.pill": "시작",
+  "proxmox.control.start.signin": "시작하려면 로그인",
+  "proxmox.control.start.title": "{name}을(를) 시작할까요?",
+  "proxmox.control.start.about": "Proxmox VE가 게스트를 시작합니다. 보통 1분 안에 실행됩니다.",
+  "proxmox.control.start.verb": "{name} 시작",
+  "proxmox.control.start.running": "{name} 시작 중",
+  "proxmox.control.start.done": "{name}이(가) 실행 중입니다",
+  "proxmox.control.shutdown.pill": "종료",
+  "proxmox.control.shutdown.signin": "종료하려면 로그인",
+  "proxmox.control.shutdown.title": "{name}을(를) 종료할까요?",
+  "proxmox.control.shutdown.about": "Proxmox VE는 전원 버튼을 누른 것처럼 게스트에 종료를 요청합니다. 누군가 시작하기 전까지 꺼져 있으며, 요청을 무시하는 게스트는 계속 실행됩니다.",
+  "proxmox.control.shutdown.verb": "{name} 종료",
+  "proxmox.control.shutdown.running": "{name} 종료 중",
+  "proxmox.control.shutdown.done": "{name}이(가) 종료되었습니다"
 }

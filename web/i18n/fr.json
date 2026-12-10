@@ -1198,5 +1198,19 @@
   "seerr.control.approve.verb": "Approuver {name}",
   "seerr.control.approve.running": "Approbation de {name}",
   "seerr.control.approve.done": "{name} : demande approuvée",
-  "seerr.control.approve.declined": "{name} : demande refusée dans Seerr"
+  "seerr.control.approve.declined": "{name} : demande refusée dans Seerr",
+  "proxmox.control.start.pill": "Démarrer",
+  "proxmox.control.start.signin": "Se connecter pour démarrer",
+  "proxmox.control.start.title": "Démarrer {name} ?",
+  "proxmox.control.start.about": "Proxmox VE démarre l'invité. Il est en général en marche en moins d'une minute.",
+  "proxmox.control.start.verb": "Démarrer {name}",
+  "proxmox.control.start.running": "Démarrage de {name}",
+  "proxmox.control.start.done": "{name} tourne",
+  "proxmox.control.shutdown.pill": "Arrêter",
+  "proxmox.control.shutdown.signin": "Se connecter pour arrêter",
+  "proxmox.control.shutdown.title": "Arrêter {name} ?",
+  "proxmox.control.shutdown.about": "Proxmox VE demande à l'invité de s'arrêter, comme en appuyant sur son bouton d'alimentation. Il reste éteint jusqu'à ce que quelqu'un le démarre, et un invité qui ignore la demande continue de tourner.",
+  "proxmox.control.shutdown.verb": "Arrêter {name}",
+  "proxmox.control.shutdown.running": "Arrêt de {name}",
+  "proxmox.control.shutdown.done": "{name} est arrêté"
 }

@@ -1369,5 +1369,19 @@
   "seerr.control.approve.verb": "Zatwierdź {name}",
   "seerr.control.approve.running": "Zatwierdzanie: {name}",
   "seerr.control.approve.done": "{name} zatwierdzono",
-  "seerr.control.approve.declined": "{name} odrzucono w Seerr"
+  "seerr.control.approve.declined": "{name} odrzucono w Seerr",
+  "proxmox.control.start.pill": "Uruchom",
+  "proxmox.control.start.signin": "Zaloguj się, aby uruchomić",
+  "proxmox.control.start.title": "Uruchomić {name}?",
+  "proxmox.control.start.about": "Proxmox VE uruchamia gościa. Zwykle działa po mniej niż minucie.",
+  "proxmox.control.start.verb": "Uruchom {name}",
+  "proxmox.control.start.running": "Uruchamianie {name}",
+  "proxmox.control.start.done": "{name} działa",
+  "proxmox.control.shutdown.pill": "Wyłącz",
+  "proxmox.control.shutdown.signin": "Zaloguj się, aby wyłączyć",
+  "proxmox.control.shutdown.title": "Wyłączyć {name}?",
+  "proxmox.control.shutdown.about": "Proxmox VE prosi gościa o wyłączenie, tak jak naciśnięcie jego przycisku zasilania. Pozostaje wyłączony, dopóki ktoś go nie uruchomi, a gość, który zignoruje prośbę, działa dalej.",
+  "proxmox.control.shutdown.verb": "Wyłącz {name}",
+  "proxmox.control.shutdown.running": "Wyłączanie {name}",
+  "proxmox.control.shutdown.done": "{name} jest wyłączony"
 }

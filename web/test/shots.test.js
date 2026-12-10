@@ -213,6 +213,16 @@ const APPROVING = {
 const TO_REQUEST = `document.querySelectorAll(".chore:not([data-kind])").forEach((r) => r.remove());
   document.querySelectorAll(".lst, .more").forEach((l) => { if (!l.querySelector(".chore")) l.remove(); });
   document.querySelectorAll("details.more").forEach((d) => d.setAttribute("open", ""));`;
+// Proxmox VE's own two, with their real words: start, gentle with an Undo, and
+// shutting down, which asks for the name typed.
+const PVE = {
+  ...SIGNED,
+  offers: [
+    ...OFFERS,
+    { source: "Proxmox", adapter: "proxmox", id: "start", level: "gentle", kind: "guest", undo: "shutdown" },
+    { source: "Proxmox", adapter: "proxmox", id: "shutdown", level: "stopping", kind: "guest", undo: "start" },
+  ],
+};
 const NOPASSWORD = { ...SIGNED, password: false, signed: false, token: "" };
 const RUNNING = {
   ...SIGNED,
@@ -573,6 +583,45 @@ for (const [width, size] of Object.entries(WIDTHS)) {
     list.push([at("signedout"), GUEST, size, theme, false, "", controlsAct({ ...SIGNED, signed: false })]);
     list.push([at("confirm"), GUEST, size, theme, false, "", controlsAct(SIGNED, click('[data-control="restart"]'))]);
     list.push([at("stopping"), GUEST, size, theme, false, "", controlsAct(SIGNED, click('[data-control="stop"]'))]);
+    // Proxmox VE's start and shutdown, on a guest of its own.
+    const VM = "/servers#guest/Proxmox/110";
+    list.push([at("pve-closeup"), VM, size, theme, false, "", controlsAct(PVE)]);
+    list.push([at("pve-shutdown"), VM, size, theme, false, "", controlsAct(PVE, click('[data-control="shutdown"]'))]);
+    list.push([
+      at("pve-running"),
+      VM,
+      size,
+      theme,
+      false,
+      "",
+      controlsAct({
+        ...PVE,
+        running: [
+          {
+            id: 2,
+            source: "Proxmox",
+            adapter: "proxmox",
+            control: "shutdown",
+            thing: "105",
+            name: "media",
+            since: new Date(NOW - 40e3).toISOString(),
+            timeout: 120e9,
+          },
+        ],
+      }),
+    ]);
+    list.push([
+      at("pve-toast"),
+      VM,
+      size,
+      theme,
+      false,
+      "",
+      controlsAct(
+        PVE,
+        `controls.show({ adapter: "proxmox", control: "start", source: "Proxmox", thing: "110", done: true, said: "proxmox.control.start.done", name: "media", args: {}, took: 21e9 }, () => {})`,
+      ),
+    ]);
     list.push([at("band"), "/servers/guests", size, theme, false, "", controlsAct(RUNNING)]);
     list.push([at("running"), GUEST, size, theme, false, "", controlsAct(RUNNING)]);
     list.push([

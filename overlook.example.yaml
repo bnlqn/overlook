@@ -95,6 +95,11 @@ sources:
       # /etc/pve/pve-root-ca.pem and say where it is; Overlook never reads
       # a source it can't check.
       # ca: /etc/overlook/pve-root-ca.pem
+      # A second token, for starting and shutting down guests, so that the one
+      # above can only read. Off until both it and a grant are given.
+      # write_token: overlook@pve!power
+      # write_secret: ${PROXMOX_WRITE_SECRET}
+      # control: [start, shutdown]
 
   # Each system Beszel's agents report on, as a host: whether it's up, how
   # busy and how full it is, and its week by the hour.

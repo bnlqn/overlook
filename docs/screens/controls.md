@@ -102,8 +102,11 @@ afterwards, the toast with Undo for ten seconds where the control has an undo
 that is gentle, rows selected for gentle and disruptive controls, and the record
 (on the Timeline under Controls). Docker declares the first, restart, which
 asks for the proxy to let restarts through, and Seerr declares approve, which
-stands on each request waiting as a chore on the Chores screen; each other comes
-with the controls ticket of its source, after this table.
+stands on each request waiting as a chore on the Chores screen. Proxmox VE declares start and shut
+down, with a token of its own that holds only VM.PowerMgmt (`write_token`); a
+path that holds more than the thing's identifier, such as a guest's node and
+kind, is found by reading the source (`Control.Where`). Each other comes with
+the controls ticket of its source, after this table.
 
 A chore marked done in a to-do list (the iCalendar row below) is not built:
 CalDAV changes a to-do by sending the whole of its resource back, which no fixed

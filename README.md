@@ -800,6 +800,9 @@ sources:
       token: overlook@pve!overlook
       secret: ${PROXMOX_SECRET}
       ca: /etc/overlook/pve-root-ca.pem  # Proxmox's own CA, copied from the host
+      # write_token: overlook@pve!power  # off until given; see Starting and shutting down a guest
+      # write_secret: ${PROXMOX_WRITE_SECRET}
+      # control: [start, shutdown]
 ```
 
 **Key:** an API token of a user with the role **PVEAuditor**, which reads
@@ -819,6 +822,35 @@ the host beside Overlook and name it as `ca`: Overlook then trusts that CA
 alone for this source. There is no way to skip the check, since a key sent
 to whoever answers in Proxmox's place is given away. A host with a
 certificate from a public CA, such as Let's Encrypt, needs no `ca`.
+
+**Starting and shutting down a guest** are Proxmox VE's controls (ADR 0021),
+and are off until you grant them: `control: [start, shutdown]` on the source,
+a second token of its own, and you signed in with a password
+(`overlook password`). Start is gentle and done at once, with an Undo for ten
+seconds; shutting down is a stopping control, so it asks for the guest's name
+to be typed, after saying what depends on it. Each is asked for from a
+guest's close-up. Overlook sends one `POST
+/api2/json/nodes/<node>/<qemu or lxc>/<vmid>/status/start` or `.../shutdown`,
+with no body, and then reads the list of guests again, to say whether the guest
+is running or shut down. Shutting down presses the guest's power button, as
+Proxmox VE's own shutdown does: a guest that ignores it keeps running, and
+forcing it, rebooting it or deleting it are left to Proxmox VE. Both are shown
+for every guest, so one asked for in the wrong state is refused by Proxmox VE
+and Overlook says it didn't take it. The token that reads keeps only
+**PVEAuditor**. The one that writes needs one privilege, **VM.PowerMgmt**,
+which Proxmox VE's API documentation names for `status/start` and
+`status/shutdown` of a VM and of a container. A role of only that:
+
+```bash
+pveum role add OverlookPower --privs VM.PowerMgmt
+pveum user add overlook-power@pve
+pveum acl modify /vms --users overlook-power@pve --roles OverlookPower
+pveum user token add overlook-power@pve power --privsep 0
+```
+
+The last command prints the secret to give as `write_secret`, and the token's
+ID is `overlook-power@pve!power`. Give the role on `/vms/<vmid>` instead of
+`/vms` to let Overlook power only those guests.
 
 ### Radarr
 

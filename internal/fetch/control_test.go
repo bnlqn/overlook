@@ -2,6 +2,7 @@ package fetch
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"sync"
@@ -105,5 +106,32 @@ func TestCheckControls(t *testing.T) {
 	}
 	if err := (Source{Controls: good}).CheckControls(); err != nil {
 		t.Error(err)
+	}
+}
+
+// A control whose path needs more than the thing's identifier reads the source
+// for it, and each part it finds is escaped, so none can leave the path.
+func TestDoWhere(t *testing.T) {
+	t.Parallel()
+	var got seen
+	srv := httptest.NewServer(got.handler())
+	t.Cleanup(srv.Close)
+	c := Control{
+		ID: "start", Level: Gentle, Method: http.MethodPost, Path: "/nodes/{thing}/start", Kind: "guest", Check: unseen,
+		Where: func(_ context.Context, _ Source, thing string) ([]string, error) {
+			return []string{"pve 1", "qemu", thing}, nil
+		},
+	}
+	s := open(t, Source{URL: srv.URL, Header: http.Header{"X-Key": {"read"}}, Write: http.Header{"X-Key": {"write"}}, Controls: []Control{c}})
+	if err := s.Do(context.Background(), c, "105"); err != nil {
+		t.Fatal(err)
+	}
+	if want := "POST /nodes/pve%201/qemu/105/start"; len(got.sent) != 1 || got.sent[0] != want {
+		t.Errorf("sent %v, want %q", got.sent, want)
+	}
+	c.Where = func(context.Context, Source, string) ([]string, error) { return nil, errors.New("no such guest") }
+	s.Controls[0] = c
+	if err := s.Do(context.Background(), c, "9"); err == nil || len(got.sent) != 1 {
+		t.Errorf("a thing that can't be found was sent: %v %v", err, got.sent)
 	}
 }

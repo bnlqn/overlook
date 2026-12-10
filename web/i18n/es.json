@@ -1198,5 +1198,19 @@
   "seerr.control.approve.verb": "Aprobar {name}",
   "seerr.control.approve.running": "Aprobando {name}",
   "seerr.control.approve.done": "{name}: solicitud aprobada",
-  "seerr.control.approve.declined": "{name}: solicitud rechazada en Seerr"
+  "seerr.control.approve.declined": "{name}: solicitud rechazada en Seerr",
+  "proxmox.control.start.pill": "Iniciar",
+  "proxmox.control.start.signin": "Inicia sesión para iniciar",
+  "proxmox.control.start.title": "¿Iniciar {name}?",
+  "proxmox.control.start.about": "Proxmox VE inicia el invitado. Suele estar en marcha en menos de un minuto.",
+  "proxmox.control.start.verb": "Iniciar {name}",
+  "proxmox.control.start.running": "Iniciando {name}",
+  "proxmox.control.start.done": "{name} está en marcha",
+  "proxmox.control.shutdown.pill": "Apagar",
+  "proxmox.control.shutdown.signin": "Inicia sesión para apagar",
+  "proxmox.control.shutdown.title": "¿Apagar {name}?",
+  "proxmox.control.shutdown.about": "Proxmox VE pide al invitado que se apague, como al pulsar su botón de encendido. Sigue apagado hasta que alguien lo inicie, y un invitado que ignora la petición sigue en marcha.",
+  "proxmox.control.shutdown.verb": "Apagar {name}",
+  "proxmox.control.shutdown.running": "Apagando {name}",
+  "proxmox.control.shutdown.done": "{name} está apagado"
 }

@@ -1198,5 +1198,19 @@
   "seerr.control.approve.verb": "Approva {name}",
   "seerr.control.approve.running": "Approvazione di {name}",
   "seerr.control.approve.done": "{name}: richiesta approvata",
-  "seerr.control.approve.declined": "{name}: richiesta rifiutata in Seerr"
+  "seerr.control.approve.declined": "{name}: richiesta rifiutata in Seerr",
+  "proxmox.control.start.pill": "Avvia",
+  "proxmox.control.start.signin": "Accedi per avviare",
+  "proxmox.control.start.title": "Avviare {name}?",
+  "proxmox.control.start.about": "Proxmox VE avvia il guest. Di solito è in funzione in meno di un minuto.",
+  "proxmox.control.start.verb": "Avvia {name}",
+  "proxmox.control.start.running": "Avvio di {name}",
+  "proxmox.control.start.done": "{name} è in funzione",
+  "proxmox.control.shutdown.pill": "Spegni",
+  "proxmox.control.shutdown.signin": "Accedi per spegnere",
+  "proxmox.control.shutdown.title": "Spegnere {name}?",
+  "proxmox.control.shutdown.about": "Proxmox VE chiede al guest di spegnersi, come premendo il pulsante di accensione. Resta spento finché qualcuno non lo avvia, e un guest che ignora la richiesta continua a funzionare.",
+  "proxmox.control.shutdown.verb": "Spegni {name}",
+  "proxmox.control.shutdown.running": "Spegnimento di {name}",
+  "proxmox.control.shutdown.done": "{name} è spento"
 }
