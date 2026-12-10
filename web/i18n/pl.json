@@ -140,7 +140,7 @@
   "things.store": "Magazyny",
   "things.backup": "Kopie zapasowe",
   "things.run": "Tworzenie kopii",
-  "things.folder": "Foldery",
+  "things.folder": "Foldery synchronizowane",
   "views.label": "Zapisane widoki",
   "views.save": "Zapisz ten widok",
   "views.name": "Nazwa",
@@ -154,7 +154,7 @@
   "views.deleted": "Usunięto widok {name}",
 
   "closeup.facts": "Fakty",
-  "closeup.details": "Szczegóły",
+  "closeup.details": "Więcej",
   "closeup.ties": "Powiązania",
   "closeup.charts": "Wykresy",
   "closeup.guests": "Goście",
@@ -272,7 +272,7 @@
     "other": "{n} testu OK"
   },
   "week.title": "Ten tydzień",
-  "week.hint": "problemy na pomarańczowo, zdarzenia jako romby",
+  "week.hint": "problemy jako słupki, zdarzenia jako romby",
   "week.area": "{area:area} w tym tygodniu",
   "week.problems": {
     "one": "{n} problem",
@@ -821,7 +821,7 @@
   "proxmox.ram_meter": "RAM",
   "qbittorrent.torrents": "Torrenty",
   "qbittorrent.downloading_unit": "w pobieraniu",
-  "qbittorrent.figure_detail": "seedowanie: {n} · ↓ {down:bytes}/s",
+  "qbittorrent.figure_detail": "seedowanie: {n} · pobieranie {down:bytes}/s",
   "qbittorrent.downloading": "Pobieranie",
   "qbittorrent.seeding": "Seedowanie",
   "qbittorrent.torrents_n": {

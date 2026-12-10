@@ -140,7 +140,7 @@
   "things.store": "Хранилища",
   "things.backup": "Бэкапы",
   "things.run": "Запуски бэкапов",
-  "things.folder": "Папки",
+  "things.folder": "Папки синхронизации",
   "views.label": "Сохранённые виды",
   "views.save": "Сохранить этот вид",
   "views.name": "Название",
@@ -154,7 +154,7 @@
   "views.deleted": "Вид «{name}» удалён",
 
   "closeup.facts": "Факты",
-  "closeup.details": "Подробности",
+  "closeup.details": "Ещё",
   "closeup.ties": "Связи",
   "closeup.charts": "Графики",
   "closeup.guests": "Гостевые системы",
@@ -277,7 +277,7 @@
     "other": "Все {n} проверки пройдены"
   },
   "week.title": "Эта неделя",
-  "week.hint": "проблемы оранжевым, события ромбами",
+  "week.hint": "проблемы столбцами, события ромбами",
   "week.area": "{area:area} за неделю",
   "week.problems": {
     "one": "{n} проблема",
@@ -816,7 +816,7 @@
   "proxmox.ram_meter": "RAM",
   "qbittorrent.torrents": "Торренты",
   "qbittorrent.downloading_unit": "в загрузке",
-  "qbittorrent.figure_detail": "раздаётся: {n} · ↓ {down:bytes}/с",
+  "qbittorrent.figure_detail": "раздаётся: {n} · загрузка {down:bytes}/с",
   "qbittorrent.downloading": "Загрузка",
   "qbittorrent.seeding": "Раздача",
   "qbittorrent.torrents_n": {

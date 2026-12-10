@@ -132,7 +132,7 @@
   "things.store": "Almacenes",
   "things.backup": "Backups",
   "things.run": "Ejecuciones de backup",
-  "things.folder": "Carpetas",
+  "things.folder": "Carpetas sincronizadas",
   "views.label": "Vistas guardadas",
   "views.save": "Guardar esta vista",
   "views.name": "Nombre",
@@ -146,7 +146,7 @@
   "views.deleted": "Vista {name} eliminada",
 
   "closeup.facts": "Datos",
-  "closeup.details": "Detalles",
+  "closeup.details": "Más",
   "closeup.ties": "Vínculos",
   "closeup.charts": "Gráficos",
   "closeup.guests": "Invitados",
@@ -244,7 +244,7 @@
     "other": "{n} comprobaciones, todas correctas"
   },
   "week.title": "Esta semana",
-  "week.hint": "problemas en naranja, eventos como rombos",
+  "week.hint": "problemas como barras, eventos como rombos",
   "week.area": "{area:area} esta semana",
   "week.problems": {
     "one": "{n} problema",

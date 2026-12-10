@@ -182,6 +182,8 @@ func things(r read, devices []device) []snapshot.Section {
 				continue
 			}
 			t := &snapshot.Thing{Kind: "segment", ID: g.ID}
+			// VLAN and subnet are UniFi's own words for a Segment, kept as the
+			// source names them (CONTEXT.md lists them under Segment's Avoid).
 			if g.VLAN > 0 {
 				t.Facts = append(t.Facts, fact("vlan", snapshot.Text{Name: strconv.Itoa(g.VLAN)}))
 			}
