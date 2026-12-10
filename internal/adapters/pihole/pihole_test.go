@@ -6,7 +6,9 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -77,12 +79,12 @@ func TestRead(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	p, err := Read(context.Background(), c, time.Date(2026, 10, 29, 11, 20, 0, 0, london))
+	p, err := Read(snapshot.WithLookups(context.Background(), true), c, time.Date(2026, 10, 29, 11, 20, 0, 0, london))
 	if err != nil {
 		t.Fatal(err)
 	}
 	adaptertest.Validate(t, Adapter, p)
-	if _, err := Read(context.Background(), c, time.Date(2026, 10, 29, 11, 20, 30, 0, london)); err != nil {
+	if _, err := Read(snapshot.WithLookups(context.Background(), true), c, time.Date(2026, 10, 29, 11, 20, 30, 0, london)); err != nil {
 		t.Fatal(err)
 	}
 	sent := src.Sent()
@@ -157,7 +159,7 @@ func TestLogin(t *testing.T) {
 	if err := c.Check(); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := Read(context.Background(), c, time.Date(2026, 10, 29, 11, 20, 0, 0, time.UTC)); err != nil {
+	if _, err := Read(snapshot.WithLookups(context.Background(), true), c, time.Date(2026, 10, 29, 11, 20, 0, 0, time.UTC)); err != nil {
 		t.Fatal(err)
 	}
 	for _, r := range src.Sent() {
@@ -179,7 +181,7 @@ func TestLogin(t *testing.T) {
 	if err := c.Check(); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := Read(context.Background(), c, time.Date(2026, 10, 29, 11, 20, 0, 0, time.UTC)); err == nil || !strings.Contains(err.Error(), "login: HTTP 401") {
+	if _, err := Read(snapshot.WithLookups(context.Background(), true), c, time.Date(2026, 10, 29, 11, 20, 0, 0, time.UTC)); err == nil || !strings.Contains(err.Error(), "login: HTTP 401") {
 		t.Errorf("a password refused: %v", err)
 	}
 }
@@ -211,6 +213,38 @@ func TestBend(t *testing.T) {
 		if err := c.Check(); err != nil {
 			return snapshot.Parts{}, err
 		}
-		return Read(context.Background(), c, time.Date(2026, 10, 29, 11, 20, 0, 0, time.UTC))
+		return Read(snapshot.WithLookups(context.Background(), true), c, time.Date(2026, 10, 29, 11, 20, 0, 0, time.UTC))
 	})
+}
+
+// With lookups off Pi-hole is never asked which client asked for what: its
+// top clients are read only once the owner has turned lookups on (ADR 0025).
+func TestTopClientsAreReadOnlyWithLookupsOn(t *testing.T) {
+	t.Parallel()
+	for _, on := range []bool{false, true} {
+		var mu sync.Mutex
+		var asked []string
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			mu.Lock()
+			asked = append(asked, r.URL.Path)
+			mu.Unlock()
+			_, _ = w.Write([]byte(`{}`))
+		}))
+		c := Config{URL: srv.URL}
+		if err := c.Check(); err != nil {
+			t.Fatal(err)
+		}
+		_, err := Read(snapshot.WithLookups(context.Background(), on), c, time.Date(2026, 10, 29, 11, 20, 0, 0, time.UTC))
+		srv.Close()
+		if err != nil {
+			t.Fatal(err)
+		}
+		got := slices.Contains(asked, "/api/stats/top_clients")
+		if got != on {
+			t.Errorf("lookups on: %v, but top clients asked for: %v (%v)", on, got, asked)
+		}
+		if !slices.Contains(asked, "/api/stats/top_domains") {
+			t.Errorf("the domains are read whatever the switch says: %v", asked)
+		}
+	}
 }

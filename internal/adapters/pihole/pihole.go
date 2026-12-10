@@ -179,20 +179,28 @@ func Read(ctx context.Context, c Config, now time.Time) (snapshot.Parts, error) 
 		}
 	)
 	count := url.Values{"count": {fmt.Sprint(snapshot.TopRows)}}
-	for _, r := range []struct {
+	reads := []struct {
 		path string
 		v    any
 	}{
 		{"/api/stats/summary", &sum},
 		{"/api/history", &history},
 		{"/api/dns/blocking", &blocking},
-		{"/api/stats/top_clients?" + count.Encode(), &clients},
 		{"/api/stats/top_domains?" + count.Encode(), &domains},
 		{"/api/stats/top_domains?" + url.Values{"count": count["count"], "blocked": {"true"}}.Encode(), &blocked},
 		{"/api/stats/upstreams", &upstreams},
 		{"/api/info/version", &versions},
 		{"/api/info/messages", &messages},
-	} {
+	}
+	// Which client asked for what is read only once the owner has turned
+	// lookups on (ADR 0025).
+	if snapshot.LookupsOn(ctx) {
+		reads = append(reads, struct {
+			path string
+			v    any
+		}{"/api/stats/top_clients?" + count.Encode(), &clients})
+	}
+	for _, r := range reads {
 		if err := c.source.JSON(ctx, r.path, r.v); err != nil {
 			return snapshot.Parts{}, err
 		}

@@ -102,3 +102,35 @@ func TestTyingLookupsLeavesTheLastReadingAlone(t *testing.T) {
 		t.Error("turning them off hides them again")
 	}
 }
+
+// The adapters are told, with each reading, whether lookups are on, so that
+// with them off a resolver reads nothing of which client asked for what.
+func TestAdaptersAreToldWhetherLookupsAreOn(t *testing.T) {
+	t.Parallel()
+	for _, on := range []bool{false, true} {
+		told := make(chan bool, 1)
+		src := Source{Name: "DNS", Adapter: "adguard", Area: "network", Kind: "resolver", Read: func(ctx context.Context, _ time.Time) (Parts, error) {
+			told <- LookupsOn(ctx)
+			return Parts{}, nil
+		}}
+		m, err := memory.Open(t.TempDir(), memory.Keep{Clients: time.Hour, Readings: time.Hour})
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = m.Close() })
+		if on {
+			if err := m.Set("lookups", "on"); err != nil {
+				t.Fatal(err)
+			}
+		}
+		r := NewReader([]Source{src}, nil, nil)
+		r.Remember(m, nil)
+		r.Snapshot()
+		if got := <-told; got != on {
+			t.Errorf("lookups on: %v, but the adapter was told %v", on, got)
+		}
+	}
+	if LookupsOn(context.Background()) {
+		t.Error("a context that says nothing is lookups off")
+	}
+}

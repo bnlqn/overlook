@@ -140,13 +140,30 @@ func Read(ctx context.Context, c Config, now time.Time) (snapshot.Parts, error) 
 	var s stats
 	var st status
 	var cl clients
-	for _, r := range []struct {
+	paths := []struct {
 		path string
 		v    any
-	}{{"/control/stats", &s}, {"/control/status", &st}, {"/control/clients", &cl}} {
+	}{{"/control/stats", &s}, {"/control/status", &st}}
+	// Which client asked for what is read only once the owner has turned
+	// lookups on (ADR 0025): the clients' names only name them.
+	on := snapshot.LookupsOn(ctx)
+	if on {
+		paths = append(paths, struct {
+			path string
+			v    any
+		}{"/control/clients", &cl})
+	}
+	for _, r := range paths {
 		if err := c.source.JSON(ctx, r.path, r.v); err != nil {
 			return snapshot.Parts{}, err
 		}
+	}
+	// ponytail: AdGuard Home's one statistics answer holds its top clients
+	// among everything else, so it can't be asked for less. They are read off
+	// the wire and dropped at once, never kept or shown, while lookups are
+	// off. Nothing short of another endpoint changes that.
+	if !on {
+		s.Clients = nil
 	}
 	return resolver(s, st, cl, now).Parts(Area, now), nil
 }

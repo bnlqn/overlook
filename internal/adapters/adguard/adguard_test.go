@@ -4,7 +4,11 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"slices"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -27,7 +31,7 @@ func TestRead(t *testing.T) {
 		if err := c.Check(); err != nil {
 			t.Fatal(err)
 		}
-		p, err := Read(context.Background(), c, recorded)
+		p, err := Read(snapshot.WithLookups(context.Background(), true), c, recorded)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -196,7 +200,7 @@ func TestBend(t *testing.T) {
 			if err := c.Check(); err != nil {
 				return snapshot.Parts{}, err
 			}
-			one, err := Read(context.Background(), c, recorded)
+			one, err := Read(snapshot.WithLookups(context.Background(), true), c, recorded)
 			if err != nil {
 				return snapshot.Parts{}, err
 			}
@@ -204,4 +208,45 @@ func TestBend(t *testing.T) {
 		}
 		return p, nil
 	})
+}
+
+// With lookups off AdGuard Home's clients are not asked for, and the top
+// clients its statistics hold are dropped at once: no section shows them. On,
+// both are as they always were (ADR 0025).
+func TestTopClientsAreKeptOnlyWithLookupsOn(t *testing.T) {
+	t.Parallel()
+	for _, on := range []bool{false, true} {
+		var mu sync.Mutex
+		var asked []string
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			mu.Lock()
+			asked = append(asked, r.URL.Path)
+			mu.Unlock()
+			body, err := os.ReadFile(filepath.Join("testdata", "primary", filepath.FromSlash(r.URL.Path)+".json"))
+			if err != nil {
+				http.NotFound(w, r)
+				return
+			}
+			_, _ = w.Write(body)
+		}))
+		c := Config{URL: srv.URL, User: "overlook", Password: "s3cret"}
+		if err := c.Check(); err != nil {
+			t.Fatal(err)
+		}
+		p, err := Read(snapshot.WithLookups(context.Background(), on), c, recorded)
+		srv.Close()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := slices.Contains(asked, "/control/clients"); got != on {
+			t.Errorf("lookups on: %v, but the clients asked for: %v", on, got)
+		}
+		shown := slices.ContainsFunc(p.Sections, func(s snapshot.Section) bool { return s.Title.Key == "resolver.top_clients" })
+		if shown != on {
+			t.Errorf("lookups on: %v, but the top clients shown: %v", on, shown)
+		}
+		if !slices.ContainsFunc(p.Sections, func(s snapshot.Section) bool { return s.Title.Key == "resolver.top_domains" }) {
+			t.Error("the domains are shown whatever the switch says")
+		}
+	}
 }

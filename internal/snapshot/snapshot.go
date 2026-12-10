@@ -389,6 +389,9 @@ func (r *Reader) read() Snapshot {
 	if now.Sub(r.last.At) < fresh {
 		return r.last
 	}
+	// Read once a snapshot, so that turning lookups on or off is felt by the
+	// next one, as the tie already is.
+	lookups := r.mem.Lookups()
 	parts := make([]Parts, len(r.sources))
 	errs := make([]error, len(r.sources))
 	took := make([]time.Duration, len(r.sources))
@@ -397,7 +400,7 @@ func (r *Reader) read() Snapshot {
 		wg.Go(func() {
 			// Not the request's context: a closed tab mustn't spoil the
 			// snapshot every other tab is waiting for.
-			ctx, cancel := context.WithTimeout(context.Background(), Timeout)
+			ctx, cancel := context.WithTimeout(WithLookups(context.Background(), lookups), Timeout)
 			defer cancel()
 			parts[i], errs[i] = src.Read(ctx, now)
 			took[i] = time.Since(now)

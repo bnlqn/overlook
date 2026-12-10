@@ -117,12 +117,17 @@ func (r Resolver) Parts(area string, now time.Time) Parts {
 	}
 	// The same titles as any resolver's, so that the page names each by
 	// its source beside another's.
-	p := Parts{Sections: []Section{
-		{Area: area, Title: Text{Key: "resolver.section"}, Rows: rows},
-		{Area: area, Title: Text{Key: "resolver.top_clients"}, Rows: clients},
-		{Area: area, Title: Text{Key: "resolver.top_domains"}, Rows: top(r.Domains, share)},
-		{Area: area, Title: Text{Key: "resolver.top_blocked"}, Rows: top(r.BlockedDomains, Number[int])},
-	}}
+	p := Parts{Sections: []Section{{Area: area, Title: Text{Key: "resolver.section"}, Rows: rows}}}
+	// The clients' lookups are read only once the owner has turned lookups on
+	// (WithLookups), so with none there is no section for them, and not one
+	// that says there is nothing yet.
+	if len(r.Clients) > 0 {
+		p.Sections = append(p.Sections, Section{Area: area, Title: Text{Key: "resolver.top_clients"}, Rows: clients})
+	}
+	p.Sections = append(p.Sections,
+		Section{Area: area, Title: Text{Key: "resolver.top_domains"}, Rows: top(r.Domains, share)},
+		Section{Area: area, Title: Text{Key: "resolver.top_blocked"}, Rows: top(r.BlockedDomains, Number[int])},
+	)
 	if len(r.Counts) == 0 {
 		return p
 	}

@@ -1,6 +1,27 @@
 package snapshot
 
-import "net/netip"
+import (
+	"context"
+	"net/netip"
+)
+
+type lookupsKey struct{}
+
+// WithLookups says, to the adapters a context goes to, whether the owner has
+// turned lookups on (ADR 0025). Off, which is what a context that says
+// nothing means, a resolver's adapter reads nothing of which client asked
+// for what: lookups are read only once the owner has said they may be, as
+// well as shown only then.
+func WithLookups(ctx context.Context, on bool) context.Context {
+	return context.WithValue(ctx, lookupsKey{}, on)
+}
+
+// LookupsOn says whether the owner turned lookups on, for the reading ctx is
+// for.
+func LookupsOn(ctx context.Context) bool {
+	on, _ := ctx.Value(lookupsKey{}).(bool)
+	return on
+}
 
 // tieLookups gives each resolver's lookups to the client that holds the
 // address they came from (ADR 0025). An address ties only while it names
