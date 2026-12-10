@@ -38,14 +38,17 @@ const ICON = {
   network: "network",
   out: "arrow",
   photos: "photo",
+  people: "people",
   pin: "pin",
   play: "play",
+  plus: "plus",
   plug: "sources",
   pr: "pr",
   pulse: "overview",
   refresh: "restart",
   search: "search",
   server: "servers",
+  settings: "settings",
   shield: "security",
   sidebar: "fold",
   stack: "stack",
@@ -560,6 +563,7 @@ export function closeup(kind, c, tool, now, range) {
     kind === "route" && fact(t("col.sends_to"), code(h.to)),
     kind === "route" && fact(t("col.kind"), h.kind ? say(h.kind) : ""),
     kind !== "resolver" && fact(t("col.source"), esc(h.source)),
+    ...(kind === "host" || kind === "guest" ? ownFacts(h) : []),
     kind === "guest" && fact(t("col.what"), t(`what.${h.what}`)),
     kind === "stack" && fact(t("col.running"), t("stack.running", { running: h.running, n: h.total })),
     (kind === "host" || kind === "guest") && fact(t("col.up"), h.up === null ? "" : span(h.up)),
@@ -603,7 +607,7 @@ export function closeup(kind, c, tool, now, range) {
   const named = (thing, kindOf) =>
     `<a class="title" href="${link(kindOf, thing.source, thing.ref ?? thing.name)}">${esc(thing.name)}</a>`;
   const guest = (g) => li(g.state, named(g, "guest"), g.says ? `<span class="detail">${say(g.says)}</span>` : "");
-  const ties = [];
+  const ties = kind === "host" || kind === "guest" ? ownTies(h, c.owned) : [];
   if (kind === "host" || kind === "resolver" || kind === "route") {
     if (kind === "host" && c.guests.length) ties.push(tied("closeup.guests", c.guests.map(guest)));
     if (c.others.length)
@@ -651,7 +655,7 @@ export function closeup(kind, c, tool, now, range) {
  * each [id, html]. h is the thing's row, as the lists have it; a thing that is
  * its own source, as a resolver is, says it once, lone.
  */
-function frame({ area = null, list, h, logo, tool, sections, lone = false }) {
+export function frame({ area = null, list, h, logo, tool, sections, lone = false }) {
   const jump = sections
     .map(
       ([id], i) =>
@@ -660,7 +664,7 @@ function frame({ area = null, list, h, logo, tool, sections, lone = false }) {
     .join("");
   return `<header class="cu-head">
     <div class="cu-top"><p class="trail">${area ? `<span>${t(`area.${area}`)}</span>${svg("chevron")}` : ""}<a href="#" data-close>${t(list)}</a></p><button type="button" class="cu-close" data-close aria-label="${esc(t("closeup.close"))}">${svg("close")}</button></div>
-    <div class="cu-title"><span class="cu-logo">${logo}</span><div><h2 id="cu-name" tabindex="-1">${esc(h.name)}</h2><span class="state pill tone-${TONE[h.state]}">${stateIcon(h.state, false, 12)}${word(h.state)}${lone ? "" : ` · ${esc(h.source)}`}</span></div>${tool ? `<a class="action cu-out" href="${esc(tool.url)}" target="_blank" rel="noopener">${t("closeup.open", { source: h.source })}${svg("out")}</a>` : ""}</div>
+    <div class="cu-title"><span class="cu-logo">${logo}</span><div><h2 id="cu-name" tabindex="-1">${esc(h.name)}</h2>${h.state ? `<span class="state pill tone-${TONE[h.state]}">${stateIcon(h.state, false, 12)}${word(h.state)}${lone ? "" : ` · ${esc(h.source)}`}</span>` : h.line ? `<span class="detail">${h.line}</span>` : ""}</div>${tool ? `<a class="action cu-out" href="${esc(tool.url)}" target="_blank" rel="noopener">${t("closeup.open", { source: h.source })}${svg("out")}</a>` : ""}</div>
   </header>
   <nav class="cu-jump" aria-label="${esc(t("closeup.jump"))}">${jump}</nav>
   <div class="cu-body">${sections.map(([, html]) => html).join("")}</div>`;
@@ -700,6 +704,63 @@ export function appCloseup(c) {
 // The facts whose values a machine wrote, in code. UniFi's own words are kept
 // for a Segment's VLAN and subnet, as the source names them.
 const MACHINE_FACTS = new Set(["unifi.fact.address", "unifi.fact.vlan", "unifi.fact.subnet"]);
+
+/**
+ * What the owner said of a thing as facts of its close-up: what its source
+ * calls it where they named it otherwise, and the check that watches it, or
+ * that none does (ADR 0018).
+ */
+function ownFacts(h) {
+  const fact = (name, value) => (value ? `<dt>${name}</dt><dd>${value}</dd>` : "");
+  return [
+    fact(t("closeup.called"), h.called && h.called !== h.name ? esc(h.called) : ""),
+    fact(t("closeup.watched"), h.told?.check ? esc(h.told.check) : t("closeup.not_watched")),
+  ];
+}
+
+/** Where a fact the owner's is kept, said: the config's, which can't be changed on the page, or set on it. */
+export const keptIn = (from) => (from === "config" ? t("tie.config") : t("tie.set"));
+
+/**
+ * The ties the owner made, or the config gave, as a thing's close-up draws
+ * them: the person it belongs to, the thing it is the same machine as and the
+ * check that watches it, each with where it is kept, since the config's can't
+ * be changed on the page (ADR 0028). owned is the page's things and people.
+ */
+function ownTies(h, owned) {
+  const told = h.told;
+  if (!told) return [];
+  const from = (fact) => keptIn(told.from?.[fact]);
+  const row = (state, title, role, fact, via = "") =>
+    `<li>${state ? `<span class="state tone-${TONE[state]}">${stateIcon(state, true, 12)}</span>` : ""}${title}<span class="detail">${t(role)}${via ? ` · ${esc(via)}` : ""} · ${from(fact)}</span></li>`;
+  const rows = [];
+  if (told.person)
+    rows.push(
+      row(
+        null,
+        `<a class="title" href="${to("people")}${thingAddress("person", "", told.person)}">${esc(told.person)}</a>`,
+        "tie.person",
+        "person",
+      ),
+    );
+  if (told.same) {
+    const [kind, source, ...id] = told.same.split("/");
+    const other = owned?.things.find((x) => x.kind === kind && x.source === source && x.id === id.join("/"));
+    rows.push(
+      row(
+        other?.state,
+        other
+          ? `<a class="title" href="${link(kind, source, other.id)}">${esc(other.name)}</a>`
+          : `<span class="title">${esc(told.same)}</span>`,
+        "tie.same",
+        "same",
+        source,
+      ),
+    );
+  }
+  if (told.check) rows.push(row(told.state, `<span class="title">${esc(told.check)}</span>`, "tie.watched", "check"));
+  return rows.length ? [`<ul class="tied">${rows.join("")}</ul>`] : [];
+}
 
 /** The new icon after a new thing's name, with its word spoken. */
 const newMark = () => `<span class="new">${stateIcon("new", true, 12)}</span>`;
@@ -782,6 +843,7 @@ export function thingView(c, tool, now = Date.now(), range = Number.POSITIVE_INF
   const facts = [
     fact(t("col.state"), stateCell(h.state)),
     fact(t("col.source"), esc(h.source)),
+    ...ownFacts(h),
     fact(t("col.up"), h.up === null ? "" : span(h.up)),
     ...remembered(h, c.memory, now),
     ...h.facts.map((f) => fact(t(f.label.key), (MACHINE_FACTS.has(f.label.key) ? sayCode : say)(f.value))),
@@ -818,6 +880,7 @@ export function thingView(c, tool, now = Date.now(), range = Number.POSITIVE_INF
   const tied = (head, items, rest = 0) =>
     `<h4 class="eyebrow">${head}</h4><ul class="tied">${items.join("")}</ul>${rest > 0 ? `<p class="detail">${t("list.more", { n: rest })}</p>` : ""}`;
   const ties = [
+    ...ownTies(h, c.owned),
     c.ties.length && `<ul class="tied">${c.ties.map((x) => li(x.row, say(x.role))).join("")}</ul>`,
     ...c.held.map((x) =>
       tied(

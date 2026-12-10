@@ -20,7 +20,13 @@ const sections = [
 
 const told = [
   { thing: "guest/Proxmox/105", check: "Gatus/media", engine: "Gatus", state: "down", from: { check: "config" } },
-  { thing: "client/UniFi/00:00:5e:00:53:01", name: "Noor's phone", person: "Noor", state: "unknown", from: { name: "memory", person: "memory" } },
+  {
+    thing: "client/UniFi/00:00:5e:00:53:01",
+    name: "Noor's phone",
+    person: "Noor",
+    state: "unknown",
+    from: { name: "memory", person: "memory" },
+  },
 ];
 
 const snap = (more = {}) => ({

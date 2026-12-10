@@ -9,8 +9,6 @@ import (
 	"strings"
 	"unicode"
 
-	"go.yaml.in/yaml/v3"
-
 	"github.com/bnlqn/overlook/internal/access"
 	"github.com/bnlqn/overlook/internal/config"
 	"github.com/bnlqn/overlook/internal/memory"
@@ -38,9 +36,7 @@ func facts(mux *http.ServeMux, g *access.Guard, reader *snapshot.Reader, m *memo
 		if m != nil {
 			held = m.Facts()
 		}
-		out, err := yaml.Marshal(struct {
-			Things []snapshot.Said `yaml:"things"`
-		}{Things: append([]snapshot.Said{}, snapshot.Hand(held)...)})
+		out, err := snapshot.HandYAML(held)
 		if err != nil {
 			slog.Warn("handing back the owner's facts", "error", err)
 			http.Error(w, "Overlook couldn't write them", http.StatusInternalServerError)

@@ -86,6 +86,8 @@ export function page(read, now) {
     chores: chores(snap, now),
     checkEngines: engines,
     version: snap.version,
+    // Whether Overlook has a memory to keep the owner's facts in, and why not.
+    memory: snap.memory ?? { kept: false },
     ...owned(snap, areas),
   };
 }
@@ -1262,8 +1264,8 @@ export const thingAddress = (kind, source, name, product = "") =>
       : kind === "person"
         ? `#person/${encodeURIComponent(name)}`
         : `#${kind}/${encodeURIComponent(source)}/${
-          THING_KINDS.includes(kind) ? encodeURIComponent(name).replaceAll("%3A", ":") : encodeURIComponent(name)
-        }`;
+            THING_KINDS.includes(kind) ? encodeURIComponent(name).replaceAll("%3A", ":") : encodeURIComponent(name)
+          }`;
 
 /**
  * An adapter's product, as its address says it: the name the setup page gives
@@ -1313,7 +1315,8 @@ function owned(snap, areas) {
     for (const r of a.hosts?.rows ?? []) things.set(keyOf("host", r.source, r.ref), pick("host", r.source, r.ref, r));
     for (const r of a.guests?.rows ?? [])
       things.set(keyOf("guest", r.source, r.ref), pick("guest", r.source, r.ref, r));
-    for (const r of (a.lists ?? []).flatMap((l) => l.rows)) things.set(keyOf(r.kind, r.source, r.id), pick(r.kind, r.source, r.id, r));
+    for (const r of (a.lists ?? []).flatMap((l) => l.rows))
+      things.set(keyOf(r.kind, r.source, r.id), pick(r.kind, r.source, r.id, r));
   }
   const told = snap.told ?? [];
   const people = (snap.people ?? []).map((p) => ({
@@ -1333,7 +1336,11 @@ function owned(snap, areas) {
       ["same", x.same, things.get(x.same)],
       ["person", x.person, null],
     ];
-    return thing ? ties.filter(([, v]) => v).map(([kind, other, to]) => ({ kind, thing, other, to, from: x.from[kind === "watched" ? "check" : kind] })) : [];
+    return thing
+      ? ties
+          .filter(([, v]) => v)
+          .map(([kind, other, to]) => ({ kind, thing, other, to, from: x.from[kind === "watched" ? "check" : kind] }))
+      : [];
   });
   return { things: [...things.values()], people, suggestions, made };
 }

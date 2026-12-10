@@ -41,6 +41,7 @@ import {
 import { HERE, PAGES, to } from "./pages.js";
 import { pageName, start } from "./shell.js";
 import { t } from "./text.js";
+import { decorate as decorateYours } from "./yours.js";
 
 // The area the page is of, and the kind of thing its list holds: an area's
 // own page lists its hosts or its things behind a tab for each kind, and each
@@ -190,6 +191,8 @@ function drawCloseup(m) {
   const scrolled = panel.scrollTop;
   const id = `${want.source}/${want.name}`;
   const tool = want.kind !== "app" && m.tools.find((x) => x.link.name === want.source)?.link;
+  // What the owner says of things, for the ties a close-up draws.
+  c.owned = { things: m.things, people: m.people };
   panel.innerHTML = c.app
     ? appCloseup(c)
     : c.thing
@@ -202,6 +205,22 @@ function drawCloseup(m) {
     name: panel.querySelector("#cu-name").textContent,
     reach: reachOf(c),
   });
+  // A guest's close-up holds its host too, so the thing is the one of the address's kind.
+  const mine = c.thing ?? (want.kind === "host" || want.kind === "guest" ? c[want.kind] : null);
+  if (mine)
+    decorateYours(
+      panel,
+      {
+        kind: want.kind,
+        source: want.source,
+        id: mine.id ?? mine.ref,
+        name: mine.name,
+        called: mine.called ?? mine.name,
+        told: mine.told,
+        seen: mine.seen,
+      },
+      m,
+    );
   if (id === shown) panel.scrollTop = scrolled;
   if (wasHidden || (inside && id !== shown)) panel.querySelector("#cu-name").focus();
   else if (inside) controls()[at]?.focus();

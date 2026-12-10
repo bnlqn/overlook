@@ -113,11 +113,11 @@ func TestFactsRefuseWhatTheConfigSaysAndWhatIsNotAFact(t *testing.T) {
 		body map[string]string
 		code int
 	}{
-		"the config's":  {map[string]string{"op": "say", "thing": "client/UniFi/a", "fact": "name", "value": "x"}, http.StatusConflict},
-		"no such fact":  {map[string]string{"op": "say", "thing": "client/UniFi/b", "fact": "colour", "value": "red"}, http.StatusBadRequest},
+		"the config's":   {map[string]string{"op": "say", "thing": "client/UniFi/a", "fact": "name", "value": "x"}, http.StatusConflict},
+		"no such fact":   {map[string]string{"op": "say", "thing": "client/UniFi/b", "fact": "colour", "value": "red"}, http.StatusBadRequest},
 		"not an address": {map[string]string{"op": "say", "thing": "b", "fact": "name", "value": "x"}, http.StatusBadRequest},
-		"no such op":    {map[string]string{"op": "drop", "thing": "client/UniFi/b", "fact": "name", "value": "x"}, http.StatusBadRequest},
-		"too long":      {map[string]string{"op": "say", "thing": "client/UniFi/b", "fact": "name", "value": strings.Repeat("x", 300)}, http.StatusBadRequest},
+		"no such op":     {map[string]string{"op": "drop", "thing": "client/UniFi/b", "fact": "name", "value": "x"}, http.StatusBadRequest},
+		"too long":       {map[string]string{"op": "say", "thing": "client/UniFi/b", "fact": "name", "value": strings.Repeat("x", 300)}, http.StatusBadRequest},
 	} {
 		if rec := o.say(t, c.body, nil); rec.Code != c.code {
 			t.Errorf("%s: %d, want %d", name, rec.Code, c.code)

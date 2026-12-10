@@ -54,6 +54,8 @@ test("every message the page names is in the English table", () => {
     read("area.html"),
     read("chores.html"),
     read("timeline.html"),
+    read("people.html"),
+    read("settings.html"),
     read("setup.html"),
   ].join("\n");
   const named = [

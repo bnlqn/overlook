@@ -4182,3 +4182,167 @@ a.name:hover {
     padding: var(--o-space-3) var(--o-space-4);
   }
 }
+
+/* ── What the owner says of things (ADR 0028) ───────────────────────────── */
+
+/* The buttons that say something of a thing sit among the close-up's controls. */
+.cu-yours {
+  display: contents;
+}
+/* A screen's own buttons, at the right of its head, level with the name; under
+   the line on a phone. */
+.screen-head .head-end {
+  grid-column: 2;
+  grid-row: 2;
+}
+@media (max-width: 600px) {
+  .screen-head .head-end {
+    grid-column: 1;
+    grid-row: 4;
+    justify-self: start;
+    margin-top: var(--o-space-3);
+  }
+}
+.ask select {
+  height: var(--o-field);
+  min-width: 0;
+  padding: 0 var(--o-space-3);
+  border: 0;
+  border-radius: var(--o-radius-3);
+  background: var(--o-sunk);
+  box-shadow: inset 0 0 0 1px var(--o-line-3);
+  color: var(--o-ink-1);
+  font: var(--o-type-cell);
+}
+/* A person's row: a circle as tall as the two lines beside it, with their
+   initials, then their name and how much is theirs, then the first of their
+   things as fact chips. */
+.person {
+  --lead: 52px;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  color: inherit;
+  text-decoration: none;
+}
+.person:hover {
+  background: var(--o-hover);
+}
+.face {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--o-radius-round);
+  background: var(--o-press);
+  font: var(--o-type-label);
+  color: var(--o-ink-2);
+}
+/* A person's initials, in the logo's own box, as a source's logo is. */
+.cu-logo .face {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  background: none;
+  font: var(--o-type-heading);
+  color: var(--o-paper);
+}
+.who {
+  display: grid;
+  min-width: 0;
+}
+.who .name {
+  font: var(--o-type-name);
+  color: var(--o-ink-1);
+  overflow-wrap: anywhere;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--o-space-1);
+}
+.fact-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: var(--o-radius-round);
+  box-shadow: inset 0 0 0 1px var(--o-line-2);
+  font: var(--o-type-label);
+  color: var(--o-ink-2);
+}
+@media (max-width: 719.98px) {
+  .person {
+    grid-template-columns: 40px minmax(0, 1fr);
+  }
+  .person .chips {
+    grid-column: 2;
+    justify-content: flex-start;
+    margin-top: var(--o-space-2);
+  }
+}
+/* A suggestion or a tie made: what it joins, why, and what the owner may do. */
+.suggestion,
+.made {
+  grid-template-columns: minmax(0, 1fr) auto;
+  row-gap: var(--o-space-2);
+}
+.suggestion .pair,
+.made .pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--o-space-3);
+}
+.suggestion .pair > .state,
+.made .pair > .state {
+  display: none;
+}
+.suggestion .why,
+.made .why {
+  grid-column: 1;
+  font: var(--o-type-small);
+  color: var(--o-ink-3);
+}
+.suggestion .answers,
+.made > .action,
+.made > .detail {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: flex;
+  gap: var(--o-space-2);
+}
+@media (max-width: 719.98px) {
+  .suggestion,
+  .made {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .suggestion .answers,
+  .made > .action,
+  .made > .detail {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}
+.pad {
+  padding: 0 var(--o-space-5) var(--o-space-4);
+}
+/* What the owner takes away exactly: code on sunk, with Copy at its top right. */
+.copy-block {
+  position: relative;
+  margin: var(--o-space-4) var(--o-space-5);
+}
+.copy-block pre {
+  margin: 0;
+  padding: var(--o-space-4);
+  overflow-x: auto;
+  border-radius: var(--o-radius-3);
+  background: var(--o-sunk);
+  box-shadow: inset 0 0 0 1px var(--o-line-1);
+}
+.copy-block code {
+  font: var(--o-type-code);
+}
+.copy-block .action {
+  position: absolute;
+  top: var(--o-space-2);
+  right: var(--o-space-2);
+}

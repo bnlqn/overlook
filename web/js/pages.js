@@ -23,6 +23,9 @@ export const PAGES = [
   { href: "checks", page: "checks", icon: "check", key: "k" },
   { href: "checks/unwatched", page: "unwatched", of: "checks", icon: "eye" },
   { href: "checks/findings", page: "findings", of: "checks", icon: "search" },
+  // The people the owner has named, and the ties the owner confirms (ADR 0028).
+  { href: "people", page: "people", icon: "people" },
+  { href: "settings/ties", page: "ties", icon: "settings", words: "settings.ties" },
   // The lists of the areas, each a screen of its area.
   { href: "servers/hosts", of: "servers", list: "hosts", kind: "host", words: "section.hosts", icon: "server" },
   { href: "servers/guests", of: "servers", list: "hosts", kind: "guest", words: "page.guests", icon: "box" },

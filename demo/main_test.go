@@ -62,6 +62,11 @@ func TestSnapshot(t *testing.T) {
 					t.Errorf("%s is %q in %q, but Go decides %q in %q", l.Name, l.State, l.Engine, d.State, d.Engine)
 				}
 			}
+			// What the owner says is what Go makes of the config's facts and the
+			// memory's, which each fact's origin tells apart.
+			if bad := told(s); bad != "" {
+				t.Error(bad)
+			}
 			have, _ := json.Marshal(s.Findings)
 			want, _ := json.Marshal(snapshot.Findings(s))
 			if !bytes.Equal(have, want) {
@@ -251,4 +256,23 @@ func TestPagesLinksResolve(t *testing.T) {
 			}
 		}
 	}
+}
+
+// told says how what the snapshot carries of the owner's facts differs from
+// what Go decides from them, or nothing. The facts are those its entries say,
+// each from the config or from the memory, as From has it.
+func told(s snapshot.Snapshot) string {
+	config, facts := said(s)
+	// A suggestion the owner ruled out is not in the snapshot, so rule none out.
+	want := snapshot.Tell(snapshot.Decide(s), config, facts)
+	byThing := func(a, b snapshot.Told) int { return strings.Compare(a.Thing, b.Thing) }
+	slices.SortFunc(want.Told, byThing)
+	got := slices.Clone(s.Told)
+	slices.SortFunc(got, byThing)
+	a, _ := json.Marshal([]any{got, s.People, s.Suggestions})
+	b, _ := json.Marshal([]any{want.Told, want.People, want.Suggestions})
+	if !bytes.Equal(a, b) {
+		return "the owner's facts are " + string(a) + ", but Go decides " + string(b)
+	}
+	return ""
 }

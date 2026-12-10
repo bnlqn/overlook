@@ -15078,5 +15078,107 @@
       }
     }
   ],
+  "told": [
+    {
+      "thing": "guest/Proxmox/110",
+      "same": "host/Beszel/media",
+      "check": "Films",
+      "engine": "Gatus",
+      "state": "failing",
+      "from": {
+        "check": "config",
+        "same": "memory"
+      }
+    },
+    {
+      "thing": "client/UniFi/00:00:5e:00:53:52",
+      "person": "Kim",
+      "state": "unknown",
+      "from": {
+        "person": "memory"
+      }
+    },
+    {
+      "thing": "client/UniFi/00:00:5e:00:53:53",
+      "name": "Kim's laptop",
+      "person": "Kim",
+      "state": "unknown",
+      "from": {
+        "name": "memory",
+        "person": "memory"
+      }
+    },
+    {
+      "thing": "client/UniFi/00:00:5e:00:53:5a",
+      "name": "Kim's e-reader",
+      "person": "Kim",
+      "state": "unknown",
+      "from": {
+        "name": "memory",
+        "person": "memory"
+      }
+    },
+    {
+      "thing": "client/UniFi/00:00:5e:00:53:54",
+      "person": "Sam",
+      "state": "unknown",
+      "from": {
+        "person": "memory"
+      }
+    },
+    {
+      "thing": "client/UniFi/00:00:5e:00:53:56",
+      "name": "Lounge tablet",
+      "state": "unknown",
+      "from": {
+        "name": "memory"
+      }
+    },
+    {
+      "thing": "guest/Proxmox/120",
+      "check": "Gatus/Photos",
+      "engine": "Gatus",
+      "state": "up",
+      "from": {
+        "check": "config"
+      }
+    },
+    {
+      "thing": "host/Beszel/nas",
+      "check": "NAS",
+      "engine": "Gatus",
+      "state": "up",
+      "from": {
+        "check": "config"
+      }
+    }
+  ],
+  "people": [
+    {
+      "name": "Kim",
+      "from": "config"
+    },
+    {
+      "name": "Sam",
+      "from": "memory"
+    }
+  ],
+  "suggestions": [
+    {
+      "a": "guest/Proxmox/110",
+      "b": "client/UniFi/00:00:5e:00:53:41",
+      "why": "name"
+    },
+    {
+      "a": "host/Beszel/media",
+      "b": "client/UniFi/00:00:5e:00:53:41",
+      "why": "name"
+    },
+    {
+      "a": "host/Beszel/nas",
+      "b": "client/UniFi/00:00:5e:00:53:42",
+      "why": "name"
+    }
+  ],
   "homelab": { "state": "degraded" }
 }

@@ -51,6 +51,9 @@ var Pages = map[string]string{
 	"security/ways-in":      "area.html",
 	"security/certificates": "area.html",
 
+	"people":        "people.html",
+	"settings/ties": "settings.html",
+
 	"checks":           "checks.html",
 	"checks/unwatched": "checks.html",
 	"checks/findings":  "checks.html",

@@ -23,6 +23,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/bnlqn/overlook/internal/memory"
+	"github.com/bnlqn/overlook/internal/snapshot"
 	"github.com/bnlqn/overlook/web"
 )
 
@@ -213,6 +215,19 @@ func draw(out string, snap []byte) error {
 	if err := put("snapshot.json", snap); err != nil {
 		return err
 	}
+	// What the server hands back at /things.yaml: the facts the memory holds.
+	var s snapshot.Snapshot
+	if err := json.Unmarshal(snap, &s); err != nil {
+		return err
+	}
+	_, facts := said(s)
+	handed, err := snapshot.HandYAML(facts)
+	if err != nil {
+		return err
+	}
+	if err := put("things.yaml", handed); err != nil {
+		return err
+	}
 	// The page links an owner's custom.css, and the demo has none.
 	return put("custom.css", nil)
 }
@@ -225,4 +240,42 @@ func demo(page []byte) ([]byte, error) {
 		return nil, errors.New("a page without <html")
 	}
 	return marked, nil
+}
+
+// said splits what a snapshot says of the owner's facts into the config's and
+// the memory's, by the origin each fact carries, as the server read them.
+func said(s snapshot.Snapshot) ([]snapshot.Said, []memory.Fact) {
+	var config []snapshot.Said
+	var facts []memory.Fact
+	for _, x := range s.Told {
+		said := snapshot.Said{Thing: x.Thing}
+		for fact, from := range x.From {
+			value := map[string]string{"name": x.Name, "person": x.Person, "check": x.Check, "same": x.Same, "known": "1"}[fact]
+			if from == "memory" {
+				facts = append(facts, memory.Fact{Thing: x.Thing, Fact: fact, Value: value})
+				continue
+			}
+			switch fact {
+			case "name":
+				said.Name = value
+			case "person":
+				said.Person = value
+			case "check":
+				said.Check = value
+			case "same":
+				said.Same = value
+			case "known":
+				said.Known = true
+			}
+		}
+		config = append(config, said)
+	}
+	for _, p := range s.People {
+		if p.From == "memory" {
+			facts = append(facts, memory.Fact{Thing: "person/" + p.Name, Fact: "name", Value: p.Name})
+		} else {
+			config = append(config, snapshot.Said{Thing: "person/" + p.Name})
+		}
+	}
+	return config, facts
 }

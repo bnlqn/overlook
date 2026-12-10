@@ -21,6 +21,9 @@ const DEMO = document.documentElement.hasAttribute("data-demo");
 
 const [HOME, CHORES, TIMELINE] = PAGES;
 const CHECKS = PAGES.find((p) => p.page === "checks");
+const PEOPLE = PAGES.find((p) => p.page === "people");
+// Settings has this one screen so far, and leads to it.
+const TIES = PAGES.find((p) => p.page === "ties");
 
 /** The page or area the one showing is a screen of, which the trail and the phone's back arrow name. */
 const PARENT = HERE.of ? PAGES.find((p) => (p.area ?? p.page) === HERE.of) : null;
@@ -77,8 +80,9 @@ function shell() {
           ${entry(TIMELINE, HERE === TIMELINE)}
         </div>
         ${group("side.areas", areas.join(""))}
-        ${group("side.watching", entry(CHECKS, [CHECKS, ...PAGES.filter((p) => p.of === "checks")].includes(HERE), count("check-count")))}
+        ${group("side.watching", entry(CHECKS, [CHECKS, ...PAGES.filter((p) => p.of === "checks")].includes(HERE), count("check-count")) + entry(PEOPLE, HERE === PEOPLE).replace("<a ", '<a id="nav-people" hidden '))}
         <div class="grp" id="side-pinned" hidden><p class="eyebrow">${t("side.pinned")}</p><div></div></div>
+        <div class="grp">${entry({ ...TIES, words: "page.settings" }, HERE === TIES)}</div>
       </nav>
     </aside>
     <nav class="bbar" aria-label="Overlook">
@@ -198,6 +202,8 @@ function paintShell(m) {
       ? `<span aria-hidden="true">${number(area.problems.length)}</span><span class="spoken">${problems(area)}</span>`
       : "";
   }
+  // People are in the sidebar once the owner has said who they are, and not before.
+  $("nav-people").hidden = !m.people.length;
   // What waits for the owner, said with its noun, beside Chores; and the checks that aren't well, beside Checks.
   const waits = m.chores.waiting;
   counted(waits, waits ? t("chores.waiting", { n: waits }) : "", "chore-count", "bar-chore-count");
@@ -319,7 +325,11 @@ function palette() {
   const results = box.querySelector(".pal-list");
   // A page of Checks, such as Unwatched, is of no area, so it is always there.
   const pages = () =>
-    PAGES.filter((p) => !(p.area ?? p.of) || (last?.areas.find((a) => a.area === (p.area ?? p.of))?.shown ?? !p.area));
+    PAGES.filter(
+      (p) =>
+        (p !== PEOPLE || last?.people.length) &&
+        (!(p.area ?? p.of) || (last?.areas.find((a) => a.area === (p.area ?? p.of))?.shown ?? !p.area)),
+    );
   // Each entry as HTML, and the words it's found by, as written.
   const link =
     (group) =>

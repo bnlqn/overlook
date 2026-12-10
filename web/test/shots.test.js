@@ -35,6 +35,10 @@ const PAGES = {
   security: "security",
   checks: "checks",
   timeline: "timeline",
+  // The people the owner named, with none to show in the small homelab, and
+  // the ties the owner confirms.
+  people: "people",
+  "settings-ties": "settings/ties",
   // Each area's lists are pages beneath it, two folders deep from the root in the
   // address, so that their sidebar, fonts and logos are found by going up.
   "servers-hosts": "servers/hosts",
@@ -88,6 +92,12 @@ const CLOSEUPS = {
   "demo-run": "storage#run/Backup%20Server/last",
   "demo-folder": "storage#folder/Syncthing/Documents",
   "demo-app": "apps#app/Films",
+  // What the owner says of things: a client named and given to a person, a guest watched by a failing check
+  // and the same machine as a host, and a person's close-up.
+  "demo-named": "network#client/UniFi/00:00:5e:00:53:53",
+  "demo-watched": "servers#guest/Proxmox/110",
+  "demo-person": "people#person/Kim",
+  "large-person": "large/people#person/Alex",
   "large-app": "large/apps#app/Books",
 };
 
@@ -570,6 +580,15 @@ for (const [width, size] of Object.entries(WIDTHS)) {
       ),
     ]);
     list.push([at("timeline"), "/controls/timeline", size, theme, true]);
+    // What the owner may say of a thing, signed in: its buttons on a new client, the question one asks, a guest's,
+    // and the screens that add a person and confirm a suggestion.
+    const yours = (name, path, state, then) =>
+      list.push([`yours-${name}-${width}-${theme}`, path, size, theme, false, "", controlsAct(state, then)]);
+    yours("closeup", "/network#client/UniFi/00:00:5e:00:53:55", SIGNED);
+    yours("person", "/network#client/UniFi/00:00:5e:00:53:55", SIGNED, click('[data-yours="person"]'));
+    yours("same", "/servers#guest/Proxmox/120", SIGNED, click('[data-yours="same"]'));
+    yours("people", "/people", SIGNED);
+    yours("ties", "/settings/ties", SIGNED);
   }
 }
 for (const [name, path] of Object.entries(CLOSEUPS)) {
@@ -692,12 +711,13 @@ test("the frame is the design's: its groups, its trail, its freshness and band, 
   try {
     await to("Page.enable");
     await open("/servers/guests", WIDTHS.desktop);
-    // The groups, in the design's order: no eyebrow, then Areas and Watching; no launcher of apps and tools.
+    // The groups, in the design's order: no eyebrow, then Areas and Watching, then the pinned apps and,
+    // at the foot with no eyebrow, Settings; no launcher of apps and tools.
     assert.deepEqual(
       await run(
         `[...document.querySelectorAll(".side .grp")].map((g) => g.querySelector(".eyebrow")?.textContent ?? "")`,
       ),
-      ["", "Areas", "Watching", "Pinned"],
+      ["", "Areas", "Watching", "Pinned", ""],
     );
     assert.deepEqual(
       await run(`[...document.querySelectorAll(".side .grp:first-child .nm")].map((n) => n.textContent)`),
@@ -803,8 +823,13 @@ test("controls: none shown until offered; then pills, a band while one runs, a t
     await run(controlsAct(SIGNED));
     // Each control as a pill in the head, the stopping one asking for the name typed.
     assert.deepEqual(
-      await run(`[...document.querySelectorAll(".cu-controls .action")].map((b) => b.textContent.trim())`),
+      await run(`[...document.querySelectorAll(".cu-controls [data-control]")].map((b) => b.textContent.trim())`),
       ["Restart", "Stop", "Pause"],
+    );
+    // And what the owner may say of the guest, beside them: which machine it is and which check watches it.
+    assert.deepEqual(
+      await run(`[...document.querySelectorAll(".cu-controls [data-yours]")].map((b) => b.textContent.trim())`),
+      ["Same machine as", "Watched by"],
     );
     await run(click('[data-control="stop"]'));
     assert.equal(await run(`document.querySelector("dialog.ctl[open]") !== null`), true);
@@ -818,7 +843,9 @@ test("controls: none shown until offered; then pills, a band while one runs, a t
     assert.equal(await run(`document.querySelector("dialog.ctl") === null`), true);
     // Signed out, a pill leads to the sign-in and nothing can be asked for.
     await run(controlsAct({ ...SIGNED, signed: false }));
-    assert.equal(await run(`document.querySelectorAll(".cu-controls a[href$='signin']").length`), 3);
+    assert.equal(await run(`document.querySelectorAll(".cu-controls > a[href$='signin']").length`), 3);
+    // What the owner may say of it asks for the sign-in too, once.
+    assert.equal(await run(`document.querySelectorAll(".cu-yours a[href$='signin']").length`), 1);
     assert.equal(await run(`document.querySelectorAll(".cu-controls button").length`), 0);
     // A control running is in the band, above the source that didn't answer, and greys the thing's own controls.
     await run(controlsAct(RUNNING));

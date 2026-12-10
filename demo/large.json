@@ -11285,5 +11285,47 @@
       }
     }
   ],
+  "told": [
+    {
+      "thing": "guest/Cluster/110",
+      "same": "host/Cluster/cedar",
+      "state": "unknown",
+      "from": {
+        "same": "memory"
+      }
+    },
+    {
+      "thing": "guest/Cluster/120",
+      "check": "Birch",
+      "engine": "Gatus",
+      "state": "up",
+      "from": {
+        "check": "config"
+      }
+    }
+  ],
+  "people": [
+    {
+      "name": "Alex",
+      "from": "config"
+    }
+  ],
+  "suggestions": [
+    {
+      "a": "guest/Vault/200",
+      "b": "host/Beszel/nas",
+      "why": "name"
+    },
+    {
+      "a": "guest/Docker/beszel-agent",
+      "b": "guest/Media/beszel-agent",
+      "why": "name"
+    },
+    {
+      "a": "guest/Docker/socket-proxy",
+      "b": "guest/Media/socket-proxy",
+      "why": "name"
+    }
+  ],
   "homelab": { "state": "degraded" }
 }

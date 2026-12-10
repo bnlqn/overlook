@@ -1,9 +1,12 @@
 package snapshot
 
 import (
+	"bytes"
 	"log/slog"
 	"slices"
 	"strings"
+
+	"go.yaml.in/yaml/v3"
 
 	"github.com/bnlqn/overlook/internal/memory"
 )
@@ -225,6 +228,21 @@ func suggest(snap Snapshot, told map[string]*Told, not map[[2]string]bool) []Sug
 		}
 	}
 	return out
+}
+
+// HandYAML is Hand written as the config's `things:`, with the indent of the
+// example config, ready to paste into it.
+func HandYAML(facts []memory.Fact) ([]byte, error) {
+	var out bytes.Buffer
+	enc := yaml.NewEncoder(&out)
+	enc.SetIndent(2)
+	err := enc.Encode(struct {
+		Things []Said `yaml:"things"`
+	}{Things: append([]Said{}, Hand(facts)...)})
+	if err != nil {
+		return nil, err
+	}
+	return out.Bytes(), enc.Close()
 }
 
 // Hand is the memory's facts as the config's `things:` says them, so that an

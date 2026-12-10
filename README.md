@@ -335,6 +335,28 @@ A reading is taken whenever the page reads the store, at most one an hour, so
 an hour nobody looked in draws the last level as it was. A chart starts after
 two hours of readings.
 
+**What you say of things** is kept in the memory too: a client's name, that it
+is known (a named client is), the person it belongs to, the check that
+watches a thing, and the thing it is the same machine as. You set them from a
+thing's close-up, once you are signed in where you can sign in, and Settings
+› Ties suggests pairs that look like one machine (the same name in two
+sources) and draws one as a tie only once you confirm it. `/things.yaml`
+hands them back as the config's `things:`, to keep in git; put it back and it
+means the same. A thing is named by its address as its close-up has it,
+without the hash, and where `things:` and the memory disagree the config wins
+and the page says so:
+
+```yaml
+things:
+  - thing: guest/Proxmox/105
+    check: Gatus/Photos         # the thing has this check's state
+    same: host/Beszel/photos
+  - thing: client/UniFi/00:00:5e:00:53:52
+    name: Kim's phone
+    person: Kim
+  - thing: person/Kim
+```
+
 With no folder it can write in, Overlook starts and reads everything as
 before, and a client's close-up says why it has no memory. To back the
 memory up, copy `overlook.db` while Overlook runs, or stop it first; to lose
