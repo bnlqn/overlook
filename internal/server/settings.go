@@ -14,7 +14,7 @@ import (
 	"github.com/bnlqn/overlook/internal/snapshot"
 )
 
-// recordShown is how many lines of the record Settings › The record reads.
+// recordShown is how many lines of the record the record page in Settings reads.
 // ponytail: the last 200, with no paging or filter; add them when a homelab's
 // record outgrows one screen of reading.
 const recordShown = 200

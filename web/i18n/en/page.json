@@ -522,7 +522,7 @@
   "yours.error.other": "Overlook couldn't keep that.",
   "yours.error.empty": "Give a name first.",
   "yours.error.password": "Overlook keeps no fact until a password is set.",
-  "yours.password": "Without a password, Overlook keeps no fact you set here, since a website could set one through your browser. Set a password, or copy the YAML from Settings › Ties into the config's things.",
+  "yours.password": "Without a password, Overlook keeps no fact you set here, since a website could set one through your browser. Set a password, or copy the YAML from the Ties page in Settings into the config's things.",
   "people.things": { "one": "{n} thing", "other": "{n} things" },
   "people.no_things": "Nothing is theirs yet.",
   "people.summary": { "one": "{n} person", "other": "{n} people" },

@@ -41,22 +41,48 @@ test("the stylesheet uses only properties the tokens or the page define", () => 
   assert.deepEqual([...new Set(unknown)], []);
 });
 
-test("no --m- property is left in the stylesheet or the scripts", () => {
+test("no --m- property is left in the stylesheet, the scripts, the pages or the docs", () => {
   const scripts = readdirSync(new URL("../js/", import.meta.url)).map((name) => read(`../js/${name}`));
-  for (const source of [code(stylesheet), ...scripts])
-    assert.deepEqual([...new Set(source.match(/--m-[\w-]+/g) ?? [])], []);
+  const pages = readdirSync(new URL("..", import.meta.url))
+    .filter((name) => name.endsWith(".html"))
+    .map((name) => read(`../${name}`));
+  const docs = [];
+  const walk = (dir) => {
+    for (const entry of readdirSync(new URL(dir, import.meta.url), { withFileTypes: true })) {
+      if (entry.isDirectory()) walk(`${dir}${entry.name}/`);
+      else if (/\.(md|html|css)$/.test(entry.name)) docs.push(`${dir}${entry.name}`);
+    }
+  };
+  walk("../../docs/");
+  // The root README is left out on purpose: its table of old properties names them, for an owner's custom.css to change.
+  const sources = [code(stylesheet), ...scripts, ...pages, ...docs.map(read)];
+  for (const source of sources) assert.deepEqual([...new Set(source.match(/--m-[\w-]+/g) ?? [])], []);
 });
 
 test("no area has a colour of its own", () => {
   assert.equal(/--(tint|servers|network|storage|apps)\b/.test(code(stylesheet)), false);
 });
 
-test("no state or arrow is typed in the page's code or words", () => {
-  const typed = /[■□▪▫●○◐◑◆◇△▲▼▽✦✓✔✕✗←↑→↓↗↘↵]/u;
+test("no state, arrow or path separator is typed in the page's code, styles or words", () => {
+  // The design draws every state and arrow as an icon (docs/design/README.md,
+  // "Arrows are icons"), so none is typed, in any language's words either.
+  // ponytail: no exceptions today; a file that must type one goes in `allowed`, with why.
+  const allowed = new Set();
+  const typed = /[■□▪▫●○◐◑◆◇△▲▼▽✦✓✔✕✗←↑→↓↗↘↵›]/u;
+  // A path between pages typed as "Settings &gt; Apps" is an arrow in ASCII.
+  const separator = / (?:&gt;|>) /;
   const found = [];
-  for (const dir of ["../js", "../i18n/en"])
+  const files = [];
+  for (const dir of ["../js", "../i18n", "../i18n/en", ".."])
     for (const name of readdirSync(new URL(`${dir}/`, import.meta.url)))
-      if (typed.test(read(`${dir}/${name}`))) found.push(`${dir}/${name}`);
+      if (/\.(js|json|html)$/.test(name)) files.push(`${dir}/${name}`);
+  for (const path of files) {
+    if (allowed.has(path)) continue;
+    const text = read(path);
+    if (typed.test(text) || (path.includes("i18n") && separator.test(text))) found.push(path);
+  }
+  const contents = [...code(stylesheet).matchAll(/content:\s*("[^"]*"|'[^']*')/g)].map((m) => m[1]);
+  if (contents.some((c) => typed.test(c))) found.push("../style.css");
   assert.deepEqual(found, []);
 });
 

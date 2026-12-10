@@ -346,7 +346,7 @@
   "setup.code": "Der Code aus dem Log",
   "setup.code_ask": "Overlook hat beim Start einen Code in sein Log geschrieben, damit nur jemand mit Zugriff auf das Log es einrichten kann. <code>docker compose logs overlook</code> zeigt ihn.",
   "setup.code_ask_unraid": "Overlook hat beim Start einen Code in sein Log geschrieben, damit nur jemand mit Zugriff auf das Log es einrichten kann. Klicke auf der Docker-Seite von Unraid auf das Icon von Overlook, dann auf <b>Logs</b> (Protokolle).",
-  "setup.code_ask_homeassistant": "Overlook hat beim Start einen Code in sein Log geschrieben, damit nur jemand mit Zugriff auf das Log es einrichten kann. Du findest ihn unter Einstellungen › Apps › Overlook im Tab <b>Protokoll</b>.",
+  "setup.code_ask_homeassistant": "Overlook hat beim Start einen Code in sein Log geschrieben, damit nur jemand mit Zugriff auf das Log es einrichten kann. Du findest ihn in den Einstellungen unter Apps, auf der Seite von Overlook, im Tab <b>Protokoll</b>.",
   "setup.code_go": "Weiter",
   "setup.code_wrong": "Das ist nicht der Code aus dem Log von Overlook. Bei jedem Start entsteht ein neuer, gib also den neuesten ein.",
   "setup.code_again": "Overlook wurde neu gestartet und hat einen neuen Code: Gib den ein, der jetzt im Log steht.",
@@ -410,7 +410,7 @@
   "setup.env_note": "Die Schlüssel, die <code>overlook.yaml</code> nennt. Diese Datei gehört nicht in Git. Browser entfernen beim Speichern den Punkt am Anfang eines Dateinamens, daher heißt die heruntergeladene Datei <code>env</code>: Benenne sie in <code>.env</code> um.",
   "setup.restart": "Speichere beide Dateien als <code>overlook.yaml</code> und <code>.env</code> in dem Ordner, der unter <code>/etc/overlook</code> eingebunden ist, und starte Overlook dann neu, etwa mit <code>docker compose restart</code>. Sobald Overlook wieder läuft, wird aus dieser Seite die Seite deines Homelabs.",
   "setup.restart_unraid": "Speichere beide Dateien als <code>overlook.yaml</code> und <code>.env</code> im Konfigurationsordner von Overlook, <code>/mnt/user/appdata/overlook</code>, sofern du ihn im Formular nicht geändert hast: über das Terminal von Unraid, das <b>&gt;_</b> oben, etwa mit <code>nano /mnt/user/appdata/overlook/overlook.yaml</code>. Starte Overlook dann auf der Docker-Seite neu. Sobald es wieder läuft, wird aus dieser Seite die Seite deines Homelabs.",
-  "setup.restart_homeassistant": "Speichere beide Dateien als <code>overlook.yaml</code> und <code>.env</code> im Ordner von Overlook, dem Ordner in <code>app_configs</code>, dessen Name auf <code>_overlook</code> endet: etwa mit der App „Samba share“ von Home Assistant oder der App „Terminal &amp; SSH“, unter <code>/app_configs</code>. Starte Overlook dann auf seiner Seite unter Einstellungen › Apps neu. Sobald es wieder läuft, wird aus dieser Seite die Seite deines Homelabs.",
+  "setup.restart_homeassistant": "Speichere beide Dateien als <code>overlook.yaml</code> und <code>.env</code> im Ordner von Overlook, dem Ordner in <code>app_configs</code>, dessen Name auf <code>_overlook</code> endet: etwa mit der App „Samba share“ von Home Assistant oder der App „Terminal &amp; SSH“, unter <code>/app_configs</code>. Starte Overlook dann auf seiner Seite in den Einstellungen unter Apps neu. Sobald es wieder läuft, wird aus dieser Seite die Seite deines Homelabs.",
   "setup.away": "Overlook antwortet nicht. Falls es nicht wiederkommt, steht im Log, warum.",
   "setup.yaml.head": "Konfiguration von Overlook, erstellt auf seiner Einrichtungsseite. Was jede Quelle sonst noch braucht, steht in ihrem Abschnitt der README.",
   "setup.yaml.links": "# Die Apps und Tools, auf die die Seite verlinkt, kommen hierher, jeweils mit Name und Adresse:\n# apps:\n#   - name: Fotos\n#     url: https://photos.example.com\n# tools:\n#   - name: Proxmox\n#     url: https://pve.example.com:8006",
@@ -1162,7 +1162,7 @@
   "yours.error.other": "Overlook konnte das nicht speichern.",
   "yours.error.empty": "Gib zuerst einen Namen ein.",
   "yours.error.password": "Overlook speichert keine Fakten, solange kein Passwort gesetzt ist.",
-  "yours.password": "Ohne Passwort speichert Overlook hier keine Fakten, denn eine Website könnte über deinen Browser einen setzen. Lege ein Passwort fest oder kopiere das YAML aus Einstellungen › Verbindungen in things in der Konfiguration.",
+  "yours.password": "Ohne Passwort speichert Overlook hier keine Fakten, denn eine Website könnte über deinen Browser einen setzen. Lege ein Passwort fest oder kopiere das YAML von der Seite Verbindungen in den Einstellungen in things in der Konfiguration.",
   "people.things": {
     "one": "{n} Objekt",
     "other": "{n} Objekte"

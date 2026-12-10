@@ -1165,7 +1165,7 @@
   "yours.error.other": "Overlook non è riuscito a conservarlo.",
   "yours.error.empty": "Scrivi prima un nome.",
   "yours.error.password": "Overlook non conserva alcun dato finché non è impostata una password.",
-  "yours.password": "Senza password, Overlook non conserva qui alcun dato che indichi, perché un sito web potrebbe impostarne uno tramite il tuo browser. Imposta una password, oppure copia il YAML da Impostazioni › Legami nella chiave things della configurazione.",
+  "yours.password": "Senza password, Overlook non conserva qui alcun dato che indichi, perché un sito web potrebbe impostarne uno tramite il tuo browser. Imposta una password, oppure copia il YAML dalla pagina Legami, in Impostazioni, nella chiave things della configurazione.",
   "people.things": {
     "one": "{n} elemento",
     "other": "{n} elementi"

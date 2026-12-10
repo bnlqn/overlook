@@ -325,7 +325,7 @@
   "setup.code": "로그에 있는 코드",
   "setup.code_ask": "Overlook은 시작할 때 로그에 코드를 남겼습니다. 로그를 읽을 수 있는 사람만 설정할 수 있게 하기 위해서입니다. <code>docker compose logs overlook</code> 명령으로 확인할 수 있습니다.",
   "setup.code_ask_unraid": "Overlook은 시작할 때 로그에 코드를 남겼습니다. 로그를 읽을 수 있는 사람만 설정할 수 있게 하기 위해서입니다. Unraid의 Docker 페이지에서 Overlook 아이콘을 클릭한 뒤 <b>Logs</b>(로그)를 클릭하세요.",
-  "setup.code_ask_homeassistant": "Overlook은 시작할 때 로그에 코드를 남겼습니다. 로그를 읽을 수 있는 사람만 설정할 수 있게 하기 위해서입니다. 설정 &gt; 앱에 있는 Overlook 페이지의 <b>로그</b> 탭에서 확인할 수 있습니다.",
+  "setup.code_ask_homeassistant": "Overlook은 시작할 때 로그에 코드를 남겼습니다. 로그를 읽을 수 있는 사람만 설정할 수 있게 하기 위해서입니다. 설정의 앱에 있는 Overlook 페이지의 <b>로그</b> 탭에서 확인할 수 있습니다.",
   "setup.code_go": "계속",
   "setup.code_wrong": "Overlook 로그에 있는 코드가 아닙니다. 시작할 때마다 새 코드를 만들므로 가장 최근 코드를 입력하세요.",
   "setup.code_again": "Overlook이 새 코드로 다시 시작했습니다. 지금 로그에 있는 코드를 입력하세요.",
@@ -382,7 +382,7 @@
   "setup.env_note": "<code>overlook.yaml</code>에서 참조하는 키입니다. 이 파일은 git에 올리지 마세요. 브라우저는 파일을 저장할 때 이름 앞의 점을 없애므로, 다운로드한 파일 이름은 <code>env</code>가 됩니다. <code>.env</code>로 이름을 바꾸세요.",
   "setup.restart": "두 파일을 <code>/etc/overlook</code>에 마운트된 폴더에 <code>overlook.yaml</code>, <code>.env</code>라는 이름으로 저장한 뒤, <code>docker compose restart</code> 등으로 Overlook을 다시 시작하세요. Overlook이 다시 켜지면 이 페이지가 홈랩 페이지로 바뀝니다.",
   "setup.restart_unraid": "두 파일을 Overlook의 설정 폴더(양식에서 바꾸지 않았다면 <code>/mnt/user/appdata/overlook</code>)에 <code>overlook.yaml</code>, <code>.env</code>라는 이름으로 저장하세요. 상단의 <b>&gt;_</b> 아이콘으로 여는 Unraid 터미널에서 <code>nano /mnt/user/appdata/overlook/overlook.yaml</code> 등으로 저장할 수 있습니다. 그런 다음 Docker 페이지에서 Overlook을 다시 시작하세요. Overlook이 다시 켜지면 이 페이지가 홈랩 페이지로 바뀝니다.",
-  "setup.restart_homeassistant": "두 파일을 Overlook의 폴더(<code>app_configs</code> 안에서 이름이 <code>_overlook</code>으로 끝나는 폴더)에 <code>overlook.yaml</code>, <code>.env</code>라는 이름으로 저장하세요. Home Assistant의 Samba share 앱이나 Terminal &amp; SSH 앱을 이용해 <code>/app_configs</code> 아래에 저장할 수 있습니다. 그런 다음 설정 &gt; 앱에 있는 Overlook 페이지에서 Overlook을 다시 시작하세요. Overlook이 다시 켜지면 이 페이지가 홈랩 페이지로 바뀝니다.",
+  "setup.restart_homeassistant": "두 파일을 Overlook의 폴더(<code>app_configs</code> 안에서 이름이 <code>_overlook</code>으로 끝나는 폴더)에 <code>overlook.yaml</code>, <code>.env</code>라는 이름으로 저장하세요. Home Assistant의 Samba share 앱이나 Terminal &amp; SSH 앱을 이용해 <code>/app_configs</code> 아래에 저장할 수 있습니다. 그런 다음 설정의 앱에 있는 Overlook 페이지에서 Overlook을 다시 시작하세요. Overlook이 다시 켜지면 이 페이지가 홈랩 페이지로 바뀝니다.",
   "setup.away": "Overlook이 응답하지 않습니다. 계속 응답하지 않으면 로그에서 원인을 확인하세요.",
   "setup.yaml.head": "설정 페이지에서 만든 Overlook 설정입니다. 각 소스에 필요한 다른 항목은 README의 해당 섹션에 나와 있습니다.",
   "setup.yaml.links": "# 페이지에서 링크할 앱과 도구는 여기에 적습니다. 각각 이름과 주소를 지정하세요:\n# apps:\n#   - name: Photos\n#     url: https://photos.example.com\n# tools:\n#   - name: Proxmox\n#     url: https://pve.example.com:8006",
@@ -1072,7 +1072,7 @@
   "yours.error.other": "Overlook이 저장하지 못했습니다.",
   "yours.error.empty": "먼저 이름을 입력하세요.",
   "yours.error.password": "비밀번호를 설정하기 전에는 Overlook이 어떤 정보도 저장하지 않습니다.",
-  "yours.password": "비밀번호가 없으면 웹사이트가 브라우저를 통해 정보를 설정할 수 있으므로, Overlook은 여기서 지정한 정보를 저장하지 않습니다. 비밀번호를 설정하거나 '설정 › 연결'의 YAML을 설정 파일의 things에 복사하세요.",
+  "yours.password": "비밀번호가 없으면 웹사이트가 브라우저를 통해 정보를 설정할 수 있으므로, Overlook은 여기서 지정한 정보를 저장하지 않습니다. 비밀번호를 설정하거나 설정의 '연결' 페이지에 있는 YAML을 설정 파일의 things에 복사하세요.",
   "people.things": {
     "other": "{n}개"
   },

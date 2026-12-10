@@ -1,4 +1,4 @@
-// Settings › Ties: what the owner knows that no source says (ADR 0028). The
+// The Ties page in Settings: what the owner knows that no source says (ADR 0028). The
 // pairs Overlook only suggests are the same machine, with why, each
 // confirmed or refused by the owner and never drawn as a tie until it is; the
 // ties the owner made or the config gave, each with where it is kept; and

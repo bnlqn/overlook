@@ -346,7 +346,7 @@
   "setup.code": "Le code du journal",
   "setup.code_ask": "Overlook a écrit un code dans son journal au démarrage, afin que seule une personne ayant accès à son journal puisse le configurer. <code>docker compose logs overlook</code> l’affiche.",
   "setup.code_ask_unraid": "Overlook a écrit un code dans son journal au démarrage, afin que seule une personne ayant accès à son journal puisse le configurer. Sur la page Docker d’Unraid, cliquez sur l’icône d’Overlook, puis sur <b>Logs</b> (Journaux).",
-  "setup.code_ask_homeassistant": "Overlook a écrit un code dans son journal au démarrage, afin que seule une personne ayant accès à son journal puisse le configurer. Ouvrez la page d’Overlook dans Paramètres &gt; Applications : il se trouve dans l’onglet <b>Journal</b>.",
+  "setup.code_ask_homeassistant": "Overlook a écrit un code dans son journal au démarrage, afin que seule une personne ayant accès à son journal puisse le configurer. Ouvrez la page d’Overlook dans Paramètres, Applications : il se trouve dans l’onglet <b>Journal</b>.",
   "setup.code_go": "Continuer",
   "setup.code_wrong": "Ce n’est pas le code du journal d’Overlook. Il en crée un nouveau à chaque démarrage : indiquez le plus récent.",
   "setup.code_again": "Overlook a redémarré avec un nouveau code : indiquez celui qui figure maintenant dans son journal.",
@@ -410,7 +410,7 @@
   "setup.env_note": "Les clés citées dans <code>overlook.yaml</code>. Ne mettez pas ce fichier dans git. Les navigateurs retirent le point initial du nom d’un fichier en l’enregistrant, le fichier téléchargé s’appelle donc <code>env</code> : renommez-le en <code>.env</code>.",
   "setup.restart": "Enregistrez les deux fichiers dans le dossier monté sur <code>/etc/overlook</code>, sous les noms <code>overlook.yaml</code> et <code>.env</code>, puis redémarrez Overlook, par exemple avec <code>docker compose restart</code>. Une fois Overlook revenu, cette page laisse place à celle de votre homelab.",
   "setup.restart_unraid": "Enregistrez les deux fichiers dans le dossier de config d’Overlook, <code>/mnt/user/appdata/overlook</code> sauf si vous l’avez changé dans son formulaire, sous les noms <code>overlook.yaml</code> et <code>.env</code> : depuis le terminal d’Unraid (l’icône <b>&gt;_</b> en haut), par exemple avec <code>nano /mnt/user/appdata/overlook/overlook.yaml</code>. Puis redémarrez Overlook sur la page Docker. Une fois Overlook revenu, cette page laisse place à celle de votre homelab.",
-  "setup.restart_homeassistant": "Enregistrez les deux fichiers dans le dossier d’Overlook, celui de <code>app_configs</code> dont le nom finit par <code>_overlook</code>, sous les noms <code>overlook.yaml</code> et <code>.env</code> : par exemple avec l’application Samba share de Home Assistant, ou son application Terminal &amp; SSH, sous <code>/app_configs</code>. Puis redémarrez Overlook sur sa page dans Paramètres &gt; Applications. Une fois Overlook revenu, cette page laisse place à celle de votre homelab.",
+  "setup.restart_homeassistant": "Enregistrez les deux fichiers dans le dossier d’Overlook, celui de <code>app_configs</code> dont le nom finit par <code>_overlook</code>, sous les noms <code>overlook.yaml</code> et <code>.env</code> : par exemple avec l’application Samba share de Home Assistant, ou son application Terminal &amp; SSH, sous <code>/app_configs</code>. Puis redémarrez Overlook sur sa page dans Paramètres, Applications. Une fois Overlook revenu, cette page laisse place à celle de votre homelab.",
   "setup.away": "Overlook ne répond pas. S’il ne revient pas, son journal dit pourquoi.",
   "setup.yaml.head": "Config d’Overlook, issue de sa page de configuration. La section du README de chaque source dit ce qu’elle accepte d’autre.",
   "setup.yaml.links": "# Les applis et les outils vers lesquels la page renvoie se mettent ici, chacun avec un nom et une adresse :\n# apps:\n#   - name: Photos\n#     url: https://photos.example.com\n# tools:\n#   - name: Proxmox\n#     url: https://pve.example.com:8006",
@@ -1165,7 +1165,7 @@
   "yours.error.other": "Overlook n'a pas pu enregistrer cela.",
   "yours.error.empty": "Donnez d'abord un nom.",
   "yours.error.password": "Overlook ne retient aucun fait tant qu'aucun mot de passe n'est défini.",
-  "yours.password": "Sans mot de passe, Overlook ne retient ici aucun fait que vous indiquez, car un site web pourrait en définir un via votre navigateur. Définissez un mot de passe, ou copiez le YAML de Réglages › Liens dans la clé things de la configuration.",
+  "yours.password": "Sans mot de passe, Overlook ne retient ici aucun fait que vous indiquez, car un site web pourrait en définir un via votre navigateur. Définissez un mot de passe, ou copiez le YAML de la page Liens, dans Réglages, dans la clé things de la configuration.",
   "people.things": {
     "one": "{n} élément",
     "other": "{n} éléments"

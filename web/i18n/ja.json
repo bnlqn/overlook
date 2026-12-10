@@ -325,7 +325,7 @@
   "setup.code": "ログに出力されたコード",
   "setup.code_ask": "Overlookは起動時にログへコードを出力しています。ログを読める人だけがセットアップできるようにするためです。<code>docker compose logs overlook</code>で確認できます。",
   "setup.code_ask_unraid": "Overlookは起動時にログへコードを出力しています。ログを読める人だけがセットアップできるようにするためです。UnraidのDockerページでOverlookのアイコンをクリックし、<b>Logs</b>（ログ）を選んでください。",
-  "setup.code_ask_homeassistant": "Overlookは起動時にログへコードを出力しています。ログを読める人だけがセットアップできるようにするためです。「設定」→「アプリ」にあるOverlookのページの<b>ログ</b>タブに表示されます。",
+  "setup.code_ask_homeassistant": "Overlookは起動時にログへコードを出力しています。ログを読める人だけがセットアップできるようにするためです。「設定」の「アプリ」にあるOverlookのページの<b>ログ</b>タブに表示されます。",
   "setup.code_go": "続行",
   "setup.code_wrong": "Overlookのログにあるコードと一致しません。起動のたびに新しいコードが作られるため、最新のものを入力してください。",
   "setup.code_again": "Overlookが再起動し、新しいコードが作られました。現在ログにあるコードを入力してください。",
@@ -382,7 +382,7 @@
   "setup.env_note": "<code>overlook.yaml</code>が参照するキーです。このファイルはgitに含めないでください。ブラウザーは保存時にファイル名の先頭のドットを取り除くため、ダウンロードしたファイルは<code>env</code>という名前になります。<code>.env</code>に名前を変更してください。",
   "setup.restart": "両方のファイルを<code>/etc/overlook</code>にマウントしたフォルダーに、<code>overlook.yaml</code>と<code>.env</code>という名前で保存し、<code>docker compose restart</code>などでOverlookを再起動してください。Overlookが復帰すると、このページは通常のページに切り替わります。",
   "setup.restart_unraid": "両方のファイルをOverlookの設定フォルダー（フォームで変更していなければ<code>/mnt/user/appdata/overlook</code>）に、<code>overlook.yaml</code>と<code>.env</code>という名前で保存してください。Unraidのターミナル（上部の<b>&gt;_</b>）から、<code>nano /mnt/user/appdata/overlook/overlook.yaml</code>などで保存できます。その後、DockerページでOverlookを再起動してください。復帰すると、このページは通常のページに切り替わります。",
-  "setup.restart_homeassistant": "両方のファイルをOverlookのフォルダー（<code>app_configs</code>内で、名前が<code>_overlook</code>で終わるフォルダー）に、<code>overlook.yaml</code>と<code>.env</code>という名前で保存してください。Home AssistantのSamba shareアプリやTerminal &amp; SSHアプリから、<code>/app_configs</code>の下に保存できます。その後、「設定」→「アプリ」にあるOverlookのページで再起動してください。復帰すると、このページは通常のページに切り替わります。",
+  "setup.restart_homeassistant": "両方のファイルをOverlookのフォルダー（<code>app_configs</code>内で、名前が<code>_overlook</code>で終わるフォルダー）に、<code>overlook.yaml</code>と<code>.env</code>という名前で保存してください。Home AssistantのSamba shareアプリやTerminal &amp; SSHアプリから、<code>/app_configs</code>の下に保存できます。その後、「設定」の「アプリ」にあるOverlookのページで再起動してください。復帰すると、このページは通常のページに切り替わります。",
   "setup.away": "Overlookが応答していません。復帰しない場合は、ログに理由が記録されています。",
   "setup.yaml.head": "Overlookの設定（セットアップページで作成）。各ソースでほかに指定できる項目は、READMEの該当セクションに記載されています。",
   "setup.yaml.links": "# ページからリンクするアプリとツールは、それぞれ名前とアドレスでここに記述します：\n# apps:\n#   - name: Photos\n#     url: https://photos.example.com\n# tools:\n#   - name: Proxmox\n#     url: https://pve.example.com:8006",
@@ -1072,7 +1072,7 @@
   "yours.error.other": "Overlookは保存できませんでした。",
   "yours.error.empty": "先に名前を入力してください。",
   "yours.error.password": "パスワードを設定するまで、Overlookは情報を保存しません。",
-  "yours.password": "パスワードがないと、ウェブサイトがあなたのブラウザー経由で情報を設定できてしまうため、Overlookはここで指定した情報を保存しません。パスワードを設定するか、「設定 › つながり」のYAMLを設定のthingsにコピーしてください。",
+  "yours.password": "パスワードがないと、ウェブサイトがあなたのブラウザー経由で情報を設定できてしまうため、Overlookはここで指定した情報を保存しません。パスワードを設定するか、設定の「つながり」ページにあるYAMLを設定のthingsにコピーしてください。",
   "people.things": {
     "other": "{n}件"
   },

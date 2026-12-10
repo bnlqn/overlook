@@ -1334,7 +1334,7 @@
   "yours.error.other": "Overlook nie zdołał tego zapisać.",
   "yours.error.empty": "Najpierw podaj nazwę.",
   "yours.error.password": "Overlook nie zapisuje żadnych informacji, dopóki nie ustawisz hasła.",
-  "yours.password": "Bez hasła Overlook nie zapisuje tu żadnych podawanych przez ciebie informacji, ponieważ strona internetowa mogłaby ustawić je przez twoją przeglądarkę. Ustaw hasło albo skopiuj YAML z Ustawienia › Powiązania do klucza things w konfiguracji.",
+  "yours.password": "Bez hasła Overlook nie zapisuje tu żadnych podawanych przez ciebie informacji, ponieważ strona internetowa mogłaby ustawić je przez twoją przeglądarkę. Ustaw hasło albo skopiuj YAML ze strony Powiązania w Ustawieniach do klucza things w konfiguracji.",
   "people.things": {
     "one": "{n} element",
     "few": "{n} elementy",

@@ -1165,7 +1165,7 @@
   "yours.error.other": "Overlook no pudo guardar eso.",
   "yours.error.empty": "Escribe primero un nombre.",
   "yours.error.password": "Overlook no guarda ningún dato hasta que se define una contraseña.",
-  "yours.password": "Sin contraseña, Overlook no guarda aquí ningún dato que indiques, porque un sitio web podría fijar uno a través de tu navegador. Define una contraseña o copia el YAML de Ajustes › Vínculos en el apartado things de la configuración.",
+  "yours.password": "Sin contraseña, Overlook no guarda aquí ningún dato que indiques, porque un sitio web podría fijar uno a través de tu navegador. Define una contraseña o copia el YAML de la página Vínculos, en Ajustes, en el apartado things de la configuración.",
   "people.things": {
     "one": "{n} elemento",
     "other": "{n} elementos"

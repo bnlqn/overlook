@@ -296,7 +296,7 @@ func (s *Service) until(ctx context.Context, t Target, c fetch.Control, thing st
 }
 
 // Declared is a control a source's adapter declares, granted or not, as
-// Settings › Controls shows it (ADR 0021): the owner sees what could be
+// The Controls page in Settings shows it (ADR 0021): the owner sees what could be
 // granted and what to write, not only what is.
 type Declared struct {
 	Source  string `json:"source"`
