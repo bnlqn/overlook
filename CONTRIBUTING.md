@@ -25,7 +25,7 @@ Then:
 make check
 ```
 
-That runs every check a pull request passes, in the order CI does: `go vet`, golangci-lint, Biome, the Go tests with the race detector, the page's tests, and govulncheck. `make fmt` formats everything the way the linters expect. CI also runs Home Assistant's own linter, [frenck/action-app-linter](https://github.com/frenck/action-app-linter), on the app in `homeassistant/`.
+That runs every check a pull request passes, in the order CI does: `go vet`, golangci-lint, Biome, the Go tests with the race detector, the page's tests, govulncheck, and the page's look (below). `make fmt` formats everything the way the linters expect. CI also runs Home Assistant's own linter, [frenck/action-app-linter](https://github.com/frenck/action-app-linter), on the app in `homeassistant/`.
 
 To see the page with every adapter's parts in it, run the demo, which draws it from an invented snapshot and reads no source:
 
@@ -56,6 +56,16 @@ and open <http://localhost:8080>. Give it a config that isn't there, in a folder
 | `unraid` | the template for Unraid's Community Applications and its icon; `ca_profile.xml`, at the root, where the listing looks for it, is the listing's profile |
 | `homeassistant` | the Home Assistant app (ADR 0019): `config.yaml`, which names the image and its version, and what Home Assistant shows of it, `README.md` in its store, `DOCS.md` on its Documentation tab, `CHANGELOG.md`, `icon.png` and the port's words in `translations/`; `repository.yaml`, at the root, where Home Assistant's app store looks for it, names the repository |
 | `demo` | the demo: an invented snapshot with every adapter's parts, a small and a large homelab beside it, each with the states Go decides from its facts, which its test checks, the contract the server and the page keep (ADR 0003), and what writes the page from them for GitHub Pages |
+
+## The page's look
+
+`make check` shoots the demo's three homelabs with a headless Chromium (Chrome, Chromium, Edge or Brave, found on `PATH` or in `/Applications`, or the one `OVERLOOK_BROWSER` names), at desktop and phone width, light and dark, and compares the twelve shots pixel by pixel with the recorded images in `web/test/shots/` (`web/test/shots.test.js`, over the browser's DevTools protocol, with no package). With no browser it says so and skips; CI's runner has one. A change to the look fails it, leaving what the page now looks like in `_shots/`. When the change is meant, record the images again, in the same pull request, and look at what changed:
+
+```bash
+make shots
+```
+
+The images are kept in the repository, 6.5 MB for the twelve, and only a change to the look touches them. When the history passes about 100 MB they move to a branch of their own. Browsers on different systems antialias text differently, so a run on another system than the one that recorded them can differ; if CI fails where your machine passes, record them again from a Linux Chromium.
 
 ## Adding an adapter
 
