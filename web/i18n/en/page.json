@@ -44,7 +44,11 @@
   "side.apps": "Apps",
   "side.tools": "Tools",
 
-  "palette.placeholder": "Go to a page, an app, a tool or a check…",
+  "palette.placeholder": "Find a thing, a page, an address or a domain…",
+  "palette.things": "Things",
+  "palette.screens": "Screens",
+  "palette.recent": "Recent",
+  "palette.scope": "Look in",
   "palette.go": "Go to",
   "palette.checks": "Checks",
   "palette.nothing": "Nothing by that name.",

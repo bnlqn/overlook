@@ -26,7 +26,18 @@ import {
   thingView,
   word,
 } from "./draw.js";
-import { nextSort, parseThing, parseView, reachOf, THING_KINDS, thingCloseup, viewQuery } from "./page.js";
+import {
+  nextSort,
+  OPENED,
+  parseThing,
+  parseView,
+  reachOf,
+  readOpened,
+  rememberOpened,
+  THING_KINDS,
+  thingCloseup,
+  viewQuery,
+} from "./page.js";
 import { HERE, PAGES, to } from "./pages.js";
 import { pageName, start } from "./shell.js";
 import { t } from "./text.js";
@@ -194,6 +205,13 @@ function drawCloseup(m) {
   if (id === shown) panel.scrollTop = scrolled;
   if (wasHidden || (inside && id !== shown)) panel.querySelector("#cu-name").focus();
   else if (inside) controls()[at]?.focus();
+  // ⌘K opens the last five of these first. A browser that keeps nothing keeps nothing.
+  if (id !== shown) {
+    try {
+      const one = { kind: want.kind, source: want.source, name: want.name };
+      localStorage.setItem(OPENED, JSON.stringify(rememberOpened(readOpened(localStorage.getItem(OPENED) ?? ""), one)));
+    } catch {}
+  }
   shown = id;
 }
 
