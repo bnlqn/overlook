@@ -32,6 +32,7 @@ import {
   word,
 } from "./draw.js";
 import { fitLanes, lanes } from "./lanes.js";
+import { PINS, readLooked, readPins, since, togglePin, visit } from "./page.js";
 import { PAGES, pageName, start } from "./shell.js";
 import { ago, clock, day, esc, list, ms, number, say, stamp, t, when } from "./text.js";
 
@@ -221,8 +222,9 @@ function renderAreas(areas) {
 
 // ── This week's events, newest first ─────────────────────────────────────
 
+const mark = (m) => (m.state ? stateIcon(m.state) : `<span class="tone-${m.tone}">${svg(m.icon)}</span>`);
+
 function renderEvents({ items, empty }, now) {
-  const mark = (m) => (m.state ? stateIcon(m.state) : `<span class="tone-${m.tone}">${svg(m.icon)}</span>`);
   $("events").innerHTML =
     items
       .map(
@@ -230,6 +232,68 @@ function renderEvents({ items, empty }, now) {
     <time class="at" datetime="${new Date(it.at).toISOString()}" title="${when(it.at, now)}">${stamp(it.at, now)}</time><span class="mark">${mark(it.mark)}</span><span class="feed-text">${say(it.text)}</span><span class="from">${it.about.map(say).join(" · ")}</span></li>`,
       )
       .join("") || `<li class="empty">${say(empty)}</li>`;
+}
+
+// ── Since the browser last looked: what the sources remember of what
+// changed after it, kept by this browser alone (D10) ─────────────────────
+
+const LOOKED = "overlook.looked";
+const PINNED = "overlook.pinned";
+
+// A browser that keeps nothing reads nothing and keeps nothing.
+const kept = (name) => {
+  try {
+    return localStorage.getItem(name) ?? "";
+  } catch {
+    return "";
+  }
+};
+const keep = (name, value) => {
+  try {
+    localStorage.setItem(name, JSON.stringify(value));
+  } catch {
+    // Nothing is kept, so nothing is said to have changed next time.
+  }
+};
+
+// Where this visit counts from: found on the first draw, kept while the page
+// stays open and for a reload within the half hour (visit).
+let looked;
+
+function renderSince(items, now) {
+  if (looked === undefined) looked = visit(readLooked(kept(LOOKED)), now).from;
+  keep(LOOKED, { from: looked, seen: now });
+  const said = since(items, looked);
+  $("since-hint").textContent = "";
+  if (!said) {
+    $("since").innerHTML = `<li class="empty">${t("since.first")}</li>`;
+    return;
+  }
+  $("since-hint").innerHTML = t("since.hint", { at: new Date(looked) });
+  const rows = said.items.map(
+    (it, i) => `<li style="--i:${i}">
+    <time class="at" datetime="${new Date(it.at).toISOString()}" title="${when(it.at, now)}">${stamp(it.at, now)}</time><span class="mark">${mark(it.mark)}</span><span class="feed-text">${say(it.text)}</span><span class="from">${[where(it.area), esc(it.by ?? it.source)].filter(Boolean).join(" · ")}</span></li>`,
+  );
+  if (said.more)
+    rows.push(
+      `<li class="more" style="--i:${rows.length}"><a href="timeline?at=${looked}">${t("since.more", { n: said.more })}${svg("chevron")}</a></li>`,
+    );
+  $("since").innerHTML = rows.join("") || `<li class="empty">${t("since.none")}</li>`;
+}
+
+// ── The apps the browser pinned, with their logo and state ───────────────
+
+let pins = readPins(kept(PINNED));
+
+function renderPinned({ links }) {
+  const mine = pins.map((name) => links.find((l) => l.link.name === name)).filter(Boolean);
+  $("pinned-block").hidden = !mine.length;
+  $("pinned").innerHTML = mine
+    .map(
+      ({ link: s, state }) =>
+        `<a class="pinned-app" href="${esc(s.url)}" target="_blank" rel="noopener">${badge(s, "sm")}<span class="title">${esc(s.name)}</span>${stateIcon(state, true, 12)}</a>`,
+    )
+    .join("");
 }
 
 // ── This week: each area along the last 7 days, its problems in ember, its
@@ -262,7 +326,10 @@ function renderApps({ links, compact, columns }) {
           )
         : [];
       const about = compact && s.description ? ` data-tip="${tip(esc(s.name), [], esc(s.description))}"` : "";
-      return `<a class="app" href="${esc(s.url)}" target="_blank" rel="noopener" style="--i:${i}"${about}>
+      const pinned = pins.includes(s.name);
+      // Eight are pinned at most, so the rest wait until one is let go.
+      const full = !pinned && pins.length >= PINS;
+      return `<div class="app-cell"><a class="app" href="${esc(s.url)}" target="_blank" rel="noopener" style="--i:${i}"${about}>
       <span class="app-top">${badge(s, "lg")}${stateIcon(state, true, 12)}</span>
       <span class="title">${esc(s.name)}</span><span class="${compact ? "spoken" : "detail"}">${esc(s.description || "")}</span>
       <span class="app-foot"><span>${foot ? say(foot) : ms(c.ms)}</span>${
@@ -274,7 +341,7 @@ function renderApps({ links, compact, columns }) {
               c.recent.map((r) => !r.ok),
             )
           : ""
-      }</span></a>`;
+      }</span></a><button class="icon-btn pin" type="button" data-pin="${esc(s.name)}" aria-pressed="${pinned}"${full ? " disabled" : ""} aria-label="${t(pinned ? "pin.unpin" : "pin.pin", { name: s.name })}" title="${full ? t("pin.full", { n: PINS }) : ""}">${svg("pin")}</button></div>`;
     })
     .join("");
 }
@@ -315,6 +382,18 @@ function renderChores({ updates, due, week, next }, now) {
     (next ? `<div class="empty card">${t("chores.next", { name: next.name, at: next.from })}</div>` : "");
 }
 
+$("apps").addEventListener("click", (e) => {
+  const pin = e.target.closest("[data-pin]");
+  if (!pin || !last) return;
+  pins = togglePin(pins, pin.dataset.pin);
+  keep(PINNED, pins);
+  renderApps(last.apps);
+  renderPinned(last.apps);
+  $("apps")
+    .querySelector(`[data-pin="${CSS.escape(pin.dataset.pin)}"]`)
+    ?.focus();
+});
+
 $("areas").addEventListener(
   "toggle",
   (e) => {
@@ -324,15 +403,20 @@ $("areas").addEventListener(
   true,
 );
 
+let last = null;
+
 start((m) => {
+  last = m;
   renderStatus(m.homelab);
   renderActions(m.chores.updates, m.tools);
   renderProblems(m.problems, m.failing, m.now);
   renderToday(m.today, m.now);
   renderHours(m.today.tiles, m.now);
   renderAreas(m.areas.filter((a) => a.judged));
+  renderSince(m.timeline.items, m.now);
   renderEvents(m.events, m.now);
   renderWeek(m.week, m.now);
+  renderPinned(m.apps);
   renderApps(m.apps);
   renderChores(m.chores, m.now);
   countUp(document);

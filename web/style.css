@@ -2078,6 +2078,74 @@ main {
   min-width: 0;
 }
 
+/* An app's tile, and the button that pins it, over its corner. */
+.app-cell {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+.app-cell .app {
+  flex: 1;
+}
+.app-cell .app-top {
+  padding-right: 28px;
+}
+.pin {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+}
+.pin[aria-pressed="true"] {
+  color: var(--o-ink-1);
+}
+.pin[aria-pressed="true"] .ic {
+  fill: currentColor;
+}
+.pin:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* The apps the browser pinned: each its logo, name and state. */
+.pinned {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--o-space-2);
+}
+.pinned-app {
+  display: flex;
+  align-items: center;
+  gap: var(--o-space-2);
+  min-width: 0;
+  padding: 6px var(--o-space-3) 6px 6px;
+  border-radius: var(--o-radius-3);
+  background: var(--o-section);
+  border: 1px solid var(--o-line-1);
+  font: var(--o-type-name);
+  transition: border-color var(--o-time-2);
+}
+.pinned-app:hover {
+  border-color: var(--o-line-3);
+}
+.pinned-app .title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The line under what changed that opens the timeline from then. */
+.feed .more a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: var(--o-type-meta);
+  color: var(--o-ink-2);
+}
+.feed .more a:hover {
+  color: var(--o-ink-1);
+}
+
 /* The chores, in groups. */
 .chores {
   display: flex;

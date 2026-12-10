@@ -1239,3 +1239,63 @@ export function parseTimeline(query) {
   if (Number(p.get("at")) > 0) view.at = Number(p.get("at"));
   return view;
 }
+
+// ── Since the browser last looked, and the apps it pinned ────────────────
+// Both are kept by the browser and by nothing else (D10 of
+// docs/screens/decisions.md): nothing here leaves it.
+
+/** How long away makes a visit a new one; within it, a reload counts from the same moment. */
+export const AWAY = 30 * 60e3;
+
+/**
+ * What a browser that last looked as kept says at now: the moment to count
+ * what changed from, or null where there was no earlier visit, and what to
+ * keep in its place.
+ */
+export function visit(kept, now) {
+  const from = !kept ? null : now - kept.seen > AWAY ? kept.seen : kept.from;
+  return { from, kept: { from, seen: now } };
+}
+
+/** What a browser kept of its looks, as text: its two moments, or null. */
+export function readLooked(text) {
+  try {
+    const k = JSON.parse(text);
+    const moment = (n) => Number.isFinite(n);
+    return k && moment(k.seen) && (k.from === null || moment(k.from)) ? { from: k.from, seen: k.seen } : null;
+  } catch {
+    return null;
+  }
+}
+
+/** How many lines of what changed the overview shows. */
+export const SINCE = 6;
+
+/**
+ * What the timeline's items (newest first) say happened after from, the
+ * first SINCE of them and how many more; null with no earlier look.
+ * ponytail: a week away still lists newest first; most important first
+ * (problems, then new clients) when the page has clients to tell.
+ */
+export function since(items, from) {
+  if (from === null) return null;
+  const later = items.filter((i) => i.at > from);
+  return { items: later.slice(0, SINCE), more: Math.max(0, later.length - SINCE) };
+}
+
+/** How many apps the overview pins. */
+export const PINS = 8;
+
+/** The apps a browser pinned, as text: their names, once each, or none. */
+export function readPins(text) {
+  try {
+    const names = JSON.parse(text);
+    return Array.isArray(names) ? [...new Set(names.filter((n) => typeof n === "string"))] : [];
+  } catch {
+    return [];
+  }
+}
+
+/** The pins with the app named pinned, or unpinned if it was; the ninth is not pinned. */
+export const togglePin = (pins, name) =>
+  pins.includes(name) ? pins.filter((n) => n !== name) : pins.length < PINS ? [...pins, name] : pins;
