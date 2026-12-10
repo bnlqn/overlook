@@ -278,7 +278,8 @@ type Link struct {
 	// down or unknown, and unknown with none.
 	State       string `yaml:"-" json:"state"`
 	Description string `yaml:"description" json:"description,omitempty"`
-	// Color tints its tile, as #rgb or #rrggbb.
+	// Color is read so that an old config still loads; the page no longer draws
+	// it, since colour means a state and nothing else (ADR 0029).
 	Color string `yaml:"color" json:"color,omitempty"`
 }
 

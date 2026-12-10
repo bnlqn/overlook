@@ -3,10 +3,8 @@
   "loading": "Cargando…",
   "updated": "Actualizado a las {at:clock}",
   "overlook.no_answer": "Overlook no respondió",
-  "menu": "Menú",
   "refresh": "Actualizar",
   "search": "Buscar",
-  "search.label": "Buscar (⌘K)",
   "powered": "Funciona con <a>Overlook</a>",
   "powered.version": "Funciona con <a>Overlook</a> ({version})",
   "theme": "Tema",
@@ -161,7 +159,7 @@
     "other": "{n} comprobaciones, todas correctas"
   },
   "week.title": "Esta semana",
-  "week.hint": "problemas en rojo, eventos como rombos",
+  "week.hint": "problemas en naranja, eventos como rombos",
   "week.area": "{area:area} esta semana",
   "week.problems": {
     "one": "{n} problema",

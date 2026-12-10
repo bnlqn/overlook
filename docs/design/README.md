@@ -21,13 +21,14 @@ thing is what needs the owner.
 | [specimen.html](specimen.html) | the tokens and the pieces drawn, in both looks, at desktop and phone width |
 | [fonts/](fonts/) | Geist and Geist Mono, under the OFL, for the specimen |
 
-None of this is on the page yet. Taking it up is a follow-up on the road (§13).
+The page draws all of this for the screens that exist (§13); the screens the
+[screens plan](../screens/README.md) proposes are still to build.
 
 ## Contents
 
 1. [The idea](#1-the-idea)
 2. [Taken from the mockups](#2-taken-from-the-mockups)
-3. [What the page today gets wrong](#3-what-the-page-today-gets-wrong)
+3. [What the page got wrong](#3-what-the-page-got-wrong)
 4. [Colour](#4-colour)
 5. [Type](#5-type)
 6. [Space, shape and layout](#6-space-shape-and-layout)
@@ -141,9 +142,9 @@ shape, same type, same spacing, with Overlook's words in it.
 - **The density.** The mockups were drawn for a dense workspace; Overlook's body is 15 px and
   its rows 48 and 60 px, so it reads calmly at a glance.
 
-## 3. What the page today gets wrong
+## 3. What the page got wrong
 
-The page today, in its own screenshots, reads as a generic dark product page:
+The page before it was redrawn, in its own screenshots, reads as a generic dark product page:
 
 - **Colour everywhere.** Each area has its own colour, each tile a decorative bar, the charts a
   purple gradient, and the logos all their colours. With so much colour, a problem doesn't
@@ -268,7 +269,7 @@ Why Geist, as the mockups chose it:
   an address and a MAC.
 - **One family does every weight**, from 100 to 900, in one variable file per script.
 - **It is small.** Latin, Latin Extended and Cyrillic come to 61 KB for Geist and 51 KB for
-  Geist Mono, against 352 KB for Inter today.
+  Geist Mono, against the 352 KB of Inter the page served before.
 - **It speaks the page's languages.** Latin and Cyrillic cover English, German, Spanish,
   French, Italian, Polish, Portuguese and Russian. Japanese, Korean and Chinese take the
   system's own sans after Geist, so Latin words in them stay in Geist, with taller lines.
@@ -558,13 +559,15 @@ they read:
 
 ## 13. Taking it up
 
-Beyond the open step of the road, as follow-ups:
+The page takes up the design in steps, each looked at in a browser with the demo's three
+homelabs, at desktop and phone width, light and dark.
 
-1. Move the Geist fonts to `web/fonts/` in place of Inter. (The `--m-` properties are gone from
-   the page and the README's section on custom.css names their replacements.)
-2. Draw the state icons, the mark and the icon sprite.
-3. Rebuild the overview, then a list and a close-up, then the rest, each looked at in a browser
-   with the demo's three homelabs, at desktop and phone width, light and dark.
+1. [x] Move the Geist fonts to `web/fonts/` in place of Inter. The `--m-` properties are gone
+   and the README's section on custom.css names their replacements.
+2. [x] Draw the state icons, the mark and the icons.
+3. [x] Rebuild the screens that exist: the overview, the area pages, the setup page and the
+   frame (sidebar, bars, palette, footer).
+4. [ ] Build the screens the screens plan proposes: a list and a close-up, then the rest.
 
 ## 14. Where it comes from
 

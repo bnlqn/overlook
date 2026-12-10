@@ -3,10 +3,8 @@
   "loading": "加载中…",
   "updated": "更新于{at:clock}",
   "overlook.no_answer": "Overlook未响应",
-  "menu": "菜单",
   "refresh": "刷新",
   "search": "搜索",
-  "search.label": "搜索（⌘K）",
   "powered": "由<a>Overlook</a>驱动",
   "powered.version": "由<a>Overlook</a>驱动（{version}）",
   "theme": "主题",
@@ -147,7 +145,7 @@
     "other": "{n}项检查通过"
   },
   "week.title": "本周",
-  "week.hint": "红色为问题，菱形为事件",
+  "week.hint": "橙色为问题，菱形为事件",
   "week.area": "{area:area}本周情况",
   "week.problems": {
     "other": "{n}个问题"

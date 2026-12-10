@@ -3,10 +3,8 @@
   "loading": "Caricamento…",
   "updated": "Aggiornato alle {at:clock}",
   "overlook.no_answer": "Overlook non ha risposto",
-  "menu": "Menu",
   "refresh": "Aggiorna",
   "search": "Cerca",
-  "search.label": "Cerca (⌘K)",
   "powered": "Realizzato con <a>Overlook</a>",
   "powered.version": "Realizzato con <a>Overlook</a> ({version})",
   "theme": "Tema",
@@ -50,7 +48,7 @@
   "state.down": "Down",
   "state.unknown": "Sconosciuto",
   "state.notice": "Avviso",
-  "state.chore": "Faccenda",
+  "state.chore": "Da fare",
   "state.new": "Nuovo",
   "span.minutes": "{n} min",
   "span.hours": "{n} h",
@@ -164,7 +162,7 @@
     "other": "Tutti i {n} controlli riusciti"
   },
   "week.title": "Questa settimana",
-  "week.hint": "problemi in rosso, eventi come rombi",
+  "week.hint": "problemi in arancione, eventi come rombi",
   "week.area": "{area:area} questa settimana",
   "week.problems": {
     "one": "{n} problema",

@@ -6,7 +6,7 @@
 
 Your whole homelab on one page, laid out for you.
 
-[![The overview of a homelab that doesn't exist: one problem, Standby DNS down, so Network is degraded; today's figures; and each area's checks](docs/overview.png)](https://bnlqn.github.io/overlook/)
+[![The overview of a homelab that doesn't exist, in the light look: "1 problem needs you", Standby DNS down, so Network is degraded; the problems; and today's figures](docs/overview.png)](https://bnlqn.github.io/overlook/)
 
 What's wrong, how each area of the homelab is, and what it did today and
 this week, on a page that is the same for every homelab. Overlook reads
@@ -54,7 +54,7 @@ What it can't read, and why, is under [Can't be read](#cant-be-read).
   photos or what the UPS draws.
 - **This week**: each area's problems and events along the last seven days,
   and the list of what happened, as far as your sources remember it.
-- **Your apps and tools**, each a link with a dot that says whether it
+- **Your apps and tools**, each a link with an icon that says whether it
   answers.
 - **The chores**: the ones on your to-do list that are due or come this
   week, the updates waiting for your merge or to be installed, the
@@ -72,7 +72,7 @@ it there as an app of its own.
 
 It reads without colour or a mouse too. In forced colours, a failed result
 stands taller than a passed one. A screen reader says each state
-that a glyph or a dot shows, and a check's last results in words, such as
+that its icon shows, and a check's last results in words, such as
 28 of 30 passed and the last one failed at 14:02, which the keyboard shows
 on each row it reaches.
 
@@ -258,9 +258,8 @@ apps:
   - name: Photos                     # the only key besides url it needs
     url: https://photos.example.com
     icon: immich.svg                 # a file in overlook/icons/, one Overlook ships, or a URL
-    check: Photos                    # the check that lights its dot
+    check: Photos                    # the check whose state its icon shows
     description: The family's photos
-    color: "#ED79B5"                 # tints its tile
 tools:
   - name: Proxmox
     url: https://pve.example.com:8006
@@ -270,7 +269,7 @@ tools:
 
 A `check` is a check's name in your check engine. With two check engines
 that both have a check of that name, say which, as `Gatus Outside/Photos`;
-if you don't, the dot shows the worse of the two, and the log says so once.
+if you don't, the icon shows the worse of the two, and the log says so once.
 
 Overlook ships icons for a few common apps (`web/icons`); a file of the
 same name in `icons/` beside the config wins over one of them.
@@ -1722,7 +1721,8 @@ who takes part keeps to the [code of conduct](CODE_OF_CONDUCT.md).
 ## Licence
 
 Overlook is under the [MIT licence](LICENSE). The page ships the Geist and
-Geist Mono fonts, under the SIL Open Font License ([`web/fonts`](web/fonts)), and logos
+Geist Mono fonts, under the SIL Open Font License ([`web/fonts`](web/fonts)), icons drawn
+after [Lucide](https://lucide.dev)'s, under the ISC licence, and logos
 of common apps, under the Apache License 2.0 but for UniFi's, which is
 Ubiquiti's own, and Checkmate's, adapted from Cburnett's chess set under
 CC BY-SA 3.0 ([`web/icons`](web/icons)), each logo its owner's trademark.

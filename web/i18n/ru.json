@@ -3,10 +3,8 @@
   "loading": "Загрузка…",
   "updated": "Обновлено в {at:clock}",
   "overlook.no_answer": "Overlook не отвечает",
-  "menu": "Меню",
   "refresh": "Обновить",
   "search": "Поиск",
-  "search.label": "Поиск (⌘K)",
   "powered": "Работает на <a>Overlook</a>",
   "powered.version": "Работает на <a>Overlook</a> ({version})",
   "theme": "Тема",
@@ -54,7 +52,7 @@
   "state.down": "Не работает",
   "state.unknown": "Неизвестно",
   "state.notice": "Уведомление",
-  "state.chore": "Дело",
+  "state.chore": "Задача",
   "state.new": "Новое",
   "span.minutes": "{n} мин",
   "span.hours": "{n} ч",
@@ -194,7 +192,7 @@
     "other": "Все {n} проверки пройдены"
   },
   "week.title": "Эта неделя",
-  "week.hint": "проблемы красным, события ромбами",
+  "week.hint": "проблемы оранжевым, события ромбами",
   "week.area": "{area:area} за неделю",
   "week.problems": {
     "one": "{n} проблема",

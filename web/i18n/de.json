@@ -3,10 +3,8 @@
   "loading": "Lädt…",
   "updated": "Stand: {at:clock}",
   "overlook.no_answer": "Overlook antwortet nicht",
-  "menu": "Menü",
   "refresh": "Aktualisieren",
   "search": "Suchen",
-  "search.label": "Suchen (⌘K)",
   "powered": "Läuft mit <a>Overlook</a>",
   "powered.version": "Läuft mit <a>Overlook</a> ({version})",
   "theme": "Design",
@@ -161,7 +159,7 @@
     "other": "Alle {n} Checks erfolgreich"
   },
   "week.title": "Diese Woche",
-  "week.hint": "Probleme in Rot, Ereignisse als Rauten",
+  "week.hint": "Probleme in Orange, Ereignisse als Rauten",
   "week.area": "{area:area} diese Woche",
   "week.problems": {
     "one": "{n} Problem",

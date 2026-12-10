@@ -3,10 +3,8 @@
   "loading": "読み込み中…",
   "updated": "{at:clock}に更新",
   "overlook.no_answer": "Overlookから応答がありません",
-  "menu": "メニュー",
   "refresh": "再読み込み",
   "search": "検索",
-  "search.label": "検索（⌘K）",
   "powered": "Powered by <a>Overlook</a>",
   "powered.version": "Powered by <a>Overlook</a> ({version})",
   "theme": "テーマ",
@@ -147,7 +145,7 @@
     "other": "{n}件のチェックが成功"
   },
   "week.title": "今週",
-  "week.hint": "障害は赤、イベントはひし形",
+  "week.hint": "障害はオレンジ、イベントはひし形",
   "week.area": "今週の{area:area}",
   "week.problems": {
     "other": "{n}件の障害"

@@ -230,7 +230,7 @@ function renderEvents({ items, empty }, now) {
       .join("") || `<li class="empty">${say(empty)}</li>`;
 }
 
-// ── This week: each area along the last 7 days, its problems in red, its
+// ── This week: each area along the last 7 days, its problems in ember, its
 // events as diamonds ──────────────────────────────────────────────────────
 
 const at = (left) => `${(100 * left).toFixed(2)}%`;

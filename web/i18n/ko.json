@@ -3,10 +3,8 @@
   "loading": "불러오는 중…",
   "updated": "{at:clock} 업데이트됨",
   "overlook.no_answer": "Overlook 응답 없음",
-  "menu": "메뉴",
   "refresh": "새로 고침",
   "search": "검색",
-  "search.label": "검색 (⌘K)",
   "powered": "<a>Overlook</a> 기반",
   "powered.version": "<a>Overlook</a> ({version}) 기반",
   "theme": "테마",
@@ -147,7 +145,7 @@
     "other": "모든 검사 통과({n}개)"
   },
   "week.title": "이번 주",
-  "week.hint": "빨간색은 문제, 마름모는 이벤트",
+  "week.hint": "주황색은 문제, 마름모는 이벤트",
   "week.area": "이번 주 {area:area}",
   "week.problems": {
     "other": "문제 {n}개"

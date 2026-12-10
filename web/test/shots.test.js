@@ -179,7 +179,15 @@ before(async () => {
 
   // The demo's own server is for looking; this one is on a port of its own,
   // and serves /servers as servers.html, as GitHub Pages does.
-  const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json" };
+  const types = {
+    ".html": "text/html",
+    ".js": "text/javascript",
+    ".css": "text/css",
+    ".json": "application/json",
+    ".svg": "image/svg+xml",
+    ".png": "image/png",
+    ".woff2": "font/woff2",
+  };
   server = createServer((req, res) => {
     let path = new URL(req.url, "http://x").pathname;
     if (path.endsWith("/")) path += "index.html";

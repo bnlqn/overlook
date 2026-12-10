@@ -20,7 +20,7 @@ Proposed on 8 December 2026, for the plan in `docs/screens/`, after a first lang
 
 ## Consequences
 
-- None of it is on the page yet. Taking it up is a follow-up beyond the road's open step (the design README, §13): `tokens.css` replaces the `--m-` properties in `web/style.css`, Geist replaces Inter in `web/fonts/`, then the overview, a list and a close-up are rebuilt, each looked at with the demo's three homelabs.
+- The page takes it up in steps beyond the road's open step (the design README, §13): `tokens.css` replaces the `--m-` properties in `web/style.css`, Geist replaces Inter in `web/fonts/`, then the screens that exist are rebuilt, then the screens the plan proposes, each looked at with the demo's three homelabs.
 - The fonts the page serves drop from 352 KB of Inter to 112 KB of Geist and Geist Mono. They are files under the OFL, not dependencies (ADR 0003).
 - An owner's custom.css names today's `--m-` properties, so it stops applying when the page takes up the tokens. The README's section on custom.css changes in the same pull request, naming what replaces them.
 - Something that wants attention but isn't a problem takes ink, never ember. A new state comes with its icon, its colour and its word together, in the state table of `docs/screens/README.md`.
