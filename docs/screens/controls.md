@@ -104,8 +104,12 @@ that is gentle, rows selected for gentle and disruptive controls, and the record
 asks for the proxy to let restarts through. Proxmox VE declares start and shut
 down, with a token of its own that holds only VM.PowerMgmt (`write_token`); a
 path that holds more than the thing's identifier, such as a guest's node and
-kind, is found by reading the source (`Control.Where`). Each other comes with
-the controls ticket of its source, after this table.
+kind, is found by reading the source (`Control.Where`). UniFi declares block,
+unblock and reconnect for a client, and AdGuard Home and Pi-hole declare pause
+(10 minutes, which ends by itself) and its undo, resume; the other lengths, 1
+and 60 minutes, and the rest of the table, come with the controls ticket of
+their source, after this table. A control may carry a fixed JSON body, and a
+source that logs in is sent its session (ADR 0021, amended).
 
 `control:` takes a control's ID or a level, `gentle`, `disruptive` or `stopping`,
 each in a list, as `control: [gentle, restart]`.

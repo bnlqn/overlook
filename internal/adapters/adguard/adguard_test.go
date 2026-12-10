@@ -3,11 +3,14 @@ package adguard
 import (
 	"context"
 	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/bnlqn/overlook/internal/adapters/adaptertest"
+	"github.com/bnlqn/overlook/internal/control"
+	"github.com/bnlqn/overlook/internal/fetch"
 	"github.com/bnlqn/overlook/internal/snapshot"
 )
 
@@ -135,6 +138,50 @@ func TestConfigCheck(t *testing.T) {
 	} {
 		if err := bad.c.Check(); err == nil || !strings.Contains(err.Error(), bad.want) {
 			t.Errorf("%+v: want an error with %q, got %v", bad.c, bad.want, err)
+		}
+	}
+}
+
+// Pausing blocking is POST /control/protection with a fixed body, sent with
+// the user and password and nothing else, and it is said to have happened only
+// when the status says so: never from the answer to the request (ADR 0021).
+func TestPauseControls(t *testing.T) {
+	t.Parallel()
+	c := Config{URL: "http://dns.example.com", User: "overlook", Password: "s3cret", Control: control.Grant{"gentle"}}
+	if err := c.Check(); err != nil {
+		t.Fatal(err)
+	}
+	s := Adapter.Source(c)
+	adaptertest.Controls(t, s)
+	adaptertest.ControlWords(t, "adguard", s)
+	pause, resume := s.Controls[0], s.Controls[1]
+	if pause.ID != "pause" || pause.Level != fetch.Gentle || pause.Path != "/control/protection" || pause.Body != `{"enabled":false,"duration":600000}` || pause.Undo != "resume" || pause.Kind != "resolver" {
+		t.Fatalf("%+v", pause)
+	}
+	if resume.ID != "resume" || resume.Body != `{"enabled":true}` || resume.Undo != "" {
+		t.Fatalf("%+v", resume)
+	}
+	for _, tc := range []struct {
+		c       fetch.Control
+		status  string
+		done    bool
+		said    string
+		explain string
+	}{
+		{pause, `{"protection_enabled":false,"protection_disabled_duration":598000}`, true, "adguard.control.pause.done", "paused"},
+		{pause, `{"protection_enabled":true,"protection_disabled_duration":0}`, false, "", "still on"},
+		{resume, `{"protection_enabled":true,"protection_disabled_duration":0}`, true, "adguard.control.resume.done", "back on"},
+		{resume, `{"protection_enabled":false,"protection_disabled_duration":5000}`, false, "", "still paused"},
+	} {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write([]byte(tc.status)) }))
+		cc := Config{URL: srv.URL}
+		if err := cc.Check(); err != nil {
+			t.Fatal(err)
+		}
+		got := tc.c.Check(context.Background(), cc.source, "AdGuard Home")
+		srv.Close()
+		if got.Done != tc.done || got.Said != tc.said {
+			t.Errorf("%s: %+v", tc.explain, got)
 		}
 	}
 }

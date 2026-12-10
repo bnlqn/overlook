@@ -245,6 +245,7 @@ sources:
       # ca: /etc/overlook/unifi.pem
       # server_name: unifi.local
       # link: https://unifi.ui.com/consoles/… # where the page sends you, if not the same
+      # control: [reconnect]           # off until granted: block, unblock, reconnect
 
   # Each DNS resolver: whether it filters, today's lookups and blocks, and
   # its top clients and domains. Give each its own name.
@@ -253,6 +254,7 @@ sources:
       url: http://dns1.example.com
       user: overlook                   # its login
       password: ${ADGUARD_PASSWORD}
+      # control: [pause]               # off until granted: pause blocking for 10 minutes
     - name: Standby DNS
       url: http://dns2.example.com
       user: overlook
@@ -263,6 +265,7 @@ sources:
     - name: Kids' DNS
       url: http://pihole.example.com   # where Overlook reads Pi-hole's web interface
       password: ${PIHOLE_PASSWORD}     # an app password, from Settings, Web interface / API
+      # control: [pause]               # off until granted: pause blocking for 10 minutes
 
   # Nginx Proxy Manager's hosts and streams, in red when nginx refused one,
   # and the certificates they serve, a chore within 30 days of their end.

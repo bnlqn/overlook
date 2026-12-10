@@ -1,9 +1,12 @@
 package fetch
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"net/url"
 	"slices"
@@ -49,6 +52,13 @@ type Control struct {
 	// Path begins with /, and holds {thing} once where the thing's own
 	// identifier goes, escaped, so that nothing it holds can leave the path.
 	Path string
+	// Body is the fixed JSON the request carries, for a source whose change
+	// is a command and not a path, such as {"enabled": false}. It holds
+	// {thing} once at most, in place of a JSON string's content, escaped, so
+	// that nothing the thing holds can leave the string it is in. Nothing but
+	// the list ever writes it: a body is as much a part of what a control
+	// sends as its path is (ADR 0021).
+	Body string
 	// Kind is the kind of thing it acts on, such as guest.
 	Kind string
 	// Undo is the ID of the control in the same list that takes it back, or
@@ -72,6 +82,13 @@ type Control struct {
 // path is the control's path for thing.
 func (c Control) path(thing string) string {
 	return strings.Replace(c.Path, "{thing}", url.PathEscape(thing), 1)
+}
+
+// body is the control's body for thing, with the thing escaped as the
+// content of a JSON string.
+func (c Control) body(thing string) string {
+	quoted, _ := json.Marshal(thing)
+	return strings.Replace(c.Body, "{thing}", string(quoted[1:len(quoted)-1]), 1)
 }
 
 // sending is the key of the context a control's request goes under, which
@@ -100,8 +117,10 @@ func (s Source) CheckControls() error {
 			return fmt.Errorf("control %s has no level", c.ID)
 		case c.Method != http.MethodPost && c.Method != http.MethodPut && c.Method != http.MethodPatch:
 			return fmt.Errorf("control %s sends %s, which no control may", c.ID, c.Method)
-		case !strings.HasPrefix(c.Path, "/") || strings.Count(c.Path, "{thing}") > 1:
-			return fmt.Errorf("control %s: a path begins with / and holds {thing} once at most", c.ID)
+		case !strings.HasPrefix(c.Path, "/") || strings.Count(c.Path+c.Body, "{thing}") > 1:
+			return fmt.Errorf("control %s: a path begins with / and, with its body, holds {thing} once at most", c.ID)
+		case c.Body != "" && !json.Valid([]byte(strings.Replace(c.Body, "{thing}", "x", 1))):
+			return fmt.Errorf("control %s: its body isn't JSON", c.ID)
 		case c.Undo != "" && !slices.ContainsFunc(s.Controls, func(o Control) bool { return o.ID == c.Undo }):
 			return fmt.Errorf("control %s is undone by %s, which isn't listed", c.ID, c.Undo)
 		}
@@ -112,23 +131,20 @@ func (s Source) CheckControls() error {
 // Do sends control c for thing, if the source's list holds exactly it and the
 // source has a key that can write, with that key and none other. It sends
 // nothing else: the client refuses every other request that isn't a read.
+// A source that logs in is sent the session, as a read is, and logged in to
+// again once if it refuses it: nothing was changed by a request it refused.
 // Its error is short and never holds the address or a key.
-// ponytail: a source that logs in, and a control with a body, aren't sent
-// yet; the first control that needs one adds it, with its own test.
 func (s Source) Do(ctx context.Context, c Control, thing string) error {
 	if s.client == nil {
 		return errors.New("a source used before its Check")
 	}
 	if !slices.ContainsFunc(s.Controls, func(l Control) bool {
-		return l.ID == c.ID && l.Method == c.Method && l.Path == c.Path
+		return l.ID == c.ID && l.Method == c.Method && l.Path == c.Path && l.Body == c.Body
 	}) {
 		return errors.New("a control that isn't in the source's list")
 	}
 	if !s.CanWrite() {
 		return errors.New("the source has no key that can write")
-	}
-	if s.Login != nil {
-		return errors.New("a source that logs in can't take a control yet")
 	}
 	path := c.path(thing)
 	if c.Where != nil {
@@ -145,13 +161,40 @@ func (s Source) Do(ctx context.Context, c Control, thing string) error {
 	if err != nil {
 		return err
 	}
+	var sent http.Header
+	if s.session != nil {
+		if sent, err = s.session.header(ctx, nil); err != nil {
+			return err
+		}
+	}
+	err = s.send(ctx, c, at, thing, sent)
+	if s.session != nil && s.session.refused(err) {
+		if sent, err = s.session.header(ctx, sent); err != nil {
+			return err
+		}
+		err = s.send(ctx, c, at, thing, sent)
+	}
+	return err
+}
+
+// send is one request of control c, with Write and the session's header.
+func (s Source) send(ctx context.Context, c Control, at, thing string, session http.Header) error {
 	ctx = context.WithValue(ctx, sending{}, c.Method+" "+at)
-	req, err := http.NewRequestWithContext(ctx, c.Method, at, nil)
+	var body io.Reader
+	if c.Body != "" {
+		body = bytes.NewReader([]byte(c.body(thing)))
+	}
+	req, err := http.NewRequestWithContext(ctx, c.Method, at, body)
 	if err != nil {
 		return errors.New("bad url")
 	}
-	for k, vs := range s.Write {
-		req.Header[http.CanonicalHeaderKey(k)] = vs
+	if body != nil {
+		req.Header.Set("Content-Type", "application/json")
+	}
+	for _, h := range []http.Header{s.Write, session} {
+		for k, vs := range h {
+			req.Header[http.CanonicalHeaderKey(k)] = vs
+		}
 	}
 	_, _, err = doAccepting(s.client, req, func(code int) bool { return code >= 200 && code < 300 })
 	return err

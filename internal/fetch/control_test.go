@@ -2,7 +2,9 @@ package fetch
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"sync"
@@ -133,5 +135,107 @@ func TestDoWhere(t *testing.T) {
 	s.Controls[0] = c
 	if err := s.Do(context.Background(), c, "9"); err == nil || len(got.sent) != 1 {
 		t.Errorf("a thing that can't be found was sent: %v %v", err, got.sent)
+	}
+}
+
+// A control may carry a fixed JSON body, with the thing in it escaped as a
+// JSON string's content, so that a thing's name can't leave the string it is in.
+func TestDoBody(t *testing.T) {
+	t.Parallel()
+	var body, kind string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		b, _ := io.ReadAll(r.Body)
+		body, kind = string(b), r.Header.Get("Content-Type")
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	t.Cleanup(srv.Close)
+	block := Control{ID: "block", Level: Stopping, Method: http.MethodPost, Path: "/cmd", Body: `{"cmd":"block-sta","mac":"{thing}"}`, Kind: "client", Check: unseen}
+	s := open(t, Source{URL: srv.URL, Write: http.Header{"X-Key": {"write"}}, Controls: []Control{block}})
+	if err := s.Do(context.Background(), block, `aa:bb"},{"cmd":"x`); err != nil {
+		t.Fatal(err)
+	}
+	var got struct{ Cmd, MAC string }
+	if err := json.Unmarshal([]byte(body), &got); err != nil || got.Cmd != "block-sta" || got.MAC != `aa:bb"},{"cmd":"x` || kind != "application/json" {
+		t.Errorf("sent %q as %q: %v", body, kind, err)
+	}
+	// A body that isn't JSON, or holds the thing twice, is refused at the check.
+	for name, b := range map[string]string{"not json": `{"a":`, "twice": `{"a":"{thing}","b":"{thing}"}`} {
+		c := block
+		c.Body = b
+		if err := (Source{Controls: []Control{c}}).CheckControls(); err == nil {
+			t.Errorf("%s was accepted", name)
+		}
+	}
+}
+
+// A source that logs in sends a control with its session, and logs in again
+// once if the source refuses it, as a read does.
+func TestDoWithLogin(t *testing.T) {
+	t.Parallel()
+	var logins, posts int
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/auth" {
+			logins++
+			_, _ = w.Write([]byte(`{"sid":"s` + string(rune('0'+logins)) + `"}`))
+			return
+		}
+		posts++
+		// The first session is lapsed.
+		if r.Header.Get("X-Sid") != "s2" {
+			w.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	t.Cleanup(srv.Close)
+	pause := Control{ID: "pause", Level: Gentle, Method: http.MethodPost, Path: "/pause", Kind: "resolver", Check: unseen}
+	s := open(t, Source{
+		URL: srv.URL, Write: http.Header{"Accept": {"application/json"}}, Controls: []Control{pause},
+		Login: &Login{Path: "/auth", Credentials: map[string]string{"password": "x"}, Take: func(_ http.Header, b []byte) (http.Header, error) {
+			var a struct{ SID string }
+			err := json.Unmarshal(b, &a)
+			return http.Header{"X-Sid": {a.SID}}, err
+		}},
+	})
+	if err := s.Do(context.Background(), pause, ""); err != nil {
+		t.Fatal(err)
+	}
+	if logins != 2 || posts != 2 {
+		t.Errorf("%d logins and %d sends, want 2 and 2", logins, posts)
+	}
+}
+
+// A control may find its path by reading, carry a body and be sent under a
+// login session together: each of the three changes is its own.
+func TestDoWhereBodyLogin(t *testing.T) {
+	t.Parallel()
+	var logins int
+	var sent, body string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/auth" {
+			logins++
+			_, _ = w.Write([]byte(`{"sid":"s1"}`))
+			return
+		}
+		b, _ := io.ReadAll(r.Body)
+		sent, body = r.Method+" "+r.URL.EscapedPath()+" "+r.Header.Get("X-Sid"), string(b)
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	t.Cleanup(srv.Close)
+	c := Control{
+		ID: "go", Level: Gentle, Method: http.MethodPost, Path: "/n/{thing}/go", Body: `{"cmd":"go"}`, Kind: "x", Check: unseen,
+		Where: func(_ context.Context, _ Source, thing string) ([]string, error) { return []string{"a b", thing}, nil },
+	}
+	s := open(t, Source{
+		URL: srv.URL, Write: http.Header{"Accept": {"application/json"}}, Controls: []Control{c},
+		Login: &Login{Path: "/auth", Credentials: map[string]string{"password": "x"}, Take: func(http.Header, []byte) (http.Header, error) {
+			return http.Header{"X-Sid": {"s1"}}, nil
+		}},
+	})
+	if err := s.Do(context.Background(), c, "7"); err != nil {
+		t.Fatal(err)
+	}
+	if sent != "POST /n/a%20b/7/go s1" || body != `{"cmd":"go"}` || logins != 1 {
+		t.Errorf("sent %q with %q after %d logins", sent, body, logins)
 	}
 }

@@ -2,6 +2,7 @@ package adaptertest
 
 import (
 	"context"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -24,7 +25,8 @@ func Controls(tb testing.TB, s fetch.Source) {
 	var got []string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		mu.Lock()
-		got = append(got, r.Method+" "+r.URL.EscapedPath())
+		b, _ := io.ReadAll(r.Body)
+		got = append(got, strings.TrimSpace(r.Method+" "+r.URL.EscapedPath()+" "+string(b)))
 		mu.Unlock()
 		w.WriteHeader(http.StatusNoContent)
 	}))
@@ -53,7 +55,7 @@ func Controls(tb testing.TB, s fetch.Source) {
 			tb.Errorf("control %s: %v", c.ID, err)
 			continue
 		}
-		want := c.Method + " " + strings.Replace(c.Path, "{thing}", "thing", 1)
+		want := strings.TrimSpace(c.Method + " " + strings.Replace(c.Path, "{thing}", "thing", 1) + " " + strings.Replace(c.Body, "{thing}", "thing", 1))
 		mu.Lock()
 		if len(got) != 1 || got[0] != want {
 			tb.Errorf("control %s sent %v, its list says %s", c.ID, got, want)

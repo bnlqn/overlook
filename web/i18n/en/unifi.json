@@ -50,5 +50,27 @@
   "unifi.tie.access_point": "Access point",
   "unifi.tie.wifi": "Wi-Fi",
   "unifi.tie.segment": "Segment",
-  "unifi.tie.device": "Device"
+  "unifi.tie.device": "Device",
+
+  "unifi.control.block.pill": "Block",
+  "unifi.control.block.signin": "Sign in to block",
+  "unifi.control.block.title": "Block {name}?",
+  "unifi.control.block.about": "UniFi disconnects the client and keeps it off the network until it is unblocked.",
+  "unifi.control.block.verb": "Block {name}",
+  "unifi.control.block.running": "Blocking {name}",
+  "unifi.control.block.done": "{name} is blocked",
+  "unifi.control.unblock.pill": "Unblock",
+  "unifi.control.unblock.signin": "Sign in to unblock",
+  "unifi.control.unblock.title": "Unblock {name}?",
+  "unifi.control.unblock.about": "UniFi lets the client join the network again.",
+  "unifi.control.unblock.verb": "Unblock {name}",
+  "unifi.control.unblock.running": "Unblocking {name}",
+  "unifi.control.unblock.done": "{name} is no longer blocked",
+  "unifi.control.reconnect.pill": "Reconnect",
+  "unifi.control.reconnect.signin": "Sign in to reconnect",
+  "unifi.control.reconnect.title": "Reconnect {name}?",
+  "unifi.control.reconnect.about": "UniFi disconnects the client, which usually joins again within a few seconds.",
+  "unifi.control.reconnect.verb": "Reconnect {name}",
+  "unifi.control.reconnect.running": "Reconnecting {name}",
+  "unifi.control.reconnect.done": "{name} is connected again"
 }

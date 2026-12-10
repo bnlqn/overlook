@@ -1,4 +1,18 @@
 {
   "adguard.processing": "Processing",
-  "adguard.ms": "{n} ms"
+  "adguard.ms": "{n} ms",
+  "adguard.control.pause.pill": "Pause blocking",
+  "adguard.control.pause.signin": "Sign in to pause blocking",
+  "adguard.control.pause.title": "Pause blocking on {name}?",
+  "adguard.control.pause.about": "AdGuard Home stops blocking for 10 minutes, then starts again by itself.",
+  "adguard.control.pause.verb": "Pause blocking on {name}",
+  "adguard.control.pause.running": "Pausing blocking on {name}",
+  "adguard.control.pause.done": "{name} has paused blocking, and starts again by itself",
+  "adguard.control.resume.pill": "Resume blocking",
+  "adguard.control.resume.signin": "Sign in to resume blocking",
+  "adguard.control.resume.title": "Resume blocking on {name}?",
+  "adguard.control.resume.about": "AdGuard Home blocks again at once.",
+  "adguard.control.resume.verb": "Resume blocking on {name}",
+  "adguard.control.resume.running": "Resuming blocking on {name}",
+  "adguard.control.resume.done": "{name} is blocking again"
 }

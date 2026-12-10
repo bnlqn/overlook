@@ -6,5 +6,19 @@
   "pihole.core": "Pi-hole",
   "pihole.ftl": "FTL",
   "pihole.web": "Web interface",
-  "pihole.image": "Pi-hole"
+  "pihole.image": "Pi-hole",
+  "pihole.control.pause.pill": "Pause blocking",
+  "pihole.control.pause.signin": "Sign in to pause blocking",
+  "pihole.control.pause.title": "Pause blocking on {name}?",
+  "pihole.control.pause.about": "Pi-hole stops blocking for 10 minutes, then starts again by itself.",
+  "pihole.control.pause.verb": "Pause blocking on {name}",
+  "pihole.control.pause.running": "Pausing blocking on {name}",
+  "pihole.control.pause.done": "{name} has paused blocking, and starts again by itself",
+  "pihole.control.resume.pill": "Resume blocking",
+  "pihole.control.resume.signin": "Sign in to resume blocking",
+  "pihole.control.resume.title": "Resume blocking on {name}?",
+  "pihole.control.resume.about": "Pi-hole blocks again at once.",
+  "pihole.control.resume.verb": "Resume blocking on {name}",
+  "pihole.control.resume.running": "Resuming blocking on {name}",
+  "pihole.control.resume.done": "{name} is blocking again"
 }
