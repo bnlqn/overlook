@@ -20,12 +20,19 @@ import {
   nextSort,
   page,
   parseApp,
-  parseHost,
+  parseThing,
   parseTimeline,
   parseView,
+  readLooked,
+  readPins,
   readViews,
+  since,
+  thingAddress,
+  thingCloseup,
   timelineQuery,
+  togglePin,
   viewQuery,
+  visit,
   withoutView,
   withView,
 } from "../js/page.js";
@@ -1226,8 +1233,77 @@ test("a host's close-up holds its row, the others to go to, its guests and its o
 });
 
 test("a host's address round-trips, and an address that isn't one names no host", () => {
-  assert.deepEqual(parseHost(hostAddress("Kids' DNS", "a/b c")), { source: "Kids' DNS", name: "a/b c" });
-  for (const bad of ["", "#host/x", "#guest/a/b", "#host/a/b/c", "#host/%E0%A4/b"]) assert.equal(parseHost(bad), null);
+  assert.deepEqual(parseThing(hostAddress("Kids' DNS", "a/b c")), { kind: "host", source: "Kids' DNS", id: "a/b c" });
+  for (const bad of ["", "#host/x", "#guest/a/b", "#host/a/b/c", "#host/%E0%A4/b"]) assert.equal(parseThing(bad), null);
+});
+
+test("the network's things are lists by kind, and leave the sections", () => {
+  const network = area(homelab("snapshot"), "network");
+  assert.deepEqual(
+    network.lists.map((l) => [l.kind, l.rows.length]),
+    [
+      ["client", 40],
+      ["device", 6],
+      ["port", 23],
+      ["wifi", 3],
+      ["segment", 3],
+    ],
+  );
+  assert.ok(
+    network.sections.every((s) => !s.rows.some((r) => r.thing)),
+    "a section of things is a list, not a section",
+  );
+  const devices = network.lists[1].rows;
+  assert.deepEqual(devices.find((d) => d.name === "ap-garden").state, "failing");
+  assert.ok(devices.find((d) => d.name === "gateway").cpu > 0, "a device keeps its meters as columns");
+  assert.equal(area(homelab("large"), "network").lists, null);
+});
+
+test("a client's close-up holds its port, its Wi-Fi and its segment, and a segment's what is on it", () => {
+  const network = area(homelab("snapshot"), "network");
+  const client = network.lists[0].rows.find((r) => r.name === "phone-kim");
+  const c = thingCloseup(network, "client", "UniFi", client.id);
+  assert.deepEqual(
+    c.ties.map((t) => [t.row.kind, t.row.name]),
+    [
+      ["device", "ap-hall"],
+      ["wifi", "Home"],
+      ["segment", "LAN"],
+    ],
+  );
+  const wired = network.lists[0].rows.find((r) => r.name === "desk-pc");
+  assert.deepEqual(
+    thingCloseup(network, "client", "UniFi", wired.id).ties.map((t) => [t.row.kind, t.row.name]),
+    [
+      ["port", "switch-rack · Port 3"],
+      ["segment", "LAN"],
+    ],
+  );
+  const segment = network.lists[4].rows.find((r) => r.name === "Guest");
+  const held = thingCloseup(network, "segment", "UniFi", segment.id).held;
+  assert.deepEqual(
+    held.map((h) => [h.kind, h.rows.length]),
+    [
+      ["client", 4],
+      ["wifi", 1],
+    ],
+  );
+  assert.equal(thingCloseup(network, "client", "UniFi", "nowhere"), null);
+  assert.equal(thingCloseup(network, "client", "Omada", client.id), null);
+});
+
+test("a thing's address keeps its colons, round-trips, and a view names its list", () => {
+  const address = thingAddress("client", "UniFi", "00:00:5e:00:53:41");
+  assert.equal(address, "#client/UniFi/00:00:5e:00:53:41");
+  assert.deepEqual(parseThing(address), { kind: "client", source: "UniFi", id: "00:00:5e:00:53:41" });
+  assert.deepEqual(parseThing(thingAddress("port", "UniFi", "00:00:5e:00:53:20/3")), {
+    kind: "port",
+    source: "UniFi",
+    id: "00:00:5e:00:53:20/3",
+  });
+  for (const bad of ["", "#thing/a/b", "#client/a", "#client/a/b/c"]) assert.equal(parseThing(bad), null);
+  assert.deepEqual(parseView(viewQuery({ kind: "wifi", sort: "bands" })), { kind: "wifi", sort: "bands" });
+  assert.deepEqual(parseView("?list=host"), {});
 });
 
 // ── Apps ───────────────────────────────────────────────────────────────
@@ -1401,4 +1477,49 @@ test("a timeline's view is kept in the address, and what it has wrong is left ou
   assert.deepEqual(parseTimeline(timelineQuery(view)), view);
   assert.deepEqual(parseTimeline("?range=3y&kind=x&area=moon&at=soon"), {});
   assert.equal(timelineQuery({}), "");
+});
+
+// ── Since the browser last looked, and the apps it pinned ────────────────
+
+test("a first visit says nothing changed, and a visit within the half hour keeps what it began with", () => {
+  assert.deepEqual(visit(null, NOW), { from: null, kept: { from: null, seen: NOW } });
+  const first = visit(null, NOW).kept;
+  assert.equal(visit(first, NOW + 20 * 60e3).from, null);
+  // Back after longer, the last look is what changed is counted from.
+  assert.deepEqual(visit(first, NOW + 2 * 3600e3), {
+    from: NOW,
+    kept: { from: NOW, seen: NOW + 2 * 3600e3 },
+  });
+  // Reloading soon after keeps counting from the same moment.
+  const back = visit(first, NOW + 2 * 3600e3).kept;
+  assert.equal(visit(back, NOW + 2 * 3600e3 + 60e3).from, NOW);
+});
+
+test("what the browser kept of its looks is read back, and anything else is no earlier visit", () => {
+  assert.deepEqual(readLooked('{"from":5,"seen":9}'), { from: 5, seen: 9 });
+  assert.deepEqual(readLooked('{"from":null,"seen":9}'), { from: null, seen: 9 });
+  for (const bad of ["", "nope", "[]", "null", '{"seen":"x"}', '{"from":"x","seen":1}'])
+    assert.equal(readLooked(bad), null);
+});
+
+test("since lists what happened after the moment, newest first, six at most, and says how many more", () => {
+  const items = Array.from({ length: 9 }, (_, i) => ({ at: new Date(NOW - i * 3600e3), text: { name: `e${i}` } }));
+  const said = since(items, NOW - 100 * 3600e3);
+  assert.equal(said.items.length, 6);
+  assert.equal(said.more, 3);
+  assert.equal(said.items[0].text.name, "e0");
+  const few = since(items, NOW - 2.5 * 3600e3);
+  assert.deepEqual([few.items.length, few.more], [3, 0]);
+  assert.deepEqual(since(items, NOW), { items: [], more: 0 });
+  assert.equal(since(items, null), null);
+});
+
+test("an app is pinned and unpinned by its name, eight at most, and the browser's own text is read safely", () => {
+  assert.deepEqual(togglePin([], "Photos"), ["Photos"]);
+  assert.deepEqual(togglePin(["Photos", "Films"], "Photos"), ["Films"]);
+  const eight = "abcdefgh".split("");
+  assert.deepEqual(togglePin(eight, "i"), eight);
+  assert.deepEqual(readPins('["a","b"]'), ["a", "b"]);
+  assert.deepEqual(readPins('["a",2,"a"]'), ["a"]);
+  for (const bad of ["", "nope", "{}", "null"]) assert.deepEqual(readPins(bad), []);
 });

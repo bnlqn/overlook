@@ -162,9 +162,42 @@ type Row struct {
 	// Meters are drawn under the row side by side, each with its label, as
 	// a figure's are, such as a host's processor and memory.
 	Meters []Meter `json:"meters,omitempty"`
+	// Thing says the row is a thing that opens on its own, in a close-up.
+	Thing *Thing `json:"thing,omitempty"`
 	// on is a store's On, kept for the reader, which leaves the row out
 	// while a source of that adapter answers.
 	on string
+}
+
+// ThingKinds are the kinds of thing a row may be, in the order the page lists
+// them: the Network area's.
+var ThingKinds = []string{"client", "device", "port", "wifi", "segment"}
+
+// Thing is what a row says of the thing it is: the identifier its source
+// gives it, which survives a restart and is its address with its source's name
+// (ADR 0018), the facts its list shows as columns and its close-up as lines,
+// and its ties to other things of the same source, which only the source says.
+type Thing struct {
+	Kind  string `json:"kind"`
+	ID    string `json:"id"`
+	Facts []Fact `json:"facts,omitempty"`
+	Ties  []Tie  `json:"ties,omitempty"`
+}
+
+// Fact is one line of a thing and one column of its list. Its Label's key,
+// which is also its column's identifier in the address, must be the same on
+// every thing of its kind.
+type Fact struct {
+	Label Text `json:"label"`
+	Value Text `json:"value"`
+}
+
+// Tie joins a thing to another of its source, a client to the port it is on:
+// Role says what the other is to it, as a message.
+type Tie struct {
+	Kind string `json:"kind"`
+	ID   string `json:"id"`
+	Role Text   `json:"role"`
 }
 
 // Meter is how full something is. It is grey however full, since Overlook

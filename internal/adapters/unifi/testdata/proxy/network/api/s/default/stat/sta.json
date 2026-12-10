@@ -1,0 +1,111 @@
+{
+  "meta": {
+    "rc": "ok"
+  },
+  "data": [
+    {
+      "mac": "00:00:5e:00:53:41",
+      "ip": "192.0.2.21",
+      "is_wired": true,
+      "network_id": "5f0000000000000000000001",
+      "uptime": 864000,
+      "name": "desk-pc",
+      "oui": "Dell",
+      "sw_mac": "00:00:5e:00:53:20",
+      "sw_port": 2
+    },
+    {
+      "mac": "00:00:5e:00:53:42",
+      "ip": "192.0.2.22",
+      "is_wired": true,
+      "network_id": "5f0000000000000000000001",
+      "uptime": 1209600,
+      "hostname": "nas",
+      "sw_mac": "00:00:5e:00:53:20",
+      "sw_port": 3
+    },
+    {
+      "mac": "00:00:5e:00:53:43",
+      "ip": "198.51.100.40",
+      "is_wired": true,
+      "network_id": "5f0000000000000000000002",
+      "uptime": 604800,
+      "name": "printer",
+      "oui": "Brother",
+      "sw_mac": "00:00:5e:00:53:25",
+      "sw_port": 3
+    },
+    {
+      "mac": "00:00:5e:00:53:44",
+      "ip": "198.51.100.88",
+      "is_wired": false,
+      "network_id": "5f0000000000000000000002",
+      "uptime": 5400,
+      "oui": "Espressif",
+      "essid": "IoT",
+      "ap_mac": "00:00:5e:00:53:23"
+    },
+    {
+      "mac": "00:00:5e:00:53:45",
+      "ip": "192.0.2.31",
+      "is_wired": false,
+      "network_id": "5f0000000000000000000001",
+      "uptime": 32400,
+      "name": "phone-kim",
+      "oui": "Apple",
+      "essid": "Home",
+      "ap_mac": "00:00:5e:00:53:21"
+    },
+    {
+      "mac": "00:00:5e:00:53:46",
+      "ip": "192.0.2.32",
+      "is_wired": false,
+      "network_id": "5f0000000000000000000001",
+      "uptime": 7200,
+      "name": "laptop-sam",
+      "essid": "Home",
+      "ap_mac": "00:00:5e:00:53:24"
+    },
+    {
+      "mac": "00:00:5e:00:53:47",
+      "ip": "192.0.2.33",
+      "is_wired": false,
+      "network_id": "5f0000000000000000000001",
+      "uptime": 259200,
+      "name": "tv-lounge",
+      "oui": "Samsung",
+      "essid": "Home",
+      "ap_mac": "00:00:5e:00:53:22"
+    },
+    {
+      "mac": "00:00:5e:00:53:48",
+      "ip": "203.0.113.50",
+      "is_wired": false,
+      "network_id": "5f0000000000000000000003",
+      "uptime": 1800,
+      "hostname": "guest-phone",
+      "essid": "Guest",
+      "ap_mac": "00:00:5e:00:53:24"
+    },
+    {
+      "mac": "00:00:5e:00:53:49",
+      "ip": "198.51.100.41",
+      "is_wired": false,
+      "network_id": "5f0000000000000000000002",
+      "uptime": 950400,
+      "name": "thermostat",
+      "essid": "IoT",
+      "ap_mac": "00:00:5e:00:53:22"
+    },
+    {
+      "mac": "00:00:5e:00:53:4a",
+      "ip": "198.51.100.42",
+      "is_wired": true,
+      "network_id": "5f0000000000000000000002",
+      "uptime": 432000,
+      "name": "camera-porch",
+      "sw_mac": "00:00:5e:00:53:25",
+      "sw_port": 5
+    }
+  ]
+}

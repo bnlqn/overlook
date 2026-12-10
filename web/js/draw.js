@@ -3,7 +3,7 @@
 // hour as bars or areas, and shares. Every value from the snapshot is escaped
 // here or by t().
 
-import { AREAS, appAddress, hostAddress, narrow, RECENT, STATES, viewQuery } from "./page.js";
+import { AREAS, appAddress, factColumn, hostAddress, narrow, RECENT, STATES, thingAddress, viewQuery } from "./page.js";
 import { clock, compact, day, esc, list, ms, number, say, span, t, weekday } from "./text.js";
 
 // 16 px strokes for the pages, figures and events; apps and tools show their
@@ -46,6 +46,7 @@ const ICON = {
   out: '<path d="M6 3.25h6.75V10M12.5 3.5 3.5 12.5"/>',
   pr: '<circle cx="4.5" cy="3.75" r="1.75"/><circle cx="4.5" cy="12.25" r="1.75"/><circle cx="11.5" cy="12.25" r="1.75"/><path d="M4.5 5.5v5M11.5 10.5V6.25a2 2 0 0 0-2-2H7.5M9 2.75 7.5 4.25 9 5.75"/>',
   chevron: '<path d="m6 3.5 4.5 4.5L6 12.5"/>',
+  pin: '<path d="M9.5 2.25 13.75 6.5 11.5 7.5 10.5 10.5 5.5 5.5 8.5 4.5ZM5.75 10.25 2.5 13.5"/>',
   caret: '<path d="m4.5 6.5 3.5 3.5 3.5-3.5"/>',
   // The footer's looks, and its languages.
   monitor: '<rect x="2" y="2.75" width="12" height="8.25" rx="1.5"/><path d="M5.5 13.5h5M8 11v2.5"/>',
@@ -608,6 +609,65 @@ function frame({ area = null, list, logo, name, state, pill, out, sections }) {
   <div class="cu-body">${sections.map(([, html]) => html).join("")}</div>`;
 }
 
+/** How many of the things tied to a thing its close-up names before "N more". */
+const HELD = 12;
+
+/**
+ * A thing's close-up, in the frame a host's has: its facts as its source
+ * gives them, the things it is tied to, each a close-up of its own, and the
+ * things tied to it, by kind. c is what thingCloseup() says; tool is the tool
+ * that opens its source, if the config links one.
+ */
+export function thingView(c, tool) {
+  const { thing: h } = c;
+  const eyebrow = (id, key) => `<h3 class="eyebrow" id="cu-${id}">${t(key)}</h3>`;
+  const fact = (name, value) => (value ? `<dt>${name}</dt><dd>${value}</dd>` : "");
+  const facts = [
+    fact(t("col.state"), stateCell(h.state)),
+    fact(t("col.source"), esc(h.source)),
+    fact(t("col.up"), h.up === null ? "" : span(h.up)),
+    ...h.facts.map((f) => fact(t(f.label.key), say(f.value))),
+    fact(t("closeup.details"), h.detail ? say(h.detail) : ""),
+  ].join("");
+  const meters = h.row.meters?.length ? `<div class="meters">${h.row.meters.map(figureMeter).join("")}</div>` : "";
+  const sections = [
+    [
+      "facts",
+      `<section aria-labelledby="cu-facts">${eyebrow("facts", "closeup.facts")}<dl class="facts">${facts}</dl>${meters}</section>`,
+    ],
+  ];
+  const li = (r, detail) =>
+    `<li><span class="state tone-${TONE[r.state]}">${stateIcon(r.state, true, 12)}</span><a class="title" href="${thingAddress(r.kind, r.source, r.id)}">${esc(r.name)}</a>${detail ? `<span class="detail">${detail}</span>` : ""}</li>`;
+  const tied = (head, items, rest = 0) =>
+    `<h4 class="eyebrow">${head}</h4><ul class="tied">${items.join("")}</ul>${rest > 0 ? `<p class="detail">${t("list.more", { n: rest })}</p>` : ""}`;
+  const ties = [
+    c.ties.length && `<ul class="tied">${c.ties.map((x) => li(x.row, say(x.role))).join("")}</ul>`,
+    ...c.held.map((x) =>
+      tied(
+        t(`things.${x.kind}`),
+        x.rows.slice(0, HELD).map((r) => li(r)),
+        x.rows.length - HELD,
+      ),
+    ),
+  ].filter(Boolean);
+  if (ties.length)
+    sections.push([
+      "ties",
+      `<section aria-labelledby="cu-ties">${eyebrow("ties", "closeup.ties")}${ties.join("")}</section>`,
+    ]);
+  const logo = h.icon ? `<img src="${esc(iconSrc(h.icon))}" alt="" decoding="async">` : svg("network");
+  return frame({
+    area: "network",
+    list: `things.${h.kind}`,
+    logo,
+    name: h.name,
+    state: h.state,
+    pill: `${word(h.state)} · ${esc(h.source)}`,
+    out: tool && { url: tool.url, to: h.source },
+    sections,
+  });
+}
+
 /**
  * An app's close-up, in the design's order: its head, its jump row and its
  * facts. c is what appCloseup() says. Its way out is the app itself,
@@ -658,7 +718,7 @@ function listOf({ id, icon, title, sub, columns, all, rows, cells, chips, view }
   if (view.sort && !columns.some((c) => c.id === view.sort)) view = { ...view, sort: undefined, desc: false };
   const counted = `${title}, ${t("list.count", { shown: rows.length, total: all })}`;
   const sorted = columns.find((c) => c.id === (view.sort ?? "state"));
-  const body = cells.map((cs, i) => ({ id: `${rows[i].source}/${rows[i].name}`, cells: cs }));
+  const body = cells.map((cs, i) => ({ id: `${rows[i].source}/${rows[i].id ?? rows[i].name}`, cells: cs }));
   return {
     head: `<span class="ibox">${svg(icon)}</span><div><h2 id="${id}-title">${title}</h2><p>${sub}</p></div>`,
     bar: listBar({ label: title, chips, view, shown: rows.length, total: all }),
@@ -813,6 +873,76 @@ export function unwatchedTable(all, view) {
     sub: t("unwatched.hint"),
     columns,
     all: all.rows.length,
+    rows,
+    cells,
+    chips,
+    view,
+  });
+}
+
+/**
+ * The tabs of an area's lists, one for each kind of thing it has, with its
+ * count, the kind in view marked as current. Each is a link to the area's
+ * page with that list, so that it works without a script and the address
+ * keeps it.
+ */
+export function kindTabs(lists, kind) {
+  const tab = (l) =>
+    `<a href="?list=${l.kind}" data-kind="${l.kind}"${l.kind === kind ? ' aria-current="page"' : ""}>${t(`things.${l.kind}`)}<span class="count">${number(l.rows.length)}</span></a>`;
+  return `<nav class="tabs" aria-label="${esc(t("list.kinds"))}">${lists.map(tab).join("")}</nav>`;
+}
+
+/**
+ * One list of an area's things as the design's list, as hostsTable draws the
+ * hosts: a state, a name that opens the close-up, then the columns the kind
+ * has, the processor, memory and uptime of a device and each fact the source
+ * gives. of is { kind, rows } as page() says it.
+ */
+export function thingsTable(of, view) {
+  const { kind, rows: all } = of;
+  const sources = [...new Set(all.map((r) => r.source))];
+  const has = (k) => all.some((r) => r[k] !== null);
+  const facts = [...new Set(all.flatMap((r) => r.facts.map((f) => f.label.key)))];
+  const columns = [
+    { id: "state", label: "col.state" },
+    { id: "name", label: "col.name" },
+    sources.length > 1 && { id: "source", label: "col.source" },
+    has("up") && { id: "up", label: "col.up", num: true },
+    has("cpu") && { id: "cpu", label: "col.cpu", num: true },
+    has("ram") && { id: "ram", label: "col.ram", num: true },
+    ...facts.map((key) => ({ id: factColumn({ key }), label: key })),
+  ].filter(Boolean);
+  const rows = narrow(all, view);
+  const percent = (f) => (f === null ? "" : t("percent", { n: Math.round(100 * f) }));
+  const cells = rows.map((r) => ({
+    state: stateCell(r.state),
+    name: `<a class="name" href="${thingAddress(r.kind, r.source, r.id)}">${esc(r.name)}</a>${r.detail ? `<span class="detail">${say(r.detail)}</span>` : ""}`,
+    source: esc(r.source),
+    up: r.up === null ? "" : span(r.up),
+    cpu: percent(r.cpu),
+    ram: percent(r.ram),
+    ...Object.fromEntries(r.facts.map((f) => [factColumn(f.label), say(f.value)])),
+  }));
+  const states = counts(all, "state");
+  const chips = [
+    {
+      id: "state",
+      label: "col.state",
+      options: STATES.filter((s) => states.has(s)).map((s) => [s, word(s), states.get(s)]),
+    },
+    sources.length > 1 && {
+      id: "source",
+      label: "col.source",
+      options: [...counts(all, "source")].map(([s, n]) => [s, esc(s), n]),
+    },
+  ].filter(Boolean);
+  return listOf({
+    id: "hosts",
+    icon: "network",
+    title: t(`things.${kind}`),
+    sub: esc(list(sources)),
+    columns,
+    all: all.length,
     rows,
     cells,
     chips,

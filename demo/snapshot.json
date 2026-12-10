@@ -2264,12 +2264,14 @@
       "rows": [
         {
           "title": { "name": "ap-garden" },
+          "thing": { "kind": "device", "id": "00:00:5e:00:53:20" },
           "value": { "key": "unifi.interrupted" },
           "detail": { "key": "unifi.device_detail", "args": { "model": "U6 Mesh", "firmware": "6.7.31" } },
           "tone": "orange"
         },
         {
           "title": { "name": "ap-hall" },
+          "thing": { "kind": "device", "id": "00:00:5e:00:53:21" },
           "value": { "key": "unifi.up_for", "args": { "ms": 1036200000 } },
           "detail": { "key": "unifi.device_detail", "args": { "model": "U7 Pro", "firmware": "7.1.68" } },
           "meters": [
@@ -2279,6 +2281,7 @@
         },
         {
           "title": { "name": "ap-loft" },
+          "thing": { "kind": "device", "id": "00:00:5e:00:53:22" },
           "value": { "key": "unifi.up_for", "args": { "ms": 1036300000 } },
           "detail": { "key": "unifi.device_detail", "args": { "model": "U6 Lite", "firmware": "6.7.31" } },
           "meters": [
@@ -2288,6 +2291,7 @@
         },
         {
           "title": { "name": "gateway" },
+          "thing": { "kind": "device", "id": "00:00:5e:00:53:23" },
           "value": { "key": "unifi.up_for", "args": { "ms": 1036800000 } },
           "detail": { "key": "unifi.device_detail", "args": { "model": "UCG Ultra", "firmware": "4.4.6" } },
           "meters": [
@@ -2297,6 +2301,7 @@
         },
         {
           "title": { "name": "switch-rack" },
+          "thing": { "kind": "device", "id": "00:00:5e:00:53:24" },
           "value": { "key": "unifi.up_for", "args": { "ms": 1036500000 } },
           "detail": { "key": "unifi.device_detail", "args": { "model": "USW Pro 24 PoE", "firmware": "7.2.123" } },
           "meters": [
@@ -2306,12 +2311,3706 @@
         },
         {
           "title": { "name": "switch-study" },
+          "thing": { "kind": "device", "id": "00:00:5e:00:53:25" },
           "value": { "key": "unifi.up_for", "args": { "ms": 1036400000 } },
           "detail": { "key": "unifi.device_detail", "args": { "model": "USW Flex Mini", "firmware": "2.1.6" } },
           "meters": [
             { "label": { "key": "unifi.cpu_meter" }, "used": 3.4, "total": 100 },
             { "label": { "key": "unifi.ram_meter" }, "used": 52.8, "total": 100 }
           ]
+        }
+      ]
+    },
+    {
+      "area": "network",
+      "source": "UniFi",
+      "title": {
+        "key": "unifi.clients"
+      },
+      "rows": [
+        {
+          "title": {
+            "name": "Apple \u00b753:66"
+          },
+          "value": {
+            "key": "unifi.up_for",
+            "args": {
+              "ms": 752400000
+            }
+          },
+          "detail": {
+            "name": "00:00:5e:00:53:66"
+          },
+          "thing": {
+            "kind": "client",
+            "id": "00:00:5e:00:53:66",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.address"
+                },
+                "value": {
+                  "name": "198.51.100.70"
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.joins"
+                },
+                "value": {
+                  "key": "unifi.joins_wifi",
+                  "args": {
+                    "device": "ap-hall",
+                    "wifi": "IoT"
+                  }
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.segment"
+                },
+                "value": {
+                  "name": "IoT"
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "device",
+                "id": "00:00:5e:00:53:21",
+                "role": {
+                  "key": "unifi.tie.access_point"
+                }
+              },
+              {
+                "kind": "wifi",
+                "id": "5f00000000000000000000a2",
+                "role": {
+                  "key": "unifi.tie.wifi"
+                }
+              },
+              {
+                "kind": "segment",
+                "id": "5f0000000000000000000002",
+                "role": {
+                  "key": "unifi.tie.segment"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "Espressif \u00b753:68"
+          },
+          "value": {
+            "key": "unifi.up_for",
+            "args": {
+              "ms": 1018800000
+            }
+          },
+          "detail": {
+            "name": "00:00:5e:00:53:68"
+          },
+          "thing": {
+            "kind": "client",
+            "id": "00:00:5e:00:53:68",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.address"
+                },
+                "value": {
+                  "name": "198.51.100.72"
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.joins"
+                },
+                "value": {
+                  "key": "unifi.joins_wifi",
+                  "args": {
+                    "device": "ap-hall",
+                    "wifi": "IoT"
+                  }
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.segment"
+                },
+                "value": {
+                  "name": "IoT"
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "device",
+                "id": "00:00:5e:00:53:21",
+                "role": {
+                  "key": "unifi.tie.access_point"
+                }
+              },
+              {
+                "kind": "wifi",
+                "id": "5f00000000000000000000a2",
+                "role": {
+                  "key": "unifi.tie.wifi"
+                }
+              },
+              {
+                "kind": "segment",
+                "id": "5f0000000000000000000002",
+                "role": {
+                  "key": "unifi.tie.segment"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "Samsung \u00b753:67"
+          },
+          "value": {
+            "key": "unifi.up_for",
+            "args": {
+              "ms": 885600000
+            }
+          },
+          "detail": {
+            "name": "00:00:5e:00:53:67"
+          },
+          "thing": {
+            "kind": "client",
+            "id": "00:00:5e:00:53:67",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.address"
+                },
+                "value": {
+                  "name": "198.51.100.71"
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.joins"
+                },
+                "value": {
+                  "key": "unifi.joins_wifi",
+                  "args": {
+                    "device": "ap-loft",
+                    "wifi": "IoT"
+                  }
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.segment"
+                },
+                "value": {
+                  "name": "IoT"
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "device",
+                "id": "00:00:5e:00:53:22",
+                "role": {
+                  "key": "unifi.tie.access_point"
+                }
+              },
+              {
+                "kind": "wifi",
+                "id": "5f00000000000000000000a2",
+                "role": {
+                  "key": "unifi.tie.wifi"
+                }
+              },
+              {
+                "kind": "segment",
+                "id": "5f0000000000000000000002",
+                "role": {
+                  "key": "unifi.tie.segment"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "backup-box"
+          },
+          "value": {
+            "key": "unifi.up_for",
+            "args": {
+              "ms": 1076400000
+            }
+          },
+          "detail": {
+            "name": "00:00:5e:00:53:48"
+          },
+          "thing": {
+            "kind": "client",
+            "id": "00:00:5e:00:53:48",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.address"
+                },
+                "value": {
+                  "name": "192.0.2.11"
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.joins"
+                },
+                "value": {
+                  "key": "unifi.joins_port",
+                  "args": {
+                    "device": "switch-rack",
+                    "port": 10
+                  }
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.segment"
+                },
+                "value": {
+                  "name": "LAN"
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "port",
+                "id": "00:00:5e:00:53:24/10",
+                "role": {
+                  "key": "unifi.tie.port"
+                }
+              },
+              {
+                "kind": "segment",
+                "id": "5f0000000000000000000001",
+                "role": {
+                  "key": "unifi.tie.segment"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "bulb-hall"
+          },
+          "value": {
+            "key": "unifi.up_for",
+            "args": {
+              "ms": 619200000
+            }
+          },
+          "detail": {
+            "name": "00:00:5e:00:53:65"
+          },
+          "thing": {
+            "kind": "client",
+            "id": "00:00:5e:00:53:65",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.address"
+                },
+                "value": {
+                  "name": "198.51.100.69"
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.joins"
+                },
+                "value": {
+                  "key": "unifi.joins_wifi",
+                  "args": {
+                    "device": "ap-loft",
+                    "wifi": "IoT"
+                  }
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.segment"
+                },
+                "value": {
+                  "name": "IoT"
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "device",
+                "id": "00:00:5e:00:53:22",
+                "role": {
+                  "key": "unifi.tie.access_point"
+                }
+              },
+              {
+                "kind": "wifi",
+                "id": "5f00000000000000000000a2",
+                "role": {
+                  "key": "unifi.tie.wifi"
+                }
+              },
+              {
+                "kind": "segment",
+                "id": "5f0000000000000000000002",
+                "role": {
+                  "key": "unifi.tie.segment"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "bulb-loft"
+          },
+          "value": {
+            "key": "unifi.up_for",
+            "args": {
+              "ms": 486000000
+            }
+          },
+          "detail": {
+            "name": "00:00:5e:00:53:64"
+          },
+          "thing": {
+            "kind": "client",
+            "id": "00:00:5e:00:53:64",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.address"
+                },
+                "value": {
+                  "name": "198.51.100.68"
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.joins"
+                },
+                "value": {
+                  "key": "unifi.joins_wifi",
+                  "args": {
+                    "device": "ap-hall",
+                    "wifi": "IoT"
+                  }
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.segment"
+                },
+                "value": {
+                  "name": "IoT"
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "device",
+                "id": "00:00:5e:00:53:21",
+                "role": {
+                  "key": "unifi.tie.access_point"
+                }
+              },
+              {
+                "kind": "wifi",
+                "id": "5f00000000000000000000a2",
+                "role": {
+                  "key": "unifi.tie.wifi"
+                }
+              },
+              {
+                "kind": "segment",
+                "id": "5f0000000000000000000002",
+                "role": {
+                  "key": "unifi.tie.segment"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "camera-hall"
+          },
+          "value": {
+            "key": "unifi.up_for",
+            "args": {
+              "ms": 1742400000
+            }
+          },
+          "detail": {
+            "name": "00:00:5e:00:53:4d"
+          },
+          "thing": {
+            "kind": "client",
+            "id": "00:00:5e:00:53:4d",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.address"
+                },
+                "value": {
+                  "name": "198.51.100.45"
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.joins"
+                },
+                "value": {
+                  "key": "unifi.joins_port",
+                  "args": {
+                    "device": "switch-study",
+                    "port": 6
+                  }
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.segment"
+                },
+                "value": {
+                  "name": "IoT"
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "port",
+                "id": "00:00:5e:00:53:25/6",
+                "role": {
+                  "key": "unifi.tie.port"
+                }
+              },
+              {
+                "kind": "segment",
+                "id": "5f0000000000000000000002",
+                "role": {
+                  "key": "unifi.tie.segment"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "camera-porch"
+          },
+          "value": {
+            "key": "unifi.up_for",
+            "args": {
+              "ms": 1875600000
+            }
+          },
+          "detail": {
+            "name": "00:00:5e:00:53:4e"
+          },
+          "thing": {
+            "kind": "client",
+            "id": "00:00:5e:00:53:4e",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.address"
+                },
+                "value": {
+                  "name": "198.51.100.46"
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.joins"
+                },
+                "value": {
+                  "key": "unifi.joins_port",
+                  "args": {
+                    "device": "switch-study",
+                    "port": 7
+                  }
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.segment"
+                },
+                "value": {
+                  "name": "IoT"
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "port",
+                "id": "00:00:5e:00:53:25/7",
+                "role": {
+                  "key": "unifi.tie.port"
+                }
+              },
+              {
+                "kind": "segment",
+                "id": "5f0000000000000000000002",
+                "role": {
+                  "key": "unifi.tie.segment"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "console"
+          },
+          "value": {
+            "key": "unifi.up_for",
+            "args": {
+              "ms": 1609200000
+            }
+          },
+          "detail": {
+            "name": "00:00:5e:00:53:4c"
+          },
+          "thing": {
+            "kind": "client",
+            "id": "00:00:5e:00:53:4c",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.address"
+                },
+                "value": {
+                  "name": "198.51.100.44"
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.joins"
+                },
+                "value": {
+                  "key": "unifi.joins_port",
+                  "args": {
+                    "device": "switch-study",
+                    "port": 5
+                  }
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.segment"
+                },
+                "value": {
+                  "name": "IoT"
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "port",
+                "id": "00:00:5e:00:53:25/5",
+                "role": {
+                  "key": "unifi.tie.port"
+                }
+              },
+              {
+                "kind": "segment",
+                "id": "5f0000000000000000000002",
+                "role": {
+                  "key": "unifi.tie.segment"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "desk-pc"
+          },
+          "value": {
+            "key": "unifi.up_for",
+            "args": {
+              "ms": 410400000
+            }
+          },
+          "detail": {
+            "name": "00:00:5e:00:53:43"
+          },
+          "thing": {
+            "kind": "client",
+            "id": "00:00:5e:00:53:43",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.address"
+                },
+                "value": {
+                  "name": "192.0.2.21"
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.joins"
+                },
+                "value": {
+                  "key": "unifi.joins_port",
+                  "args": {
+                    "device": "switch-rack",
+                    "port": 3
+                  }
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.segment"
+                },
+                "value": {
+                  "name": "LAN"
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "port",
+                "id": "00:00:5e:00:53:24/3",
+                "role": {
+                  "key": "unifi.tie.port"
+                }
+              },
+              {
+                "kind": "segment",
+                "id": "5f0000000000000000000001",
+                "role": {
+                  "key": "unifi.tie.segment"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "doorbell"
+          },
+          "value": {
+            "key": "unifi.up_for",
+            "args": {
+              "ms": 219600000
+            }
+          },
+          "detail": {
+            "name": "00:00:5e:00:53:62"
+          },
+          "thing": {
+            "kind": "client",
+            "id": "00:00:5e:00:53:62",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.address"
+                },
+                "value": {
+                  "name": "198.51.100.66"
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.joins"
+                },
+                "value": {
+                  "key": "unifi.joins_wifi",
+                  "args": {
+                    "device": "ap-hall",
+                    "wifi": "IoT"
+                  }
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.segment"
+                },
+                "value": {
+                  "name": "IoT"
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "device",
+                "id": "00:00:5e:00:53:21",
+                "role": {
+                  "key": "unifi.tie.access_point"
+                }
+              },
+              {
+                "kind": "wifi",
+                "id": "5f00000000000000000000a2",
+                "role": {
+                  "key": "unifi.tie.wifi"
+                }
+              },
+              {
+                "kind": "segment",
+                "id": "5f0000000000000000000002",
+                "role": {
+                  "key": "unifi.tie.segment"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "e-reader"
+          },
+          "value": {
+            "key": "unifi.up_for",
+            "args": {
+              "ms": 1314000000
+            }
+          },
+          "detail": {
+            "name": "00:00:5e:00:53:5a"
+          },
+          "thing": {
+            "kind": "client",
+            "id": "00:00:5e:00:53:5a",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.address"
+                },
+                "value": {
+                  "name": "192.0.2.58"
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.joins"
+                },
+                "value": {
+                  "key": "unifi.joins_wifi",
+                  "args": {
+                    "device": "ap-hall",
+                    "wifi": "Home"
+                  }
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.segment"
+                },
+                "value": {
+                  "name": "LAN"
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "device",
+                "id": "00:00:5e:00:53:21",
+                "role": {
+                  "key": "unifi.tie.access_point"
+                }
+              },
+              {
+                "kind": "wifi",
+                "id": "5f00000000000000000000a1",
+                "role": {
+                  "key": "unifi.tie.wifi"
+                }
+              },
+              {
+                "kind": "segment",
+                "id": "5f0000000000000000000001",
+                "role": {
+                  "key": "unifi.tie.segment"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "guest-pc"
+          },
+          "value": {
+            "key": "unifi.up_for",
+            "args": {
+              "ms": 115200000
+            }
+          },
+          "detail": {
+            "name": "00:00:5e:00:53:51"
+          },
+          "thing": {
+            "kind": "client",
+            "id": "00:00:5e:00:53:51",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.address"
+                },
+                "value": {
+                  "name": "203.0.113.20"
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.joins"
+                },
+                "value": {
+                  "key": "unifi.joins_port",
+                  "args": {
+                    "device": "gateway",
+                    "port": 4
+                  }
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.segment"
+                },
+                "value": {
+                  "name": "Guest"
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "port",
+                "id": "00:00:5e:00:53:23/4",
+                "role": {
+                  "key": "unifi.tie.port"
+                }
+              },
+              {
+                "kind": "segment",
+                "id": "5f0000000000000000000003",
+                "role": {
+                  "key": "unifi.tie.segment"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "hue-bridge"
+          },
+          "value": {
+            "key": "unifi.up_for",
+            "args": {
+              "ms": 943200000
+            }
+          },
+          "detail": {
+            "name": "00:00:5e:00:53:47"
+          },
+          "thing": {
+            "kind": "client",
+            "id": "00:00:5e:00:53:47",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.address"
+                },
+                "value": {
+                  "name": "198.51.100.42"
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.joins"
+                },
+                "value": {
+                  "key": "unifi.joins_port",
+                  "args": {
+                    "device": "switch-rack",
+                    "port": 8
+                  }
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.segment"
+                },
+                "value": {
+                  "name": "IoT"
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "port",
+                "id": "00:00:5e:00:53:24/8",
+                "role": {
+                  "key": "unifi.tie.port"
+                }
+              },
+              {
+                "kind": "segment",
+                "id": "5f0000000000000000000002",
+                "role": {
+                  "key": "unifi.tie.segment"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "kiosk"
+          },
+          "value": {
+            "key": "unifi.up_for",
+            "args": {
+              "ms": 2142000000
+            }
+          },
+          "detail": {
+            "name": "00:00:5e:00:53:50"
+          },
+          "thing": {
+            "kind": "client",
+            "id": "00:00:5e:00:53:50",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.address"
+                },
+                "value": {
+                  "name": "192.0.2.25"
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.joins"
+                },
+                "value": {
+                  "key": "unifi.joins_port",
+                  "args": {
+                    "device": "gateway",
+                    "port": 3
+                  }
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.segment"
+                },
+                "value": {
+                  "name": "LAN"
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "port",
+                "id": "00:00:5e:00:53:23/3",
+                "role": {
+                  "key": "unifi.tie.port"
+                }
+              },
+              {
+                "kind": "segment",
+                "id": "5f0000000000000000000001",
+                "role": {
+                  "key": "unifi.tie.segment"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "laptop-guest"
+          },
+          "value": {
+            "key": "unifi.up_for",
+            "args": {
+              "ms": 1713600000
+            }
+          },
+          "detail": {
+            "name": "00:00:5e:00:53:5d"
+          },
+          "thing": {
+            "kind": "client",
+            "id": "00:00:5e:00:53:5d",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.address"
+                },
+                "value": {
+                  "name": "203.0.113.61"
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.joins"
+                },
+                "value": {
+                  "key": "unifi.joins_wifi",
+                  "args": {
+                    "device": "ap-loft",
+                    "wifi": "Guest"
+                  }
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.segment"
+                },
+                "value": {
+                  "name": "Guest"
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "device",
+                "id": "00:00:5e:00:53:22",
+                "role": {
+                  "key": "unifi.tie.access_point"
+                }
+              },
+              {
+                "kind": "wifi",
+                "id": "5f00000000000000000000a3",
+                "role": {
+                  "key": "unifi.tie.wifi"
+                }
+              },
+              {
+                "kind": "segment",
+                "id": "5f0000000000000000000003",
+                "role": {
+                  "key": "unifi.tie.segment"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "laptop-kim"
+          },
+          "value": {
+            "key": "unifi.up_for",
+            "args": {
+              "ms": 381600000
+            }
+          },
+          "detail": {
+            "name": "00:00:5e:00:53:53"
+          },
+          "thing": {
+            "kind": "client",
+            "id": "00:00:5e:00:53:53",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.address"
+                },
+                "value": {
+                  "name": "192.0.2.51"
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.joins"
+                },
+                "value": {
+                  "key": "unifi.joins_wifi",
+                  "args": {
+                    "device": "ap-loft",
+                    "wifi": "Home"
+                  }
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.segment"
+                },
+                "value": {
+                  "name": "LAN"
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "device",
+                "id": "00:00:5e:00:53:22",
+                "role": {
+                  "key": "unifi.tie.access_point"
+                }
+              },
+              {
+                "kind": "wifi",
+                "id": "5f00000000000000000000a1",
+                "role": {
+                  "key": "unifi.tie.wifi"
+                }
+              },
+              {
+                "kind": "segment",
+                "id": "5f0000000000000000000001",
+                "role": {
+                  "key": "unifi.tie.segment"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "laptop-sam"
+          },
+          "value": {
+            "key": "unifi.up_for",
+            "args": {
+              "ms": 648000000
+            }
+          },
+          "detail": {
+            "name": "00:00:5e:00:53:55"
+          },
+          "thing": {
+            "kind": "client",
+            "id": "00:00:5e:00:53:55",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.address"
+                },
+                "value": {
+                  "name": "192.0.2.53"
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.joins"
+                },
+                "value": {
+                  "key": "unifi.joins_wifi",
+                  "args": {
+                    "device": "ap-loft",
+                    "wifi": "Home"
+                  }
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.segment"
+                },
+                "value": {
+                  "name": "LAN"
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "device",
+                "id": "00:00:5e:00:53:22",
+                "role": {
+                  "key": "unifi.tie.access_point"
+                }
+              },
+              {
+                "kind": "wifi",
+                "id": "5f00000000000000000000a1",
+                "role": {
+                  "key": "unifi.tie.wifi"
+                }
+              },
+              {
+                "kind": "segment",
+                "id": "5f0000000000000000000001",
+                "role": {
+                  "key": "unifi.tie.segment"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "media"
+          },
+          "value": {
+            "key": "unifi.up_for",
+            "args": {
+              "ms": 144000000
+            }
+          },
+          "detail": {
+            "name": "00:00:5e:00:53:41"
+          },
+          "thing": {
+            "kind": "client",
+            "id": "00:00:5e:00:53:41",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.address"
+                },
+                "value": {
+                  "name": "192.0.2.12"
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.joins"
+                },
+                "value": {
+                  "key": "unifi.joins_port",
+                  "args": {
+                    "device": "switch-rack",
+                    "port": 7
+                  }
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.segment"
+                },
+                "value": {
+                  "name": "LAN"
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "port",
+                "id": "00:00:5e:00:53:24/7",
+                "role": {
+                  "key": "unifi.tie.port"
+                }
+              },
+              {
+                "kind": "segment",
+                "id": "5f0000000000000000000001",
+                "role": {
+                  "key": "unifi.tie.segment"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "nas"
+          },
+          "value": {
+            "key": "unifi.up_for",
+            "args": {
+              "ms": 277200000
+            }
+          },
+          "detail": {
+            "name": "00:00:5e:00:53:42"
+          },
+          "thing": {
+            "kind": "client",
+            "id": "00:00:5e:00:53:42",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.address"
+                },
+                "value": {
+                  "name": "192.0.2.10"
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.joins"
+                },
+                "value": {
+                  "key": "unifi.joins_port",
+                  "args": {
+                    "device": "switch-rack",
+                    "port": 9
+                  }
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.segment"
+                },
+                "value": {
+                  "name": "LAN"
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "port",
+                "id": "00:00:5e:00:53:24/9",
+                "role": {
+                  "key": "unifi.tie.port"
+                }
+              },
+              {
+                "kind": "segment",
+                "id": "5f0000000000000000000001",
+                "role": {
+                  "key": "unifi.tie.segment"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "phone-guest-1"
+          },
+          "value": {
+            "key": "unifi.up_for",
+            "args": {
+              "ms": 1447200000
+            }
+          },
+          "detail": {
+            "name": "00:00:5e:00:53:5b"
+          },
+          "thing": {
+            "kind": "client",
+            "id": "00:00:5e:00:53:5b",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.address"
+                },
+                "value": {
+                  "name": "203.0.113.59"
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.joins"
+                },
+                "value": {
+                  "key": "unifi.joins_wifi",
+                  "args": {
+                    "device": "ap-loft",
+                    "wifi": "Guest"
+                  }
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.segment"
+                },
+                "value": {
+                  "name": "Guest"
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "device",
+                "id": "00:00:5e:00:53:22",
+                "role": {
+                  "key": "unifi.tie.access_point"
+                }
+              },
+              {
+                "kind": "wifi",
+                "id": "5f00000000000000000000a3",
+                "role": {
+                  "key": "unifi.tie.wifi"
+                }
+              },
+              {
+                "kind": "segment",
+                "id": "5f0000000000000000000003",
+                "role": {
+                  "key": "unifi.tie.segment"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "phone-guest-2"
+          },
+          "value": {
+            "key": "unifi.up_for",
+            "args": {
+              "ms": 1580400000
+            }
+          },
+          "detail": {
+            "name": "00:00:5e:00:53:5c"
+          },
+          "thing": {
+            "kind": "client",
+            "id": "00:00:5e:00:53:5c",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.address"
+                },
+                "value": {
+                  "name": "203.0.113.60"
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.joins"
+                },
+                "value": {
+                  "key": "unifi.joins_wifi",
+                  "args": {
+                    "device": "ap-hall",
+                    "wifi": "Guest"
+                  }
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.segment"
+                },
+                "value": {
+                  "name": "Guest"
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "device",
+                "id": "00:00:5e:00:53:21",
+                "role": {
+                  "key": "unifi.tie.access_point"
+                }
+              },
+              {
+                "kind": "wifi",
+                "id": "5f00000000000000000000a3",
+                "role": {
+                  "key": "unifi.tie.wifi"
+                }
+              },
+              {
+                "kind": "segment",
+                "id": "5f0000000000000000000003",
+                "role": {
+                  "key": "unifi.tie.segment"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "phone-kim"
+          },
+          "value": {
+            "key": "unifi.up_for",
+            "args": {
+              "ms": 248400000
+            }
+          },
+          "detail": {
+            "name": "00:00:5e:00:53:52"
+          },
+          "thing": {
+            "kind": "client",
+            "id": "00:00:5e:00:53:52",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.address"
+                },
+                "value": {
+                  "name": "192.0.2.50"
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.joins"
+                },
+                "value": {
+                  "key": "unifi.joins_wifi",
+                  "args": {
+                    "device": "ap-hall",
+                    "wifi": "Home"
+                  }
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.segment"
+                },
+                "value": {
+                  "name": "LAN"
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "device",
+                "id": "00:00:5e:00:53:21",
+                "role": {
+                  "key": "unifi.tie.access_point"
+                }
+              },
+              {
+                "kind": "wifi",
+                "id": "5f00000000000000000000a1",
+                "role": {
+                  "key": "unifi.tie.wifi"
+                }
+              },
+              {
+                "kind": "segment",
+                "id": "5f0000000000000000000001",
+                "role": {
+                  "key": "unifi.tie.segment"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "phone-sam"
+          },
+          "value": {
+            "key": "unifi.up_for",
+            "args": {
+              "ms": 514800000
+            }
+          },
+          "detail": {
+            "name": "00:00:5e:00:53:54"
+          },
+          "thing": {
+            "kind": "client",
+            "id": "00:00:5e:00:53:54",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.address"
+                },
+                "value": {
+                  "name": "192.0.2.52"
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.joins"
+                },
+                "value": {
+                  "key": "unifi.joins_wifi",
+                  "args": {
+                    "device": "ap-hall",
+                    "wifi": "Home"
+                  }
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.segment"
+                },
+                "value": {
+                  "name": "LAN"
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "device",
+                "id": "00:00:5e:00:53:21",
+                "role": {
+                  "key": "unifi.tie.access_point"
+                }
+              },
+              {
+                "kind": "wifi",
+                "id": "5f00000000000000000000a1",
+                "role": {
+                  "key": "unifi.tie.wifi"
+                }
+              },
+              {
+                "kind": "segment",
+                "id": "5f0000000000000000000001",
+                "role": {
+                  "key": "unifi.tie.segment"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "pi-garage"
+          },
+          "value": {
+            "key": "unifi.up_for",
+            "args": {
+              "ms": 810000000
+            }
+          },
+          "detail": {
+            "name": "00:00:5e:00:53:46"
+          },
+          "thing": {
+            "kind": "client",
+            "id": "00:00:5e:00:53:46",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.address"
+                },
+                "value": {
+                  "name": "198.51.100.41"
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.joins"
+                },
+                "value": {
+                  "key": "unifi.joins_port",
+                  "args": {
+                    "device": "switch-rack",
+                    "port": 6
+                  }
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.segment"
+                },
+                "value": {
+                  "name": "IoT"
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "port",
+                "id": "00:00:5e:00:53:24/6",
+                "role": {
+                  "key": "unifi.tie.port"
+                }
+              },
+              {
+                "kind": "segment",
+                "id": "5f0000000000000000000002",
+                "role": {
+                  "key": "unifi.tie.segment"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "plug-fan"
+          },
+          "value": {
+            "key": "unifi.up_for",
+            "args": {
+              "ms": 2113200000
+            }
+          },
+          "detail": {
+            "name": "00:00:5e:00:53:60"
+          },
+          "thing": {
+            "kind": "client",
+            "id": "00:00:5e:00:53:60",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.address"
+                },
+                "value": {
+                  "name": "198.51.100.64"
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.joins"
+                },
+                "value": {
+                  "key": "unifi.joins_wifi",
+                  "args": {
+                    "device": "ap-hall",
+                    "wifi": "IoT"
+                  }
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.segment"
+                },
+                "value": {
+                  "name": "IoT"
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "device",
+                "id": "00:00:5e:00:53:21",
+                "role": {
+                  "key": "unifi.tie.access_point"
+                }
+              },
+              {
+                "kind": "wifi",
+                "id": "5f00000000000000000000a2",
+                "role": {
+                  "key": "unifi.tie.wifi"
+                }
+              },
+              {
+                "kind": "segment",
+                "id": "5f0000000000000000000002",
+                "role": {
+                  "key": "unifi.tie.segment"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "plug-lamp"
+          },
+          "value": {
+            "key": "unifi.up_for",
+            "args": {
+              "ms": 1980000000
+            }
+          },
+          "detail": {
+            "name": "00:00:5e:00:53:5f"
+          },
+          "thing": {
+            "kind": "client",
+            "id": "00:00:5e:00:53:5f",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.address"
+                },
+                "value": {
+                  "name": "198.51.100.63"
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.joins"
+                },
+                "value": {
+                  "key": "unifi.joins_wifi",
+                  "args": {
+                    "device": "ap-loft",
+                    "wifi": "IoT"
+                  }
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.segment"
+                },
+                "value": {
+                  "name": "IoT"
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "device",
+                "id": "00:00:5e:00:53:22",
+                "role": {
+                  "key": "unifi.tie.access_point"
+                }
+              },
+              {
+                "kind": "wifi",
+                "id": "5f00000000000000000000a2",
+                "role": {
+                  "key": "unifi.tie.wifi"
+                }
+              },
+              {
+                "kind": "segment",
+                "id": "5f0000000000000000000002",
+                "role": {
+                  "key": "unifi.tie.segment"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "printer"
+          },
+          "value": {
+            "key": "unifi.up_for",
+            "args": {
+              "ms": 543600000
+            }
+          },
+          "detail": {
+            "name": "00:00:5e:00:53:44"
+          },
+          "thing": {
+            "kind": "client",
+            "id": "00:00:5e:00:53:44",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.address"
+                },
+                "value": {
+                  "name": "198.51.100.40"
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.joins"
+                },
+                "value": {
+                  "key": "unifi.joins_port",
+                  "args": {
+                    "device": "switch-rack",
+                    "port": 4
+                  }
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.segment"
+                },
+                "value": {
+                  "name": "IoT"
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "port",
+                "id": "00:00:5e:00:53:24/4",
+                "role": {
+                  "key": "unifi.tie.port"
+                }
+              },
+              {
+                "kind": "segment",
+                "id": "5f0000000000000000000002",
+                "role": {
+                  "key": "unifi.tie.segment"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "sonos-study"
+          },
+          "value": {
+            "key": "unifi.up_for",
+            "args": {
+              "ms": 2008800000
+            }
+          },
+          "detail": {
+            "name": "00:00:5e:00:53:4f"
+          },
+          "thing": {
+            "kind": "client",
+            "id": "00:00:5e:00:53:4f",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.address"
+                },
+                "value": {
+                  "name": "198.51.100.47"
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.joins"
+                },
+                "value": {
+                  "key": "unifi.joins_port",
+                  "args": {
+                    "device": "switch-study",
+                    "port": 8
+                  }
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.segment"
+                },
+                "value": {
+                  "name": "IoT"
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "port",
+                "id": "00:00:5e:00:53:25/8",
+                "role": {
+                  "key": "unifi.tie.port"
+                }
+              },
+              {
+                "kind": "segment",
+                "id": "5f0000000000000000000002",
+                "role": {
+                  "key": "unifi.tie.segment"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "speaker-kitchen"
+          },
+          "value": {
+            "key": "unifi.up_for",
+            "args": {
+              "ms": 1180800000
+            }
+          },
+          "detail": {
+            "name": "00:00:5e:00:53:59"
+          },
+          "thing": {
+            "kind": "client",
+            "id": "00:00:5e:00:53:59",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.address"
+                },
+                "value": {
+                  "name": "192.0.2.57"
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.joins"
+                },
+                "value": {
+                  "key": "unifi.joins_wifi",
+                  "args": {
+                    "device": "ap-loft",
+                    "wifi": "Home"
+                  }
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.segment"
+                },
+                "value": {
+                  "name": "LAN"
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "device",
+                "id": "00:00:5e:00:53:22",
+                "role": {
+                  "key": "unifi.tie.access_point"
+                }
+              },
+              {
+                "kind": "wifi",
+                "id": "5f00000000000000000000a1",
+                "role": {
+                  "key": "unifi.tie.wifi"
+                }
+              },
+              {
+                "kind": "segment",
+                "id": "5f0000000000000000000001",
+                "role": {
+                  "key": "unifi.tie.segment"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "study-dock"
+          },
+          "value": {
+            "key": "unifi.up_for",
+            "args": {
+              "ms": 1342800000
+            }
+          },
+          "detail": {
+            "name": "00:00:5e:00:53:4a"
+          },
+          "thing": {
+            "kind": "client",
+            "id": "00:00:5e:00:53:4a",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.address"
+                },
+                "value": {
+                  "name": "192.0.2.23"
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.joins"
+                },
+                "value": {
+                  "key": "unifi.joins_port",
+                  "args": {
+                    "device": "switch-study",
+                    "port": 3
+                  }
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.segment"
+                },
+                "value": {
+                  "name": "LAN"
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "port",
+                "id": "00:00:5e:00:53:25/3",
+                "role": {
+                  "key": "unifi.tie.port"
+                }
+              },
+              {
+                "kind": "segment",
+                "id": "5f0000000000000000000001",
+                "role": {
+                  "key": "unifi.tie.segment"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "study-pc"
+          },
+          "value": {
+            "key": "unifi.up_for",
+            "args": {
+              "ms": 1209600000
+            }
+          },
+          "detail": {
+            "name": "00:00:5e:00:53:49"
+          },
+          "thing": {
+            "kind": "client",
+            "id": "00:00:5e:00:53:49",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.address"
+                },
+                "value": {
+                  "name": "192.0.2.22"
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.joins"
+                },
+                "value": {
+                  "key": "unifi.joins_port",
+                  "args": {
+                    "device": "switch-study",
+                    "port": 2
+                  }
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.segment"
+                },
+                "value": {
+                  "name": "LAN"
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "port",
+                "id": "00:00:5e:00:53:25/2",
+                "role": {
+                  "key": "unifi.tie.port"
+                }
+              },
+              {
+                "kind": "segment",
+                "id": "5f0000000000000000000001",
+                "role": {
+                  "key": "unifi.tie.segment"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "tablet-lounge"
+          },
+          "value": {
+            "key": "unifi.up_for",
+            "args": {
+              "ms": 781200000
+            }
+          },
+          "detail": {
+            "name": "00:00:5e:00:53:56"
+          },
+          "thing": {
+            "kind": "client",
+            "id": "00:00:5e:00:53:56",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.address"
+                },
+                "value": {
+                  "name": "192.0.2.54"
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.joins"
+                },
+                "value": {
+                  "key": "unifi.joins_wifi",
+                  "args": {
+                    "device": "ap-hall",
+                    "wifi": "Home"
+                  }
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.segment"
+                },
+                "value": {
+                  "name": "LAN"
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "device",
+                "id": "00:00:5e:00:53:21",
+                "role": {
+                  "key": "unifi.tie.access_point"
+                }
+              },
+              {
+                "kind": "wifi",
+                "id": "5f00000000000000000000a1",
+                "role": {
+                  "key": "unifi.tie.wifi"
+                }
+              },
+              {
+                "kind": "segment",
+                "id": "5f0000000000000000000001",
+                "role": {
+                  "key": "unifi.tie.segment"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "thermostat"
+          },
+          "value": {
+            "key": "unifi.up_for",
+            "args": {
+              "ms": 1846800000
+            }
+          },
+          "detail": {
+            "name": "00:00:5e:00:53:5e"
+          },
+          "thing": {
+            "kind": "client",
+            "id": "00:00:5e:00:53:5e",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.address"
+                },
+                "value": {
+                  "name": "198.51.100.62"
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.joins"
+                },
+                "value": {
+                  "key": "unifi.joins_wifi",
+                  "args": {
+                    "device": "ap-hall",
+                    "wifi": "IoT"
+                  }
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.segment"
+                },
+                "value": {
+                  "name": "IoT"
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "device",
+                "id": "00:00:5e:00:53:21",
+                "role": {
+                  "key": "unifi.tie.access_point"
+                }
+              },
+              {
+                "kind": "wifi",
+                "id": "5f00000000000000000000a2",
+                "role": {
+                  "key": "unifi.tie.wifi"
+                }
+              },
+              {
+                "kind": "segment",
+                "id": "5f0000000000000000000002",
+                "role": {
+                  "key": "unifi.tie.segment"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "tv-lounge"
+          },
+          "value": {
+            "key": "unifi.up_for",
+            "args": {
+              "ms": 914400000
+            }
+          },
+          "detail": {
+            "name": "00:00:5e:00:53:57"
+          },
+          "thing": {
+            "kind": "client",
+            "id": "00:00:5e:00:53:57",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.address"
+                },
+                "value": {
+                  "name": "192.0.2.55"
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.joins"
+                },
+                "value": {
+                  "key": "unifi.joins_wifi",
+                  "args": {
+                    "device": "ap-loft",
+                    "wifi": "Home"
+                  }
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.segment"
+                },
+                "value": {
+                  "name": "LAN"
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "device",
+                "id": "00:00:5e:00:53:22",
+                "role": {
+                  "key": "unifi.tie.access_point"
+                }
+              },
+              {
+                "kind": "wifi",
+                "id": "5f00000000000000000000a1",
+                "role": {
+                  "key": "unifi.tie.wifi"
+                }
+              },
+              {
+                "kind": "segment",
+                "id": "5f0000000000000000000001",
+                "role": {
+                  "key": "unifi.tie.segment"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "tv-study"
+          },
+          "value": {
+            "key": "unifi.up_for",
+            "args": {
+              "ms": 1476000000
+            }
+          },
+          "detail": {
+            "name": "00:00:5e:00:53:4b"
+          },
+          "thing": {
+            "kind": "client",
+            "id": "00:00:5e:00:53:4b",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.address"
+                },
+                "value": {
+                  "name": "198.51.100.43"
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.joins"
+                },
+                "value": {
+                  "key": "unifi.joins_port",
+                  "args": {
+                    "device": "switch-study",
+                    "port": 4
+                  }
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.segment"
+                },
+                "value": {
+                  "name": "IoT"
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "port",
+                "id": "00:00:5e:00:53:25/4",
+                "role": {
+                  "key": "unifi.tie.port"
+                }
+              },
+              {
+                "kind": "segment",
+                "id": "5f0000000000000000000002",
+                "role": {
+                  "key": "unifi.tie.segment"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "vacuum"
+          },
+          "value": {
+            "key": "unifi.up_for",
+            "args": {
+              "ms": 86400000
+            }
+          },
+          "detail": {
+            "name": "00:00:5e:00:53:61"
+          },
+          "thing": {
+            "kind": "client",
+            "id": "00:00:5e:00:53:61",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.address"
+                },
+                "value": {
+                  "name": "198.51.100.65"
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.joins"
+                },
+                "value": {
+                  "key": "unifi.joins_wifi",
+                  "args": {
+                    "device": "ap-loft",
+                    "wifi": "IoT"
+                  }
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.segment"
+                },
+                "value": {
+                  "name": "IoT"
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "device",
+                "id": "00:00:5e:00:53:22",
+                "role": {
+                  "key": "unifi.tie.access_point"
+                }
+              },
+              {
+                "kind": "wifi",
+                "id": "5f00000000000000000000a2",
+                "role": {
+                  "key": "unifi.tie.wifi"
+                }
+              },
+              {
+                "kind": "segment",
+                "id": "5f0000000000000000000002",
+                "role": {
+                  "key": "unifi.tie.segment"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "watch-sam"
+          },
+          "value": {
+            "key": "unifi.up_for",
+            "args": {
+              "ms": 1047600000
+            }
+          },
+          "detail": {
+            "name": "00:00:5e:00:53:58"
+          },
+          "thing": {
+            "kind": "client",
+            "id": "00:00:5e:00:53:58",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.address"
+                },
+                "value": {
+                  "name": "192.0.2.56"
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.joins"
+                },
+                "value": {
+                  "key": "unifi.joins_wifi",
+                  "args": {
+                    "device": "ap-hall",
+                    "wifi": "Home"
+                  }
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.segment"
+                },
+                "value": {
+                  "name": "LAN"
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "device",
+                "id": "00:00:5e:00:53:21",
+                "role": {
+                  "key": "unifi.tie.access_point"
+                }
+              },
+              {
+                "kind": "wifi",
+                "id": "5f00000000000000000000a1",
+                "role": {
+                  "key": "unifi.tie.wifi"
+                }
+              },
+              {
+                "kind": "segment",
+                "id": "5f0000000000000000000001",
+                "role": {
+                  "key": "unifi.tie.segment"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "weather-station"
+          },
+          "value": {
+            "key": "unifi.up_for",
+            "args": {
+              "ms": 352800000
+            }
+          },
+          "detail": {
+            "name": "00:00:5e:00:53:63"
+          },
+          "thing": {
+            "kind": "client",
+            "id": "00:00:5e:00:53:63",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.address"
+                },
+                "value": {
+                  "name": "198.51.100.67"
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.joins"
+                },
+                "value": {
+                  "key": "unifi.joins_wifi",
+                  "args": {
+                    "device": "ap-loft",
+                    "wifi": "IoT"
+                  }
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.segment"
+                },
+                "value": {
+                  "name": "IoT"
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "device",
+                "id": "00:00:5e:00:53:22",
+                "role": {
+                  "key": "unifi.tie.access_point"
+                }
+              },
+              {
+                "kind": "wifi",
+                "id": "5f00000000000000000000a2",
+                "role": {
+                  "key": "unifi.tie.wifi"
+                }
+              },
+              {
+                "kind": "segment",
+                "id": "5f0000000000000000000002",
+                "role": {
+                  "key": "unifi.tie.segment"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "workbench"
+          },
+          "value": {
+            "key": "unifi.up_for",
+            "args": {
+              "ms": 676800000
+            }
+          },
+          "detail": {
+            "name": "00:00:5e:00:53:45"
+          },
+          "thing": {
+            "kind": "client",
+            "id": "00:00:5e:00:53:45",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.address"
+                },
+                "value": {
+                  "name": "192.0.2.24"
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.joins"
+                },
+                "value": {
+                  "key": "unifi.joins_port",
+                  "args": {
+                    "device": "switch-rack",
+                    "port": 5
+                  }
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.segment"
+                },
+                "value": {
+                  "name": "LAN"
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "port",
+                "id": "00:00:5e:00:53:24/5",
+                "role": {
+                  "key": "unifi.tie.port"
+                }
+              },
+              {
+                "kind": "segment",
+                "id": "5f0000000000000000000001",
+                "role": {
+                  "key": "unifi.tie.segment"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "area": "network",
+      "source": "UniFi",
+      "title": {
+        "key": "unifi.ports"
+      },
+      "rows": [
+        {
+          "title": {
+            "name": "gateway \u00b7 Port 1"
+          },
+          "thing": {
+            "kind": "port",
+            "id": "00:00:5e:00:53:23/1",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.speed"
+                },
+                "value": {
+                  "key": "unifi.speed_mbit",
+                  "args": {
+                    "n": 2500
+                  }
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "device",
+                "id": "00:00:5e:00:53:23",
+                "role": {
+                  "key": "unifi.tie.device"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "gateway \u00b7 Port 3"
+          },
+          "thing": {
+            "kind": "port",
+            "id": "00:00:5e:00:53:23/3",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.speed"
+                },
+                "value": {
+                  "key": "unifi.speed_mbit",
+                  "args": {
+                    "n": 1000
+                  }
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "device",
+                "id": "00:00:5e:00:53:23",
+                "role": {
+                  "key": "unifi.tie.device"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "gateway \u00b7 Port 4"
+          },
+          "thing": {
+            "kind": "port",
+            "id": "00:00:5e:00:53:23/4",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.speed"
+                },
+                "value": {
+                  "key": "unifi.speed_mbit",
+                  "args": {
+                    "n": 1000
+                  }
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "device",
+                "id": "00:00:5e:00:53:23",
+                "role": {
+                  "key": "unifi.tie.device"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "switch-rack \u00b7 Port 1"
+          },
+          "thing": {
+            "kind": "port",
+            "id": "00:00:5e:00:53:24/1",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.speed"
+                },
+                "value": {
+                  "key": "unifi.speed_mbit",
+                  "args": {
+                    "n": 2500
+                  }
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "device",
+                "id": "00:00:5e:00:53:24",
+                "role": {
+                  "key": "unifi.tie.device"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "switch-rack \u00b7 Port 2"
+          },
+          "thing": {
+            "kind": "port",
+            "id": "00:00:5e:00:53:24/2",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.speed"
+                },
+                "value": {
+                  "key": "unifi.speed_mbit",
+                  "args": {
+                    "n": 1000
+                  }
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "device",
+                "id": "00:00:5e:00:53:24",
+                "role": {
+                  "key": "unifi.tie.device"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "switch-rack \u00b7 Port 3"
+          },
+          "thing": {
+            "kind": "port",
+            "id": "00:00:5e:00:53:24/3",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.speed"
+                },
+                "value": {
+                  "key": "unifi.speed_mbit",
+                  "args": {
+                    "n": 1000
+                  }
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "device",
+                "id": "00:00:5e:00:53:24",
+                "role": {
+                  "key": "unifi.tie.device"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "switch-rack \u00b7 Port 4"
+          },
+          "thing": {
+            "kind": "port",
+            "id": "00:00:5e:00:53:24/4",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.speed"
+                },
+                "value": {
+                  "key": "unifi.speed_mbit",
+                  "args": {
+                    "n": 1000
+                  }
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "device",
+                "id": "00:00:5e:00:53:24",
+                "role": {
+                  "key": "unifi.tie.device"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "switch-rack \u00b7 Port 5"
+          },
+          "thing": {
+            "kind": "port",
+            "id": "00:00:5e:00:53:24/5",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.speed"
+                },
+                "value": {
+                  "key": "unifi.speed_mbit",
+                  "args": {
+                    "n": 100
+                  }
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "device",
+                "id": "00:00:5e:00:53:24",
+                "role": {
+                  "key": "unifi.tie.device"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "switch-rack \u00b7 Port 6"
+          },
+          "thing": {
+            "kind": "port",
+            "id": "00:00:5e:00:53:24/6",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.speed"
+                },
+                "value": {
+                  "key": "unifi.speed_mbit",
+                  "args": {
+                    "n": 1000
+                  }
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "device",
+                "id": "00:00:5e:00:53:24",
+                "role": {
+                  "key": "unifi.tie.device"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "switch-rack \u00b7 Port 7"
+          },
+          "thing": {
+            "kind": "port",
+            "id": "00:00:5e:00:53:24/7",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.speed"
+                },
+                "value": {
+                  "key": "unifi.speed_mbit",
+                  "args": {
+                    "n": 2500
+                  }
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "device",
+                "id": "00:00:5e:00:53:24",
+                "role": {
+                  "key": "unifi.tie.device"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "switch-rack \u00b7 Port 8"
+          },
+          "thing": {
+            "kind": "port",
+            "id": "00:00:5e:00:53:24/8",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.speed"
+                },
+                "value": {
+                  "key": "unifi.speed_mbit",
+                  "args": {
+                    "n": 1000
+                  }
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "device",
+                "id": "00:00:5e:00:53:24",
+                "role": {
+                  "key": "unifi.tie.device"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "switch-rack \u00b7 Port 9"
+          },
+          "thing": {
+            "kind": "port",
+            "id": "00:00:5e:00:53:24/9",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.speed"
+                },
+                "value": {
+                  "key": "unifi.speed_mbit",
+                  "args": {
+                    "n": 1000
+                  }
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "device",
+                "id": "00:00:5e:00:53:24",
+                "role": {
+                  "key": "unifi.tie.device"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "switch-rack \u00b7 Port 10"
+          },
+          "thing": {
+            "kind": "port",
+            "id": "00:00:5e:00:53:24/10",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.speed"
+                },
+                "value": {
+                  "key": "unifi.speed_mbit",
+                  "args": {
+                    "n": 1000
+                  }
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "device",
+                "id": "00:00:5e:00:53:24",
+                "role": {
+                  "key": "unifi.tie.device"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "switch-rack \u00b7 Port 11"
+          },
+          "thing": {
+            "kind": "port",
+            "id": "00:00:5e:00:53:24/11",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.speed"
+                },
+                "value": {
+                  "key": "unifi.speed_mbit",
+                  "args": {
+                    "n": 1000
+                  }
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "device",
+                "id": "00:00:5e:00:53:24",
+                "role": {
+                  "key": "unifi.tie.device"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "switch-rack \u00b7 Port 12"
+          },
+          "thing": {
+            "kind": "port",
+            "id": "00:00:5e:00:53:24/12",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.speed"
+                },
+                "value": {
+                  "key": "unifi.speed_mbit",
+                  "args": {
+                    "n": 1000
+                  }
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "device",
+                "id": "00:00:5e:00:53:24",
+                "role": {
+                  "key": "unifi.tie.device"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "switch-study \u00b7 Port 1"
+          },
+          "thing": {
+            "kind": "port",
+            "id": "00:00:5e:00:53:25/1",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.speed"
+                },
+                "value": {
+                  "key": "unifi.speed_mbit",
+                  "args": {
+                    "n": 1000
+                  }
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "device",
+                "id": "00:00:5e:00:53:25",
+                "role": {
+                  "key": "unifi.tie.device"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "switch-study \u00b7 Port 2"
+          },
+          "thing": {
+            "kind": "port",
+            "id": "00:00:5e:00:53:25/2",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.speed"
+                },
+                "value": {
+                  "key": "unifi.speed_mbit",
+                  "args": {
+                    "n": 1000
+                  }
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "device",
+                "id": "00:00:5e:00:53:25",
+                "role": {
+                  "key": "unifi.tie.device"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "switch-study \u00b7 Port 3"
+          },
+          "thing": {
+            "kind": "port",
+            "id": "00:00:5e:00:53:25/3",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.speed"
+                },
+                "value": {
+                  "key": "unifi.speed_mbit",
+                  "args": {
+                    "n": 1000
+                  }
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "device",
+                "id": "00:00:5e:00:53:25",
+                "role": {
+                  "key": "unifi.tie.device"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "switch-study \u00b7 Port 4"
+          },
+          "thing": {
+            "kind": "port",
+            "id": "00:00:5e:00:53:25/4",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.speed"
+                },
+                "value": {
+                  "key": "unifi.speed_mbit",
+                  "args": {
+                    "n": 1000
+                  }
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "device",
+                "id": "00:00:5e:00:53:25",
+                "role": {
+                  "key": "unifi.tie.device"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "switch-study \u00b7 Port 5"
+          },
+          "thing": {
+            "kind": "port",
+            "id": "00:00:5e:00:53:25/5",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.speed"
+                },
+                "value": {
+                  "key": "unifi.speed_mbit",
+                  "args": {
+                    "n": 1000
+                  }
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "device",
+                "id": "00:00:5e:00:53:25",
+                "role": {
+                  "key": "unifi.tie.device"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "switch-study \u00b7 Port 6"
+          },
+          "thing": {
+            "kind": "port",
+            "id": "00:00:5e:00:53:25/6",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.speed"
+                },
+                "value": {
+                  "key": "unifi.speed_mbit",
+                  "args": {
+                    "n": 1000
+                  }
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "device",
+                "id": "00:00:5e:00:53:25",
+                "role": {
+                  "key": "unifi.tie.device"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "switch-study \u00b7 Port 7"
+          },
+          "thing": {
+            "kind": "port",
+            "id": "00:00:5e:00:53:25/7",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.speed"
+                },
+                "value": {
+                  "key": "unifi.speed_mbit",
+                  "args": {
+                    "n": 1000
+                  }
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "device",
+                "id": "00:00:5e:00:53:25",
+                "role": {
+                  "key": "unifi.tie.device"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "switch-study \u00b7 Port 8"
+          },
+          "thing": {
+            "kind": "port",
+            "id": "00:00:5e:00:53:25/8",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.speed"
+                },
+                "value": {
+                  "key": "unifi.speed_mbit",
+                  "args": {
+                    "n": 1000
+                  }
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "device",
+                "id": "00:00:5e:00:53:25",
+                "role": {
+                  "key": "unifi.tie.device"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "area": "network",
+      "source": "UniFi",
+      "title": {
+        "key": "unifi.wifi"
+      },
+      "rows": [
+        {
+          "title": {
+            "name": "Home"
+          },
+          "thing": {
+            "kind": "wifi",
+            "id": "5f00000000000000000000a1",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.bands"
+                },
+                "value": {
+                  "name": "2.4 GHz, 5 GHz"
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.clients"
+                },
+                "value": {
+                  "key": "number",
+                  "args": {
+                    "n": 9
+                  }
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "segment",
+                "id": "5f0000000000000000000001",
+                "role": {
+                  "key": "unifi.tie.segment"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "IoT"
+          },
+          "thing": {
+            "kind": "wifi",
+            "id": "5f00000000000000000000a2",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.bands"
+                },
+                "value": {
+                  "name": "2.4 GHz"
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.clients"
+                },
+                "value": {
+                  "key": "number",
+                  "args": {
+                    "n": 11
+                  }
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "segment",
+                "id": "5f0000000000000000000002",
+                "role": {
+                  "key": "unifi.tie.segment"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "Guest"
+          },
+          "thing": {
+            "kind": "wifi",
+            "id": "5f00000000000000000000a3",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.bands"
+                },
+                "value": {
+                  "name": "2.4 GHz, 5 GHz"
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.clients"
+                },
+                "value": {
+                  "key": "number",
+                  "args": {
+                    "n": 3
+                  }
+                }
+              }
+            ],
+            "ties": [
+              {
+                "kind": "segment",
+                "id": "5f0000000000000000000003",
+                "role": {
+                  "key": "unifi.tie.segment"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "area": "network",
+      "source": "UniFi",
+      "title": {
+        "key": "unifi.segments"
+      },
+      "rows": [
+        {
+          "title": {
+            "name": "LAN"
+          },
+          "thing": {
+            "kind": "segment",
+            "id": "5f0000000000000000000001",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.subnet"
+                },
+                "value": {
+                  "name": "192.0.2.0/24"
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.clients"
+                },
+                "value": {
+                  "key": "number",
+                  "args": {
+                    "n": 17
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "IoT"
+          },
+          "thing": {
+            "kind": "segment",
+            "id": "5f0000000000000000000002",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.vlan"
+                },
+                "value": {
+                  "name": "20"
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.subnet"
+                },
+                "value": {
+                  "name": "198.51.100.0/24"
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.clients"
+                },
+                "value": {
+                  "key": "number",
+                  "args": {
+                    "n": 19
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": {
+            "name": "Guest"
+          },
+          "thing": {
+            "kind": "segment",
+            "id": "5f0000000000000000000003",
+            "facts": [
+              {
+                "label": {
+                  "key": "unifi.fact.vlan"
+                },
+                "value": {
+                  "name": "30"
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.subnet"
+                },
+                "value": {
+                  "name": "203.0.113.0/24"
+                }
+              },
+              {
+                "label": {
+                  "key": "unifi.fact.clients"
+                },
+                "value": {
+                  "key": "number",
+                  "args": {
+                    "n": 4
+                  }
+                }
+              }
+            ]
+          }
         }
       ]
     },

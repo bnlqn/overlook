@@ -224,6 +224,21 @@ func Problems(p snapshot.Parts, english map[string]any) []string {
 			text(w, r.Value)
 			text(w, r.Detail)
 			tone(w, r.Tone)
+			if th := r.Thing; th != nil {
+				if !slices.Contains(snapshot.ThingKinds, th.Kind) || th.ID == "" {
+					fail("%s: a thing of kind %q and id %q", w, th.Kind, th.ID)
+				}
+				for _, f := range th.Facts {
+					text(w, &f.Label)
+					text(w, &f.Value)
+				}
+				for _, tie := range th.Ties {
+					text(w, &tie.Role)
+					if !hasThing(p, tie.Kind, tie.ID) {
+						fail("%s: %s %q ties to %s %q, which isn't there", w, th.Kind, th.ID, tie.Kind, tie.ID)
+					}
+				}
+			}
 			if r.Meter != nil {
 				meter(w, *r.Meter)
 			}
@@ -331,4 +346,13 @@ func Problems(p snapshot.Parts, english map[string]any) []string {
 		}
 	}
 	return bad
+}
+
+// hasThing says whether p has a row that is the thing of kind and id.
+func hasThing(p snapshot.Parts, kind, id string) bool {
+	return slices.ContainsFunc(p.Sections, func(s snapshot.Section) bool {
+		return slices.ContainsFunc(s.Rows, func(r snapshot.Row) bool {
+			return r.Thing != nil && r.Thing.Kind == kind && r.Thing.ID == id
+		})
+	})
 }
