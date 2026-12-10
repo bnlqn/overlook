@@ -560,9 +560,8 @@ they read:
 
 Beyond the open step of the road, as follow-ups:
 
-1. Replace the `--m-` properties in `web/style.css` with tokens.css, piece by piece, and move
-   the Geist fonts to `web/fonts/` in place of Inter. The README's section on custom.css changes
-   with them, since an owner's custom.css names the old properties.
+1. Move the Geist fonts to `web/fonts/` in place of Inter. (The `--m-` properties are gone from
+   the page and the README's section on custom.css names their replacements.)
 2. Draw the state icons, the mark and the icon sprite.
 3. Rebuild the overview, then a list and a close-up, then the rest, each looked at in a browser
    with the demo's three homelabs, at desktop and phone width, light and dark.

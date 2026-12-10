@@ -1598,18 +1598,26 @@ stylesheet, so it can change any colour, size or font:
 ```css
 /* overlook/custom.css */
 :root {
-  --m-accent-2: #3cad4b;   /* the accent, green */
-  --m-content-max: 1400px; /* a wider page */
+  --o-act-fill: #3cad4b;   /* the filled buttons, green */
+  --o-content-max: 1400px; /* a wider page */
 }
 ```
 
-The page's colours, sizes and fonts are the `--m-` properties at the top
-of [`web/style.css`](web/style.css): the dark page's, then the light
-page's, under `:root:where([data-theme="light"])`, which the page sets
-where your system is light or Light is chosen in its footer. A property
-your custom.css sets changes both; set under the same selector, it changes
-the light page only. The page stays one page: custom.css changes how it looks,
-not what it shows.
+The page's colours, sizes and fonts are the `--o-` properties in
+[`web/tokens.css`](web/tokens.css), which come from the design in
+[`docs/design/`](docs/design/). A colour there is one value for the light
+page and one for the dark, written `light-dark(light, dark)`; a property
+your custom.css sets to one colour changes both pages. The page stays one
+page: custom.css changes how it looks, not what it shows.
+
+**From before v0.9.** The page's old `--m-` properties are gone, so a
+custom.css written for them stops applying until you rename what it sets.
+The two the example above used:
+
+| Before | Now |
+| --- | --- |
+| `--m-accent-2`, the green accent | `--o-act-fill`, the fill of a button, which is ink unless you set it. Ember means a problem and nothing else, so the page no longer has a green accent. |
+| `--m-content-max`, the page's width | `--o-content-max` |
 
 ## Translating
 
