@@ -1342,7 +1342,7 @@ test("Storage lists its stores, backups, backup runs and sync folders, each a cl
   );
   assert.equal(thingCloseup(area, "backup", "Backup Server", "vm/100").thing.name, "home");
   assert.equal(parseThing("#store/Proxmox/rpool").kind, "store");
-  assert.equal(parseThing("#run/Proxmox/last").id, "last");
+  assert.equal(parseThing("#run/Proxmox/last").name, "last");
   assert.equal(homelab("small").areas.find((a) => a.area === "storage").lists, null);
 });
 
