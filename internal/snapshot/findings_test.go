@@ -62,12 +62,49 @@ func TestNoticesFindingFailsWhileASourceSaysSomethingInTheAreaIsWrong(t *testing
 	}
 }
 
+// store is a store row with its room by the hour, in percent, last now.
+func store(name string, hours ...float64) Row {
+	r := Row{Title: Text{Name: name}, Thing: &Thing{Kind: "store", ID: name}}
+	if hours != nil {
+		r.Thing.Charts = []Chart{{Title: RoomChart, Measures: true, Series: []Series{{Label: RoomChart, Hours: hours}}}}
+	}
+	return r
+}
+
+func TestRoomFindingFailsWhileAStoreWillBeFullWithinTheDays(t *testing.T) {
+	t.Parallel()
+	s := Snapshot{Memory: Memory{Kept: true}, Parts: Parts{Sections: []Section{{Area: "storage", Rows: []Row{
+		store("tank", 90, 91, 92),   // 1 point an hour: full in 8 hours
+		store("slow", 50, 50.5, 51), // 0.5 an hour: full in 98 hours
+		store("flat", 40, 40, 40),
+		store("shrinking", 60, 50, 40),
+		store("new"), // under two hours of readings
+	}}}}}
+	f, _ := Find(s, Room, "14")
+	if !f.Fails || f.Unavailable || f.Says.Key != "finding.room.fails" || f.Says.Args["n"] != 2 || f.Says.Args["names"] != "tank, slow" || f.Says.Args["days"] != 14 {
+		t.Errorf("14 days: %+v", f)
+	}
+	f, _ = Find(s, Room, "1")
+	if f.Says.Args["names"] != "tank" {
+		t.Errorf("1 day: %+v", f)
+	}
+	s.Sections[0].Rows = s.Sections[0].Rows[2:]
+	if f, _ := Find(s, Room, "14"); f.Fails || f.Says.Key != "finding.room.ok" || f.Says.Args["days"] != 14 {
+		t.Errorf("nothing filling: %+v", f)
+	}
+	s.Sections[0].Rows = []Row{store("full", 100, 100)}
+	if f, _ := Find(s, Room, "14"); !f.Fails || f.Says.Args["names"] != "full" {
+		t.Errorf("already full: %+v", f)
+	}
+}
+
 func TestRoomFindingSaysWhyItCantAnswer(t *testing.T) {
 	t.Parallel()
 	if f, _ := Find(Snapshot{}, Room, "14"); !f.Unavailable || f.Says.Key != "finding.nomemory" {
 		t.Errorf("no memory: %+v", f)
 	}
-	f, _ := Find(Snapshot{Memory: Memory{Kept: true}}, Room, "14")
+	s := Snapshot{Memory: Memory{Kept: true}, Parts: Parts{Sections: []Section{{Area: "storage", Rows: []Row{store("new")}}}}}
+	f, _ := Find(s, Room, "14")
 	if !f.Unavailable || !f.Fails || f.Says.Key != "finding.room.noreadings" {
 		t.Errorf("no readings: %+v", f)
 	}

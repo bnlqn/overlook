@@ -38,7 +38,8 @@ func TestFindingsAnswerAnEngineWith200Or503(t *testing.T) {
 		{"/checks/new-clients", 200, "No new client."},
 		{"/checks/notices/servers", 200, "No source says anything in Servers is wrong."},
 		{"/checks/notices/attic", 404, ""},
-		{"/checks/room", 503, "readings"},
+		{"/checks/room", 503, "two hours of readings"},
+		{"/checks/room?days=7", 503, "two hours of readings"},
 		{"/checks/room?days=soon", 400, ""},
 	}
 	for _, c := range cases {
