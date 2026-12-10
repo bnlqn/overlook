@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { AREAS, asIfNow, page } from "../js/page.js";
+import { AREAS, asIfNow, hostList, narrow, nextSort, page, parseView, viewQuery } from "../js/page.js";
 import { setWords } from "../js/text.js";
 
 // A demo homelab as page() says it, at the moment it was read.
@@ -606,7 +606,7 @@ test("an area with nothing in it isn't shown", () => {
 test("a section carries the logo of the source it came from", () => {
   const read = snap([], {
     sources: [{ name: "Proxmox", adapter: "proxmox", icon: "proxmox.svg", answered: true }],
-    sections: [{ area: "servers", title: { key: "section.hosts" }, source: "Proxmox", rows: [] }],
+    sections: [{ area: "servers", title: { key: "proxmox.guests" }, source: "Proxmox", rows: [] }],
   });
   assert.equal(area(page(read, NOW), "servers").sections[0].icon, "proxmox.svg");
 });
@@ -629,8 +629,8 @@ test("two sources of one adapter name their parts; one alone doesn't", () => {
       ],
       sections: [
         { area: "network", title: { key: "adguard.resolver" }, source: "Primary DNS", rows: [] },
-        { area: "servers", title: { key: "section.hosts" }, source: "Proxmox", rows: [] },
-        { area: "servers", title: { key: "section.hosts" }, source: "Beszel", rows: [] },
+        { area: "servers", title: { key: "section.hosts" }, source: "Proxmox", rows: [{ title: { name: "pve" } }] },
+        { area: "servers", title: { key: "section.hosts" }, source: "Beszel", rows: [{ title: { name: "nas" } }] },
         { area: "servers", title: { key: "proxmox.guests" }, source: "Proxmox", rows: [] },
       ],
       charts: [
@@ -652,10 +652,11 @@ test("two sources of one adapter name their parts; one alone doesn't", () => {
     "a check is named where another engine has one of its name",
   );
   assert.deepEqual(
-    area(m, "servers").sections.map((s) => s.by),
-    ["Proxmox", "Beszel", undefined],
-    "a section where another source's shares its title",
+    area(m, "servers").hosts.rows.map((r) => r.by),
+    ["Proxmox", "Beszel"],
+    "a host of a section where another source's shares its title",
   );
+  assert.equal(area(m, "servers").sections[0].by, undefined);
   assert.equal(area(m, "network").charts[0].by, "Primary DNS");
   assert.equal(m.today.tiles[0].by, "Primary DNS");
   assert.equal(m.chores.week[0].by, "Primary DNS");
@@ -1122,4 +1123,65 @@ test("the demo's snapshot moves to now, every time in it, a text's too, and noth
     "a day, by whole days",
   );
   assert.equal(read.at, "2026-10-28T09:30:00Z", "the snapshot read stays as it was");
+});
+
+// The hosts list: every source's hosts in one list, each with the state its
+// row's tone stands for, sorted, narrowed and kept in the address.
+const hosts = (source, rows) => ({
+  area: "servers",
+  source,
+  title: { key: "section.hosts" },
+  rows: rows.map(([name, tone, cpu, ms]) => ({
+    title: { name },
+    tone,
+    value: ms ? { key: "x.up_for", args: { ms } } : { key: "x.offline" },
+    meters: cpu === undefined ? undefined : [{ label: { key: "x.cpu_meter" }, used: cpu, total: 10 }],
+  })),
+});
+
+test("hostList joins every source's hosts, a row with no tone being up", () => {
+  const list = hostList([
+    hosts("Proxmox", [["pve", undefined, 5, 1000]]),
+    hosts("Beszel", [
+      ["nas", "red"],
+      ["vps", "gray"],
+    ]),
+  ]);
+  assert.deepEqual(
+    list.rows.map((r) => [r.name, r.source, r.state, r.cpu, r.up]),
+    [
+      ["pve", "Proxmox", "up", 0.5, 1000],
+      ["nas", "Beszel", "down", null, null],
+      ["vps", "Beszel", "unknown", null, null],
+    ],
+  );
+  assert.equal(hostList([]), null);
+});
+
+test("narrow puts problems first, then sorts, searches and filters", () => {
+  const { rows } = hostList([
+    hosts("Proxmox", [
+      ["pve", undefined, 5, 1000],
+      ["alder", undefined, 9, 2000],
+    ]),
+    hosts("Beszel", [["nas", "red"]]),
+  ]);
+  const names = (view) => narrow(rows, view).map((r) => r.name);
+  assert.deepEqual(names({}), ["nas", "alder", "pve"]);
+  assert.deepEqual(names({ sort: "cpu", desc: true }), ["alder", "pve", "nas"]);
+  assert.deepEqual(names({ sort: "cpu" }), ["pve", "alder", "nas"], "a host with no reading is last either way");
+  assert.deepEqual(names({ q: " PV" }), ["pve"]);
+  assert.deepEqual(names({ state: "up" }), ["alder", "pve"]);
+  assert.deepEqual(names({ source: "Beszel" }), ["nas"]);
+});
+
+test("a view round-trips through the address, and a head sorts then reverses", () => {
+  const view = { q: "pv e", state: "down", sort: "cpu", desc: true };
+  assert.deepEqual(parseView(viewQuery(view)), view);
+  assert.equal(viewQuery({}), "");
+  assert.deepEqual(parseView("?sort=bogus&state=nonsense"), {});
+  assert.deepEqual(nextSort({}, "cpu"), { sort: "cpu", desc: true });
+  assert.deepEqual(nextSort({ sort: "cpu", desc: true }, "cpu"), { sort: "cpu" });
+  assert.deepEqual(nextSort({}, "name"), { sort: "name" });
+  assert.deepEqual(nextSort({ sort: "name" }, "name"), { sort: "name", desc: true });
 });
