@@ -40,15 +40,14 @@ test("the stylesheet uses only properties the tokens or the page define", () => 
   assert.deepEqual([...new Set(unknown)], []);
 });
 
-// Switched off until the tickets that finish them (#174): the old --m-
-// properties go when every rule has moved to the tokens, and no typed symbol
-// stands for a state or an arrow once the icons replace them.
+// Switched off until the ticket that finishes it (#174): the old --m-
+// properties go when every rule has moved to the tokens.
 test.skip("no --m- property is left in the stylesheet", () => {
   assert.deepEqual([...new Set(code(stylesheet).match(/--m-[\w-]+/g) ?? [])], []);
 });
 
-test.skip("no state or arrow is typed in the page's code or words", () => {
-  const typed = /[■□▪▫●○◐◑◆◇△▲▼▽✦✓✔✕✗←↑→↓↗↘]/u;
+test("no state or arrow is typed in the page's code or words", () => {
+  const typed = /[■□▪▫●○◐◑◆◇△▲▼▽✦✓✔✕✗←↑→↓↗↘↵]/u;
   const found = [];
   for (const dir of ["../js", "../i18n/en"])
     for (const name of readdirSync(new URL(`${dir}/`, import.meta.url)))

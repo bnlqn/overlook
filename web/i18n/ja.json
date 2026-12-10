@@ -778,7 +778,7 @@
   "unifi.down_since": "{at:when}から",
   "unifi.down_since_start": "ゲートウェイの起動時から",
   "unifi.speed_test": "スピードテスト",
-  "unifi.speed": "↓ {down} ↑ {up} Mbit/s",
+  "unifi.speed": "ダウンロード {down}、アップロード {up} Mbit/s",
   "unifi.speed_detail": "{at:when} · {ping:ms}",
   "unifi.devices": "デバイス",
   "unifi.devices_at": "{site}のデバイス",

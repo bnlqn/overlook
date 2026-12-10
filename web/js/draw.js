@@ -33,6 +33,12 @@ const ICON = {
     '<path d="M4.75 12.75h6.75a3 3 0 0 0 .35-5.98 4.25 4.25 0 0 0-8.1 1.03 2.5 2.5 0 0 0 1 4.95Z" stroke-linejoin="round"/>',
   document: '<path d="M4 1.75h5.25l3 3v9.5H4Z" stroke-linejoin="round"/><path d="M9 1.75V5h3.25M6 8.25h4M6 10.75h4"/>',
   refresh: '<path d="M13.25 8a5.25 5.25 0 1 1-1.54-3.71M13.25 2.5v3h-3"/>',
+  // Rises and falls, and the keys' hints: the arrows, Return and Command.
+  up: '<path d="M8 13.25v-10M4.75 6.5 8 3.25l3.25 3.25"/>',
+  down: '<path d="M8 2.75v10M4.75 9.5 8 12.75l3.25-3.25"/>',
+  enter: '<path d="M12.75 3.5v4.25h-9M6.75 4.75 3.5 7.75l3.25 3"/>',
+  command:
+    '<path d="M6 6h4v4H6ZM6 6V4.25A1.75 1.75 0 1 0 4.25 6ZM10 6V4.25A1.75 1.75 0 1 1 11.75 6ZM6 10v1.75A1.75 1.75 0 1 1 4.25 10ZM10 10v1.75A1.75 1.75 0 1 0 11.75 10Z"/>',
   menu: '<path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/>',
   out: '<path d="M6 3.25h6.75V10M12.5 3.5 3.5 12.5"/>',
   pr: '<circle cx="4.5" cy="3.75" r="1.75"/><circle cx="4.5" cy="12.25" r="1.75"/><circle cx="11.5" cy="12.25" r="1.75"/><path d="M4.5 5.5v5M11.5 10.5V6.25a2 2 0 0 0-2-2H7.5M9 2.75 7.5 4.25 9 5.75"/>',
@@ -45,6 +51,9 @@ const ICON = {
   language:
     '<path d="M1.75 3.75h6.5M5 2.25v1.5M6.75 3.75c-.4 2.9-2.2 5-4.75 6M3.25 6c.75 1.6 2 2.85 3.75 3.6"/><path d="m8 14 2.75-6.5L13.5 14M8.9 12h3.7"/>',
 };
+
+/** A key's hint, such as the arrows or Return, drawn; a letter is typed, and several make one chord. The key's word is beside it. */
+export const key = (...names) => `<kbd>${names.map((n) => (ICON[n] ? svg(n) : n)).join("")}</kbd>`;
 
 /** One of the page's icons by name; an unknown name draws the pulse. */
 export const svg = (name, cls = "ic") =>

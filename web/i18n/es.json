@@ -865,7 +865,7 @@
   "unifi.down_since": "desde {at:when}",
   "unifi.down_since_start": "desde que se inició la puerta de enlace",
   "unifi.speed_test": "Prueba de velocidad",
-  "unifi.speed": "↓ {down} ↑ {up} Mbit/s",
+  "unifi.speed": "Bajada {down}, subida {up} Mbit/s",
   "unifi.speed_detail": "{at:when} · {ping:ms}",
   "unifi.devices": "Dispositivos",
   "unifi.devices_at": "Dispositivos en {site}",

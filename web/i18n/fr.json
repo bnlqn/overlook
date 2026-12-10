@@ -865,7 +865,7 @@
   "unifi.down_since": "depuis {at:when}",
   "unifi.down_since_start": "depuis le démarrage de la passerelle",
   "unifi.speed_test": "Test de débit",
-  "unifi.speed": "↓ {down} ↑ {up} Mbit/s",
+  "unifi.speed": "Descendant {down}, montant {up} Mbit/s",
   "unifi.speed_detail": "{at:when} · {ping:ms}",
   "unifi.devices": "Appareils",
   "unifi.devices_at": "Appareils · {site}",

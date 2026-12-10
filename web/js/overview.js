@@ -13,6 +13,7 @@ import {
   HOURS,
   hourStart,
   hourTip,
+  key,
   legend,
   more,
   RED,
@@ -83,7 +84,7 @@ function renderActions(updates, tools) {
   $("actions").innerHTML =
     merge +
     links.join("") +
-    `<button class="action" type="button" data-palette>${svg("search")}${t("actions.everything")}<kbd>⌘K</kbd></button>`;
+    `<button class="action" type="button" data-palette>${svg("search")}${t("actions.everything")}${key("command", "K")}</button>`;
 }
 
 function renderProblems(problems, now) {

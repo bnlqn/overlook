@@ -1022,7 +1022,7 @@
   "unifi.down_since": "od {at:when}",
   "unifi.down_since_start": "od startu bramy",
   "unifi.speed_test": "Test prędkości",
-  "unifi.speed": "↓ {down} ↑ {up} Mbit/s",
+  "unifi.speed": "Pobieranie {down}, wysyłanie {up} Mbit/s",
   "unifi.speed_detail": "{at:when} · {ping:ms}",
   "unifi.devices": "Urządzenia",
   "unifi.devices_at": "Urządzenia: {site}",

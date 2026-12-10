@@ -13,7 +13,7 @@
   "unifi.down_since": "since {at:when}",
   "unifi.down_since_start": "since the gateway started",
   "unifi.speed_test": "Speed test",
-  "unifi.speed": "↓ {down} ↑ {up} Mbit/s",
+  "unifi.speed": "Down {down}, up {up} Mbit/s",
   "unifi.speed_detail": "{at:when} · {ping:ms}",
 
   "unifi.devices": "Devices",

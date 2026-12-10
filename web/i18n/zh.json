@@ -778,7 +778,7 @@
   "unifi.down_since": "自{at:when}起",
   "unifi.down_since_start": "自网关启动起",
   "unifi.speed_test": "测速",
-  "unifi.speed": "↓ {down} ↑ {up} Mbit/s",
+  "unifi.speed": "下载 {down}，上传 {up} Mbit/s",
   "unifi.speed_detail": "{at:when} · {ping:ms}",
   "unifi.devices": "设备",
   "unifi.devices_at": "{site}的设备",

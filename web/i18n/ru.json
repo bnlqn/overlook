@@ -1017,7 +1017,7 @@
   "unifi.down_since": "последняя связь {at:when}",
   "unifi.down_since_start": "с запуска шлюза",
   "unifi.speed_test": "Тест скорости",
-  "unifi.speed": "↓ {down} ↑ {up} Мбит/с",
+  "unifi.speed": "Приём {down}, отдача {up} Мбит/с",
   "unifi.speed_detail": "{at:when} · {ping:ms}",
   "unifi.devices": "Устройства",
   "unifi.devices_at": "Устройства: {site}",

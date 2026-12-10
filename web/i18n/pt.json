@@ -862,7 +862,7 @@
   "unifi.down_since": "desde {at:when}",
   "unifi.down_since_start": "desde que o gateway iniciou",
   "unifi.speed_test": "Teste de velocidade",
-  "unifi.speed": "↓ {down} ↑ {up} Mbit/s",
+  "unifi.speed": "Download {down}, upload {up} Mbit/s",
   "unifi.speed_detail": "{at:when} · {ping:ms}",
   "unifi.devices": "Dispositivos",
   "unifi.devices_at": "Dispositivos em {site}",

@@ -4,7 +4,7 @@
 
 import { choiceItems, choices, listen } from "./choices.js";
 import { REPO } from "./config.js";
-import { badge, by, MARK, stateIcon, svg, word } from "./draw.js";
+import { badge, by, key, MARK, stateIcon, svg, word } from "./draw.js";
 import { asIfNow, page } from "./page.js";
 import { drawnAt, esc, loadWords, matches, number, t, translate } from "./text.js";
 
@@ -55,7 +55,7 @@ function shell() {
       </nav>
       <div class="side-foot">
         <svg class="ring" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="6"/></svg>
-        <span id="refreshed">${t("loading")}</span><kbd>⌘K</kbd>
+        <span id="refreshed">${t("loading")}</span>${key("command", "K")}
       </div>
     </aside>
     <div class="scrim" data-menu></div>`,
@@ -74,7 +74,7 @@ function shell() {
       <span class="bar-end">
         ${demo}
         <button class="icon-btn spin" type="button" data-refresh aria-label="${t("refresh")}">${svg("refresh")}</button>
-        <button class="kbd-btn" type="button" data-palette>${svg("search")}<span>${t("search")}</span><kbd>⌘K</kbd></button>
+        <button class="kbd-btn" type="button" data-palette>${svg("search")}<span>${t("search")}</span>${key("command", "K")}</button>
       </span></header>`;
   const main = document.querySelector("main");
   main.before(panel);
@@ -133,7 +133,7 @@ function palette() {
   // screen reader is told which entry the arrows pick.
   box.innerHTML = `<div class="pal-in">${svg("search")}<input id="palette-q" type="text" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" placeholder="${t("palette.placeholder")}" autocomplete="off" spellcheck="false"></div>
     <div class="pal-list" id="palette-list" role="listbox"></div>
-    <footer><span><kbd>↑</kbd><kbd>↓</kbd> ${t("palette.move")}</span><span><kbd>↵</kbd> ${t("palette.open")}</span><span><kbd>esc</kbd> ${t("palette.close")}</span></footer>`;
+    <footer><span>${key("up")}${key("down")} ${t("palette.move")}</span><span>${key("enter")} ${t("palette.open")}</span><span><kbd>esc</kbd> ${t("palette.close")}</span></footer>`;
   document.body.append(box);
   const input = box.querySelector("input");
   const results = box.querySelector(".pal-list");
