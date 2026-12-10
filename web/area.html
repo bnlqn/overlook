@@ -45,7 +45,8 @@
     </header>
     <div class="checks"></div>
   </section>
-  <!-- The Servers area's hosts, as the design's list (js/area.js). -->
+  <!-- The area's lists, as the design's list: the Servers area's hosts, the
+       Network area's resolvers and routes (js/area.js). -->
   <section class="lst list" id="hosts" hidden aria-labelledby="hosts-title">
     <header class="lst-head"></header>
     <div id="hosts-views"></div>
@@ -53,10 +54,24 @@
     <div id="hosts-body"></div>
     <p class="spoken" id="hosts-status" role="status" aria-live="polite"></p>
   </section>
+  <section class="lst list" id="resolvers" hidden aria-labelledby="resolvers-title">
+    <header class="lst-head"></header>
+    <div id="resolvers-views"></div>
+    <div id="resolvers-bar"></div>
+    <div id="resolvers-body"></div>
+    <p class="spoken" id="resolvers-status" role="status" aria-live="polite"></p>
+  </section>
+  <section class="lst list" id="routes" hidden aria-labelledby="routes-title">
+    <header class="lst-head"></header>
+    <div id="routes-views"></div>
+    <div id="routes-bar"></div>
+    <div id="routes-body"></div>
+    <p class="spoken" id="routes-status" role="status" aria-live="polite"></p>
+  </section>
   <div id="charts"></div>
   <div class="columns" id="sections"></div>
 </main>
-<!-- A host's close-up, over the list (js/area.js). -->
+<!-- A thing's close-up, over the lists (js/area.js). -->
 <div class="cu-scrim" id="cu-scrim" hidden></div>
 <aside class="closeup" id="closeup" role="dialog" aria-labelledby="cu-name" hidden></aside>
 <script type="module" src="js/area.js"></script>

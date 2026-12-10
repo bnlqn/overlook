@@ -18,9 +18,12 @@ import {
   nextSort,
   page,
   parseHost,
+  parseThing,
   parseTimeline,
   parseView,
   readViews,
+  thingAddress,
+  thingCloseup,
   timelineQuery,
   viewQuery,
   withoutView,
@@ -1210,6 +1213,14 @@ test("a view round-trips through the address, and a head sorts then reverses", (
   assert.deepEqual(nextSort({ sort: "name" }, "name"), { sort: "name", desc: true });
 });
 
+test("two lists of a page keep their views apart in one address, each under its prefix", () => {
+  const routes = { q: "dash", sort: "to", desc: true };
+  const query = `?${[viewQuery({ state: "down" }).slice(1), viewQuery(routes, "routes.").slice(1)].join("&")}`;
+  assert.deepEqual(parseView(query), { state: "down" });
+  assert.deepEqual(parseView(query, "routes."), routes);
+  assert.deepEqual(parseView(query, "resolvers."), {});
+});
+
 test("a host's close-up holds its row, the others to go to, its guests and its own lines", () => {
   const area = homelab("snapshot").areas.find((a) => a.area === "servers");
   const c = hostCloseup(area, "Proxmox", "pve");
@@ -1225,6 +1236,60 @@ test("a host's close-up holds its row, the others to go to, its guests and its o
 test("a host's address round-trips, and an address that isn't one names no host", () => {
   assert.deepEqual(parseHost(hostAddress("Kids' DNS", "a/b c")), { source: "Kids' DNS", name: "a/b c" });
   for (const bad of ["", "#host/x", "#guest/a/b", "#host/a/b/c", "#host/%E0%A4/b"]) assert.equal(parseHost(bad), null);
+});
+
+test("an area lists its resolvers, silent ones unknown, and its routes, where each sends traffic", () => {
+  const net = homelab("snapshot").areas.find((a) => a.area === "network");
+  const resolvers = net.resolvers.rows;
+  assert.deepEqual(
+    resolvers.map((r) => [r.name, r.state]),
+    [
+      ["Primary DNS", "up"],
+      ["Standby DNS", "unknown"],
+      ["Kids' DNS", "failing"],
+    ],
+  );
+  assert.equal(resolvers[0].lookups, 642318);
+  assert.equal(resolvers[1].lookups, null);
+  assert.ok(resolvers.every((r) => r.source === r.name));
+  const routes = net.routes.rows;
+  const cloud = routes.find((r) => r.name === "cloud.example.com");
+  assert.deepEqual([cloud.source, cloud.state, cloud.to], ["Nginx Proxy Manager", "up", "http://10.0.20.14:80"]);
+  assert.equal(
+    routes.find((r) => r.name === "dash.example.com").state,
+    "down",
+    "refused, and still says where it sends",
+  );
+  assert.ok(routes.find((r) => r.name === "dash.example.com").to);
+  assert.equal(routes.find((r) => r.name === "notes@docker").state, "down", "Traefik's router in error");
+  assert.equal(routes.find((r) => r.name === "notes@docker").to, null);
+  // What the lists hold is not drawn twice as sections.
+  const titles = net.sections.map((s) => s.title.key);
+  assert.ok(!titles.includes("resolver.section") && !titles.includes("npm.streams"));
+  assert.ok(!net.sections.some((s) => s.rows.some((r) => r.title.name === "notes@docker")));
+});
+
+test("a resolver's and a route's close-ups hold their facts, their ties and where they send", () => {
+  const net = homelab("snapshot").areas.find((a) => a.area === "network");
+  const r = thingCloseup(net, "resolver", "Primary DNS", "Primary DNS");
+  assert.equal(r.kind, "resolver");
+  assert.ok(r.facts.length >= 5 && r.busiest.length === 3 && r.others.length === 2);
+  assert.ok(r.charts.length && r.charts.every((c) => c.source === "Primary DNS" && c.sources.length === 1));
+  const route = thingCloseup(net, "route", "Nginx Proxy Manager", "photos.example.com");
+  assert.equal(route.host.to, "http://10.0.20.11:2283");
+  assert.equal(thingCloseup(net, "route", "Nginx Proxy Manager", "nowhere"), null);
+  assert.equal(thingCloseup(net, "route", "Traefik", "photos.example.com"), null);
+});
+
+test("a close-up's address round-trips for each kind, and one that isn't names nothing", () => {
+  for (const [kind, source, name] of [
+    ["host", "Proxmox", "pve"],
+    ["route", "Nginx Proxy Manager", "a/b c"],
+    ["resolver", "Kids' DNS", "Kids' DNS"],
+  ])
+    assert.deepEqual(parseThing(thingAddress(kind, source, name)), { kind, source, name });
+  for (const bad of ["", "#resolver", "#resolver/a/b", "#route/x", "#guest/a/b", "#route/%E0%A4/b"])
+    assert.equal(parseThing(bad), null);
 });
 
 // ── Checks and Unwatched ─────────────────────────────────────────────────

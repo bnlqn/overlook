@@ -318,8 +318,21 @@ function areaOf(area, snap, checks, engines) {
         c.sources.map((s) => s.name),
       ),
     })),
-    sections: snap.sections.filter((s) => s.area === area && s.title.key !== "section.hosts"),
+    sections: snap.sections
+      .filter((s) => s.area === area && !LISTED.has(s.title.key))
+      // A section of only routes is the routes list's.
+      .flatMap((s) => {
+        const rows = s.rows.filter((r) => !isRoute(s, r));
+        return rows.length || !s.rows.length ? [{ ...s, rows }] : [];
+      }),
     hosts: hostList(snap.sections.filter((s) => s.area === area)),
+    resolvers: resolverList(
+      snap.sources.filter((x) => x.area === area),
+      snap.sections.filter((s) => s.area === area),
+    ),
+    routes: routeList(snap.sections.filter((s) => s.area === area)),
+    // Every chart as its source gave it, before added up, for a close-up's own.
+    own: snap.charts.filter((c) => c.area === area),
     silent: silence,
   };
 }
@@ -777,8 +790,22 @@ export function asIfNow(snap, now) {
 // look like once narrowed by a view, which the address keeps.
 
 /** The columns a list can be sorted by, and the ones a list sorts highest first. */
-const SORTS = ["state", "name", "source", "area", "recent", "ms", "up", "cpu", "ram", "disk"];
-const HIGHEST_FIRST = new Set(["up", "cpu", "ram", "disk", "ms"]);
+const SORTS = [
+  "state",
+  "name",
+  "source",
+  "area",
+  "recent",
+  "ms",
+  "up",
+  "cpu",
+  "ram",
+  "disk",
+  "lookups",
+  "blocked",
+  "to",
+];
+const HIGHEST_FIRST = new Set(["up", "cpu", "ram", "disk", "ms", "lookups", "blocked"]);
 
 /** The states a row has, the worst first, which is the order a list opens in. */
 export const STATES = ["down", "failing", "unknown", "up"];
@@ -869,6 +896,128 @@ export function parseHost(hash) {
   }
 }
 
+// ── Resolvers and routes ─────────────────────────────────────────────────
+
+// The sections whose rows a list holds, so that the area's page doesn't draw
+// them twice: the hosts, and a resolver's own rows.
+const LISTED = new Set(["section.hosts", "resolver.section"]);
+// A proxy's sections of routes, and the rows of Traefik's routing section that
+// are one of its routers in trouble.
+const ROUTE_SECTIONS = new Set(["npm.domains", "npm.streams"]);
+const ROUTER_ROWS = new Set(["traefik.router_disabled", "traefik.router_warning"]);
+
+/** Whether a row of a section is a route, which the routes list holds and the section doesn't. */
+const isRoute = (s, r) =>
+  ROUTER_ROWS.has(r.value?.key) || (ROUTE_SECTIONS.has(s.title.key) && r.title.key !== "version");
+
+/**
+ * The resolvers of an area, as the rows of a list: each source of the kind
+ * resolver, with its blocking, its lookups and the share it blocked as its
+ * own section says them. One that didn't answer is unknown, with what it
+ * said; one with a notice in its rows, such as blocking off, is failing.
+ * Null where there is none.
+ */
+export function resolverList(sources, sections) {
+  const rows = sources
+    .filter((s) => s.kind === "resolver")
+    .map((s) => {
+      const own = sections.filter((x) => x.source === s.name);
+      const mine = own.find((x) => x.title.key === "resolver.section")?.rows ?? [];
+      const find = (key) => mine.find((r) => r.title.key === key);
+      const noticed = mine.some((r) => r.tone === "red" || r.tone === "orange");
+      return {
+        name: s.name,
+        source: s.name,
+        state: !s.answered ? "unknown" : noticed ? "failing" : "up",
+        icon: s.icon ?? null,
+        detail: s.answered ? null : { name: s.error ?? "" },
+        blocking: find("resolver.blocking")?.value ?? null,
+        lookups: find("resolver.lookups")?.value?.args?.n ?? null,
+        blocked: find("resolver.blocked")?.value?.args?.n ?? null,
+        facts: mine,
+        busiest: own.filter((x) => x.title.key.startsWith("resolver.top_")),
+        row: mine,
+      };
+    });
+  return rows.length ? { rows } : null;
+}
+
+/**
+ * The routes of an area, as the rows of a list: every name Nginx Proxy
+ * Manager answers to and every stream it forwards, and each of Traefik's
+ * routers it holds in trouble. A route says where it sends traffic only
+ * where its source does, which Traefik's API doesn't for a router. Null
+ * where there is none.
+ */
+export function routeList(sections) {
+  const rows = sections.flatMap((s) =>
+    s.rows
+      .filter((r) => isRoute(s, r))
+      .map((r) => ({
+        // A stream is named by its port.
+        name: r.title.name ?? String(r.title.args?.port ?? ""),
+        title: r.title,
+        source: s.source,
+        by: s.by,
+        state: STATE_OF_TONE[r.tone] ?? "up",
+        icon: s.icon ?? null,
+        detail: r.detail ?? null,
+        kind: r.value ?? null,
+        to: r.to?.name ?? null,
+        row: r,
+      })),
+  );
+  return rows.length ? { rows } : null;
+}
+
+/**
+ * What a close-up of a resolver or a route holds, from its area as page()
+ * says it: the thing's row, the others of its kind to go on to, and, for a
+ * resolver, its facts, its busiest lists and the charts its source gave.
+ * A host's is hostCloseup's. Null where no such thing is read, which an
+ * address can name.
+ */
+export function thingCloseup(area, kind, source, name) {
+  if (kind === "host") return hostCloseup(area, source, name);
+  const rows = area[`${kind}s`]?.rows ?? [];
+  const host = rows.find((r) => r.source === source && r.name === name);
+  if (!host) return null;
+  return {
+    kind,
+    host,
+    others: rows.filter((r) => r !== host),
+    facts: host.facts ?? [],
+    busiest: host.busiest ?? [],
+    // A chart as its source gave it, which is its own whole.
+    charts:
+      kind === "resolver"
+        ? area.own
+            .filter((c) => c.source === source)
+            .map((c) => ({ ...c, sources: [{ name: source, hours: c.series[0].hours }] }))
+        : [],
+    guests: [],
+  };
+}
+
+/** A close-up's address, which is where it is. A resolver is its own source, so it says its name once. */
+export const thingAddress = (kind, source, name) =>
+  kind === "resolver"
+    ? `#resolver/${encodeURIComponent(name)}`
+    : `#${kind}/${encodeURIComponent(source)}/${encodeURIComponent(name)}`;
+
+/** The thing an address names, { kind, source, name }, or null. */
+export function parseThing(hash) {
+  const m = /^#(?:resolver\/([^/]+)|(host|route)\/([^/]+)\/([^/]+))$/.exec(hash);
+  if (!m) return null;
+  try {
+    return m[1]
+      ? { kind: "resolver", source: decodeURIComponent(m[1]), name: decodeURIComponent(m[1]) }
+      : { kind: m[2], source: decodeURIComponent(m[3]), name: decodeURIComponent(m[4]) };
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Every check as a row of the checks list: its results as the share that
  * passed, to sort by, and no area as null. Null where there are no checks.
@@ -932,30 +1081,34 @@ export function nextSort(view, column) {
   return { ...keep, sort: column, ...(desc ? { desc } : {}) };
 }
 
-/** A view as the address's query, "" where it is the list as it opens. */
-export function viewQuery({ q, state, source, area, sort, desc }) {
+/**
+ * A view as the address's query, "" where it is the list as it opens. A
+ * page with several lists gives each its own prefix, as "routes.".
+ */
+export function viewQuery({ q, state, source, area, sort, desc }, prefix = "") {
   const p = new URLSearchParams();
-  if (q) p.set("q", q);
-  if (state) p.set("state", state);
-  if (source) p.set("source", source);
-  if (area) p.set("area", area);
-  if (sort) p.set("sort", sort);
-  if (desc) p.set("desc", "1");
+  if (q) p.set(`${prefix}q`, q);
+  if (state) p.set(`${prefix}state`, state);
+  if (source) p.set(`${prefix}source`, source);
+  if (area) p.set(`${prefix}area`, area);
+  if (sort) p.set(`${prefix}sort`, sort);
+  if (desc) p.set(`${prefix}desc`, "1");
   const s = p.toString();
   return s ? `?${s}` : "";
 }
 
-/** The view an address's query says, leaving out what it has wrong. */
-export function parseView(query) {
+/** The view an address's query says under a prefix, leaving out what it has wrong. */
+export function parseView(query, prefix = "") {
   const p = new URLSearchParams(query);
+  const get = (k) => p.get(`${prefix}${k}`);
   const view = {};
-  if (p.get("q")) view.q = p.get("q");
-  if (STATES.includes(p.get("state"))) view.state = p.get("state");
-  if (p.get("source")) view.source = p.get("source");
-  if (AREAS.includes(p.get("area"))) view.area = p.get("area");
-  if (SORTS.includes(p.get("sort"))) {
-    view.sort = p.get("sort");
-    if (p.get("desc")) view.desc = true;
+  if (get("q")) view.q = get("q");
+  if (STATES.includes(get("state"))) view.state = get("state");
+  if (get("source")) view.source = get("source");
+  if (AREAS.includes(get("area"))) view.area = get("area");
+  if (SORTS.includes(get("sort"))) {
+    view.sort = get("sort");
+    if (get("desc")) view.desc = true;
   }
   return view;
 }

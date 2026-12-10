@@ -8,6 +8,7 @@ import {
   chart,
   checkRows,
   checksTable,
+  closeup,
   figureMeter,
   fold,
   lineColours,
@@ -15,6 +16,7 @@ import {
   listBar,
   MARK,
   meter,
+  resolversTable,
   rise,
   section,
   seriesColours,
@@ -583,4 +585,77 @@ test("the checks list says each check's results in words beside its ticks, and t
   const lone = unwatchedTable({ rows: [{ name: "Wiki", state: "unknown", source: "tool", row: wiki }] }, {});
   assert.match(lone.body, />Tool</);
   assert.doesNotMatch(lone.bar, /data-filter/, "one kind has nothing to filter");
+});
+
+test("a route's close-up says where it sends traffic, and a resolver's list links to its close-up", () => {
+  setWords(
+    {
+      "col.state": "State",
+      "col.route": "Route",
+      "col.sends_to": "Sends to",
+      "col.source": "Source",
+      "col.kind": "Kind",
+      "col.resolver": "Resolver",
+      "col.lookups": "Lookups",
+      "col.blocked": "Blocked",
+      "section.routes": "Routes",
+      "section.resolvers": "Resolvers",
+      "area.network": "Network",
+      "closeup.facts": "Facts",
+      "closeup.details": "Details",
+      "closeup.jump": "Parts",
+      "closeup.close": "Close",
+      "closeup.others_routes": "Other routes",
+      "closeup.ties": "Ties",
+      "npm.proxy": "Proxy",
+      "state.up": "Up",
+      percent: "{n}%",
+      "list.caption": "{list}, sorted by {column}, {way}",
+      "list.ascending": "ascending",
+      "list.count": "{shown} of {total}",
+      "list.search": "Search {list}",
+      "list.any": "Any",
+    },
+    {},
+    "en-GB",
+  );
+  const row = (name, to) => ({
+    name,
+    title: { name },
+    source: "Nginx Proxy Manager",
+    state: "up",
+    detail: null,
+    kind: { key: "npm.proxy" },
+    to,
+    row: {},
+  });
+  const photos = row("photos.example.com", "http://10.0.20.11:2283");
+  const html = closeup(
+    { kind: "route", host: photos, others: [row("old.example.com", null)], charts: [], guests: [] },
+    null,
+    0,
+    24,
+  );
+  assert.match(html, /<dt>Sends to<\/dt><dd><code>http:\/\/10.0.20.11:2283<\/code><\/dd>/);
+  assert.match(html, /href="#route\/Nginx%20Proxy%20Manager\/old.example.com"/, "the other routes are close-ups too");
+  const lone = closeup({ kind: "route", host: row("x", null), others: [], charts: [], guests: [] }, null, 0, 24);
+  assert.doesNotMatch(lone, /Sends to/);
+  const list = resolversTable(
+    {
+      rows: [
+        {
+          name: "Primary DNS",
+          source: "Primary DNS",
+          state: "up",
+          blocking: null,
+          detail: null,
+          lookups: 1200,
+          blocked: 31.4,
+        },
+      ],
+    },
+    {},
+  );
+  assert.match(list.body, /href="#resolver\/Primary%20DNS"/);
+  assert.match(list.body, /31.4%/);
 });

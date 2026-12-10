@@ -294,7 +294,7 @@ func appendRow(rows []snapshot.Row, h item, value *snapshot.Text, to string) []s
 }
 
 // row is h's row: titled, with its value and where it sends what it
-// receives, after its other names; grey and disabled when it is, or red
+// receives in To, its other names as its detail; grey and disabled when it is, or red
 // with what nginx said when nginx refused its config.
 func row(h item, title snapshot.Text, value *snapshot.Text, to string) snapshot.Row {
 	r := snapshot.Row{Title: title, Value: value}
@@ -303,7 +303,7 @@ func row(h item, title snapshot.Text, value *snapshot.Text, to string) snapshot.
 		detail = append(detail, h.DomainNames[1:]...)
 	}
 	if to != "" {
-		detail = append(detail, "→ "+to)
+		r.To = &snapshot.Text{Name: to}
 	}
 	if len(detail) > 0 {
 		r.Detail = &snapshot.Text{Name: strings.Join(detail, " · ")}

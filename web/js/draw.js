@@ -3,7 +3,7 @@
 // hour as bars or areas, and shares. Every value from the snapshot is escaped
 // here or by t().
 
-import { AREAS, hostAddress, narrow, RECENT, STATES, viewQuery } from "./page.js";
+import { AREAS, hostAddress, narrow, RECENT, STATES, thingAddress, viewQuery } from "./page.js";
 import { clock, compact, day, esc, list, ms, number, say, span, t, weekday } from "./text.js";
 
 // 16 px strokes for the pages, figures and events; apps and tools show their
@@ -517,17 +517,44 @@ export function hostsTable(all, view) {
  */
 export function closeup(c, tool, now, range) {
   const { host: h } = c;
+  const kind = c.kind ?? "host";
   const eyebrow = (id, key) => `<h3 class="eyebrow" id="cu-${id}">${t(key)}</h3>`;
+  // Where each kind of thing is listed, and what its other ones are called.
+  const [area, listed, others, mark] = {
+    host: [t("area.servers"), t("section.hosts"), t("closeup.others"), "server"],
+    resolver: [t("area.network"), t("section.resolvers"), t("closeup.others_resolvers"), "network"],
+    route: [t("area.network"), t("section.routes"), t("closeup.others_routes"), "plug"],
+  }[kind];
   const fact = (name, value) => (value ? `<dt>${name}</dt><dd>${value}</dd>` : "");
-  const facts = [
-    fact(
-      t("col.state"),
-      `<span class="state tone-${TONE[h.state]}">${stateIcon(h.state, false, 12)}${word(h.state)}</span>`,
-    ),
-    fact(t("col.source"), esc(h.source)),
-    fact(t("col.up"), h.up === null ? "" : span(h.up)),
-    fact(t("closeup.details"), h.detail ? say(h.detail) : ""),
-  ].join("");
+  const state = fact(
+    t("col.state"),
+    `<span class="state tone-${TONE[h.state]}">${stateIcon(h.state, false, 12)}${word(h.state)}</span>`,
+  );
+  const details = fact(t("closeup.details"), h.detail ? say(h.detail) : "");
+  // What each kind of thing says of itself. A resolver is its own source, so
+  // its source is left out; a route says where it sends traffic, in code.
+  const facts = {
+    host: [state, fact(t("col.source"), esc(h.source)), fact(t("col.up"), h.up === null ? "" : span(h.up)), details],
+    resolver: [
+      state,
+      ...(c.facts ?? []).map((r) =>
+        fact(
+          say(r.title),
+          [r.value && say(r.value), r.detail && `<span class="detail">${say(r.detail)}</span>`]
+            .filter(Boolean)
+            .join(" "),
+        ),
+      ),
+      details,
+    ],
+    route: [
+      state,
+      fact(t("col.sends_to"), h.to ? `<code>${esc(h.to)}</code>` : ""),
+      fact(t("col.kind"), h.kind ? say(h.kind) : ""),
+      fact(t("col.source"), esc(h.source)),
+      details,
+    ],
+  }[kind].join("");
   const meters = h.row.meters?.length ? `<div class="meters">${h.row.meters.map(figureMeter).join("")}</div>` : "";
   const sections = [
     [
@@ -535,13 +562,23 @@ export function closeup(c, tool, now, range) {
       `<section aria-labelledby="cu-facts">${eyebrow("facts", "closeup.facts")}<dl class="facts">${facts}</dl>${meters}</section>`,
     ],
   ];
-  const tied = (head, items) => `<h4 class="eyebrow">${t(head)}</h4><ul class="tied">${items.join("")}</ul>`;
+  if (c.busiest?.length)
+    sections.push([
+      "busiest",
+      `<section aria-labelledby="cu-busiest">${eyebrow("busiest", "closeup.busiest")}${c.busiest
+        .map(
+          (s) =>
+            `<h4 class="eyebrow">${say(s.title)}</h4><ul class="tied">${s.rows.map((r) => `<li><span class="title">${say(r.title)}</span>${r.value ? `<span class="detail">${say(r.value)}</span>` : ""}</li>`).join("")}</ul>`,
+        )
+        .join("")}</section>`,
+    ]);
+  const tied = (head, items) => `<h4 class="eyebrow">${head}</h4><ul class="tied">${items.join("")}</ul>`;
   const li = (state, title, detail) =>
     `<li><span class="state tone-${TONE[state]}">${stateIcon(state, true, 12)}</span>${title}${detail}</li>`;
   const ties = [
     c.guests.length &&
       tied(
-        "closeup.guests",
+        t("closeup.guests"),
         c.guests.map((g) =>
           li(
             OF_TONE[g.tone] ?? "up",
@@ -552,11 +589,11 @@ export function closeup(c, tool, now, range) {
       ),
     c.others.length &&
       tied(
-        "closeup.others",
+        others,
         c.others.map((o) =>
           li(
             o.state,
-            `<a class="title" href="${hostAddress(o.source, o.name)}">${esc(o.name)}</a>`,
+            `<a class="title" href="${thingAddress(kind, o.source, o.name)}">${esc(o.name)}</a>`,
             `<span class="detail">${esc(o.source)}</span>`,
           ),
         ),
@@ -582,10 +619,10 @@ export function closeup(c, tool, now, range) {
         `<button type="button" data-jump="cu-${id}"${i ? "" : ' aria-current="true"'}>${t(`closeup.${id}`)}</button>`,
     )
     .join("");
-  const logo = h.icon ? `<img src="${esc(iconSrc(h.icon))}" alt="" decoding="async">` : svg("server");
+  const logo = h.icon ? `<img src="${esc(iconSrc(h.icon))}" alt="" decoding="async">` : svg(mark);
   return `<header class="cu-head">
-    <div class="cu-top"><p class="trail"><span>${t("area.servers")}</span>${svg("chevron")}<a href="#" data-close>${t("section.hosts")}</a></p><button type="button" class="cu-close" data-close aria-label="${esc(t("closeup.close"))}">${svg("close")}</button></div>
-    <div class="cu-title"><span class="cu-logo">${logo}</span><div><h2 id="cu-name" tabindex="-1">${esc(h.name)}</h2><span class="state pill tone-${TONE[h.state]}">${stateIcon(h.state, false, 12)}${word(h.state)} · ${esc(h.source)}</span></div>${tool ? `<a class="action cu-out" href="${esc(tool.url)}" target="_blank" rel="noopener">${t("closeup.open", { source: esc(h.source) })}${svg("out")}</a>` : ""}</div>
+    <div class="cu-top"><p class="trail"><span>${area}</span>${svg("chevron")}<a href="#" data-close>${listed}</a></p><button type="button" class="cu-close" data-close aria-label="${esc(t("closeup.close"))}">${svg("close")}</button></div>
+    <div class="cu-title"><span class="cu-logo">${logo}</span><div><h2 id="cu-name" tabindex="-1">${esc(h.name)}</h2><span class="state pill tone-${TONE[h.state]}">${stateIcon(h.state, false, 12)}${word(h.state)}${kind === "resolver" ? "" : ` · ${esc(h.source)}`}</span></div>${tool ? `<a class="action cu-out" href="${esc(tool.url)}" target="_blank" rel="noopener">${t("closeup.open", { source: esc(h.source) })}${svg("out")}</a>` : ""}</div>
   </header>
   <nav class="cu-jump" aria-label="${esc(t("closeup.jump"))}">${jump}</nav>
   <div class="cu-body">${sections.map(([, html]) => html).join("")}</div>`;
@@ -724,6 +761,110 @@ export function unwatchedTable(all, view) {
     icon: "eye",
     title: t("page.unwatched"),
     sub: t("unwatched.hint"),
+    columns,
+    all: all.rows.length,
+    rows,
+    cells,
+    chips,
+    view,
+  });
+}
+
+/**
+ * The Network area's resolvers as the design's list: each one's state, its
+ * lookups and the share it blocked, with whether it blocks under its name,
+ * and a way into its close-up. Its own name is its source, so there is no
+ * column for it.
+ */
+export function resolversTable(all, view) {
+  const columns = [
+    { id: "state", label: "col.state" },
+    { id: "name", label: "col.resolver" },
+    { id: "lookups", label: "col.lookups", num: true },
+    { id: "blocked", label: "col.blocked", num: true },
+  ];
+  const rows = narrow(all.rows, view);
+  const cells = rows.map((r) => ({
+    state: stateCell(r.state),
+    name: `<a class="name" href="${thingAddress("resolver", r.source, r.name)}">${esc(r.name)}</a>${[
+      r.blocking && say(r.blocking),
+      r.detail && say(r.detail),
+    ]
+      .filter(Boolean)
+      .map((d) => `<span class="detail">${d}</span>`)
+      .join("")}`,
+    lookups: r.lookups === null ? "" : number(r.lookups),
+    blocked: r.blocked === null ? "" : t("percent", { n: r.blocked }),
+  }));
+  const states = counts(all.rows, "state");
+  const chips = [
+    {
+      id: "state",
+      label: "col.state",
+      options: STATES.filter((s) => states.has(s)).map((s) => [s, word(s), states.get(s)]),
+    },
+  ];
+  return listOf({
+    id: "resolvers",
+    icon: "network",
+    title: t("section.resolvers"),
+    sub: esc(list(all.rows.map((r) => r.name))),
+    columns,
+    all: all.rows.length,
+    rows,
+    cells,
+    chips,
+    view,
+  });
+}
+
+/**
+ * The Network area's routes as the design's list: each one's state, what it
+ * is called and where it sends traffic, and the source where more than one
+ * gives routes. A phone's row says where it sends under its name.
+ */
+export function routesTable(all, view) {
+  const sources = [...new Set(all.rows.map((r) => r.source))];
+  const columns = [
+    { id: "state", label: "col.state" },
+    { id: "name", label: "col.route" },
+    { id: "to", label: "col.sends_to" },
+    sources.length > 1 && { id: "source", label: "col.source" },
+  ].filter(Boolean);
+  const rows = narrow(all.rows, view);
+  const code = (to) => (to ? `<code>${esc(to)}</code>` : "");
+  const cells = rows.map((r) => ({
+    state: stateCell(r.state),
+    name: `<a class="name" href="${thingAddress("route", r.source, r.name)}">${r.title.name ? esc(r.name) : say(r.title)}</a>${[
+      r.kind && say(r.kind),
+      r.detail && say(r.detail),
+    ]
+      .filter(Boolean)
+      .map((d) => `<span class="detail">${d}</span>`)
+      .join(
+        "",
+      )}<span class="detail also">${[code(r.to), sources.length > 1 && esc(r.source)].filter(Boolean).join(" · ")}</span>`,
+    to: code(r.to),
+    source: esc(r.source),
+  }));
+  const states = counts(all.rows, "state");
+  const chips = [
+    {
+      id: "state",
+      label: "col.state",
+      options: STATES.filter((s) => states.has(s)).map((s) => [s, word(s), states.get(s)]),
+    },
+    sources.length > 1 && {
+      id: "source",
+      label: "col.source",
+      options: [...counts(all.rows, "source")].map(([s, n]) => [s, esc(s), n]),
+    },
+  ].filter(Boolean);
+  return listOf({
+    id: "routes",
+    icon: "plug",
+    title: t("section.routes"),
+    sub: esc(list(sources)),
     columns,
     all: all.rows.length,
     rows,

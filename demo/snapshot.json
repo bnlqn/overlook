@@ -2517,50 +2517,52 @@
         {
           "title": { "name": "cloud.example.com" },
           "value": { "key": "npm.proxy" },
-          "detail": { "name": "→ http://10.0.20.14:80" }
+          "to": { "name": "http://10.0.20.14:80" }
         },
         {
           "title": { "name": "dash.example.com" },
           "value": { "key": "npm.refused" },
           "tone": "red",
-          "detail": { "name": "unknown directive \"proxy_read_timout\" in /data/nginx/proxy_host/9.conf:37" }
+          "detail": { "name": "unknown directive \"proxy_read_timout\" in /data/nginx/proxy_host/9.conf:37" },
+          "to": { "name": "http://10.0.20.18:3000" }
         },
         {
           "title": { "name": "docs.example.com" },
           "value": { "key": "npm.proxy" },
-          "detail": { "name": "→ http://10.0.20.15:8000" }
+          "to": { "name": "http://10.0.20.15:8000" }
         },
         {
           "title": { "name": "films.example.com" },
           "value": { "key": "npm.proxy" },
-          "detail": { "name": "cinema.example.com · → http://10.0.20.12:8096" }
+          "detail": { "name": "cinema.example.com" },
+          "to": { "name": "http://10.0.20.12:8096" }
         },
         {
           "title": { "name": "git.example.com" },
           "value": { "key": "npm.proxy" },
-          "detail": { "name": "→ http://10.0.20.16:3000" }
+          "to": { "name": "http://10.0.20.16:3000" }
         },
         {
           "title": { "name": "home.example.com" },
           "value": { "key": "npm.proxy" },
-          "detail": { "name": "→ http://10.0.20.13:8123" }
+          "to": { "name": "http://10.0.20.13:8123" }
         },
         { "title": { "name": "old.example.com" }, "value": { "key": "npm.dead" } },
         {
           "title": { "name": "photos.example.com" },
           "value": { "key": "npm.proxy" },
-          "detail": { "name": "→ http://10.0.20.11:2283" }
+          "to": { "name": "http://10.0.20.11:2283" }
         },
         {
           "title": { "name": "wiki.example.com" },
           "value": { "key": "npm.disabled" },
           "tone": "gray",
-          "detail": { "name": "→ http://10.0.20.17:3000" }
+          "to": { "name": "http://10.0.20.17:3000" }
         },
         {
           "title": { "name": "www.example.com" },
           "value": { "key": "npm.redirect", "args": { "code": "301" } },
-          "detail": { "name": "→ https://example.com" }
+          "to": { "name": "https://example.com" }
         },
         { "title": { "key": "version" }, "value": { "name": "v2.16.0" } }
       ]
@@ -2573,7 +2575,7 @@
         {
           "title": { "key": "npm.port", "args": { "port": "2222" } },
           "value": { "key": "npm.tcp" },
-          "detail": { "name": "→ 10.0.20.16:22" }
+          "to": { "name": "10.0.20.16:22" }
         }
       ]
     },

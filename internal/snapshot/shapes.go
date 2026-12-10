@@ -162,6 +162,9 @@ type Row struct {
 	// Meters are drawn under the row side by side, each with its label, as
 	// a figure's are, such as a host's processor and memory.
 	Meters []Meter `json:"meters,omitempty"`
+	// To is where a route sends what it receives, such as
+	// http://10.0.20.14:80, which its close-up says.
+	To *Text `json:"to,omitempty"`
 	// on is a store's On, kept for the reader, which leaves the row out
 	// while a source of that adapter answers.
 	on string
