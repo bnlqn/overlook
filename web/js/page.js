@@ -40,6 +40,7 @@ const DAY = 864e5;
  * - apps: each link with its check, the check's state and the foot of its
  *   tile, whether the tiles go small, and how many columns they take; tools:
  *   each link with its check and the check's state;
+ * - unwatched: the apps and tools no check engine has a check for, or null;
  * - chores: those due, this week's and the next, and the updates;
  * - checkEngines: with no check engine in the homelab, those Overlook
  *   reads, each its name and its section of the README;
@@ -55,6 +56,8 @@ export function page(read, now) {
   const silence = silent(snap);
   const engines = checkEngines(snap);
   const areas = AREAS.map((area) => areaOf(area, snap, checks, engines));
+  const apps = launch(snap.apps, checks);
+  const tools = snap.tools.map((link) => linked(link, checks));
   return {
     now,
     homelab: homelab(snap, checks, areas, silence, engines, now),
@@ -65,8 +68,9 @@ export function page(read, now) {
     today: today(snap),
     events: events(snap, checks, silence, now),
     week: week(snap, checks, areas, now),
-    apps: launch(snap.apps, checks),
-    tools: snap.tools.map((link) => linked(link, checks)),
+    apps,
+    tools,
+    unwatched: unwatched(apps.links, tools),
     chores: { ...choresBy(snap.chores, now), updates: snap.updates },
     checkEngines: engines,
     version: snap.version,
@@ -756,8 +760,8 @@ export function asIfNow(snap, now) {
 // look like once narrowed by a view, which the address keeps.
 
 /** The columns a list can be sorted by, and the ones a list sorts highest first. */
-const SORTS = ["state", "name", "source", "up", "cpu", "ram", "disk"];
-const HIGHEST_FIRST = new Set(["up", "cpu", "ram", "disk"]);
+const SORTS = ["state", "name", "source", "area", "recent", "ms", "up", "cpu", "ram", "disk"];
+const HIGHEST_FIRST = new Set(["up", "cpu", "ram", "disk", "ms"]);
 
 /** The states a row has, the worst first, which is the order a list opens in. */
 export const STATES = ["down", "failing", "unknown", "up"];
@@ -848,6 +852,35 @@ export function parseHost(hash) {
   }
 }
 
+/**
+ * Every check as a row of the checks list: its results as the share that
+ * passed, to sort by, and no area as null. Null where there are no checks.
+ */
+export function checkList(checks) {
+  const rows = checks.map((c) => ({
+    name: c.name,
+    state: c.state,
+    source: c.source,
+    area: c.area ?? null,
+    ms: c.ms,
+    recent: c.recent.length ? c.recent.filter((r) => r.ok).length / c.recent.length : null,
+    row: c,
+  }));
+  return rows.length ? { rows } : null;
+}
+
+/**
+ * The apps and tools nothing watches, as rows of a list, the kind in the
+ * source's place, so that the same narrowing sorts and filters them. Their
+ * state is unknown, which is what unwatched means. Null where all are watched.
+ */
+function unwatched(apps, tools) {
+  const rows = [...apps.map((l) => ["app", l]), ...tools.map((l) => ["tool", l])]
+    .filter(([, l]) => !l.check)
+    .map(([kind, l]) => ({ name: l.link.name, state: "unknown", source: kind, row: l.link }));
+  return rows.length ? { rows } : null;
+}
+
 const plain = (s) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
 /**
@@ -855,10 +888,14 @@ const plain = (s) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
  * sorted: by state, worst first, then name, unless a column is chosen. A row
  * with no reading in a column is last whichever way it sorts.
  */
-export function narrow(rows, { q = "", state, source, sort = "state", desc = false } = {}) {
+export function narrow(rows, { q = "", state, source, area, sort = "state", desc = false } = {}) {
   const want = plain(q.trim());
   const kept = rows.filter(
-    (r) => (!state || r.state === state) && (!source || r.source === source) && plain(r.name).includes(want),
+    (r) =>
+      (!state || r.state === state) &&
+      (!source || r.source === source) &&
+      (!area || r.area === area) &&
+      plain(r.name).includes(want),
   );
   const rank = (r) => (sort === "state" ? STATES.indexOf(r.state) : r[sort]);
   const byName = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true });
@@ -872,18 +909,19 @@ export function narrow(rows, { q = "", state, source, sort = "state", desc = fal
 
 /** The view a click on a column's head makes: sorted by it, or the same reversed. */
 export function nextSort(view, column) {
-  const { q, state, source } = view;
-  const keep = Object.fromEntries(Object.entries({ q, state, source }).filter(([, v]) => v));
+  const { q, state, source, area } = view;
+  const keep = Object.fromEntries(Object.entries({ q, state, source, area }).filter(([, v]) => v));
   const desc = view.sort === column ? !view.desc : HIGHEST_FIRST.has(column);
   return { ...keep, sort: column, ...(desc ? { desc } : {}) };
 }
 
 /** A view as the address's query, "" where it is the list as it opens. */
-export function viewQuery({ q, state, source, sort, desc }) {
+export function viewQuery({ q, state, source, area, sort, desc }) {
   const p = new URLSearchParams();
   if (q) p.set("q", q);
   if (state) p.set("state", state);
   if (source) p.set("source", source);
+  if (area) p.set("area", area);
   if (sort) p.set("sort", sort);
   if (desc) p.set("desc", "1");
   const s = p.toString();
@@ -897,6 +935,7 @@ export function parseView(query) {
   if (p.get("q")) view.q = p.get("q");
   if (STATES.includes(p.get("state"))) view.state = p.get("state");
   if (p.get("source")) view.source = p.get("source");
+  if (AREAS.includes(p.get("area"))) view.area = p.get("area");
   if (SORTS.includes(p.get("sort"))) {
     view.sort = p.get("sort");
     if (p.get("desc")) view.desc = true;

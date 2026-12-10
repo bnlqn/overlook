@@ -132,6 +132,18 @@ func draw(out string, snap []byte) error {
 		}
 	}
 
+	// The unwatched page is the checks page under its own name.
+	checks, err := fs.ReadFile(web.FS, "checks.html")
+	if err != nil {
+		return err
+	}
+	if checks, err = demo(checks); err != nil {
+		return err
+	}
+	if err := put("unwatched.html", checks); err != nil {
+		return err
+	}
+
 	english, err := web.English()
 	if err != nil {
 		return err

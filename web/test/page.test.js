@@ -9,6 +9,7 @@ import { test } from "node:test";
 import {
   AREAS,
   asIfNow,
+  checkList,
   hostAddress,
   hostCloseup,
   hostList,
@@ -1213,4 +1214,59 @@ test("a host's close-up holds its row, the others to go to, its guests and its o
 test("a host's address round-trips, and an address that isn't one names no host", () => {
   assert.deepEqual(parseHost(hostAddress("Kids' DNS", "a/b c")), { source: "Kids' DNS", name: "a/b c" });
   for (const bad of ["", "#host/x", "#guest/a/b", "#host/a/b/c", "#host/%E0%A4/b"]) assert.equal(parseHost(bad), null);
+});
+
+// ── Checks and Unwatched ─────────────────────────────────────────────────
+
+test("the checks list has every check, its results as a share, and filters by area", () => {
+  const read = snap([
+    check("Photos", "apps", "up", {
+      results: [
+        { ok: true, at: "2026-10-28T09:58:00Z", ms: 9 },
+        { ok: false, at: "2026-10-28T09:59:00Z", ms: 3 },
+      ],
+    }),
+    check("Router", undefined, "down"),
+    check("Films", "apps", "up"),
+  ]);
+  const list = checkList(page(read, NOW).checks);
+  assert.deepEqual(
+    list.rows.map((r) => [r.name, r.area, r.recent]),
+    [
+      ["Photos", "apps", 0.5],
+      ["Router", null, 0],
+      ["Films", "apps", 1],
+    ],
+  );
+  assert.deepEqual(
+    narrow(list.rows, { area: "apps" }).map((r) => r.name),
+    ["Films", "Photos"],
+  );
+  assert.deepEqual(
+    narrow(list.rows, { sort: "area" }).map((r) => r.name),
+    ["Films", "Photos", "Router"],
+  );
+  assert.equal(checkList([]), null);
+  assert.deepEqual(parseView(viewQuery({ area: "apps", sort: "recent" })), { area: "apps", sort: "recent" });
+});
+
+test("the unwatched are the apps and tools no check engine has a check for", () => {
+  const read = snap([check("Photos", "apps", "up")], {
+    apps: [
+      { name: "Photos", check: "Photos", engine: "Gatus", state: "up" },
+      { name: "Books", check: "Books", state: "unknown" },
+      { name: "Notes", state: "unknown" },
+    ],
+    tools: [{ name: "Wiki", state: "unknown" }],
+  });
+  const { unwatched } = page(read, NOW);
+  assert.deepEqual(
+    unwatched.rows.map((r) => [r.name, r.source, r.state]),
+    [
+      ["Books", "app", "unknown"],
+      ["Notes", "app", "unknown"],
+      ["Wiki", "tool", "unknown"],
+    ],
+  );
+  assert.equal(page(snap([]), NOW).unwatched, null);
 });

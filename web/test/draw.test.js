@@ -7,6 +7,7 @@ import {
   busiest,
   chart,
   checkRows,
+  checksTable,
   figureMeter,
   fold,
   lineColours,
@@ -24,6 +25,7 @@ import {
   tabIcon,
   table,
   tip,
+  unwatchedTable,
   word,
 } from "../js/draw.js";
 import { RECENT } from "../js/page.js";
@@ -511,4 +513,37 @@ test("a rise is an arrow and its number, the words beside it left as they are", 
   const html = rise("+1,204 this week · 5 blocked");
   assert.match(html, /<span class="change"><svg[^>]*>.*<\/svg>1,204<\/span> this week · 5 blocked/);
   assert.equal(rise("5 of 6 up"), "5 of 6 up");
+});
+
+test("the checks list says each check's results in words beside its ticks, and the unwatched list its kinds", () => {
+  setWords(
+    {
+      "results.all": "All {n} results passed",
+      "col.check": "Check",
+      "col.kind": "Kind",
+      "kind.tool": "Tool",
+      "page.checks": "Checks",
+      "page.unwatched": "Unwatched",
+      "area.apps": "Apps",
+    },
+    {},
+    "en-GB",
+  );
+  const c = {
+    name: "Photos",
+    url: "https://gatus.example.com/p",
+    source: "Gatus",
+    state: "up",
+    area: "apps",
+    recent: [],
+    lately: { key: "results.all", args: { n: 3 } },
+  };
+  const rows = [{ name: "Photos", state: "up", source: "Gatus", area: "apps", ms: null, recent: 1, row: c }];
+  const list = checksTable({ rows }, {});
+  assert.match(list.body, /<span class="spoken">All 3 results passed<\/span>/);
+  assert.match(list.body, /href="https:\/\/gatus.example.com\/p"/);
+  const wiki = { name: "Wiki", url: "https://wiki.example.com" };
+  const lone = unwatchedTable({ rows: [{ name: "Wiki", state: "unknown", source: "tool", row: wiki }] }, {});
+  assert.match(lone.body, />Tool</);
+  assert.doesNotMatch(lone.bar, /data-filter/, "one kind has nothing to filter");
 });

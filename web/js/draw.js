@@ -3,12 +3,14 @@
 // hour as bars or areas, and shares. Every value from the snapshot is escaped
 // here or by t().
 
-import { hostAddress, narrow, RECENT, STATES } from "./page.js";
+import { AREAS, hostAddress, narrow, RECENT, STATES } from "./page.js";
 import { clock, compact, day, esc, list, ms, number, say, span, t, weekday } from "./text.js";
 
 // 16 px strokes for the pages, figures and events; apps and tools show their
 // own logos.
 const ICON = {
+  check: '<path d="m3 8.5 3.25 3.25L13 4.75"/>',
+  eye: '<path d="M1.5 8S3.75 3.5 8 3.5 14.5 8 14.5 8 12.25 12.5 8 12.5 1.5 8 1.5 8Z"/><circle cx="8" cy="8" r="2"/>',
   pulse: '<path d="M1.75 8.5h2.5l1.75-4.5 3.5 8.5 1.75-4h3"/>',
   server:
     '<rect x="2.5" y="2.5" width="11" height="4.5" rx="1.25"/><rect x="2.5" y="9" width="11" height="4.5" rx="1.25"/><path d="M5 4.75h.01M5 11.25h.01"/>',
@@ -561,6 +563,148 @@ export function closeup(c, tool, now, range) {
   </header>
   <nav class="cu-jump" aria-label="${esc(t("closeup.jump"))}">${jump}</nav>
   <div class="cu-body">${sections.map(([, html]) => html).join("")}</div>`;
+}
+
+/**
+ * The design's list tabs, one for each page of the checks, the one in view
+ * marked as the current page. A count follows a tab where something waits.
+ */
+export function listTabs(here, unwatched) {
+  const tab = (page, count) =>
+    `<a href="${page}"${page === here ? ' aria-current="page"' : ""}>${t(`page.${page}`)}${count ? `<span class="count">${number(count)}</span>` : ""}</a>`;
+  return `<nav class="tabs" aria-label="${esc(t("checks.tabs"))}">${tab("checks")}${tab("unwatched", unwatched)}</nav>`;
+}
+
+/**
+ * A list of a kind of thing, as hostsTable draws one: its head, the list bar
+ * and the table, with what a screen reader is told when it changes. rows are
+ * those narrowed already and cells theirs, each by column.
+ */
+function listOf({ id, icon, title, sub, columns, all, rows, cells, chips, view }) {
+  if (view.sort && !columns.some((c) => c.id === view.sort)) view = { ...view, sort: undefined, desc: false };
+  const counted = `${title}, ${t("list.count", { shown: rows.length, total: all })}`;
+  const sorted = columns.find((c) => c.id === (view.sort ?? "state"));
+  const body = cells.map((cs, i) => ({ id: `${rows[i].source}/${rows[i].name}`, cells: cs }));
+  return {
+    head: `<span class="ibox">${svg(icon)}</span><div><h2 id="${id}-title">${title}</h2><p>${sub}</p></div>`,
+    bar: listBar({ label: title, chips, view, shown: rows.length, total: all }),
+    body: rows.length
+      ? table(columns, body, view, counted)
+      : `${table(columns, [], view, counted)}<p class="empty">${t("list.empty")}</p>`,
+    said: t("list.caption", {
+      list: counted,
+      column: t(sorted.label),
+      way: t(view.desc ? "list.descending" : "list.ascending"),
+    }),
+  };
+}
+
+// How many of the list's rows each value of a fact is on, in the order met.
+const counts = (rows, key) => {
+  const n = new Map();
+  for (const r of rows) n.set(r[key], (n.get(r[key]) ?? 0) + 1);
+  return n;
+};
+
+const stateCell = (state) =>
+  `<span class="state tone-${TONE[state]}">${stateIcon(state, false, 12)}${word(state)}</span>`;
+
+/**
+ * The Checks screen's list: every check, its results said in words as the
+ * strip's ticks are drawn, its area and its check engine. Where one engine
+ * gives all the checks, its column and chip are left out.
+ */
+export function checksTable(all, view) {
+  const engines = [...new Set(all.rows.map((r) => r.source))];
+  const areas = counts(all.rows, "area");
+  const columns = [
+    { id: "state", label: "col.state" },
+    { id: "name", label: "col.check" },
+    { id: "area", label: "col.area" },
+    { id: "recent", label: "col.recent" },
+    all.rows.some((r) => r.ms !== null) && { id: "ms", label: "col.response", num: true },
+    engines.length > 1 && { id: "source", label: "col.engine" },
+  ].filter(Boolean);
+  const rows = narrow(all.rows, view);
+  const areaName = (a) => (a ? t(`area.${a}`) : "");
+  const cells = rows.map(({ row: c }) => ({
+    state: stateCell(c.state),
+    name: `<a class="name" href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.name)}${by(c)}</a>${[
+      c.health && say(c.health),
+      c.failing && esc(c.why || ""),
+    ]
+      .filter(Boolean)
+      .map((d) => `<span class="detail">${d}</span>`)
+      .join("")}<span class="detail also">${[areaName(c.area), esc(c.source)].filter(Boolean).join(" · ")}</span>`,
+    area: areaName(c.area),
+    recent: strip(c.recent, c.lately),
+    ms: c.failing ? "" : ms(c.ms),
+    source: esc(c.source),
+  }));
+  const states = counts(all.rows, "state");
+  const chips = [
+    {
+      id: "state",
+      label: "col.state",
+      options: STATES.filter((s) => states.has(s)).map((s) => [s, word(s), states.get(s)]),
+    },
+    {
+      id: "area",
+      label: "col.area",
+      options: AREAS.filter((a) => areas.has(a)).map((a) => [a, areaName(a), areas.get(a)]),
+    },
+    engines.length > 1 && {
+      id: "source",
+      label: "col.engine",
+      options: [...counts(all.rows, "source")].map(([s, n]) => [s, esc(s), n]),
+    },
+  ].filter((c) => c !== false && c.options.length);
+  return listOf({
+    id: "list",
+    icon: "check",
+    title: t("page.checks"),
+    sub: esc(list(engines)),
+    columns,
+    all: all.rows.length,
+    rows,
+    cells,
+    chips,
+    view,
+  });
+}
+
+/**
+ * The Unwatched screen's list: each app and tool no check watches, its state
+ * unknown, with the link that opens it.
+ */
+export function unwatchedTable(all, view) {
+  const columns = [
+    { id: "state", label: "col.state" },
+    { id: "name", label: "col.name" },
+    { id: "source", label: "col.kind" },
+  ];
+  const rows = narrow(all.rows, view);
+  const kind = (k) => t(`kind.${k}`);
+  const cells = rows.map(({ row: l, source }) => ({
+    state: stateCell("unknown"),
+    name: `<a class="name" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.name)}</a>${l.description ? `<span class="detail">${esc(l.description)}</span>` : ""}<span class="detail also">${kind(source)}</span>`,
+    source: kind(source),
+  }));
+  const kinds = counts(all.rows, "source");
+  const chips =
+    kinds.size > 1 ? [{ id: "source", label: "col.kind", options: [...kinds].map(([k, n]) => [k, kind(k), n]) }] : [];
+  return listOf({
+    id: "list",
+    icon: "eye",
+    title: t("page.unwatched"),
+    sub: t("unwatched.hint"),
+    columns,
+    all: all.rows.length,
+    rows,
+    cells,
+    chips,
+    view,
+  });
 }
 
 /** How many rows a section shows before the rest wait behind "Show N more". */

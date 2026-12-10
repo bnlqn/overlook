@@ -55,6 +55,14 @@ func New(c config.Config, dir string) (http.Handler, error) {
 			http.ServeFileFS(w, r, web.FS, "area.html")
 		})
 	}
+	// The checks and what none watches are two addresses of one file. They
+	// are not under /checks/, so that the page's relative addresses, which
+	// let it sit behind a path of a proxy's, reach the same files from both.
+	for _, name := range []string{"checks", "unwatched"} {
+		mux.HandleFunc("GET /"+name, func(w http.ResponseWriter, r *http.Request) {
+			http.ServeFileFS(w, r, web.FS, "checks.html")
+		})
+	}
 	mux.HandleFunc("GET /snapshot", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Cache-Control", "no-store")
