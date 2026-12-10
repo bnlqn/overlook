@@ -52,6 +52,14 @@ const ICON = {
     '<path d="M1.75 3.75h6.5M5 2.25v1.5M6.75 3.75c-.4 2.9-2.2 5-4.75 6M3.25 6c.75 1.6 2 2.85 3.75 3.6"/><path d="m8 14 2.75-6.5L13.5 14M8.9 12h3.7"/>',
 };
 
+/**
+ * A change in a count, such as "+53 this week", drawn as the design's change:
+ * an arrow up and the number in a pill, the rest of the words beside it.
+ * ponytail: only rises, since no source words a fall with a sign yet; add the
+ * fall's arrow when one does.
+ */
+export const rise = (html) => html.replace(/\+(\d[\d.,]*)/g, (_, n) => `<span class="change">${svg("up")}${n}</span>`);
+
 /** A key's hint, such as the arrows or Return, drawn; a letter is typed, and several make one chord. The key's word is beside it. */
 export const key = (...names) => `<kbd>${names.map((n) => (ICON[n] ? svg(n) : n)).join("")}</kbd>`;
 

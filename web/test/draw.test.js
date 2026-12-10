@@ -13,6 +13,7 @@ import {
   lines,
   MARK,
   meter,
+  rise,
   section,
   seriesColours,
   shares,
@@ -427,4 +428,10 @@ test("a sparkline ends in a dot, and only a failing stretch is drawn apart", () 
   assert.doesNotMatch(plain, /class="line down"/);
   const failed = sparkline([1, 2, 3, 4], "var(--o-ink-3)", [], [false, true, true, false]);
   assert.equal(failed.match(/class="line down"/g).length, 1, "one failing stretch, joined to its neighbours");
+});
+
+test("a rise is an arrow and its number, the words beside it left as they are", () => {
+  const html = rise("+1,204 this week · 5 blocked");
+  assert.match(html, /<span class="change"><svg[^>]*>.*<\/svg>1,204<\/span> this week · 5 blocked/);
+  assert.equal(rise("5 of 6 up"), "5 of 6 up");
 });
