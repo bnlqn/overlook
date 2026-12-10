@@ -28,8 +28,8 @@ import {
   thingCloseup,
   timelineQuery,
   togglePin,
-  viewQuery,
   VIEWS,
+  viewQuery,
   visit,
 } from "../js/page.js";
 import { setWords } from "../js/text.js";
@@ -83,6 +83,16 @@ const area = (m, name) => m.areas.find((a) => a.area === name);
 const names = (parts) => parts.map((p) => p.name);
 
 // ── The demo's three homelabs ────────────────────────────────────────────
+
+test("the page says when it was read and which sources didn't answer, each with its area, for the bar and its band", () => {
+  const m = homelab("snapshot");
+  assert.equal(typeof m.read, "number");
+  assert.ok(m.read <= m.now);
+  assert.deepEqual(m.missing, [{ name: "Standby DNS", area: "network" }]);
+  const quiet = page(snap([]), NOW);
+  assert.deepEqual(quiet.missing, []);
+  assert.equal(quiet.read, null, "a snapshot that doesn't say when it was read has no age");
+});
 
 test("the demo: one resolver down makes the network degraded, and it's named as silent", () => {
   const m = homelab("snapshot");

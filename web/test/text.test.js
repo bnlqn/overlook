@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  age,
   ago,
   autonym,
   bytes,
@@ -18,6 +19,7 @@ import {
 } from "../js/text.js";
 
 const en = {
+  "span.seconds": "{n} s",
   "span.minutes": "{n} min",
   "span.hours": "{n} h",
   "span.days": { one: "{n} day", other: "{n} days" },
@@ -91,6 +93,15 @@ test("⌘K matches the letters typed, in order, whatever their case and accents"
   // The words are as written: the markup that names a check's source, a
   // <span class="by">, is the page's and never matches.
   assert.ok(!matches("span", "DNS", "gatus"));
+});
+
+test("a reading's age is in seconds under a minute, then a span", () => {
+  setWords(en, {}, "en");
+  assert.equal(age(0), "0 s");
+  assert.equal(age(12.9e3), "12 s");
+  assert.equal(age(59e3), "59 s");
+  assert.equal(age(60e3), "1 min");
+  assert.equal(age(-3e3), "0 s", "a clock that is a little behind never reads a negative age");
 });
 
 test("spans, sizes and response times", () => {

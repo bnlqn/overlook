@@ -1,7 +1,6 @@
 {
   "title": "Overlook",
   "loading": "Loading…",
-  "updated": "Updated {at:clock}",
   "overlook.no_answer": "Overlook didn't answer",
   "refresh": "Refresh",
   "search": "Search",
@@ -30,6 +29,17 @@
   "area.checks_hint": "the last 30 results",
 
   "side.areas": "Areas",
+  "side.watching": "Watching",
+  "side.pinned": "Pinned",
+  "side.fold": "Fold the sidebar",
+  "side.checks_wrong": { "one": "{n} check isn't well", "other": "{n} checks aren't well" },
+  "bar.where": "Where you are",
+  "bar.more": "More",
+  "fresh.read": "Read {ms:age} ago",
+  "fresh.missing": { "one": "{n} source missing", "other": "{n} sources missing" },
+  "band.silent": "<b>{name}</b> didn't answer at {at:clock}.",
+  "band.silent_area": "<b>{name}</b> didn't answer at {at:clock}. {area:area} is missing what it gives.",
+  "band.more": "and {n} more",
   "side.apps": "Apps",
   "side.tools": "Tools",
 
@@ -50,6 +60,7 @@
   "state.chore": "Chore",
   "state.new": "New",
 
+  "span.seconds": "{n} s",
   "span.minutes": "{n} min",
   "span.hours": "{n} h",
   "span.days": { "one": "{n} day", "other": "{n} days" },

@@ -2,7 +2,7 @@
 // engines give and of the apps and tools none of them watches. It writes what
 // page() says (page.js) and decides nothing.
 
-import { checksTable, listTabs, summary, svg, unwatchedTable } from "./draw.js";
+import { checksTable, listTabs, summary, unwatchedTable } from "./draw.js";
 import { checkList, nextSort, parseView, viewQuery } from "./page.js";
 import { HERE, start } from "./shell.js";
 import { t } from "./text.js";

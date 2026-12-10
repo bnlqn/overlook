@@ -36,6 +36,9 @@ const ICON = {
     '<path d="M4.75 12.75h6.75a3 3 0 0 0 .35-5.98 4.25 4.25 0 0 0-8.1 1.03 2.5 2.5 0 0 0 1 4.95Z" stroke-linejoin="round"/>',
   document: '<path d="M4 1.75h5.25l3 3v9.5H4Z" stroke-linejoin="round"/><path d="M9 1.75V5h3.25M6 8.25h4M6 10.75h4"/>',
   refresh: '<path d="M13.25 8a5.25 5.25 0 1 1-1.54-3.71M13.25 2.5v3h-3"/>',
+  // The sidebar's fold, and the menu's three dots.
+  sidebar: '<rect x="2" y="2.75" width="12" height="10.5" rx="2"/><path d="M6.25 2.75v10.5"/>',
+  more: '<path d="M3.5 8h.01M8 8h.01M12.5 8h.01"/>',
   // Rises and falls, and the keys' hints: the arrows, Return and Command.
   close: '<path d="m4 4 8 8M12 4l-8 8"/>',
   up: '<path d="M8 13.25v-10M4.75 6.5 8 3.25l3.25 3.25"/>',

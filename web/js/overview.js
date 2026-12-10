@@ -32,7 +32,7 @@ import {
   word,
 } from "./draw.js";
 import { fitLanes, lanes } from "./lanes.js";
-import { PINS, readLooked, readPins, since, togglePin, visit } from "./page.js";
+import { PINNED, PINS, readLooked, readPins, since, togglePin, visit } from "./page.js";
 import { PAGES, pageName, start } from "./shell.js";
 import { ago, clock, day, esc, list, ms, number, say, stamp, t, when } from "./text.js";
 
@@ -238,7 +238,6 @@ function renderEvents({ items, empty }, now) {
 // changed after it, kept by this browser alone (D10) ─────────────────────
 
 const LOOKED = "overlook.looked";
-const PINNED = "overlook.pinned";
 
 // A browser that keeps nothing reads nothing and keeps nothing.
 const kept = (name) => {
@@ -387,6 +386,8 @@ $("apps").addEventListener("click", (e) => {
   if (!pin || !last) return;
   pins = togglePin(pins, pin.dataset.pin);
   keep(PINNED, pins);
+  // The sidebar's Pinned follows.
+  document.dispatchEvent(new Event("overlook:pins"));
   renderApps(last.apps);
   renderPinned(last.apps);
   $("apps")

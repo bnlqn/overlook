@@ -380,12 +380,15 @@ test("an app is pinned, kept across a reload, and nothing kept is sent to the se
     await run(`document.querySelector('#apps [data-pin="Photos"]').click()`);
     assert.equal(await run(`document.getElementById("pinned-block").hidden`), false);
     assert.equal(await run(`document.querySelector("#pinned .title").textContent`), "Photos");
+    // The sidebar's Pinned follows, and lets go with it.
+    assert.equal(await run(`document.querySelector("#side-pinned .nm")?.textContent`), "Photos");
     await to("Page.reload");
     await cdp.event("Page.loadEventFired", sessionId);
     await drawn();
     assert.equal(await run(`document.querySelector("#pinned .title")?.textContent`), "Photos");
     await run(`document.querySelector('#apps [data-pin="Photos"]').click()`);
     assert.equal(await run(`document.getElementById("pinned-block").hidden`), true);
+    assert.equal(await run(`document.getElementById("side-pinned").hidden`), true);
     // The page only reads: no request is anything but a GET, or names what the browser kept.
     assert.ok(
       asked.every((r) => r.startsWith("GET ")),
@@ -427,6 +430,72 @@ test("a fixed view is chosen above a list, kept in the address, and left with Al
     await cdp.send("Target.closeTarget", { targetId });
   }
 });
+test("the frame is the design's: its groups, its trail, its freshness and band, five entries on a phone", {
+  skip,
+}, async () => {
+  const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank" });
+  const { sessionId } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });
+  const to = (method, params) => cdp.send(method, params, sessionId);
+  const run = async (expression) => {
+    const { result } = await to("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
+    return result.value;
+  };
+  const open = async (path, size) => {
+    await to("Emulation.setDeviceMetricsOverride", {
+      width: size[0],
+      height: size[1],
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
+    await to("Page.navigate", { url: `http://127.0.0.1:${server.address().port}${path}` });
+    await cdp.event("Page.loadEventFired", sessionId);
+    for (let i = 0; i < 200 && !(await run(`!!document.querySelector("#fresh .long")?.textContent`)); i++)
+      await new Promise((r) => setTimeout(r, 50));
+  };
+  try {
+    await to("Page.enable");
+    await open("/guests", WIDTHS.desktop);
+    // The groups, in the design's order: no eyebrow, then Areas and Watching; no launcher of apps and tools.
+    assert.deepEqual(
+      await run(
+        `[...document.querySelectorAll(".side .grp")].map((g) => g.querySelector(".eyebrow")?.textContent ?? "")`,
+      ),
+      ["", "Areas", "Watching", "Pinned"],
+    );
+    assert.deepEqual(
+      await run(`[...document.querySelectorAll(".side .grp:first-child .nm")].map((n) => n.textContent)`),
+      ["Overview", "Chores", "Timeline"],
+    );
+    assert.ok(!(await run(`!!document.querySelector("#side-apps, #side-tools")`)));
+    // The trail names the area, then the screen; the freshness is written and the band names the silent source.
+    assert.equal(
+      await run(`document.querySelector(".crumbs").textContent.replace(/\\s+/g, " ").trim()`),
+      "ServersGuests",
+    );
+    assert.match(await run(`document.querySelector("#fresh").textContent`), /source missing/);
+    assert.match(await run(`document.querySelector("#band").textContent`), /Standby DNS didn't answer/);
+    // The sidebar folds to its rail with its button, and unfolds.
+    await run(`document.querySelector("[data-fold]").click()`);
+    assert.equal(await run(`document.querySelector(".side").getBoundingClientRect().width`), 64);
+    await run(`document.querySelector("[data-fold]").click()`);
+    assert.equal(await run(`document.querySelector(".side").getBoundingClientRect().width`), 248);
+    // G then U goes nowhere: Unwatched is a tab of Checks, with no key of its own.
+    await run(`document.dispatchEvent(new KeyboardEvent("keydown", { key: "g" }))`);
+    await run(`document.dispatchEvent(new KeyboardEvent("keydown", { key: "u" }))`);
+    assert.equal(await run(`location.pathname`), "/guests");
+    // A phone: five entries along the bottom, in the design's order.
+    await open("/", WIDTHS.phone);
+    assert.deepEqual(
+      await run(
+        `[...document.querySelectorAll(".bbar .bb")].map((b) => [...b.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join("").trim())`,
+      ),
+      ["Overview", "Areas", "Search", "Chores", "Timeline"],
+    );
+  } finally {
+    await cdp.send("Target.closeTarget", { targetId });
+  }
+});
+
 test("a host's close-up opens with Return, follows j and k, and closes with Escape", { skip }, async () => {
   const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank" });
   const { sessionId } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });

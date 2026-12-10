@@ -63,6 +63,10 @@ export function page(read, now) {
   const tools = snap.tools.map((link) => linked(link, checks));
   return {
     now,
+    // When the snapshot was read, for the bar's freshness, and the sources
+    // that didn't answer, for its band.
+    read: Date.parse(snap.at) || null,
+    missing: snap.sources.filter((s) => !s.answered).map((s) => ({ name: s.name, area: s.area ?? null })),
     homelab: homelab(snap, checks, areas, silence, engines, now),
     problems: checks.filter((c) => c.problem),
     failing: checks.filter((c) => c.state === "failing" && !c.problem),
@@ -1256,7 +1260,11 @@ const plain = (s) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
  * sorted: by state, worst first, then name, unless a column is chosen. A row
  * with no reading in a column is last whichever way it sorts.
  */
-export function narrow(rows, { q = "", state, source, area, what, view, sort = "state", desc = false } = {}, views = []) {
+export function narrow(
+  rows,
+  { q = "", state, source, area, what, view, sort = "state", desc = false } = {},
+  views = [],
+) {
   const want = plain(q.trim());
   const fixed = views.find((v) => v.id === view);
   const kept = rows.filter(
@@ -1281,7 +1289,9 @@ export function narrow(rows, { q = "", state, source, area, what, view, sort = "
 /** The view a click on a column's head makes: sorted by it, or the same reversed. */
 export function nextSort(view, column) {
   const { q, state, source, area, kind, what, view: fixed } = view;
-  const keep = Object.fromEntries(Object.entries({ q, state, source, area, kind, what, view: fixed }).filter(([, v]) => v));
+  const keep = Object.fromEntries(
+    Object.entries({ q, state, source, area, kind, what, view: fixed }).filter(([, v]) => v),
+  );
   const desc = view.sort === column ? !view.desc : HIGHEST_FIRST.has(column);
   return { ...keep, sort: column, ...(desc ? { desc } : {}) };
 }
@@ -1501,6 +1511,9 @@ export function since(items, from) {
   const later = items.filter((i) => i.at > from);
   return { items: later.slice(0, SINCE), more: Math.max(0, later.length - SINCE) };
 }
+
+/** Where this browser keeps the apps it pinned. */
+export const PINNED = "overlook.pinned";
 
 /** How many apps the overview pins. */
 export const PINS = 8;

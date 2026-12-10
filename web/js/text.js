@@ -159,6 +159,9 @@ export function span(ms) {
   return t("span.days", { n: Math.round(h / 24) });
 }
 
+/** How old a reading is, for the freshness: "12 s" under a minute, then as a span. */
+export const age = (ms) => (ms < 60e3 ? t("span.seconds", { n: Math.max(0, Math.floor(ms / 1000)) }) : span(ms));
+
 /** How long ago a moment was, from now: "just now", "5 h ago". */
 export const ago = (d, now) => (now - d < 60e3 ? t("ago.now") : t("ago", { ms: now - d }));
 
@@ -214,6 +217,7 @@ export const ms = (v) => (v === null || v === undefined ? "" : v < 1 ? t("ms.und
 // an adapter is its key, named as the setup page names it.
 const FORMAT = {
   span,
+  age,
   when: (d) => when(d, moment),
   day,
   clock,

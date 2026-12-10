@@ -133,10 +133,15 @@ span[class^="tone-"] {
    beside it and, 2 px beneath, how the homelab is, the two lines as tall as
    the box. */
 .ws {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--o-space-2);
   padding: 0 var(--o-space-1) var(--o-space-4);
 }
 .ws-name {
   display: flex;
+  flex: 1;
   align-items: center;
   gap: 10px;
   min-width: 0;
@@ -258,72 +263,25 @@ span[class^="tone-"] {
   box-shadow: inset 0 0 0 1px var(--o-line-1);
   color: var(--o-ink-2);
 }
-.sec {
-  margin-top: 14px;
-}
-.sec summary {
+/* A group of entries under its eyebrow; the first has none. */
+.grp {
   display: flex;
-  align-items: center;
-  gap: 4px;
-  height: 26px;
-  padding: 0 8px;
-  list-style: none;
-  cursor: pointer;
-  border-radius: 6px;
+  flex-direction: column;
+  gap: 1px;
+}
+.grp + .grp {
+  margin-top: var(--o-space-5);
+}
+.grp .eyebrow {
+  margin: 0;
+  padding: 0 var(--o-space-2) var(--o-space-2);
   font: var(--o-type-eyebrow);
   letter-spacing: var(--o-track-eyebrow);
   text-transform: uppercase;
   color: var(--o-ink-3);
 }
-.sec summary::-webkit-details-marker {
+.grp[hidden] {
   display: none;
-}
-.sec summary:hover {
-  color: var(--o-ink-2);
-}
-.caret {
-  width: 12px;
-  height: 12px;
-  transition: transform 0.2s var(--o-ease-out);
-}
-.sec:not([open]) .caret {
-  transform: rotate(-90deg);
-}
-.sec[open] > :not(summary) {
-  animation: drop 0.25s var(--o-ease-out) both;
-}
-.side-foot {
-  margin-top: auto;
-  padding: 14px 8px 0;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font: var(--o-type-meta);
-  color: var(--o-ink-3);
-}
-.side-foot span {
-  flex: 1;
-}
-.ring {
-  width: 14px;
-  height: 14px;
-  transform: rotate(-90deg);
-}
-.ring circle {
-  fill: none;
-  stroke-width: 2;
-  stroke: var(--o-press);
-}
-.ring circle:last-child {
-  stroke: var(--o-ink-1);
-  stroke-dasharray: 37.7;
-  stroke-dashoffset: 0;
-  animation: countdown 60s linear forwards;
-}
-@keyframes countdown {
-  to {
-    stroke-dashoffset: 37.7;
-  }
 }
 
 .panel {
@@ -333,10 +291,13 @@ span[class^="tone-"] {
   flex-direction: column;
   background: var(--o-canvas);
 }
-.bar {
+.top {
   position: sticky;
   top: 0;
   z-index: var(--o-layer-bars);
+  background: var(--o-canvas);
+}
+.bar {
   display: flex;
   align-items: center;
   gap: var(--o-space-2);
@@ -345,15 +306,84 @@ span[class^="tone-"] {
   background: var(--o-canvas);
   border-bottom: 1px solid var(--o-line-1);
 }
-.crumb {
+/* The trail: each step a link, the last the page, between chevrons. */
+.crumbs ol {
   display: flex;
   align-items: center;
-  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: var(--o-type-name);
+  color: var(--o-ink-1);
+}
+.crumbs li {
+  display: flex;
+  align-items: center;
+}
+.crumbs a {
+  color: var(--o-ink-3);
+}
+.crumbs a:hover {
+  color: var(--o-ink-1);
+}
+.crumbs .ic {
+  width: 12px;
+  height: 12px;
+  margin: 0 var(--o-space-2);
+  color: var(--o-ink-ash);
+}
+/* A phone's way back to the parent, which its trail gives way to. */
+.back {
+  display: none;
+  align-items: center;
+  gap: var(--o-space-1);
   font: var(--o-type-name);
   color: var(--o-ink-2);
 }
-.crumb .ic {
+.flip {
+  transform: scaleX(-1);
+}
+/* How old the reading is, written; with a source missing, the notice's
+   words and icon. Its width is held, so that counting never moves what is
+   beside it. */
+.fresh {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--o-space-2);
+  margin-right: var(--o-space-3);
+  font: var(--o-type-meta);
   color: var(--o-ink-3);
+  white-space: nowrap;
+}
+.fresh .short {
+  display: none;
+}
+.fresh.missing {
+  color: var(--o-notice-text);
+}
+/* Under the bar, only while a source didn't answer: yellow, never ember. */
+.band {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0 var(--o-gutter);
+  background: var(--o-yellow-tint);
+  border-bottom: 1px solid var(--o-yellow-line);
+  font: var(--o-type-small);
+  color: var(--o-ink-2);
+}
+.band[hidden] {
+  display: none;
+}
+.band p {
+  display: flex;
+  align-items: center;
+  gap: var(--o-space-2);
+  min-height: 40px;
+  margin: 0;
+}
+.band b {
+  font: var(--o-type-name);
+  color: var(--o-ink-1);
 }
 .bar-end {
   margin-left: auto;
@@ -395,9 +425,10 @@ span[class^="tone-"] {
 .kbd-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 28px;
-  padding: 0 6px 0 var(--o-space-3);
+  gap: var(--o-space-2);
+  width: 280px;
+  height: var(--o-field);
+  padding: 0 var(--o-space-2) 0 var(--o-space-3);
   border: 0;
   border-radius: var(--o-radius-3);
   cursor: pointer;
@@ -412,6 +443,13 @@ span[class^="tone-"] {
 .kbd-btn:hover {
   background: var(--o-press);
   color: var(--o-ink-1);
+}
+.kbd-btn kbd {
+  margin-left: auto;
+}
+/* The overview's menu is for a phone, which the bottom bar has no room to serve. */
+.more {
+  display: none;
 }
 .loading .spin .ic {
   animation: turn 0.8s linear infinite;
@@ -444,7 +482,8 @@ span[class^="tone-"] {
   justify-items: center;
   align-content: center;
   gap: 4px;
-  width: 72px;
+  flex: 1;
+  max-width: 96px;
   border: 0;
   background: none;
   color: var(--o-ink-3);
@@ -471,7 +510,7 @@ span[class^="tone-"] {
 .bb .count {
   position: absolute;
   top: 6px;
-  left: 40px;
+  left: calc(50% + 6px);
   min-width: 16px;
   height: 16px;
   padding: 0 4px;
@@ -482,6 +521,12 @@ span[class^="tone-"] {
   box-shadow: inset 0 0 0 1px var(--o-down-line);
   color: var(--o-down-text);
   font: var(--o-type-micro);
+}
+/* A count of chores is a thing waiting, not a problem, so it has no colour. */
+.bb .count.calm {
+  background: var(--o-hover);
+  box-shadow: inset 0 0 0 1px var(--o-line-1);
+  color: var(--o-ink-2);
 }
 /* Areas, opened from the bottom bar: each as a large row with its state. */
 .sheet {
@@ -495,6 +540,10 @@ span[class^="tone-"] {
   background: var(--o-raised);
   box-shadow: var(--o-shadow-2);
   animation: fade var(--o-time-2) both;
+}
+.sheet .nav {
+  height: 56px;
+  padding: 0 var(--o-space-3);
 }
 .sheet a {
   display: flex;
@@ -608,10 +657,14 @@ main {
   color: var(--o-ink-2);
 }
 
-/* From 720 to 1100 px the sidebar folds to a rail of 64 px: the mark, then
-   each entry's icon with its state at its corner and its count beside it;
-   the names are said aloud and shown in a tooltip. */
+/* From 720 to 1100 px the sidebar folds to a rail of 64 px, and wider the
+   owner folds it with the button in its head: the mark, then each entry's
+   icon with its state at its corner and its count beside it; the names are
+   said aloud and shown in a tooltip. The rules are the same twice. */
 @media (max-width: 1099.98px) {
+  .fold {
+    display: none;
+  }
   body {
     grid-template-columns: var(--o-rail) minmax(0, 1fr);
   }
@@ -620,20 +673,17 @@ main {
     padding-inline: var(--o-space-2);
   }
   .ws {
+    flex-direction: column;
     padding-inline: 0;
   }
+  .ws-name {
+    flex: none;
+  }
   .ws-text,
-  .sec summary,
-  .side-foot > :not(.ring) {
+  .grp .eyebrow {
     display: none;
   }
-  .side nav,
-  .sec > div {
-    display: flex;
-    flex-direction: column;
-    gap: 1px;
-  }
-  .sec {
+  .grp + .grp {
     margin-top: var(--o-space-2);
     padding-top: var(--o-space-2);
     border-top: 1px solid var(--o-line-1);
@@ -670,11 +720,70 @@ main {
     inset-inline-start: calc(-1 * var(--o-space-2));
   }
 }
+body.folded {
+  grid-template-columns: var(--o-rail) minmax(0, 1fr);
+}
+body.folded .side {
+  align-items: center;
+  padding-inline: var(--o-space-2);
+}
+body.folded .ws {
+  flex-direction: column;
+  padding-inline: 0;
+}
+body.folded .ws-name {
+  flex: none;
+}
+body.folded .ws-text,
+body.folded .grp .eyebrow {
+  display: none;
+}
+body.folded .grp + .grp {
+  margin-top: var(--o-space-2);
+  padding-top: var(--o-space-2);
+  border-top: 1px solid var(--o-line-1);
+}
+body.folded .nav {
+  position: relative;
+  justify-content: center;
+  width: 44px;
+  padding: 0;
+}
+body.folded .nav > .nm {
+  position: absolute;
+  flex: none;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+body.folded .nav .slot {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+}
+body.folded .nav .count {
+  position: absolute;
+  right: 0;
+  bottom: 1px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 3px;
+  font: var(--o-type-micro);
+}
+body.folded .nav[aria-current="page"]::before {
+  inset-inline-start: calc(-1 * var(--o-space-2));
+}
 @media (max-width: 860px) {
   .kbd-btn span,
   .kbd-btn kbd,
   .demo-long {
     display: none;
+  }
+  .kbd-btn {
+    width: var(--o-field);
+    justify-content: center;
+    padding: 0;
   }
   .demo-short {
     display: inline;
@@ -687,7 +796,7 @@ main {
   }
 }
 /* Under 720 px the sidebar gives way to the bottom bar: Overview, Areas,
-   which opens them as large rows, and Search. */
+   which opens them as large rows, Search, Chores and Timeline. */
 @media (max-width: 719.98px) {
   body {
     grid-template-columns: minmax(0, 1fr);
@@ -700,7 +809,43 @@ main {
   }
   .bar {
     padding-top: env(safe-area-inset-top);
-    height: calc(44px + env(safe-area-inset-top));
+    height: calc(var(--o-topbar) + env(safe-area-inset-top));
+  }
+  /* The trail gives way to a way back to the parent, where there is one; the
+     freshness is its icon and its seconds. */
+  .bar:has(.back) .crumbs {
+    display: none;
+  }
+  .back {
+    display: inline-flex;
+  }
+  .fresh {
+    margin-right: var(--o-space-1);
+  }
+  .fresh .long {
+    display: none;
+  }
+  .fresh .short {
+    display: inline;
+  }
+  .more {
+    display: inline-grid;
+  }
+  .band {
+    padding: 0 var(--o-space-4);
+  }
+  /* One line, ending where the rest would be. */
+  .band p {
+    min-height: 40px;
+  }
+  .band p span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .band p:nth-child(n + 2) {
+    display: none;
   }
   .bbar {
     display: flex;
@@ -713,8 +858,15 @@ main {
     background: var(--o-scrim);
     animation: fade var(--o-time-2) both;
   }
-  .nav-open .sheet {
+  .sheet.open {
     display: grid;
+  }
+  /* The overview's menu hangs from the top right, under the bar. */
+  .sheet.menu {
+    inset: calc(var(--o-topbar) + env(safe-area-inset-top)) var(--o-space-2) auto auto;
+    width: 240px;
+    border: 1px solid var(--o-line-2);
+    border-radius: var(--o-radius-4);
   }
 }
 @media (max-width: 600px) {
@@ -2754,12 +2906,17 @@ main > :nth-child(n + 6) {
 }
 .views .switch {
   display: inline-flex;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
   gap: 2px;
   padding: 2px;
   border-radius: var(--o-radius-round);
   box-shadow: inset 0 0 0 1px var(--o-line-2);
 }
 .views .switch button {
+  flex: none;
+  white-space: nowrap;
   height: 28px;
   padding: 0 var(--o-space-3);
   border: 0;
