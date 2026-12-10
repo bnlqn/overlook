@@ -32,13 +32,18 @@
 </head>
 <body>
 <main>
-  <header class="head">
-    <h1 id="title"></h1>
-    <p id="summary" data-t="loading"></p>
+  <header class="screen-head">
+    <span class="ibox" id="area-icon"></span>
+    <div>
+      <h1 id="title"></h1>
+      <p id="summary" data-t="loading"></p>
+    </div>
   </header>
-  <section id="checks" hidden>
-    <h2 class="block-title"><span data-t="palette.checks"></span><span class="hint" data-t="area.checks_hint"></span></h2>
-    <div class="card"><div class="checks"></div></div>
+  <section class="lst" id="checks" hidden>
+    <header class="lst-head">
+      <div><h2 data-t="palette.checks"></h2><p data-t="area.checks_hint"></p></div>
+    </header>
+    <div class="checks"></div>
   </section>
   <div id="charts"></div>
   <div class="columns" id="sections"></div>

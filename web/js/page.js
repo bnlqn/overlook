@@ -163,7 +163,10 @@ function named(snap) {
   return {
     ...snap,
     checks: snap.checks.map((c) => (shared(c) ? { ...c, by: c.source } : c)),
-    sections: mark(snap.sections).map((s) => (titled(s) ? { ...s, by: s.source } : s)),
+    sections: mark(snap.sections).map((s) => ({
+      ...(titled(s) ? { ...s, by: s.source } : s),
+      icon: snap.sources.find((o) => o.name === s.source)?.icon,
+    })),
     charts: mark(snap.charts),
     figures: mark(snap.figures),
     events: mark(snap.events),

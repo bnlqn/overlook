@@ -1,38 +1,138 @@
 {
   "at": "2026-10-28T09:30:00Z",
   "sources": [
-    { "name": "Gatus", "adapter": "gatus", "kind": "checkengine", "answered": true },
-    { "name": "Uptime Kuma", "adapter": "uptimekuma", "kind": "checkengine", "answered": true },
-    { "name": "Grafana", "adapter": "grafana", "kind": "checkengine", "answered": true },
-    { "name": "Prometheus", "adapter": "prometheus", "kind": "checkengine", "answered": true },
-    { "name": "GitHub", "adapter": "github", "answered": true },
-    { "name": "Immich", "adapter": "immich", "area": "apps", "answered": true },
-    { "name": "Backup Server", "adapter": "pbs", "area": "storage", "storage": true, "answered": true },
-    { "name": "Offsite Backups", "adapter": "pbs", "area": "storage", "storage": true, "answered": true },
-    { "name": "Cluster", "adapter": "proxmox", "area": "servers", "storage": true, "answered": true },
-    { "name": "Vault", "adapter": "proxmox", "area": "servers", "storage": true, "answered": true },
-    { "name": "Beszel", "adapter": "beszel", "area": "servers", "answered": true },
-    { "name": "Docker", "adapter": "docker", "area": "servers", "answered": true },
-    { "name": "Media", "adapter": "docker", "area": "servers", "answered": true },
-    { "name": "Radarr", "adapter": "radarr", "area": "apps", "answered": true },
-    { "name": "Sonarr", "adapter": "sonarr", "area": "apps", "answered": true },
-    { "name": "Prowlarr", "adapter": "prowlarr", "area": "apps", "answered": true },
-    { "name": "qBittorrent", "adapter": "qbittorrent", "area": "apps", "answered": true },
-    { "name": "Jellyfin", "adapter": "jellyfin", "area": "apps", "kind": "mediaserver", "answered": true },
-    { "name": "Plex", "adapter": "tautulli", "area": "apps", "kind": "mediaserver", "answered": true },
-    { "name": "Audiobookshelf", "adapter": "audiobookshelf", "area": "apps", "answered": true },
-    { "name": "Seerr", "adapter": "seerr", "area": "apps", "answered": true },
-    { "name": "Home Assistant", "adapter": "homeassistant", "area": "apps", "answered": true },
-    { "name": "Paperless-ngx", "adapter": "paperless", "area": "apps", "answered": true },
-    { "name": "Nextcloud", "adapter": "nextcloud", "area": "apps", "answered": true },
-    { "name": "Forgejo", "adapter": "forgejo", "area": "apps", "answered": true },
-    { "name": "Rack UPS", "adapter": "nut", "area": "servers", "answered": true },
-    { "name": "Office UPS", "adapter": "nut", "area": "servers", "answered": false, "error": "timeout" },
-    { "name": "Primary DNS", "adapter": "adguard", "area": "network", "kind": "resolver", "answered": true },
-    { "name": "Secondary DNS", "adapter": "pihole", "area": "network", "kind": "resolver", "answered": true },
-    { "name": "IoT DNS", "adapter": "adguard", "area": "network", "kind": "resolver", "answered": true },
-    { "name": "Nginx Proxy Manager", "adapter": "npm", "area": "network", "answered": true },
-    { "name": "Traefik", "adapter": "traefik", "area": "network", "answered": true },
+    { "name": "Gatus", "adapter": "gatus", "kind": "checkengine", "icon": "gatus.svg", "answered": true },
+    {
+      "name": "Uptime Kuma",
+      "adapter": "uptimekuma",
+      "kind": "checkengine",
+      "icon": "uptime-kuma.svg",
+      "answered": true
+    },
+    { "name": "Grafana", "adapter": "grafana", "kind": "checkengine", "icon": "grafana.svg", "answered": true },
+    {
+      "name": "Prometheus",
+      "adapter": "prometheus",
+      "kind": "checkengine",
+      "icon": "prometheus.svg",
+      "answered": true
+    },
+    { "name": "GitHub", "adapter": "github", "icon": "github.svg", "answered": true },
+    { "name": "Immich", "adapter": "immich", "area": "apps", "icon": "immich.svg", "answered": true },
+    {
+      "name": "Backup Server",
+      "adapter": "pbs",
+      "area": "storage",
+      "storage": true,
+      "icon": "proxmox-backup-server.svg",
+      "answered": true
+    },
+    {
+      "name": "Offsite Backups",
+      "adapter": "pbs",
+      "area": "storage",
+      "storage": true,
+      "icon": "proxmox-backup-server.svg",
+      "answered": true
+    },
+    {
+      "name": "Cluster",
+      "adapter": "proxmox",
+      "area": "servers",
+      "storage": true,
+      "icon": "proxmox.svg",
+      "answered": true
+    },
+    {
+      "name": "Vault",
+      "adapter": "proxmox",
+      "area": "servers",
+      "storage": true,
+      "icon": "proxmox.svg",
+      "answered": true
+    },
+    { "name": "Beszel", "adapter": "beszel", "area": "servers", "icon": "beszel.svg", "answered": true },
+    { "name": "Docker", "adapter": "docker", "area": "servers", "icon": "docker.svg", "answered": true },
+    { "name": "Media", "adapter": "docker", "area": "servers", "icon": "docker.svg", "answered": true },
+    { "name": "Radarr", "adapter": "radarr", "area": "apps", "icon": "radarr.svg", "answered": true },
+    { "name": "Sonarr", "adapter": "sonarr", "area": "apps", "icon": "sonarr.svg", "answered": true },
+    { "name": "Prowlarr", "adapter": "prowlarr", "area": "apps", "icon": "prowlarr.svg", "answered": true },
+    { "name": "qBittorrent", "adapter": "qbittorrent", "area": "apps", "icon": "qbittorrent.svg", "answered": true },
+    {
+      "name": "Jellyfin",
+      "adapter": "jellyfin",
+      "area": "apps",
+      "kind": "mediaserver",
+      "icon": "jellyfin.svg",
+      "answered": true
+    },
+    {
+      "name": "Plex",
+      "adapter": "tautulli",
+      "area": "apps",
+      "kind": "mediaserver",
+      "icon": "tautulli.svg",
+      "answered": true
+    },
+    {
+      "name": "Audiobookshelf",
+      "adapter": "audiobookshelf",
+      "area": "apps",
+      "icon": "audiobookshelf.svg",
+      "answered": true
+    },
+    { "name": "Seerr", "adapter": "seerr", "area": "apps", "icon": "seerr.svg", "answered": true },
+    {
+      "name": "Home Assistant",
+      "adapter": "homeassistant",
+      "area": "apps",
+      "icon": "home-assistant.svg",
+      "answered": true
+    },
+    { "name": "Paperless-ngx", "adapter": "paperless", "area": "apps", "icon": "paperless-ngx.svg", "answered": true },
+    { "name": "Nextcloud", "adapter": "nextcloud", "area": "apps", "icon": "nextcloud.svg", "answered": true },
+    { "name": "Forgejo", "adapter": "forgejo", "area": "apps", "icon": "forgejo.svg", "answered": true },
+    { "name": "Rack UPS", "adapter": "nut", "area": "servers", "icon": "network-ups-tools.svg", "answered": true },
+    {
+      "name": "Office UPS",
+      "adapter": "nut",
+      "area": "servers",
+      "icon": "network-ups-tools.svg",
+      "answered": false,
+      "error": "timeout"
+    },
+    {
+      "name": "Primary DNS",
+      "adapter": "adguard",
+      "area": "network",
+      "kind": "resolver",
+      "icon": "adguard-home.svg",
+      "answered": true
+    },
+    {
+      "name": "Secondary DNS",
+      "adapter": "pihole",
+      "area": "network",
+      "kind": "resolver",
+      "icon": "pi-hole.svg",
+      "answered": true
+    },
+    {
+      "name": "IoT DNS",
+      "adapter": "adguard",
+      "area": "network",
+      "kind": "resolver",
+      "icon": "adguard-home.svg",
+      "answered": true
+    },
+    {
+      "name": "Nginx Proxy Manager",
+      "adapter": "npm",
+      "area": "network",
+      "icon": "nginx-proxy-manager.svg",
+      "answered": true
+    },
+    { "name": "Traefik", "adapter": "traefik", "area": "network", "icon": "traefik-proxy.svg", "answered": true },
     { "name": "Chores", "adapter": "ical", "kind": "todolist", "answered": true },
     { "name": "Rack", "adapter": "ical", "kind": "todolist", "answered": true }
   ],

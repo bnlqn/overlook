@@ -1187,7 +1187,7 @@ main {
   gap: var(--o-space-3);
   min-width: 0;
 }
-.figure-tile .ibox {
+.ibox {
   display: grid;
   place-items: center;
   flex: none;
@@ -1197,7 +1197,7 @@ main {
   border-radius: var(--o-radius-3);
   color: var(--tone-text, var(--o-ink-2));
 }
-.figure-tile .ibox .ic {
+.ibox .ic {
   width: 20px;
   height: 20px;
 }
@@ -2174,17 +2174,26 @@ a.chore:hover {
   }
 }
 
-/* ── The area pages: their head, cards, rows and meters, in the panel ───── */
+/* ── The area pages: their head, sections, rows and meters, in the panel ── */
 
+/* A figure tile's head keeps the small gap under it it always had. */
 .head {
   margin: 0 0 4px;
 }
-.head h1 {
+/* The screen's head: the area's icon in its box, its name, and a line on how
+   it is. */
+.screen-head {
+  display: flex;
+  align-items: center;
+  gap: var(--o-space-4);
+  margin: 0;
+}
+.screen-head h1 {
   margin: 0;
   font: var(--o-type-heading);
-  letter-spacing: -0.012em;
+  letter-spacing: var(--o-track-heading);
 }
-.head p {
+.screen-head p {
   margin: 4px 0 0;
   font: var(--o-type-small);
   color: var(--o-ink-3);
@@ -2192,18 +2201,18 @@ a.chore:hover {
 /* The state's box takes its baseline from the icon, which has none, so it
    would sit above the words after it. Set by its top instead, its words land
    on the line's own baseline, the box being one line high. */
-.head p .state {
+.screen-head p .state {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   vertical-align: top;
 }
-.section-title {
-  margin: 32px 0 12px;
-  font: var(--o-type-title);
+.screen-head p a {
+  color: var(--o-ink-2);
+  text-decoration: underline;
+  text-decoration-color: var(--o-ink-3);
+  text-underline-offset: 3px;
 }
-/* The source a part came from, after its title, where another of its kind
-   is read. */
 .by {
   color: var(--o-ink-3);
   font-weight: 400;
@@ -2230,28 +2239,86 @@ a.chore:hover {
 .columns section {
   break-inside: avoid;
 }
-/* Both columns start level, a section title's height under what's above. */
 .columns {
-  margin-top: 32px;
+  margin-top: var(--o-space-6);
 }
-.columns section:first-child .section-title {
-  margin-top: 0;
+#checks {
+  margin-bottom: var(--o-space-4);
 }
-.list {
-  display: block;
+.lst .state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.columns .lst {
+  margin: 0 0 var(--o-space-6);
+}
+/* The design's section: a head with its source's logo, its title and its
+   source, then rows edge to edge, with hairlines that start at the rows'
+   text. */
+.lst {
+  min-width: 0;
+  margin-top: var(--o-space-6);
   overflow: hidden;
+  background: var(--o-section);
+  border: 1px solid var(--o-line-1);
+  border-radius: var(--o-radius-4);
+}
+.lst-head {
+  display: flex;
+  align-items: center;
+  gap: var(--o-space-3);
+  padding: var(--o-space-4) var(--o-space-5);
+  border-bottom: 1px solid var(--o-line-1);
+}
+.lst-head > div {
+  min-width: 0;
+}
+.lst-head h2 {
+  margin: 0;
+  font: var(--o-type-title);
+  letter-spacing: var(--o-track-title);
+  overflow-wrap: anywhere;
+}
+.lst-head p {
+  margin: 2px 0 0;
+  font: var(--o-type-small);
+  color: var(--o-ink-3);
+  overflow-wrap: anywhere;
 }
 .row {
+  --lead: 0px;
   position: relative;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  column-gap: 12px;
+  column-gap: var(--o-space-3);
   min-height: var(--o-row);
-  padding: 9px 14px;
+  padding: 9px var(--o-space-5);
 }
-.row + .row {
+.kinds .row {
+  --lead: 36px;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+}
+/* A row's kind, in its square, as the design's kind icon. */
+.kind {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  color: var(--o-ink-3);
+}
+.row:not(:first-child)::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: calc(var(--o-space-5) + var(--lead));
   border-top: 1px solid var(--o-line-1);
+}
+.kinds .row > .meter,
+.kinds .row > .under {
+  grid-column: 2 / -1;
 }
 .title {
   font: var(--o-type-small);
@@ -2293,9 +2360,6 @@ a.chore:hover {
 
 /* An area page's checks, titled like the sections, in the card under its
    head. */
-#checks {
-  margin-top: 32px;
-}
 #checks .checks {
   padding: 4px 0;
 }
@@ -2305,7 +2369,7 @@ a.chore:hover {
   align-items: center;
   column-gap: 12px;
   min-height: 38px;
-  padding: 6px 14px;
+  padding: 6px var(--o-space-5);
   transition: background-color 0.12s;
 }
 .check:hover {
@@ -2332,7 +2396,7 @@ a.chore:hover {
   }
   /* At this width the checks draw no results, so their title doesn't name
      them. */
-  #checks .hint {
+  #checks .lst-head p {
     display: none;
   }
 }
@@ -2535,6 +2599,9 @@ main > :nth-child(n + 6) {
   color: var(--o-ink-3);
   cursor: pointer;
 }
+.lst .more > summary {
+  padding: 12px var(--o-space-5);
+}
 .more > summary::-webkit-details-marker {
   display: none;
 }
@@ -2549,7 +2616,6 @@ main > :nth-child(n + 6) {
 .more[open] > summary > :last-child {
   display: inline;
 }
-.more > .row,
 .more > .chore {
   border-top: 1px solid var(--o-line-1);
 }

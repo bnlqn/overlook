@@ -67,8 +67,11 @@ type SourceRead struct {
 	// Storage says it gives stores or backup runs, which go in Storage
 	// whatever its home area (ADR 0016): the page names it there too when
 	// it didn't answer.
-	Storage  bool `json:"storage,omitempty"`
-	Answered bool `json:"answered"`
+	Storage bool `json:"storage,omitempty"`
+	// Icon is its adapter's logo, a file in icons/, which the page draws
+	// beside what the source gives.
+	Icon     string `json:"icon,omitempty"`
+	Answered bool   `json:"answered"`
 	// Error is short and never holds the source's URL (see fetch.Source).
 	Error string `json:"error,omitempty"`
 }
@@ -80,6 +83,7 @@ type Source struct {
 	Area    string
 	Kind    string
 	Storage bool
+	Icon    string
 	Read    func(context.Context, time.Time) (Parts, error)
 }
 
@@ -160,7 +164,7 @@ func (r *Reader) Snapshot() Snapshot {
 		}
 	}
 	for i, src := range r.sources {
-		read := SourceRead{Name: src.Name, Adapter: src.Adapter, Area: src.Area, Kind: src.Kind, Storage: src.Storage, Answered: errs[i] == nil}
+		read := SourceRead{Name: src.Name, Adapter: src.Adapter, Area: src.Area, Kind: src.Kind, Storage: src.Storage, Icon: src.Icon, Answered: errs[i] == nil}
 		if errs[i] != nil {
 			read.Error = errs[i].Error()
 			slog.Warn("a source didn't answer", "source", src.Name, "error", errs[i])

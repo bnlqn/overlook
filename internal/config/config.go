@@ -144,9 +144,21 @@ func add[C any, P interface {
 		if slices.ContainsFunc(c.readers, func(s snapshot.Source) bool { return s.Name == n }) {
 			return fmt.Errorf("sources.%s[%d]: another source is named %s: give each a name", a.Key, i, n)
 		}
-		c.readers = append(c.readers, snapshot.Source{Name: n, Adapter: a.Key, Area: a.Area, Kind: a.Kind, Storage: a.Storage, Read: func(ctx context.Context, now time.Time) (snapshot.Parts, error) { return a.Read(ctx, src, now) }})
+		c.readers = append(c.readers, snapshot.Source{Name: n, Adapter: a.Key, Area: a.Area, Kind: a.Kind, Storage: a.Storage, Icon: icon(a.Key), Read: func(ctx context.Context, now time.Time) (snapshot.Parts, error) { return a.Read(ctx, src, now) }})
 	}
 	return nil
+}
+
+// icon is the logo of the adapter whose key under sources is key: the icon
+// tag of its field in Sources.
+func icon(key string) string {
+	sources := reflect.TypeFor[Sources]()
+	for i := range sources.NumField() {
+		if f := sources.Field(i); f.Tag.Get("yaml") == key {
+			return f.Tag.Get("icon")
+		}
+	}
+	return ""
 }
 
 // name is the name of the source configured as v, once its Check has filled

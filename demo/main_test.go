@@ -76,6 +76,11 @@ func TestSnapshot(t *testing.T) {
 				if a := adapters[i]; src.Area != a.Area || src.Kind != a.Kind || src.Storage != a.Storage {
 					t.Errorf("%s: area %q, kind %q, storage %t, but %s says %q, %q, %t", src.Name, src.Area, src.Kind, src.Storage, a.Key, a.Area, a.Kind, a.Storage)
 				}
+				// Its logo is its adapter's, which an area's page shows beside
+				// its sections.
+				if a := adapters[i]; src.Icon != a.Icon {
+					t.Errorf("%s: icon %q, but %s says %q", src.Name, src.Icon, a.Key, a.Icon)
+				}
 			}
 
 			// A check is there by its name, and in its engine when a link

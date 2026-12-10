@@ -603,6 +603,14 @@ test("an area with nothing in it isn't shown", () => {
 
 // ── Parts named by their source ──────────────────────────────────────────
 
+test("a section carries the logo of the source it came from", () => {
+  const read = snap([], {
+    sources: [{ name: "Proxmox", adapter: "proxmox", icon: "proxmox.svg", answered: true }],
+    sections: [{ area: "servers", title: { key: "section.hosts" }, source: "Proxmox", rows: [] }],
+  });
+  assert.equal(area(page(read, NOW), "servers").sections[0].icon, "proxmox.svg");
+});
+
 test("two sources of one adapter name their parts; one alone doesn't", () => {
   const at = "2026-10-28T08:00:00Z";
   const read = snap(

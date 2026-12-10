@@ -277,11 +277,53 @@ export const figureMeter = (m) =>
   `<span class="figure-meter"><span>${m.label ? say(m.label) : ""}</span>${meter(m.used, m.total, m.tone)}<span>${t("percent", { n: Math.round((100 * m.used) / m.total) })}</span></span>`;
 
 /**
- * A section of the snapshot: its title, then its rows, each a title (and a
- * line under it) and its value. With a meter, the meter runs the row's whole
- * width under both and the line goes under the meter, so every row's bar has
- * the same edges. It carries its place among the page's sections, i, so a
- * page in one column can keep their order.
+ * The kind of thing each section lists, by its title's key, as the icon its
+ * rows lead with. A section of a kind not here has its rows lead with their
+ * names, and its source's logo in its head says whose it is.
+ */
+const KIND = {
+  "immich.photos": "photos",
+  "store.section": "storage",
+  "backuprun.section": "archive",
+  "pbs.backups": "archive",
+  "syncthing.folders": "refresh",
+  "syncthing.devices": "server",
+  "section.hosts": "server",
+  "proxmox.guests": "stack",
+  "docker.containers": "box",
+  "portainer.environments": "stack",
+  "radarr.films": "film",
+  "radarr.coming": "film",
+  "sonarr.shows": "play",
+  "sonarr.coming": "play",
+  "prowlarr.indexers": "search",
+  "qbittorrent.torrents": "download",
+  "mediaserver.section": "play",
+  "paperless.documents": "document",
+  "nextcloud.files": "cloud",
+  "nut.ups": "plug",
+  "unifi.internet": "network",
+  "unifi.devices": "network",
+  "npm.domains": "network",
+  "npm.streams": "network",
+  "traefik.routing": "network",
+  "section.certificates": "shield",
+  "resolver.section": "shield",
+  "resolver.top_clients": "network",
+  "resolver.top_domains": "network",
+  "resolver.top_blocked": "shield",
+};
+
+/** The state a row's tone stands for, so that its value has an icon too. */
+const OF_TONE = { green: "up", orange: "failing", red: "down", gray: "unknown", blue: "new" };
+
+/**
+ * A section of the snapshot, as the design's section: its source's logo, its
+ * title and its source in its head, then its rows, each a title (and a line
+ * under it) and its value, which leads with its state's icon where the row has
+ * a tone. With a meter, the meter runs under both and the line goes under the
+ * meter, so every row's bar has the same edges. It carries its place among
+ * the page's sections, i, so a page in one column can keep their order.
  */
 export function section(s, i) {
   // Past twelve rows, a section shows those with a tone that says something
@@ -292,19 +334,26 @@ export function section(s, i) {
   const kept = new Set(s.rows.length > LONG ? s.rows.filter(wrong) : s.rows);
   for (const r of s.rows) if (kept.size < LONG) kept.add(r);
   const order = [...s.rows.filter((r) => kept.has(r)), ...s.rows.filter((r) => !kept.has(r))];
+  const kind = KIND[s.title.key];
+  const lead = kind ? `<span class="kind">${svg(kind)}</span>` : "";
   const rows = order.map((r) => {
     const title = `<span class="title">${say(r.title)}</span>`;
-    const value = r.value ? (r.tone ? `<span class="state tone-${r.tone}">${say(r.value)}</span>` : say(r.value)) : "";
+    const state = OF_TONE[r.tone] ? stateIcon(OF_TONE[r.tone], false, 12) : "";
+    const value = r.value
+      ? r.tone
+        ? `<span class="state tone-${r.tone}">${state}${say(r.value)}</span>`
+        : say(r.value)
+      : "";
     const detail = r.detail ? say(r.detail) : "";
     if (r.meter) {
-      return `<div class="row"><span class="copy">${title}</span><span class="value">${value}</span>${meter(r.meter.used, r.meter.total, r.meter.tone)}${detail ? `<span class="detail under">${detail}</span>` : ""}</div>`;
+      return `<div class="row">${lead}<span class="copy">${title}</span><span class="value">${value}</span>${meter(r.meter.used, r.meter.total, r.meter.tone)}${detail ? `<span class="detail under">${detail}</span>` : ""}</div>`;
     }
     // Several meters, such as a host's processor and memory, sit side by side
     // under the row, each with its label.
     const meters = r.meters?.length ? `<span class="meters under">${r.meters.map(figureMeter).join("")}</span>` : "";
-    return `<div class="row"><span class="copy">${title}${detail ? `<span class="detail">${detail}</span>` : ""}</span><span class="value">${value}</span>${meters}</div>`;
+    return `<div class="row">${lead}<span class="copy">${title}${detail ? `<span class="detail">${detail}</span>` : ""}</span><span class="value">${value}</span>${meters}</div>`;
   });
-  return `<section style="--i:${i}"><h2 class="section-title">${say(s.title)}${by(s)}</h2><div class="list card">${more(rows, kept.size)}</div></section>`;
+  return `<section class="lst${kind ? " kinds" : ""}" style="--i:${i}"><header class="lst-head">${badge(s, "lg")}<div><h2>${say(s.title)}</h2><p>${esc(s.source ?? "")}</p></div></header>${more(rows, kept.size)}</section>`;
 }
 
 /** How many rows a section shows before the rest wait behind "Show N more". */

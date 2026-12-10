@@ -2,7 +2,7 @@
 // several sources added up, then each section its sources add. It writes what
 // page() says of the area (page.js) and decides nothing.
 
-import { chart, checkRows, section, stateIcon, summary, TONE, word } from "./draw.js";
+import { chart, checkRows, section, stateIcon, summary, svg, TONE, word } from "./draw.js";
 import { HERE, start } from "./shell.js";
 import { t } from "./text.js";
 
@@ -16,6 +16,7 @@ function draw(m) {
   const a = m.areas.find((x) => x.area === HERE.area);
   const title = t(`area.${a.area}`);
   document.getElementById("title").innerHTML = title;
+  document.getElementById("area-icon").innerHTML = svg(HERE.icon);
   document.getElementById("checks").hidden = !a.checks.length;
   document.querySelector("#checks .checks").innerHTML = checkRows(a.checks);
   // With no checks, its state says nothing, and the summary says why.

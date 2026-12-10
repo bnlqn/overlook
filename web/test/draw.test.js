@@ -121,15 +121,32 @@ test("a section draws its place, each row, its value in its tone and its meter",
     {
       area: "storage",
       title: { name: "Space" },
+      source: "Backup Server",
+      icon: "proxmox-backup-server.svg",
       rows: [
         { title: { name: "NAS" }, value: { name: "Full" }, tone: "red", meter: { used: 95, total: 100, tone: "red" } },
       ],
     },
     3,
   );
-  assert.match(html, /<section style="--i:3"><h2 class="section-title">Space<\/h2>/);
-  assert.match(html, /class="state tone-red">Full/);
+  assert.match(html, /<section class="lst" style="--i:3"><header class="lst-head">/);
+  assert.match(html, /src="icons\/proxmox-backup-server.svg"/, "its source's logo");
+  assert.match(html, /<h2>Space<\/h2><p>Backup Server<\/p>/, "its title, and whose it is under it");
+  assert.match(
+    html,
+    /class="state tone-red"><svg class="si s12 tone-red"[^>]*>.*<\/svg>Full/,
+    "a tone's state has its icon",
+  );
   assert.match(html, /class="meter tone-red"/);
+});
+
+test("a section of a kind of thing leads each row with its icon", () => {
+  const rows = [{ title: { name: "pve" } }];
+  const hosts = section({ area: "servers", title: { key: "section.hosts" }, source: "Proxmox", rows }, 0);
+  assert.match(hosts, /class="lst kinds"/);
+  assert.match(hosts, /<div class="row"><span class="kind"><svg/);
+  const other = section({ area: "servers", title: { name: "Mine" }, source: "Proxmox", rows }, 0);
+  assert.doesNotMatch(other, /class="kind"/);
 });
 
 test("a meter stays grey however full, unless a source says it is a problem", () => {

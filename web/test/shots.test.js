@@ -1,5 +1,5 @@
-// The page's look, as pictures: the demo's three homelabs at desktop and
-// phone width, light and dark, shot by a headless Chromium already on the
+// The page's look, as pictures: the overview and each area's page of the
+// demo's three homelabs at desktop and phone width, light and dark, shot by a headless Chromium already on the
 // machine and compared with the images recorded in web/test/shots/. A change
 // to the look fails this until the images are recorded again, on purpose,
 // with `make shots` (CONTRIBUTING.md). With no browser it says so and skips.
@@ -18,8 +18,8 @@ import { fileURLToPath } from "node:url";
 import { inflateSync } from "node:zlib";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
-// ponytail: the images are kept in the repository, about 6.5 MB for all
-// twelve, and the history grows by what a change to the look re-records.
+// ponytail: the images are kept in the repository, about 20 MB for all
+// sixty, and the history grows by what a change to the look re-records.
 // When it passes about 100 MB, keep them on a branch of their own and fetch
 // them here.
 const RECORDED = join(ROOT, "web/test/shots");
@@ -28,6 +28,8 @@ const ACTUAL = join(ROOT, "_shots");
 const RECORD = process.env.RECORD_SHOTS === "1";
 
 const HOMELABS = { demo: "/", small: "/small/", large: "/large/" };
+// The overview, then each area's page, which every homelab has.
+const PAGES = { "": "", servers: "servers", network: "network", storage: "storage", apps: "apps" };
 const WIDTHS = { desktop: [1280, 800], phone: [390, 844] };
 const THEMES = ["light", "dark"];
 
@@ -266,6 +268,10 @@ async function shoot(path, [width, height], theme) {
       await new Promise((r) => setTimeout(r, 50));
     }
     await new Promise((r) => setTimeout(r, 300));
+    // Nothing runs wider than the window, so that a phone never scrolls
+    // sideways.
+    const { result: wide } = await to("Runtime.evaluate", { expression: "document.documentElement.scrollWidth" });
+    assert.ok(wide.value <= width, `${path} is ${wide.value} px wide in a window of ${width}`);
     // The window as tall as the page, so that what sits at the window's foot,
     // such as the phone's bottom bar, is drawn at the page's foot, as it is
     // when the owner has scrolled there.
@@ -290,28 +296,30 @@ async function shoot(path, [width, height], theme) {
 
 const skip = browser ? false : "no Chromium found: set OVERLOOK_BROWSER to one";
 
-for (const [lab, path] of Object.entries(HOMELABS)) {
-  for (const [width, size] of Object.entries(WIDTHS)) {
-    for (const theme of THEMES) {
-      const name = `${lab}-${width}-${theme}`;
-      test(`${name} looks as recorded`, { skip }, async () => {
-        const png = await shoot(path, size, theme);
-        const file = join(RECORDED, `${name}.png`);
-        if (RECORD) {
-          mkdirSync(RECORDED, { recursive: true });
-          writeFileSync(file, png);
-          return;
-        }
-        const hint = "after a change to the look, record the images again with `make shots`";
-        assert.ok(existsSync(file), `${name} has no recorded image: ${hint}`);
-        const n = differing(decode(readFileSync(file)), decode(png));
-        if (n !== 0) {
-          mkdirSync(ACTUAL, { recursive: true });
-          writeFileSync(join(ACTUAL, `${name}.png`), png);
-        }
-        assert.notEqual(n, null, `${name} is another size than recorded (now in _shots/): ${hint}`);
-        assert.equal(n, 0, `${name} differs from the recorded image in ${n} pixels (now in _shots/): ${hint}`);
-      });
+for (const [lab, home] of Object.entries(HOMELABS)) {
+  for (const [page, leaf] of Object.entries(PAGES)) {
+    for (const [width, size] of Object.entries(WIDTHS)) {
+      for (const theme of THEMES) {
+        const name = [lab, page, width, theme].filter(Boolean).join("-");
+        test(`${name} looks as recorded`, { skip }, async () => {
+          const png = await shoot(`${home}${leaf}`, size, theme);
+          const file = join(RECORDED, `${name}.png`);
+          if (RECORD) {
+            mkdirSync(RECORDED, { recursive: true });
+            writeFileSync(file, png);
+            return;
+          }
+          const hint = "after a change to the look, record the images again with `make shots`";
+          assert.ok(existsSync(file), `${name} has no recorded image: ${hint}`);
+          const n = differing(decode(readFileSync(file)), decode(png));
+          if (n !== 0) {
+            mkdirSync(ACTUAL, { recursive: true });
+            writeFileSync(join(ACTUAL, `${name}.png`), png);
+          }
+          assert.notEqual(n, null, `${name} is another size than recorded (now in _shots/): ${hint}`);
+          assert.equal(n, 0, `${name} differs from the recorded image in ${n} pixels (now in _shots/): ${hint}`);
+        });
+      }
     }
   }
 }
