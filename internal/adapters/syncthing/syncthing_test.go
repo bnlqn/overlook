@@ -42,6 +42,11 @@ func TestRead(t *testing.T) {
 		t.Fatalf("two sections, the folders and the devices: %+v", p.Sections)
 	}
 	folders := p.Sections[0].Rows
+	for _, f := range folders {
+		if f.Thing == nil || f.Thing.Kind != "folder" || f.Thing.ID == "" {
+			t.Errorf("a folder is a thing, by its id: %+v", f)
+		}
+	}
 	want := []struct{ name, key, tone, detail string }{
 		{"Documents", "syncthing.failed", "red", "syncthing.failed_at"},
 		{"Music", "syncthing.paused", "gray", ""},

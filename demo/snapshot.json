@@ -1439,6 +1439,14 @@
       "rows": [
         {
           "title": { "name": "backups" },
+          "thing": {
+            "kind": "store",
+            "id": "backups",
+            "facts": [
+              { "label": { "key": "store.fact.room" }, "value": { "key": "percent", "args": { "n": 32 } } },
+              { "label": { "key": "store.fact.size" }, "value": { "key": "bytes", "args": { "n": 3848290697216 } } }
+            ]
+          },
           "value": { "key": "store.room", "args": { "used": 1236950581248, "size": 3848290697216 } },
           "meter": { "used": 1236950581248, "total": 3848290697216 }
         }
@@ -1451,6 +1459,7 @@
       "rows": [
         {
           "title": { "key": "backuprun.last" },
+          "thing": { "kind": "run", "id": "last" },
           "value": { "key": "backuprun.backups", "args": { "at": "2026-10-28T00:30:00Z", "n": 6 } },
           "detail": { "key": "backuprun.at", "args": { "at": "2026-10-28T00:30:00Z" } },
           "tone": "green"
@@ -1464,6 +1473,7 @@
       "rows": [
         {
           "title": { "name": "home" },
+          "thing": { "kind": "backup", "id": "vm/100" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T00:30:00Z", "group": "vm/100", "size": 34359738368 }
@@ -1475,6 +1485,7 @@
         },
         {
           "title": { "name": "media" },
+          "thing": { "kind": "backup", "id": "vm/110" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T00:33:21Z", "group": "vm/110", "size": 21474836480 }
@@ -1486,6 +1497,7 @@
         },
         {
           "title": { "name": "photos" },
+          "thing": { "kind": "backup", "id": "vm/120" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T00:35:35Z", "group": "vm/120", "size": 42949672960 }
@@ -1497,6 +1509,7 @@
         },
         {
           "title": { "name": "dns-primary" },
+          "thing": { "kind": "backup", "id": "ct/140" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T00:39:03Z", "group": "ct/140", "size": 1073741824 }
@@ -1508,6 +1521,7 @@
         },
         {
           "title": { "name": "dns-standby" },
+          "thing": { "kind": "backup", "id": "ct/141" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T00:39:03Z", "group": "ct/141", "size": 1073741824 }
@@ -1519,6 +1533,7 @@
         },
         {
           "title": { "name": "status" },
+          "thing": { "kind": "backup", "id": "ct/150" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T00:40:10Z", "group": "ct/150", "size": 2147483648 }
@@ -1537,11 +1552,13 @@
       "rows": [
         {
           "title": { "name": "Camera roll" },
+          "thing": { "kind": "folder", "id": "Camera roll" },
           "value": { "key": "syncthing.up_to_date" },
           "detail": { "key": "syncthing.holds", "args": { "n": 1824, "bytes": 13314398618 } }
         },
         {
           "title": { "name": "Documents" },
+          "thing": { "kind": "folder", "id": "Documents" },
           "value": { "key": "syncthing.failed", "args": { "n": 1 } },
           "detail": {
             "key": "syncthing.failed_at",
@@ -1549,9 +1566,15 @@
           },
           "tone": "red"
         },
-        { "title": { "name": "Music" }, "value": { "key": "syncthing.paused" }, "tone": "gray" },
+        {
+          "title": { "name": "Music" },
+          "thing": { "kind": "folder", "id": "Music" },
+          "value": { "key": "syncthing.paused" },
+          "tone": "gray"
+        },
         {
           "title": { "name": "Notes" },
+          "thing": { "kind": "folder", "id": "Notes" },
           "value": { "key": "syncthing.syncing", "args": { "percent": 64 } },
           "detail": { "key": "syncthing.to_sync", "args": { "n": 12, "bytes": 50331648 } },
           "tone": "blue"
@@ -1656,28 +1679,68 @@
       "rows": [
         {
           "title": { "name": "rpool" },
+          "thing": {
+            "kind": "store",
+            "id": "rpool",
+            "facts": [
+              { "label": { "key": "store.fact.room" }, "value": { "key": "percent", "args": { "n": 21 } } },
+              { "label": { "key": "store.fact.size" }, "value": { "key": "bytes", "args": { "n": 246960619520 } } }
+            ]
+          },
           "value": { "key": "store.room", "args": { "used": 51539607552, "size": 246960619520 } },
           "detail": { "key": "store.healthy" },
           "meter": { "used": 51539607552, "total": 246960619520 }
         },
         {
           "title": { "name": "tank" },
+          "thing": {
+            "kind": "store",
+            "id": "tank",
+            "facts": [
+              { "label": { "key": "store.fact.room" }, "value": { "key": "percent", "args": { "n": 55 } } },
+              { "label": { "key": "store.fact.size" }, "value": { "key": "bytes", "args": { "n": 7696581394432 } } }
+            ]
+          },
           "value": { "key": "store.room", "args": { "used": 4202768899072, "size": 7696581394432 } },
           "detail": { "key": "store.healthy" },
           "meter": { "used": 4202768899072, "total": 7696581394432 }
         },
         {
           "title": { "name": "local-zfs" },
+          "thing": {
+            "kind": "store",
+            "id": "local-zfs",
+            "facts": [
+              { "label": { "key": "store.fact.room" }, "value": { "key": "percent", "args": { "n": 20 } } },
+              { "label": { "key": "store.fact.size" }, "value": { "key": "bytes", "args": { "n": 214748364800 } } }
+            ]
+          },
           "value": { "key": "store.room", "args": { "used": 41875931136, "size": 214748364800 } },
           "meter": { "used": 41875931136, "total": 214748364800 }
         },
         {
           "title": { "name": "local" },
+          "thing": {
+            "kind": "store",
+            "id": "local",
+            "facts": [
+              { "label": { "key": "store.fact.room" }, "value": { "key": "percent", "args": { "n": 10 } } },
+              { "label": { "key": "store.fact.size" }, "value": { "key": "bytes", "args": { "n": 98784247808 } } }
+            ]
+          },
           "value": { "key": "store.room", "args": { "used": 9663676416, "size": 98784247808 } },
           "meter": { "used": 9663676416, "total": 98784247808 }
         },
         {
           "title": { "name": "tank" },
+          "thing": {
+            "kind": "store",
+            "id": "tank#2",
+            "facts": [
+              { "label": { "key": "store.fact.room" }, "value": { "key": "percent", "args": { "n": 77 } } },
+              { "label": { "key": "store.fact.size" }, "value": { "key": "bytes", "args": { "n": 3848290697216 } } }
+            ]
+          },
           "value": { "key": "store.room", "args": { "used": 2965818318848, "size": 3848290697216 } },
           "meter": { "used": 2965818318848, "total": 3848290697216 }
         }
@@ -1690,6 +1753,7 @@
       "rows": [
         {
           "title": { "key": "backuprun.last" },
+          "thing": { "kind": "run", "id": "last" },
           "value": { "key": "backuprun.done" },
           "detail": { "key": "backuprun.at_in", "args": { "at": "2026-10-28T00:30:00Z", "ms": 512000 } },
           "tone": "green"

@@ -55,6 +55,12 @@ const CLOSEUPS = {
   "demo-wifi": "network#wifi/UniFi/5f00000000000000000000a1",
   "demo-segment": "network#segment/UniFi/5f0000000000000000000002",
   "demo-devices": "network?list=device",
+  // Storage's: a store, the unwell one of the large homelab, a backup, a backup run and a sync folder.
+  "demo-store": "storage#store/Proxmox/tank",
+  "large-store": "large/storage#store/Vault/tank",
+  "demo-backup": "storage#backup/Backup%20Server/vm%2F100",
+  "demo-run": "storage#run/Backup%20Server/last",
+  "demo-folder": "storage#folder/Syncthing/Documents",
 };
 
 // The clock the page is drawn at, so that no shot depends on the day.

@@ -245,7 +245,7 @@ func parts(r read, link string, now time.Time) snapshot.Parts {
 		if f.ID == "" {
 			continue
 		}
-		row := snapshot.Row{Title: snapshot.Text{Name: label(f)}}
+		row := snapshot.Row{Title: snapshot.Text{Name: label(f)}, Thing: &snapshot.Thing{Kind: "folder", ID: f.ID}}
 		s, read := r.states[f.ID]
 		switch {
 		case f.Paused:

@@ -69,9 +69,10 @@ func (b BackupRuns) Parts(now time.Time) Parts {
 		}
 
 		e := Event{At: r.Start, Area: "storage", Icon: "archive"}
-		row := Row{Title: Text{Key: "backuprun.last"}, Detail: Msg(key("backuprun.at", false), args)}
+		row := Row{Title: Text{Key: "backuprun.last"}, Detail: Msg(key("backuprun.at", false), args), Thing: &Thing{Kind: "run", ID: "last"}}
 		if r.Host != "" {
 			row.Title = Text{Name: r.Host}
+			row.Thing.ID = r.Host
 		}
 		switch {
 		case r.Running:

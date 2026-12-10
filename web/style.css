@@ -2321,6 +2321,11 @@ a.chore:hover {
   border-bottom-color: var(--o-ink-1);
   color: var(--o-ink-1);
 }
+/* A name is never broken to fit a long reading beside it. */
+#hosts .c-name .keep {
+  display: inline-block;
+  min-width: 6.5rem;
+}
 .tabs .count {
   font: var(--o-type-meta);
   color: var(--o-ink-3);
@@ -3516,6 +3521,7 @@ a.name:hover {
   --logo: 56px;
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: var(--o-space-4);
   min-width: 0;
 }

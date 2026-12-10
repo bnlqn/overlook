@@ -1303,6 +1303,42 @@ test("a thing's address keeps its colons, round-trips, and a view names its list
   assert.deepEqual(parseView("?list=host"), {});
 });
 
+test("Storage lists its stores, backups, backup runs and sync folders, each a close-up of its own", () => {
+  const area = homelab("snapshot").areas.find((a) => a.area === "storage");
+  assert.deepEqual(
+    area.lists.map((l) => l.kind),
+    ["store", "backup", "run", "folder"],
+  );
+  for (const key of ["store.section", "pbs.backups", "backuprun.section", "syncthing.folders"])
+    assert.ok(!area.sections.some((s) => s.title.key === key), `${key} is a list, not a section`);
+  const stores = area.lists[0].rows;
+  const tank = stores.find((r) => r.id === "tank");
+  assert.equal(tank.state, "up");
+  assert.equal(tank.health, undefined);
+  assert.deepEqual(
+    tank.facts.map((f) => [f.label.key, f.value.args.n]),
+    [
+      ["store.fact.room", 55],
+      ["store.fact.size", 7696581394432],
+    ],
+  );
+  assert.ok(
+    stores.some((r) => r.id === "tank#2"),
+    "two stores of one name keep an address each",
+  );
+  assert.deepEqual(narrow(stores, { sort: "room", desc: true })[0].id, "tank#2");
+  const folder = thingCloseup(area, "folder", "Syncthing", "Documents");
+  assert.equal(folder.thing.state, "down");
+  assert.ok(
+    area.lists.every((l) => l.rows.every((r) => r.name)),
+    "no row is nameless",
+  );
+  assert.equal(thingCloseup(area, "backup", "Backup Server", "vm/100").thing.name, "home");
+  assert.equal(parseThing("#store/Proxmox/rpool").kind, "store");
+  assert.equal(parseThing("#run/Proxmox/last").id, "last");
+  assert.equal(homelab("small").areas.find((a) => a.area === "storage").lists, null);
+});
+
 // ── Checks and Unwatched ─────────────────────────────────────────────────
 
 test("the checks list has every check, its results as a share, and filters by area", () => {

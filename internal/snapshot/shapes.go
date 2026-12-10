@@ -170,8 +170,8 @@ type Row struct {
 }
 
 // ThingKinds are the kinds of thing a row may be, in the order the page lists
-// them: the Network area's.
-var ThingKinds = []string{"client", "device", "port", "wifi", "segment"}
+// them: the Network area's, then Storage's.
+var ThingKinds = []string{"client", "device", "port", "wifi", "segment", "store", "backup", "run", "folder"}
 
 // Thing is what a row says of the thing it is: the identifier its source
 // gives it, which survives a restart and is its address with its source's name
