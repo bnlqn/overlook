@@ -4,7 +4,7 @@
 // here or by t().
 
 import { AREAS, factColumn, narrow, RECENT, STATES, thingAddress, VIEWS, WHATS } from "./page.js";
-import { clock, code, compact, day, esc, list, ms, number, say, sayCode, span, t, weekday } from "./text.js";
+import { clock, code, compact, day, esc, list, ms, number, say, sayCode, span, t, weekday, when } from "./text.js";
 
 // 16 px strokes for the pages, figures and events; apps and tools show their
 // own logos.
@@ -438,7 +438,7 @@ export function viewsBar({ views, rows, view }) {
   }
   const choice = (id, name, n) =>
     `<button type="button" data-view="${id}" aria-pressed="${on === id}">${name} <span class="count">${n}</span></button>`;
-  return `<div class="views"><div class="switch" role="group" aria-label="${label}">${choice("", t("views.all"), rows.length)}${views.map((v) => choice(v.id, t(v.words), count(v))).join("")}</div></div>`;
+  return `<div class="views"><div class="switch" role="group" aria-label="${label}">${choice("", t("views.all"), rows.length)}${views.map((v) => choice(v.id, `${v.icon ? stateIcon(v.icon, false, 12) : ""}${t(v.words)}`, count(v))).join("")}</div></div>`;
 }
 
 /**
@@ -695,6 +695,43 @@ export function appCloseup(c) {
 // for a Segment's VLAN and subnet, as the source names them.
 const MACHINE_FACTS = new Set(["unifi.fact.address", "unifi.fact.vlan", "unifi.fact.subnet"]);
 
+/** The new icon after a new thing's name, with its word spoken. */
+const newMark = () => `<span class="new">${stateIcon("new", true, 12)}</span>`;
+
+/**
+ * A client's week online as a grid: a row a day, oldest first, a column an hour
+ * of that day, an hour it was online filled. hours are the memory's, oldest
+ * first, ending with the hour of now; a cell before the first or after the
+ * last is a gap.
+ *
+ * ponytail: the memory counts whole hours from UTC, so in a zone that is not
+ * on the hour a cell is up to half an hour off the clock; shift the hours by
+ * the zone's minutes if an owner is in one.
+ */
+export function presence(hours, now) {
+  const end = Math.floor(now / 3600e3) * 3600e3;
+  const days = [];
+  hours.forEach((on, i) => {
+    const at = new Date(end - (hours.length - 1 - i) * 3600e3);
+    const key = at.toDateString();
+    let row = days.find((d) => d.key === key);
+    if (!row) {
+      row = { key, at, cells: Array(24).fill(null) };
+      days.push(row);
+    }
+    row.cells[at.getHours()] = on;
+  });
+  const rows = days.map(
+    (d) =>
+      `<span class="day">${weekday(d.at)}</span>${d.cells.map((c) => `<i class="${c === null ? "gap" : c ? "hour on" : "hour"}"></i>`).join("")}`,
+  );
+  const ticks = [0, 6, 12, 18]
+    .map((h) => `<span class="at" style="grid-column:${h + 2} / span 6">${clock(new Date(2000, 0, 1, h))}</span>`)
+    .join("");
+  return `<div class="presence" role="img" aria-label="${esc(t("closeup.presence", { n: hours.filter(Boolean).length, total: hours.length }))}">
+    <span></span>${ticks}${rows.join("")}</div>`;
+}
+
 // Storage's kinds of thing, and the icon each leads with.
 const STORAGE_KINDS = { store: "storage", backup: "archive", backuprun: "archive", folder: "refresh" };
 
@@ -702,12 +739,34 @@ const STORAGE_KINDS = { store: "storage", backup: "archive", backuprun: "archive
 const HELD = 12;
 
 /**
+ * The facts a client has from Overlook's memory: when it was first and last
+ * seen and whether it is new, or, where there is no memory, that there is
+ * none, why, and where it looked.
+ */
+function remembered(h, memory, now) {
+  const fact = (name, value) => (value ? `<dt>${name}</dt><dd>${value}</dd>` : "");
+  if (h.kind !== "client") return [];
+  if (h.seen)
+    return [
+      fact(t("closeup.first_seen"), when(h.seen.first, now)),
+      fact(t("closeup.last_seen"), when(h.seen.last, now)),
+      fact(
+        t("closeup.standing"),
+        h.seen.new ? `${stateIcon("new", false, 12)}${t("closeup.new")}` : t("closeup.known"),
+      ),
+    ];
+  // Nothing says why where the owner never gave Overlook a memory to open.
+  if (!memory?.why) return [];
+  return [fact(t("closeup.memory"), say(memory.why)), fact(t("closeup.folder"), code(memory.why.args?.path))];
+}
+
+/**
  * A thing's close-up, in the frame a host's has: its facts as its source
  * gives them, the things it is tied to, each a close-up of its own, and the
  * things tied to it, by kind. c is what thingCloseup() says; tool is the tool
  * that opens its source, if the config links one.
  */
-export function thingView(c, tool) {
+export function thingView(c, tool, now = Date.now()) {
   const { thing: h } = c;
   const own = h.kind in STORAGE_KINDS;
   const eyebrow = (id, key) => `<h3 class="eyebrow" id="cu-${id}">${t(key)}</h3>`;
@@ -716,6 +775,7 @@ export function thingView(c, tool) {
     fact(t("col.state"), stateCell(h.state)),
     fact(t("col.source"), esc(h.source)),
     fact(t("col.up"), h.up === null ? "" : span(h.up)),
+    ...remembered(h, c.memory, now),
     ...h.facts.map((f) => fact(t(f.label.key), (MACHINE_FACTS.has(f.label.key) ? sayCode : say)(f.value))),
     // Storage's things say how they are in their value and their detail.
     fact(
@@ -732,6 +792,12 @@ export function thingView(c, tool) {
       `<section aria-labelledby="cu-now">${eyebrow("now", "closeup.now")}<dl class="facts">${facts}</dl>${meters}</section>`,
     ],
   ];
+  // The design's order: Now, Charts, Ties.
+  if (h.seen)
+    sections.push([
+      "charts",
+      `<section aria-labelledby="cu-charts">${eyebrow("charts", "closeup.charts")}<h4 class="eyebrow">${t("closeup.online")}</h4>${presence(h.seen.hours, now)}</section>`,
+    ]);
   const li = (r, detail) =>
     `<li><span class="state tone-${TONE[r.state]}">${stateIcon(r.state, true, 12)}</span><a class="title" href="${thingAddress(r.kind, r.source, r.id)}">${esc(r.name)}</a>${detail ? `<span class="detail">${detail}</span>` : ""}</li>`;
   const tied = (head, items, rest = 0) =>
@@ -1001,7 +1067,8 @@ export function thingsTable(of, view) {
     // What a source says of its backups, runs and folders, in its words.
     kind in STORAGE_KINDS && kind !== "store" && { id: "value", label: "closeup.details", plain: true },
   ].filter(Boolean);
-  const fixed = VIEWS[kind] ?? [];
+  // A view that needs what a row has only where Overlook has a memory is left out without one.
+  const fixed = (VIEWS[kind] ?? []).filter((v) => !v.needs || all.some((r) => r[v.needs]));
   const rows = narrow(all, view, fixed);
   // A store that isn't well says why first, as its source words it.
   const said = (r) =>
@@ -1011,7 +1078,7 @@ export function thingsTable(of, view) {
   const percent = (f) => (f === null ? "" : t("percent", { n: Math.round(100 * f) }));
   const cells = rows.map((r) => ({
     state: stateCell(r.state),
-    name: `<a class="name keep" href="${thingAddress(r.kind, r.source, r.id)}">${esc(r.name)}</a>${said(r) ? `<span class="detail">${said(r)}</span>` : ""}`,
+    name: `<a class="name keep" href="${thingAddress(r.kind, r.source, r.id)}">${esc(r.name)}</a>${r.seen?.new ? newMark() : ""}${said(r) ? `<span class="detail">${said(r)}</span>` : ""}`,
     source: esc(r.source),
     up: r.up === null ? "" : span(r.up),
     cpu: percent(r.cpu),

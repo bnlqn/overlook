@@ -4,7 +4,8 @@
 # image is on GHCR (CONTRIBUTING.md), and opens in Home Assistant's sidebar
 # through ingress. Its config is the owner's own overlook.yaml and .env, in
 # the folder Home Assistant gives the app, mounted read-only where the image
-# reads it: Overlook writes nothing (ADR 0004).
+# reads it: Overlook writes nothing there, and has no folder of its own to
+# keep its memory in yet, so it starts without one (ADR 0022).
 name: Overlook
 version: "0.8.1"
 slug: overlook

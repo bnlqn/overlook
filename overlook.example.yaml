@@ -326,3 +326,12 @@ tools:
 # the page has none. The model behind the agent then sees your hosts, names
 # and problems, so it's off until you turn it on.
 # mcp: true
+
+# Overlook keeps a small memory, overlook.db, of the clients it has seen: when
+# each was first and last seen and the hours it was online. It writes it in
+# the folder of this config, or the folder named here, which it must be able
+# to write in; with none it starts without a memory and says why on the page.
+# memory:
+#   path: /var/lib/overlook
+#   keep:
+#     clients: 90                      # days a client not seen again is kept

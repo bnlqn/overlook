@@ -1,6 +1,6 @@
 // Package snapshot holds Overlook's shapes, which every adapter gives back and
 // the page draws, and reads every source into a snapshot when the page asks
-// (ADR 0004).
+// (ADR 0022).
 package snapshot
 
 import (
@@ -11,6 +11,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/bnlqn/overlook/internal/memory"
 )
 
 const (
@@ -46,6 +48,16 @@ type Snapshot struct {
 	Homelab Homelab `json:"homelab"`
 	// Version is the Overlook that read it, which the page names at its foot.
 	Version string `json:"version,omitempty"`
+	// Memory says whether Overlook has a memory, and why not if it hasn't.
+	Memory Memory `json:"memory"`
+}
+
+// Memory says whether Overlook keeps a memory of its own (ADR 0022). Why is
+// the reason it has none, in the page's words, and is left out when the
+// reason is that the owner never gave Overlook a memory to open.
+type Memory struct {
+	Kept bool  `json:"kept"`
+	Why  *Text `json:"why,omitempty"`
 }
 
 // SourceRead is a source as the last read found it: what it is, and whether
@@ -83,6 +95,10 @@ type Source struct {
 	Area    string
 	Kind    string
 	Storage bool
+	// Clients says it gives clients, which are read every five minutes
+	// whether anyone looks or not, so that one that comes and goes is seen
+	// (ADR 0022).
+	Clients bool
 	Icon    string
 	Read    func(context.Context, time.Time) (Parts, error)
 }
@@ -97,14 +113,24 @@ type Adapter[C any] struct {
 	Area    string
 	Kind    string
 	Storage bool
+	// Clients says it gives clients (Source.Clients).
+	Clients bool
 	Read    func(context.Context, C, time.Time) (Parts, error)
 }
 
+// ClientsEvery is how often the sources that give clients are read, whether
+// anyone looks or not (ADR 0022).
+const ClientsEvery = 5 * time.Minute
+
 // Reader reads every source into a snapshot when asked and the last is
-// older than fresh, and remembers nothing else (ADR 0004).
+// older than fresh, and keeps what it saw of clients in the memory, if it
+// has one (ADR 0022).
 type Reader struct {
 	sources     []Source
 	apps, tools []Link
+	// mem is the memory, or nil; why is the reason it is nil, if there is one.
+	mem *memory.Memory
+	why *Text
 
 	mu   sync.Mutex
 	last Snapshot
@@ -116,6 +142,78 @@ type Reader struct {
 // tools.
 func NewReader(sources []Source, apps, tools []Link) *Reader {
 	return &Reader{sources: sources, apps: apps, tools: tools}
+}
+
+// Remember gives the reader its memory, or the reason it has none, in the
+// page's words.
+func (r *Reader) Remember(m *memory.Memory, why *Text) { r.mem, r.why = m, why }
+
+// Watch reads the sources that give clients every, and records the clients it
+// sees, until ctx ends, so that a client that comes and goes while nobody
+// looks is still seen. It reads once at the start.
+func (r *Reader) Watch(ctx context.Context, every time.Duration) {
+	if r.mem == nil {
+		return
+	}
+	tick := time.NewTicker(every)
+	defer tick.Stop()
+	for {
+		var wg sync.WaitGroup
+		for _, src := range r.sources {
+			if !src.Clients {
+				continue
+			}
+			wg.Go(func() {
+				c, cancel := context.WithTimeout(ctx, Timeout)
+				defer cancel()
+				now := time.Now()
+				p, err := src.Read(c, now)
+				if err != nil {
+					slog.Warn("a source that gives clients didn't answer", "source", src.Name, "error", err)
+					return
+				}
+				for _, s := range p.Sections {
+					r.recall(src.Name, s.Rows, now)
+				}
+			})
+		}
+		wg.Wait()
+		select {
+		case <-ctx.Done():
+			return
+		case <-tick.C:
+		}
+	}
+}
+
+// recall records the clients among rows as seen at now, and gives each what
+// the memory knows of it. A client is new until it has been known for NewFor.
+func (r *Reader) recall(source string, rows []Row, now time.Time) {
+	if r.mem == nil {
+		return
+	}
+	var ids []string
+	for _, row := range rows {
+		if row.Thing != nil && row.Thing.Kind == "client" {
+			ids = append(ids, row.Thing.ID)
+		}
+	}
+	if len(ids) == 0 {
+		return
+	}
+	if err := r.mem.Saw(source, ids, now); err != nil {
+		slog.Warn("the memory didn't keep the clients seen", "source", source, "error", err)
+		return
+	}
+	seen := r.mem.Seen(source, ids, now)
+	for _, row := range rows {
+		if row.Thing == nil || row.Thing.Kind != "client" {
+			continue
+		}
+		if s, ok := seen[row.Thing.ID]; ok {
+			row.Thing.Seen = &Seen{First: s.First, Last: s.Last, New: now.Sub(s.First) < NewFor, Hours: s.Hours}
+		}
+	}
 }
 
 // Snapshot returns the last snapshot, or a new one if it's older than fresh.
@@ -151,6 +249,7 @@ func (r *Reader) Snapshot() Snapshot {
 		Apps:    append([]Link{}, r.apps...),
 		Tools:   append([]Link{}, r.tools...),
 		Version: Version,
+		Memory:  Memory{Kept: r.mem != nil, Why: r.why},
 	}
 	// The adapters whose sources answered, so that a store that is one of
 	// their sources' own shows once, as that source's (Store.On).
@@ -182,6 +281,9 @@ func (r *Reader) Snapshot() Snapshot {
 					continue
 				}
 				s.Source = src.Name
+				if src.Clients {
+					r.recall(src.Name, s.Rows, now)
+				}
 				snap.Sections = append(snap.Sections, s)
 			}
 			for _, c := range p.Charts {

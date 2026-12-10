@@ -195,6 +195,23 @@ type Thing struct {
 	Uptime int64  `json:"uptime,omitempty"`
 	Facts  []Fact `json:"facts,omitempty"`
 	Ties   []Tie  `json:"ties,omitempty"`
+	// Seen is what Overlook's memory knows of a client; none where there is
+	// no memory (ADR 0022).
+	Seen *Seen `json:"seen,omitempty"`
+}
+
+// NewFor is how long after it was first seen a client is new, unless the
+// owner has said it is known.
+const NewFor = 7 * 24 * time.Hour
+
+// Seen is when a client was first and last seen, whether it is new, and
+// whether it was online in each hour of the last week, oldest first, ending
+// with this one.
+type Seen struct {
+	First time.Time `json:"first"`
+	Last  time.Time `json:"last"`
+	New   bool      `json:"new,omitempty"`
+	Hours []bool    `json:"hours"`
 }
 
 // Fact is one line of a thing and one column of its list. Its Label's key,

@@ -88,10 +88,14 @@ on each row it reaches.
   their adapters send only the commands and paths that read, from a list
   their tests check (ADR 0011).
 - **It never runs a check or sends an alert.** Your check engine does both.
-- **It remembers nothing.** No database and no volume: it reads every
-  source when the page asks, at most every 30 seconds, so an Overlook
-  nobody looks at sends nothing into your homelab. What happened this week
-  is what your sources remember.
+- **It remembers only what no source keeps.** Today that is the clients it
+  has seen, in a small SQLite file in a folder you give it
+  ([the memory](#configuring)). It reads every other source when the page
+  asks, at most every 30 seconds. The sources that give clients, such as
+  UniFi, it reads every 5 minutes whether anyone looks or not, so that a
+  client that comes and goes is seen; an Overlook nobody looks at sends
+  nothing else into your homelab. What happened this week is what your
+  sources remember.
 - **It never sends a key to the browser.** The server reads every source
   and gives the page a snapshot of what it read, never a key or a source's
   own answer, and gives an agent no more, if you [turn MCP on](#agents-through-mcp).
@@ -120,10 +124,11 @@ services:
     ports:
       - "8080:8080"
     volumes:
-      - ./overlook:/etc/overlook:ro # the config and its keys, read-only: Overlook writes nothing
+      - ./overlook:/etc/overlook:ro # the config and its keys, read-only
+      # - ./memory:/var/lib/overlook # its memory, the one folder it writes in (see "The memory" below)
     environment:
       TZ: Europe/Brussels           # when today starts
-    read_only: true                 # Overlook writes nothing,
+    read_only: true                 # writes only in that folder,
     cap_drop: [ALL]                 # needs no Linux capability,
     security_opt: ["no-new-privileges:true"] # and can gain none
 ```
@@ -293,6 +298,29 @@ follows within 30 seconds.
 **MCP.** `mcp: true` lets an AI agent read what the page shows, as
 [Agents, through MCP](#agents-through-mcp) says. It's off until you turn
 it on.
+
+**The memory** is one SQLite file, `overlook.db`, that Overlook writes in the
+folder of the config, or in the folder `memory: path:` names. Today it holds
+the clients Overlook has seen, from [UniFi](#unifi-network): when each was
+first and last seen, and the hours of the last week it was online. A client
+first seen in the last seven days is new. The config says how many days a
+client not seen again is kept, 90 unless you say:
+
+```yaml
+memory:
+  path: /var/lib/overlook # a folder Overlook can write in; the config's own if left out
+  keep:
+    clients: 90           # days
+```
+
+With no folder it can write in, Overlook starts and reads everything as
+before, and a client's close-up says why it has no memory. To back the
+memory up, copy `overlook.db` while Overlook runs, or stop it first; to lose
+nothing when you replace the container, keep the folder in a volume.
+Deleting the file loses the history, never your sources, which stay in the
+config. A release that changes the file moves it on at start, after copying
+it beside itself. The Unraid template and Home Assistant's app don't give
+Overlook a folder to write in yet, so there the page says it has no memory.
 
 **Flags.** `-config` names the config (`overlook.yaml` by default), and
 `.env`, `icons/` and `custom.css` are read beside it; `-listen` is the address to

@@ -1,10 +1,11 @@
 # Overlook's image: the static binary GoReleaser built for the platform, and
 # the CA certificates it checks HTTPS sources with, and nothing else.
 #
-# It has no volume, since Overlook remembers nothing (ADR 0004). Mount the
-# folder that holds overlook.yaml, and icons/ and custom.css if you have them,
-# read-only at /etc/overlook. TZ says when today starts: the zone database is
-# inside the binary.
+# It needs no volume: with none it starts without its memory and says why.
+# Mount the folder that holds overlook.yaml, and icons/ and custom.css if you
+# have them, read-only at /etc/overlook. To keep its memory (ADR 0022), mount a
+# folder user 65532 can write in and name it in the config's memory: path.
+# TZ says when today starts: the zone database is inside the binary.
 
 # Only the certificates are taken from it, so it runs nothing and one serves
 # every platform.

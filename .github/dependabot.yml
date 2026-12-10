@@ -1,6 +1,7 @@
-# Dependabot keeps the one dependency current (ADR 0003), the actions CI and
-# releases run, pinned by commit, in one pull request a week, and the image the
-# Dockerfile takes its certificates from.
+# Dependabot keeps the two dependencies current (ADR 0003, ADR 0022) with the
+# modules SQLite brings, the actions CI and releases run, pinned by commit, in
+# one pull request a week, and the image the Dockerfile takes its certificates
+# from.
 version: 2
 updates:
   - package-ecosystem: gomod

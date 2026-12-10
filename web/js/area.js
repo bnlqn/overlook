@@ -164,7 +164,11 @@ function drawCloseup(m) {
   const scrolled = panel.scrollTop;
   const id = `${want.source}/${want.name}`;
   const tool = want.kind !== "app" && m.tools.find((x) => x.link.name === want.source)?.link;
-  panel.innerHTML = c.app ? appCloseup(c) : c.thing ? thingView(c, tool) : closeup(want.kind, c, tool, m.now, range);
+  panel.innerHTML = c.app
+    ? appCloseup(c)
+    : c.thing
+      ? thingView(c, tool, m.now)
+      : closeup(want.kind, c, tool, m.now, range);
   if (id === shown) panel.scrollTop = scrolled;
   if (wasHidden || (inside && id !== shown)) panel.querySelector("#cu-name").focus();
   else if (inside) controls()[at]?.focus();

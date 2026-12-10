@@ -622,6 +622,70 @@ test("the Network's lists are tabbed by kind, and each client opens a close-up w
   assert.match(guest, /<h4 class="eyebrow">Wi-Fi<\/h4>/);
 });
 
+function demoNetwork(edit = (read) => read) {
+  const dir = new URL("../i18n/en/", import.meta.url);
+  const english = Object.assign({}, ...readdirSync(dir).map((f) => JSON.parse(readFileSync(new URL(f, dir), "utf8"))));
+  setWords(english, {}, "en-GB");
+  const read = edit(JSON.parse(readFileSync(new URL("../../demo/snapshot.json", import.meta.url), "utf8")));
+  return page(read, Date.parse(read.at)).areas.find((a) => a.area === "network");
+}
+
+test("a client's close-up says when it was first and last seen, whether it is new, and its week online", () => {
+  const network = demoNetwork();
+  const clients = network.lists.find((l) => l.kind === "client").rows;
+  const fresh = clients.find((r) => r.seen?.new);
+  const known = clients.find((r) => r.seen && !r.seen.new);
+  const html = (r) => thingView(thingCloseup(network, "client", r.source, r.id));
+
+  const view = html(fresh);
+  assert.match(view, /<dt>First seen<\/dt><dd>[^<]+<\/dd>/);
+  assert.match(view, /<dt>Last seen<\/dt><dd>[^<]+<\/dd>/);
+  assert.match(view, /<dt>New or known<\/dt><dd>[^<]*<svg[^>]*>.*New<\/dd>/s);
+  assert.match(html(known), /<dt>New or known<\/dt><dd>Known<\/dd>/);
+
+  // The design's order: Now, Charts, Ties, and the jump row says the same.
+  const heads = [...view.matchAll(/<h3 class="eyebrow" id="cu-(\w+)">/g)].map((m) => m[1]);
+  assert.deepEqual(heads, ["now", "charts", "ties"]);
+  assert.deepEqual(
+    [...view.matchAll(/data-jump="cu-(\w+)"/g)].map((m) => m[1]),
+    heads,
+  );
+
+  // A cell for each hour of the week, the hours it was online filled.
+  assert.equal(view.match(/<i class="hour[ "]/g).length, 168);
+  assert.equal(view.match(/<i class="hour on"/g).length, fresh.seen.hours.filter(Boolean).length);
+  assert.match(view, /Online in \d+ of the last 168 hours/);
+  assert.doesNotMatch(view, /Memory/);
+});
+
+test("a client's close-up says why there is no memory, and shows nothing it would have kept", () => {
+  const network = demoNetwork((read) => {
+    read.memory = { kept: false, why: { key: "memory.why.folder", args: { path: "/etc/overlook" } } };
+    for (const s of read.sections) for (const r of s.rows) if (r.thing) delete r.thing.seen;
+    return read;
+  });
+  const row = network.lists.find((l) => l.kind === "client").rows[0];
+  const view = thingView(thingCloseup(network, "client", row.source, row.id));
+  assert.match(view, /<dt>Memory<\/dt><dd>[^<]*no folder[^<]*<\/dd>/i);
+  assert.match(view, /<dt>Folder<\/dt><dd><code>\/etc\/overlook<\/code><\/dd>/);
+  assert.doesNotMatch(view, /First seen|id="cu-charts"/);
+  const list = thingsTable(
+    network.lists.find((l) => l.kind === "client"),
+    {},
+  );
+  assert.doesNotMatch(list.views ?? "", /New this week/, "no view of what the memory can't say");
+});
+
+test("the Clients list marks a new client after its name and has a New this week view", () => {
+  const network = demoNetwork();
+  const all = network.lists.find((l) => l.kind === "client");
+  const list = thingsTable(all, {});
+  assert.equal(list.body.match(/class="new"/g).length, all.rows.filter((r) => r.seen?.new).length);
+  assert.match(list.views, /New this week <span class="count">3<\/span>/);
+  const only = thingsTable(all, { view: "new" });
+  assert.equal(only.body.match(/<tr tabindex/g).length, 3);
+});
+
 test("a guest's close-up links its host and its stack, each to the page that lists it", () => {
   const read = JSON.parse(readFileSync(new URL("../../demo/snapshot.json", import.meta.url), "utf8"));
   const area = page(read, Date.parse(read.at)).areas.find((a) => a.area === "servers");

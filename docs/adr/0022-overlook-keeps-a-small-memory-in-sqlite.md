@@ -1,12 +1,12 @@
 ---
-status: proposed
+status: accepted
 ---
 
 # Overlook keeps a small memory, in SQLite
 
 Overlook keeps a memory of its own, in one SQLite file, `overlook.db`, in the config's folder or where `memory: path:` says, written with `modernc.org/sqlite`, which is SQLite in pure Go. It holds only what no source keeps: each client seen, with when it was first and last seen, the addresses it held and when, and the hours it was online; the owner's own facts set on the page (ADR 0028); the record of every control asked for (ADR 0021); hourly readings where a source keeps none, such as a client's traffic or a store's room; and problems, notices and Overlook's own findings past what the check engine keeps (ADR 0027). How long each is kept is a setting, `memory: keep:`, by 90 days for clients, the record, problems and notices, and 30 days for readings; the owner's facts are kept until the owner removes them. To see clients come and go, Overlook reads the sources that give clients every 5 minutes, whether anyone looks or not; every other source is read as today, only when the snapshot is older than 30 seconds and the page or an agent asks. An open close-up asks its own thing's sources every 5 seconds for the facts they give live, such as a client's throughput or a container's processor, and only while it stays open. With nowhere to write, Overlook starts as today and the page says which parts need the memory. This replaces ADR 0004, and amends ADR 0003: Overlook has two dependencies.
 
-Proposed on 8 December 2026, for the plan in `docs/screens/`, when the owner asked to see everything that touches the network, and a client that came and went while nobody looked left no trace: no first seen, no new client, no hours online, and no record of what Overlook itself changed. Gone through decision by decision with the maintainer (`docs/screens/decisions.md`, D2 and D14), who chose SQLite over files and a setting over fixed retention. It is decided when it is built, as the second road of that plan.
+Decided on 10 December 2026, as the first step of the second road of the plan in `docs/screens/`. It was proposed on 8 December 2026, when the owner asked to see everything that touches the network, and a client that came and went while nobody looked left no trace: no first seen, no new client, no hours online, and no record of what Overlook itself changed. It was gone through decision by decision with the maintainer (`docs/screens/decisions.md`, D2 and D14), who chose SQLite over files and a setting over fixed retention.
 
 ## Considered options
 
