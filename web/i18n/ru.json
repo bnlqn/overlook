@@ -1356,5 +1356,19 @@
   "ties.no_memory": "У Overlook нет памяти, где их хранить, поэтому задать их можно только в ключе things в конфиге.",
   "ties.copy": "Копировать",
   "ties.copied": "Скопировано",
-  "ties.selected": "Выбрано"
+  "ties.selected": "Выбрано",
+  "proxmox.control.start.pill": "Запустить",
+  "proxmox.control.start.signin": "Войдите, чтобы запустить",
+  "proxmox.control.start.title": "Запустить {name}?",
+  "proxmox.control.start.about": "Proxmox VE запускает гостя. Обычно он работает меньше чем через минуту.",
+  "proxmox.control.start.verb": "Запустить {name}",
+  "proxmox.control.start.running": "{name} запускается",
+  "proxmox.control.start.done": "{name} работает",
+  "proxmox.control.shutdown.pill": "Выключить",
+  "proxmox.control.shutdown.signin": "Войдите, чтобы выключить",
+  "proxmox.control.shutdown.title": "Выключить {name}?",
+  "proxmox.control.shutdown.about": "Proxmox VE просит гостя выключиться, как при нажатии кнопки питания. Он остаётся выключенным, пока кто-нибудь его не запустит, а гость, который игнорирует просьбу, продолжает работать.",
+  "proxmox.control.shutdown.verb": "Выключить {name}",
+  "proxmox.control.shutdown.running": "{name} выключается",
+  "proxmox.control.shutdown.done": "{name} выключен"
 }

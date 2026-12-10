@@ -8,6 +8,8 @@ An adapter may declare controls: changes it can make in its source, such as rest
 
 Decided on 10 December 2026, as the frame of the plan's third road was built. It was proposed on 8 December 2026, for the plan in `docs/screens/`, when the owner asked for one place to see and run the homelab from, and every row on the page ended in a link out. Gone through decision by decision with the maintainer (`docs/screens/decisions.md`, D1 and D12).
 
+Amended on 10 December 2026, as Proxmox VE's controls were built: a path may hold `{thing}` once, and a control may also say how to find what it stands for, `Where`, which reads the source (a read, as any) for the parts of the path a thing's identifier alone can't give, such as a Proxmox VE guest's node and kind, each part escaped as the identifier is. Nothing else about the request changes: the method and the path template are the list's, a part that can't be found sends nothing, and a control may also name the time it is given to show its change (`Within`), where thirty seconds is too short for a guest to shut down.
+
 ## Considered options
 
 - **Never, as today.** The runner-up: it keeps the README's first promise whole. Rejected: every control becomes a link to the place in the source where it is done, and the owner leaves the page for each one, which is what made it feel like a list of links.

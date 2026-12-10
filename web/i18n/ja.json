@@ -1096,5 +1096,19 @@
   "ties.no_memory": "Overlookには保存先の記録がないため、設定のthingsでしか指定できません。",
   "ties.copy": "コピー",
   "ties.copied": "コピーしました",
-  "ties.selected": "選択中"
+  "ties.selected": "選択中",
+  "proxmox.control.start.pill": "起動",
+  "proxmox.control.start.signin": "起動するにはサインイン",
+  "proxmox.control.start.title": "{name}を起動しますか？",
+  "proxmox.control.start.about": "Proxmox VEがゲストを起動します。通常は1分以内に動き始めます。",
+  "proxmox.control.start.verb": "{name}を起動",
+  "proxmox.control.start.running": "{name}を起動中",
+  "proxmox.control.start.done": "{name}は動いています",
+  "proxmox.control.shutdown.pill": "シャットダウン",
+  "proxmox.control.shutdown.signin": "シャットダウンするにはサインイン",
+  "proxmox.control.shutdown.title": "{name}をシャットダウンしますか？",
+  "proxmox.control.shutdown.about": "Proxmox VEは、電源ボタンを押したときと同じように、ゲストにシャットダウンを求めます。誰かが起動するまで止まったままで、求めを無視したゲストは動き続けます。",
+  "proxmox.control.shutdown.verb": "{name}をシャットダウン",
+  "proxmox.control.shutdown.running": "{name}をシャットダウン中",
+  "proxmox.control.shutdown.done": "{name}はシャットダウンしました"
 }

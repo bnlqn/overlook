@@ -40,6 +40,12 @@ func Controls(tb testing.TB, s fetch.Source) {
 		if c.Kind == "" {
 			tb.Errorf("control %s doesn't say what it acts on", c.ID)
 		}
+		// A control that reads the source for its path can't be sent to a
+		// server that knows nothing: its adapter's own test sends it to one
+		// that answers the read, and holds the path it sends.
+		if c.Where != nil {
+			continue
+		}
 		mu.Lock()
 		got = nil
 		mu.Unlock()

@@ -7,6 +7,7 @@
 package control
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -240,7 +241,7 @@ func (s *Service) Run(r Request) (int64, error) {
 		s.mu.Unlock()
 		return 0, err
 	}
-	run := Run{ID: id, Source: r.Source, Control: c.ID, Adapter: t.Adapter, Thing: r.Thing, Name: r.Name, Since: line.At, Timeout: s.Timeout}
+	run := Run{ID: id, Source: r.Source, Control: c.ID, Adapter: t.Adapter, Thing: r.Thing, Name: r.Name, Since: line.At, Timeout: cmp.Or(c.Within, s.Timeout)}
 	s.running[id] = run
 	s.mu.Unlock()
 	go s.carryOut(t, c, run)
@@ -251,7 +252,7 @@ func (s *Service) Run(r Request) (int64, error) {
 // change or the time is out, and records how it ended. The answer to the
 // request alone is never taken as proof (ADR 0021).
 func (s *Service) carryOut(t Target, c fetch.Control, run Run) {
-	ctx, cancel := context.WithTimeout(s.root, s.Timeout)
+	ctx, cancel := context.WithTimeout(s.root, cmp.Or(c.Within, s.Timeout))
 	defer cancel()
 	out := fetch.Outcome{Said: "control.failed.sent"}
 	if err := t.Src.Do(ctx, c, run.Thing); err == nil {

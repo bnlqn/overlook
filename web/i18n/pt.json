@@ -1190,5 +1190,19 @@
   "ties.no_memory": "O Overlook não tem memória para guardá-los, então eles só podem ser definidos na chave things da configuração.",
   "ties.copy": "Copiar",
   "ties.copied": "Copiado",
-  "ties.selected": "Selecionado"
+  "ties.selected": "Selecionado",
+  "proxmox.control.start.pill": "Iniciar",
+  "proxmox.control.start.signin": "Inicie sessão para iniciar",
+  "proxmox.control.start.title": "Iniciar {name}?",
+  "proxmox.control.start.about": "O Proxmox VE inicia o convidado. Costuma estar a funcionar em menos de um minuto.",
+  "proxmox.control.start.verb": "Iniciar {name}",
+  "proxmox.control.start.running": "A iniciar {name}",
+  "proxmox.control.start.done": "{name} está a funcionar",
+  "proxmox.control.shutdown.pill": "Desligar",
+  "proxmox.control.shutdown.signin": "Inicie sessão para desligar",
+  "proxmox.control.shutdown.title": "Desligar {name}?",
+  "proxmox.control.shutdown.about": "O Proxmox VE pede ao convidado que se desligue, como ao carregar no botão de ligar. Fica desligado até alguém o iniciar, e um convidado que ignore o pedido continua a funcionar.",
+  "proxmox.control.shutdown.verb": "Desligar {name}",
+  "proxmox.control.shutdown.running": "A desligar {name}",
+  "proxmox.control.shutdown.done": "{name} está desligado"
 }

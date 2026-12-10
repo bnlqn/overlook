@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"slices"
 	"strings"
+	"time"
 )
 
 // Level is how much a control disturbs, which decides what it asks of the
@@ -53,6 +54,15 @@ type Control struct {
 	// Undo is the ID of the control in the same list that takes it back, or
 	// none where it can't be.
 	Undo string
+	// Within is how long Overlook waits for the source to show the change,
+	// where the service's usual time is too short, such as a guest shutting
+	// down.
+	Within time.Duration
+	// Where, when set, finds what {thing} stands for by reading the source:
+	// the path's parts in order, each escaped here, joined with /. It is for a
+	// source whose address for a thing holds more than the thing's own
+	// identifier, such as a guest's node and kind. It reads only.
+	Where func(ctx context.Context, s Source, thing string) ([]string, error)
 	// Check reads the source again, for thing, and says whether the change
 	// happened. Overlook asks it until it says done or the time given for
 	// it is out.
@@ -120,7 +130,18 @@ func (s Source) Do(ctx context.Context, c Control, thing string) error {
 	if s.Login != nil {
 		return errors.New("a source that logs in can't take a control yet")
 	}
-	at, err := s.at(c.path(thing))
+	path := c.path(thing)
+	if c.Where != nil {
+		parts, err := c.Where(ctx, s, thing)
+		if err != nil || len(parts) == 0 {
+			return errors.New("the source doesn't show that thing")
+		}
+		for i, p := range parts {
+			parts[i] = url.PathEscape(p)
+		}
+		path = strings.Replace(c.Path, "{thing}", strings.Join(parts, "/"), 1)
+	}
+	at, err := s.at(path)
 	if err != nil {
 		return err
 	}

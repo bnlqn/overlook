@@ -1361,5 +1361,19 @@
   "ties.no_memory": "Overlook nie ma pamięci, w której mógłby je zapisać, więc można je ustawić tylko w kluczu things w konfiguracji.",
   "ties.copy": "Kopiuj",
   "ties.copied": "Skopiowano",
-  "ties.selected": "Wybrano"
+  "ties.selected": "Wybrano",
+  "proxmox.control.start.pill": "Uruchom",
+  "proxmox.control.start.signin": "Zaloguj się, aby uruchomić",
+  "proxmox.control.start.title": "Uruchomić {name}?",
+  "proxmox.control.start.about": "Proxmox VE uruchamia gościa. Zwykle działa po mniej niż minucie.",
+  "proxmox.control.start.verb": "Uruchom {name}",
+  "proxmox.control.start.running": "Uruchamianie {name}",
+  "proxmox.control.start.done": "{name} działa",
+  "proxmox.control.shutdown.pill": "Wyłącz",
+  "proxmox.control.shutdown.signin": "Zaloguj się, aby wyłączyć",
+  "proxmox.control.shutdown.title": "Wyłączyć {name}?",
+  "proxmox.control.shutdown.about": "Proxmox VE prosi gościa o wyłączenie, tak jak naciśnięcie jego przycisku zasilania. Pozostaje wyłączony, dopóki ktoś go nie uruchomi, a gość, który zignoruje prośbę, działa dalej.",
+  "proxmox.control.shutdown.verb": "Wyłącz {name}",
+  "proxmox.control.shutdown.running": "Wyłączanie {name}",
+  "proxmox.control.shutdown.done": "{name} jest wyłączony"
 }
