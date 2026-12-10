@@ -59,13 +59,13 @@ and open <http://localhost:8080>. Give it a config that isn't there, in a folder
 
 ## The page's look
 
-`make check` shoots the demo's three homelabs with a headless Chromium (Chrome, Chromium, Edge or Brave, found on `PATH` or in `/Applications`, or the one `OVERLOOK_BROWSER` names), at desktop and phone width, light and dark, and compares the 184 shots (the overview, each area's page and its close-ups, of each homelab) pixel by pixel with the recorded images in `web/test/shots/` (`web/test/shots.test.js`, over the browser's DevTools protocol, with no package). With no browser it says so and skips; CI's runner has one. A change to the look fails it, leaving what the page now looks like in `_shots/`. When the change is meant, record the images again, in the same pull request, and look at what changed:
+`make check` visits the demo's three homelabs with a headless Chromium (Chrome, Chromium, Edge or Brave, found on `PATH` or in `/Applications`, or the one `OVERLOOK_BROWSER` names): the overview, each area's page and its close-ups, at desktop and phone width, light and dark, with the clock frozen and motion reduced (`web/test/shots.test.js`, over the browser's DevTools protocol, with no package). It is a smoke test. Each visit fails if the page is wider than its window, if a request fails (a font or a logo too), if an error is logged or thrown, or if the heading or the page's entry in the navigation is missing. With no browser it says so and skips; CI's runner has one.
+
+It compares nothing with an earlier picture. Every run leaves each visit's screenshot in the git-ignored `_shots/`, and `make shots` does only that, so a change to the page is looked at there, and its screenshots go in the pull request:
 
 ```bash
 make shots
 ```
-
-The images are kept in the repository, about 39 MB for the 184, and only a change to the look touches them. When the history passes about 100 MB they move to a branch of their own. Browsers on different systems antialias text differently, so a run on another system than the one that recorded them can differ; if CI fails where your machine passes, record them again from a Linux Chromium.
 
 ## Adding an adapter
 

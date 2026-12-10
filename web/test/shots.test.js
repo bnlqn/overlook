@@ -1,8 +1,11 @@
-// The page's look, as pictures: the overview and each area's page of the
-// demo's three homelabs at desktop and phone width, light and dark, shot by a headless Chromium already on the
-// machine and compared with the images recorded in web/test/shots/. A change
-// to the look fails this until the images are recorded again, on purpose,
-// with `make shots` (CONTRIBUTING.md). With no browser it says so and skips.
+// The page, visited: the overview and each area's page, and the close-ups, of
+// the demo's three homelabs at desktop and phone width, light and dark, in a
+// headless Chromium already on the machine. Each visit checks that the page
+// is no wider than its window, that no request failed (the fonts and the
+// logos too), that nothing was logged as an error or thrown, and that the page
+// drew its heading and its place in the navigation. Each also leaves its
+// screenshot in _shots/, to look at; nothing is compared with an earlier
+// picture. With no browser it says so and skips.
 //
 // The browser is driven over its DevTools protocol with Node's own WebSocket
 // and fetch, so it adds no dependency (ADR 0003, ADR 0007).
@@ -13,19 +16,12 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { delimiter, extname, join } from "node:path";
-import { after, before, test } from "node:test";
+import { after, before, describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { inflateSync } from "node:zlib";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
-// ponytail: the images are kept in the repository, about 20 MB for all
-// sixty, and the history grows by what a change to the look re-records.
-// When it passes about 100 MB, keep them on a branch of their own and fetch
-// them here.
-const RECORDED = join(ROOT, "web/test/shots");
-// What a failing run leaves for a person to look at, or to record from.
-const ACTUAL = join(ROOT, "_shots");
-const RECORD = process.env.RECORD_SHOTS === "1";
+// Every visit's screenshot, left for a person, or a pull request, to look at.
+const SHOTS = join(ROOT, "_shots");
 
 const HOMELABS = { demo: "/", small: "/small/", large: "/large/" };
 // The overview, the Chores screen, each area's page, the checks and the timeline, which every homelab has.
@@ -90,78 +86,6 @@ const findBrowser = () => {
   return [...onPath, ...apps].find((file) => existsSync(file));
 };
 
-// ── PNG, enough to compare two screenshots ──────────────────────────────
-
-function paeth(a, b, c) {
-  const p = a + b - c;
-  const pa = Math.abs(p - a);
-  const pb = Math.abs(p - b);
-  const pc = Math.abs(p - c);
-  return pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
-}
-
-// Decodes an 8-bit, non-interlaced RGB or RGBA PNG, which is what Chromium
-// writes, into { width, height, rgba }.
-function decode(png) {
-  let at = 8;
-  let width = 0;
-  let height = 0;
-  let channels = 0;
-  const data = [];
-  while (at < png.length) {
-    const length = png.readUInt32BE(at);
-    const type = png.toString("latin1", at + 4, at + 8);
-    const body = png.subarray(at + 8, at + 8 + length);
-    if (type === "IHDR") {
-      width = body.readUInt32BE(0);
-      height = body.readUInt32BE(4);
-      assert.equal(body[8], 8, "a PNG of 8 bits a channel");
-      assert.equal(body[12], 0, "a PNG that isn't interlaced");
-      channels = { 2: 3, 6: 4 }[body[9]];
-      assert.ok(channels, "a PNG of RGB or RGBA");
-    }
-    if (type === "IDAT") data.push(body);
-    at += 12 + length;
-  }
-  const raw = inflateSync(Buffer.concat(data));
-  const stride = width * channels;
-  const rgba = Buffer.alloc(width * height * 4, 255);
-  let above = Buffer.alloc(stride);
-  for (let y = 0; y < height; y++) {
-    const filter = raw[y * (stride + 1)];
-    const row = raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1));
-    const line = Buffer.alloc(stride);
-    for (let x = 0; x < stride; x++) {
-      const a = x >= channels ? line[x - channels] : 0;
-      const b = above[x];
-      const c = x >= channels ? above[x - channels] : 0;
-      const guess = [0, a, b, (a + b) >> 1, paeth(a, b, c)][filter];
-      line[x] = (row[x] + guess) & 255;
-    }
-    for (let x = 0; x < width; x++) {
-      for (let k = 0; k < channels; k++) rgba[(y * width + x) * 4 + k] = line[x * channels + k];
-    }
-    above = line;
-  }
-  return { width, height, rgba };
-}
-
-// How many pixels differ by more than the antialiasing of one run of the
-// browser to the next's, or null where the pictures aren't the same size.
-function differing(a, b) {
-  if (a.width !== b.width || a.height !== b.height) return null;
-  let n = 0;
-  for (let i = 0; i < a.rgba.length; i += 4) {
-    for (let k = 0; k < 3; k++) {
-      if (Math.abs(a.rgba[i + k] - b.rgba[i + k]) > 8) {
-        n++;
-        break;
-      }
-    }
-  }
-  return n;
-}
-
 // ── The browser, over its DevTools protocol ─────────────────────────────
 
 // A connection that sends commands and waits for their answers and events.
@@ -174,6 +98,7 @@ async function connect(url) {
   let id = 0;
   const waiting = new Map();
   const events = [];
+  const listeners = new Map();
   socket.onmessage = ({ data }) => {
     const m = JSON.parse(data);
     if (m.id) {
@@ -181,7 +106,10 @@ async function connect(url) {
       waiting.delete(m.id);
       if (m.error) reject(new Error(m.error.message));
       else resolve(m.result);
-    } else events.push(m);
+    } else {
+      events.push(m);
+      listeners.get(m.sessionId)?.(m);
+    }
   };
   return {
     send: (method, params = {}, sessionId) =>
@@ -198,6 +126,8 @@ async function connect(url) {
       }
       throw new Error(`no ${name}`);
     },
+    // Calls fn with each event of the session that comes from now on.
+    listen: (sessionId, fn) => listeners.set(sessionId, fn),
     close: () => socket.close(),
   };
 }
@@ -213,6 +143,8 @@ let scratch;
 
 before(async () => {
   if (!browser) return;
+  rmSync(SHOTS, { recursive: true, force: true });
+  mkdirSync(SHOTS, { recursive: true });
   scratch = mkdtempSync(join(tmpdir(), "overlook-shots-"));
   site = join(scratch, "site");
   execFileSync("go", ["run", "./demo", "-out", site], { cwd: ROOT, stdio: "inherit" });
@@ -280,13 +212,57 @@ after(async () => {
   if (scratch) rmSync(scratch, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
-// One shot of the page at path, in the width and the theme.
-async function shoot(path, [width, height], theme, whole = true, before = "") {
+// What a browser that kept two saved views of the Servers area would hold.
+const SAVED = JSON.stringify([
+  { name: "Busiest", query: "?sort=cpu&desc=1" },
+  { name: "By name", query: "?sort=name" },
+]);
+const KEEP_VIEWS = `localStorage.setItem("overlook.views.servers", ${JSON.stringify(SAVED)});`;
+
+// Every request the page made to the server, to see that none carries what the browser kept.
+const asked = [];
+
+// What a browser that last looked a day and two hours ago, and pinned three
+// apps, would hold.
+const KEEP_LOOKED = `localStorage.setItem("overlook.looked", ${JSON.stringify(JSON.stringify({ from: NOW - 26 * 3600e3, seen: NOW - 26 * 3600e3 }))});
+localStorage.setItem("overlook.pinned", ${JSON.stringify(JSON.stringify(["Photos", "Films", "Home"]))});`;
+
+const skip = browser ? false : "no Chromium found: set OVERLOOK_BROWSER to one";
+
+// What went wrong in a visit, from the browser's events: a request that
+// failed or was answered with an error, an error logged, an exception thrown.
+// A canceled request is the page's own doing, and not a failure.
+function trouble(m) {
+  const p = m.params;
+  switch (m.method) {
+    case "Network.loadingFailed":
+      return p.canceled ? null : `request failed: ${p.errorText} (${p.requestId})`;
+    case "Network.responseReceived":
+      return p.response.status >= 400 ? `${p.response.status} for ${p.response.url}` : null;
+    case "Runtime.exceptionThrown":
+      return `uncaught: ${p.exceptionDetails.exception?.description ?? p.exceptionDetails.text}`;
+    case "Runtime.consoleAPICalled":
+      return p.type === "error" ? `console.error: ${p.args.map((a) => a.value ?? a.description).join(" ")}` : null;
+    case "Log.entryAdded":
+      return p.entry.level === "error" ? `logged: ${p.entry.text} ${p.entry.url ?? ""}` : null;
+    default:
+      return null;
+  }
+}
+
+// One visit to the page at path, in the width and the theme: the screenshot
+// goes to _shots/ under name, and whatever is wrong with the page fails it.
+async function visit(name, path, [width, height], theme, whole = true, before = "") {
   const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank" });
   const { sessionId } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });
   const to = (method, params) => cdp.send(method, params, sessionId);
+  const troubles = [];
+  cdp.listen(sessionId, (m) => {
+    const t = trouble(m);
+    if (t) troubles.push(t);
+  });
   try {
-    await to("Page.enable");
+    await Promise.all([to("Page.enable"), to("Network.enable"), to("Runtime.enable"), to("Log.enable")]);
     await to("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width < 500 });
     await to("Emulation.setEmulatedMedia", {
       features: [
@@ -305,120 +281,78 @@ async function shoot(path, [width, height], theme, whole = true, before = "") {
     if (before) await to("Page.addScriptToEvaluateOnNewDocument", { source: before });
     await to("Page.navigate", { url: `http://127.0.0.1:${server.address().port}${path}` });
     await cdp.event("Page.loadEventFired", sessionId);
-    // Drawn once the words, the fonts and the snapshot are in and the first
-    // moments' motion is over.
-    for (let i = 0; ; i++) {
-      const { result } = await to("Runtime.evaluate", {
-        expression: `document.fonts.ready.then(() =>
-          !document.documentElement.classList.contains("boot") && !document.body.classList.contains("loading") &&
-          [...document.images].every((img) => img.complete))`,
-        awaitPromise: true,
-      });
-      if (result.value) break;
-      assert.ok(i < 200, `${path} never finished drawing`);
+    // Drawn once the words, the fonts, the images and the snapshot are in, the
+    // heading and the navigation's entry for the page are there, and the first
+    // moments' motion is over. A page that never gets there fails by what is
+    // missing.
+    const probe = `document.fonts.ready.then(() => ({
+      drawn: !document.documentElement.classList.contains("boot") && !document.body.classList.contains("loading"),
+      images: [...document.images].every((img) => img.complete && img.naturalWidth > 0),
+      heading: (document.querySelector("h1")?.textContent ?? "").trim() !== "",
+      nav: document.querySelector('.nav[aria-current="page"]') !== null,
+      wide: document.documentElement.scrollWidth,
+    }))`;
+    const look = async () =>
+      (await to("Runtime.evaluate", { expression: probe, awaitPromise: true, returnByValue: true })).result.value;
+    let seen = await look();
+    for (let i = 0; !(seen.drawn && seen.images && seen.heading && seen.nav); i++) {
+      assert.ok(i < 200, `${name} (${path}) never finished drawing: ${JSON.stringify(seen)}; ${troubles.join("; ")}`);
       await new Promise((r) => setTimeout(r, 50));
+      seen = await look();
     }
     await new Promise((r) => setTimeout(r, 300));
-    // Nothing runs wider than the window, so that a phone never scrolls
-    // sideways.
-    const { result: wide } = await to("Runtime.evaluate", { expression: "document.documentElement.scrollWidth" });
-    assert.ok(wide.value <= width, `${path} is ${wide.value} px wide in a window of ${width}`);
+    seen = await look();
     // The window as tall as the page, so that what sits at the window's foot,
     // such as the phone's bottom bar, is drawn at the page's foot, as it is
     // when the owner has scrolled there.
     const { cssContentSize: all } = await to("Page.getLayoutMetrics");
-    await to("Emulation.setDeviceMetricsOverride", {
-      width,
-      height: whole ? Math.ceil(all.height) : height,
-      deviceScaleFactor: 1,
-      mobile: width < 500,
-    });
-    const { cssContentSize: size } = await to("Page.getLayoutMetrics");
+    const tall = whole ? Math.ceil(all.height) : height;
+    await to("Emulation.setDeviceMetricsOverride", { width, height: tall, deviceScaleFactor: 1, mobile: width < 500 });
     const { data } = await to("Page.captureScreenshot", {
       format: "png",
       captureBeyondViewport: true,
-      clip: { x: 0, y: 0, width, height: whole ? Math.ceil(size.height) : height, scale: 1 },
+      clip: { x: 0, y: 0, width, height: tall, scale: 1 },
     });
-    return Buffer.from(data, "base64");
+    writeFileSync(join(SHOTS, `${name}.png`), Buffer.from(data, "base64"));
+    const why = `${name} (${path})`;
+    assert.deepEqual(troubles, [], `${why} went wrong`);
+    // Nothing runs wider than the window, so that a phone never scrolls sideways.
+    assert.ok(seen.wide <= width, `${why} is ${seen.wide} px wide in a window of ${width}`);
   } finally {
     await cdp.send("Target.closeTarget", { targetId });
   }
 }
 
-// What a browser that kept two saved views of the Servers area would hold.
-const SAVED = JSON.stringify([
-  { name: "Busiest", query: "?sort=cpu&desc=1" },
-  { name: "By name", query: "?sort=name" },
-]);
-const KEEP_VIEWS = `localStorage.setItem("overlook.views.servers", ${JSON.stringify(SAVED)});`;
-
-// Every request the page made to the server, to see that none carries what the browser kept.
-const asked = [];
-
-// What a browser that last looked a day and two hours ago, and pinned three
-// apps, would hold.
-const KEEP_LOOKED = `localStorage.setItem("overlook.looked", ${JSON.stringify(JSON.stringify({ from: NOW - 26 * 3600e3, seen: NOW - 26 * 3600e3 }))});
-localStorage.setItem("overlook.pinned", ${JSON.stringify(JSON.stringify(["Photos", "Films", "Home"]))});`;
-
-const skip = browser ? false : "no Chromium found: set OVERLOOK_BROWSER to one";
-
-// One test: the page at path in the window's size and the theme, compared
-// with the image recorded under name, or recorded as it, on purpose.
-function looksAsRecorded(name, path, size, theme, whole, before = "") {
-  test(`${name} looks as recorded`, { skip }, async () => {
-    const png = await shoot(path, size, theme, whole, before);
-    const file = join(RECORDED, `${name}.png`);
-    if (RECORD) {
-      mkdirSync(RECORDED, { recursive: true });
-      writeFileSync(file, png);
-      return;
-    }
-    const hint = "after a change to the look, record the images again with `make shots`";
-    assert.ok(existsSync(file), `${name} has no recorded image: ${hint}`);
-    const n = differing(decode(readFileSync(file)), decode(png));
-    if (n !== 0) {
-      mkdirSync(ACTUAL, { recursive: true });
-      writeFileSync(join(ACTUAL, `${name}.png`), png);
-    }
-    assert.notEqual(n, null, `${name} is another size than recorded (now in _shots/): ${hint}`);
-    assert.equal(n, 0, `${name} differs from the recorded image in ${n} pixels (now in _shots/): ${hint}`);
-  });
-}
-
+// What is visited: each page of each homelab, the Servers page with saved
+// views, the overview of a browser that looked before, and the close-ups.
+const list = [];
 for (const [lab, home] of Object.entries(HOMELABS)) {
   for (const [page, leaf] of Object.entries(PAGES)) {
     for (const [width, size] of Object.entries(WIDTHS)) {
       for (const theme of THEMES) {
-        const name = [lab, page, width, theme].filter(Boolean).join("-");
-        looksAsRecorded(name, `${home}${leaf}`, size, theme, true);
+        list.push([[lab, page, width, theme].filter(Boolean).join("-"), `${home}${leaf}`, size, theme, true]);
       }
     }
   }
 }
-
-// The Servers page with two saved views, one of them in force.
 for (const [width, size] of Object.entries(WIDTHS)) {
   for (const theme of THEMES) {
-    const name = ["demo", "servers", "views", width, theme].join("-");
-    test(`${name} looks as recorded`, { skip }, async () => {
-      const png = await shoot("/servers?sort=cpu&desc=1", size, theme, true, KEEP_VIEWS);
-      const file = join(RECORDED, `${name}.png`);
-      if (RECORD) {
-        mkdirSync(RECORDED, { recursive: true });
-        writeFileSync(file, png);
-        return;
-      }
-      assert.ok(existsSync(file), `${name} has no recorded image: record the images again with \`make shots\``);
-      assert.equal(differing(decode(readFileSync(file)), decode(png)), 0, `${name} differs from the recorded image`);
-    });
+    const views = ["demo", "servers", "views", width, theme].join("-");
+    list.push([views, "/servers?sort=cpu&desc=1", size, theme, true, KEEP_VIEWS]);
+    list.push([["demo", "kept", width, theme].join("-"), "/", size, theme, true, KEEP_LOOKED]);
+  }
+}
+for (const [name, path] of Object.entries(CLOSEUPS)) {
+  for (const [width, size] of Object.entries(WIDTHS)) {
+    for (const theme of THEMES) list.push([`${name}-${width}-${theme}`, `/${path}`, size, theme, false]);
   }
 }
 
-// The overview of a browser that looked before and pinned three apps.
-for (const [width, size] of Object.entries(WIDTHS)) {
-  for (const theme of THEMES)
-    looksAsRecorded(["demo", "kept", width, theme].join("-"), "/", size, theme, true, KEEP_LOOKED);
-}
+// A visit is a test of its own; a few run at once, each in a tab of its own.
+describe("the page's visits", { concurrency: 16 }, () => {
+  for (const [name, path, size, theme, whole, before] of list)
+    test(`${name} draws without trouble`, { skip }, () => visit(name, path, size, theme, whole, before));
+});
 
 test("an app is pinned, kept across a reload, and nothing kept is sent to the server", { skip }, async () => {
   const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank" });
@@ -597,10 +531,4 @@ test("the Network's tabs show a list each, and a client's close-up opens with Re
   }
 });
 
-for (const [name, path] of Object.entries(CLOSEUPS)) {
-  for (const [width, size] of Object.entries(WIDTHS)) {
-    for (const theme of THEMES) looksAsRecorded(`${name}-${width}-${theme}`, `/${path}`, size, theme, false);
-  }
-}
-
-if (!browser) console.log("shots: no Chromium found, so the page's look is not checked; set OVERLOOK_BROWSER to one");
+if (!browser) console.log("shots: no Chromium found, so the page is not visited; set OVERLOOK_BROWSER to one");

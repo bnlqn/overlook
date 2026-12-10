@@ -32,6 +32,7 @@ vuln:
 translated:
 	node web/test/translated.mjs
 
-## shots: record the page's look again, on purpose, after a change to it
+## shots: visit the page and leave its screenshots in _shots/, to look at
 shots:
-	RECORD_SHOTS=1 node --test web/test/shots.test.js
+	node --test web/test/shots.test.js
+	@echo "the screenshots are in _shots/"
