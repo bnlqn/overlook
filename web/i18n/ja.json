@@ -1022,5 +1022,7 @@
   "finding.notices.ok": "{area:area}の異常を伝えているソースはありません。",
   "finding.notices.fails": "{area:area}に異常（{n}）：{names}。",
   "finding.nomemory": "この検出に必要な記録を、Overlookは持っていません。",
-  "finding.room.noreadings": "Overlookはまだ保存先の使用量の測定値を記録していないため、答えられません。"
+  "finding.room.ok": "{days}日先までの見通しで、いっぱいになる保存先はありません。",
+  "finding.room.fails": "{days}日先までの見通しでいっぱいになる保存先（{n}）：{names}。",
+  "finding.room.noreadings": "Overlookはまだどの保存先についても2時間分の測定値を記録していないため、答えられません。"
 }

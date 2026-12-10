@@ -1276,5 +1276,7 @@
   "finding.notices.ok": "Ни один источник не сообщает, что в области «{area:area}» что-то не так.",
   "finding.notices.fails": "В области «{area:area}» что-то не так ({n}): {names}.",
   "finding.nomemory": "У Overlook нет памяти, которая нужна этой находке.",
-  "finding.room.noreadings": "Overlook пока не хранит замеры заполненности хранилищ, поэтому не может ответить."
+  "finding.room.ok": "Ни одно хранилище не заполнится за ближайшие {days} дн.",
+  "finding.room.fails": "Места не хватит в ближайшие {days} дн. ({n}): {names}.",
+  "finding.room.noreadings": "Overlook ещё не накопил двухчасовых замеров ни одного хранилища, поэтому не может ответить."
 }

@@ -15071,10 +15071,10 @@
     {
       "kind": "room",
       "address": "checks/room?days=14",
-      "fails": true,
-      "unavailable": true,
+      "fails": false,
       "says": {
-        "key": "finding.room.noreadings"
+        "key": "finding.room.ok",
+        "args": { "days": 14 }
       }
     }
   ],

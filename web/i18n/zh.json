@@ -1022,5 +1022,7 @@
   "finding.notices.ok": "没有来源指出{area:area}有异常。",
   "finding.notices.fails": "{area:area}有异常（{n}）：{names}。",
   "finding.nomemory": "Overlook 没有这项发现所需的记录。",
-  "finding.room.noreadings": "Overlook 尚未记录存储池的占用读数，因此无法回答。"
+  "finding.room.ok": "在未来 {days} 天的预测内，没有存储池会满。",
+  "finding.room.fails": "在未来 {days} 天的预测内会满的存储池（{n}）：{names}。",
+  "finding.room.noreadings": "Overlook 还没有记录任何存储池两小时的读数，因此无法回答。"
 }

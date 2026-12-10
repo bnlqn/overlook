@@ -1114,5 +1114,7 @@
   "finding.notices.ok": "Ningún origen dice que algo vaya mal en {area:area}.",
   "finding.notices.fails": "Algo va mal en {area:area} ({n}): {names}.",
   "finding.nomemory": "Overlook no tiene memoria, y este hallazgo la necesita.",
-  "finding.room.noreadings": "Overlook aún no guarda lecturas de lo lleno que está un almacén, así que no puede decirlo."
+  "finding.room.ok": "Ningún almacén se llenará en los próximos {days} días.",
+  "finding.room.fails": "Se llenará en los próximos {days} días ({n}): {names}.",
+  "finding.room.noreadings": "Overlook aún no ha guardado dos horas de lecturas de ningún almacén, así que no puede decirlo."
 }

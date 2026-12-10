@@ -1111,5 +1111,7 @@
   "finding.notices.ok": "Keine Quelle meldet, dass in {area:area} etwas nicht stimmt.",
   "finding.notices.fails": "Etwas stimmt nicht in {area:area} ({n}): {names}.",
   "finding.nomemory": "Overlook hat kein Gedächtnis, das dieser Fund braucht.",
-  "finding.room.noreadings": "Overlook speichert noch keine Messwerte dazu, wie voll ein Datenspeicher ist, und kann es daher nicht sagen."
+  "finding.room.ok": "Kein Datenspeicher wird in den nächsten {days} Tagen voll.",
+  "finding.room.fails": "Wird in den nächsten {days} Tagen voll ({n}): {names}.",
+  "finding.room.noreadings": "Overlook hat noch von keinem Datenspeicher zwei Stunden Messwerte gespeichert und kann es daher nicht sagen."
 }

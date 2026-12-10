@@ -363,7 +363,7 @@ The page lists them, with what each says now, under Checks › Findings.
 | `/checks/sources`, or `?source=Proxmox` for one | a source doesn't answer |
 | `/checks/new-clients`, or `?segment=IoT` for one segment | a client is new: first seen within seven days. Needs the memory |
 | `/checks/notices/<area>`, such as `servers` | a source says something in that area is wrong, such as an exited container or a failed backup run |
-| `/checks/room?days=14` | a store will be full within that many days. Needs the memory, and for now answers 503 saying it can't, since the memory keeps no reading of how full a store is yet |
+| `/checks/room?days=14` | a store will be full within that many days, going on at the rate the memory has seen it fill since its first reading. Needs the memory, and at least two hours of readings of a store; until one has them it answers 503 and says so |
 
 A finding that needs the memory answers 503 and says so while there is
 none, so that a missing memory never passes in silence. Each finding names

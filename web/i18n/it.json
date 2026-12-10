@@ -1114,5 +1114,7 @@
   "finding.notices.ok": "Nessuna origine dice che in {area:area} qualcosa non va.",
   "finding.notices.fails": "Qualcosa non va in {area:area} ({n}): {names}.",
   "finding.nomemory": "Overlook non ha una memoria, e questo rilevamento ne ha bisogno.",
-  "finding.room.noreadings": "Overlook non conserva ancora le letture di quanto sia pieno uno spazio di archiviazione, quindi non può dirlo."
+  "finding.room.ok": "Nessuno spazio di archiviazione sarà pieno entro {days} giorni.",
+  "finding.room.fails": "Spazio esaurito entro {days} giorni ({n}): {names}.",
+  "finding.room.noreadings": "Overlook non ha ancora conservato due ore di letture di nessuno spazio di archiviazione, quindi non può dirlo."
 }

@@ -1281,5 +1281,7 @@
   "finding.notices.ok": "Żadne źródło nie mówi, że w obszarze „{area:area}” coś jest nie tak.",
   "finding.notices.fails": "Coś nie tak w obszarze „{area:area}” ({n}): {names}.",
   "finding.nomemory": "Overlook nie ma pamięci, której to ustalenie potrzebuje.",
-  "finding.room.noreadings": "Overlook nie zapisuje jeszcze odczytów zapełnienia magazynu, więc nie może tego powiedzieć."
+  "finding.room.ok": "Żaden magazyn nie zapełni się w prognozie na {days} dni.",
+  "finding.room.fails": "Zapełni się w prognozie na {days} dni ({n}): {names}.",
+  "finding.room.noreadings": "Overlook nie zapisał jeszcze dwóch godzin odczytów żadnego magazynu, więc nie może tego powiedzieć."
 }
