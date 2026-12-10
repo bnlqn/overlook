@@ -231,8 +231,8 @@
   "chart.processor": "Processor",
   "chart.memory": "Memory",
   "section.hosts": "Hosts",
-  "section.resolvers": "Resolvers",
-  "section.routes": "Routes",
+  "section.resolvers": "DNS",
+  "section.routes": "Ways in",
   "section.certificates": "Certificates",
 
   "areas.title": "Areas",

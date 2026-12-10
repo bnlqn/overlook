@@ -65,7 +65,9 @@ var anAddress = regexp.MustCompile(`\b(href|src)="([^"#/:][^"]*)"`)
 // each step of its own. The page's addresses stay relative, and so work under
 // any path a proxy gives it, as Home Assistant's ingress does (ADR 0019).
 func Page(address string) ([]byte, error) {
-	name, ok := Pages[address]
+	// An address with a slash after it is the same page, drawn as a folder's
+	// index.html, which is one folder deeper than the page without it.
+	name, ok := Pages[strings.TrimSuffix(address, "/")]
 	if !ok {
 		return nil, fmt.Errorf("no page at %q", address)
 	}

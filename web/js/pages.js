@@ -73,7 +73,8 @@ export const to = (path) => UP + path || "./";
 
 /**
  * The address a page is at, from the root: with no ".html" if a static file
- * server gave it one, as the demo's does for a person who opens the file.
+ * server gave it one, as the demo's does for a person who opens the file, and
+ * with no slash after it, which a folder's index.html is served at.
  */
 export const pathOf = (root, pathname) =>
   pathname.startsWith(root)
@@ -81,6 +82,8 @@ export const pathOf = (root, pathname) =>
         .slice(root.length)
         .replace(/(^|\/)index\.html$/, "$1")
         .replace(/\.html$/, "")
+        // A folder's own address, as GitHub Pages gives an area's page.
+        .replace(/\/$/, "")
     : "";
 
 /** The page showing. */
