@@ -23,7 +23,7 @@ export const PAGES = [
 
 /** A page's name. */
 export const pageName = (p) =>
-  t(p.area ? `area.${p.area}` : p.page ? `page.${p.page}` : p.href === "chores" ? "chores.title" : "page.overview");
+  p.href === "chores" ? t("chores.title") : t(p.area ? `area.${p.area}` : p.page ? `page.${p.page}` : "page.overview");
 
 /**
  * The demo, which has no server, marks its pages (demo/main.go): it reads an
