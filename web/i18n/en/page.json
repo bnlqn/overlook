@@ -47,6 +47,9 @@
   "state.failing": "Failing",
   "state.down": "Down",
   "state.unknown": "Unknown",
+  "state.notice": "Notice",
+  "state.chore": "Chore",
+  "state.new": "New",
 
   "span.minutes": "{n} min",
   "span.hours": "{n} h",

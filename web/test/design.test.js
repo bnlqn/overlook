@@ -61,3 +61,36 @@ test.skip("no state or arrow is typed in the page's code or words", () => {
       if (typed.test(read(`${dir}/${name}`))) found.push(`${dir}/${name}`);
   assert.deepEqual(found, []);
 });
+
+// The mark (docs/design/README.md §7) is nine squares. Where it is drawn
+// without the page's stylesheet, as an icon, it takes the design's carbon and
+// paper, and the colours the installed page names are the canvases'.
+test("the installed page is carbon and paper, as the tokens say", () => {
+  const canvas = designTokens.match(/--o-canvas: light-dark\((#\w+), (#\w+)\)/);
+  const [, paper, carbon] = canvas;
+  const manifest = JSON.parse(read("../manifest.json"));
+  assert.equal(manifest.theme_color, carbon);
+  assert.equal(manifest.background_color, carbon);
+  for (const name of ["index", "area", "setup"]) {
+    const html = read(`../${name}.html`);
+    assert.match(
+      html,
+      new RegExp(`<meta name="theme-color" content="${paper}" media="\\(prefers-color-scheme: light\\)"`),
+    );
+    assert.match(html, new RegExp(`<meta name="theme-color" content="${carbon}" data-theme="dark">`));
+  }
+});
+
+test("the favicon is the mark: nine squares, in both looks", () => {
+  const icon = read("../icon.svg");
+  assert.equal(icon.match(/<rect/g).length, 1 + 9, "a canvas and nine squares");
+  assert.match(icon, /prefers-color-scheme: ?light/);
+  assert.doesNotMatch(icon, /Gradient|#7170ff|#b6beff/, "the old O is gone");
+});
+
+test("the home-screen icon is a square image, 512 px", () => {
+  const png = readFileSync(new URL("../apple-touch-icon.png", import.meta.url));
+  assert.equal(png.readUInt32BE(16), 512);
+  assert.equal(png.readUInt32BE(20), 512);
+  assert.equal(png[25], 2, "colour type 2: RGB, with no alpha to round it by");
+});

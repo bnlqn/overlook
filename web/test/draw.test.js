@@ -11,12 +11,14 @@ import {
   fold,
   lineColours,
   lines,
+  MARK,
   section,
   seriesColours,
   shares,
   stateIcon,
   strip,
   tip,
+  word,
 } from "../js/draw.js";
 import { RECENT } from "../js/page.js";
 import { setWords } from "../js/text.js";
@@ -32,6 +34,11 @@ setWords(
     "state.up": "Up",
     "state.down": "Down",
     "state.failing": "Failing",
+    "state.degraded": "Degraded",
+    "state.unknown": "Unknown",
+    "state.notice": "Notice",
+    "state.chore": "Chore",
+    "state.new": "New",
     "results.last_failed": "{passed} of {n} results passed, and the last failure was at {at:clock}",
   },
   {},
@@ -345,4 +352,39 @@ test("a wide tile names each figure under its bar, in its part's colour", () => 
     ],
     "a part's tone, its slot's colour from where the tile starts, or grey with no part",
   );
+});
+
+test("the mark is nine squares, its far corner lit by the homelab's state", () => {
+  assert.equal(MARK("up").match(/<rect/g).length, 9);
+  assert.doesNotMatch(MARK("up"), /var\(--o-(down|between)\)/);
+  assert.match(MARK("down"), /fill="var\(--o-down\)"/);
+  assert.match(MARK("degraded"), /fill="var\(--o-between\)"/);
+  assert.match(MARK("unknown"), /<svg[^>]*aria-hidden="true"/);
+});
+
+const STATES = ["up", "failing", "degraded", "down", "unknown", "notice", "chore", "new"];
+
+test("every state is drawn as an icon that says its word, or is hidden beside it", () => {
+  for (const state of STATES) {
+    const alone = stateIcon(state, true);
+    assert.match(alone, /^<svg class="si [^"]*" [^>]*aria-hidden="true"/, state);
+    assert.match(alone, new RegExp(`<span class="spoken">${word(state)}</span>$`), state);
+    assert.doesNotMatch(stateIcon(state), /spoken/, state);
+  }
+});
+
+test("the seven icons differ in shape, and down alone is filled, the only octagon", () => {
+  const shapes = ["up", "failing", "down", "unknown", "notice", "chore", "new"].map((s) => stateIcon(s));
+  assert.equal(new Set(shapes).size, 7);
+  assert.equal(stateIcon("failing"), stateIcon("degraded"), "failing and degraded share one");
+  for (const state of STATES) {
+    const filled = /fill-rule="evenodd"/.test(stateIcon(state));
+    assert.equal(filled, state === "down", `${state} filled`);
+  }
+});
+
+test("an icon is 16 px where it leads a row and 12 beside a word, never smaller", () => {
+  assert.match(stateIcon("up"), /class="si [^"]*"/);
+  assert.doesNotMatch(stateIcon("up"), /\bs12\b/);
+  assert.match(stateIcon("up", false, 12), /class="si s12 /);
 });

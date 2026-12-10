@@ -88,26 +88,25 @@ kbd {
   --tone: var(--o-new);
   --tone-text: var(--o-new-text);
 }
-.tone-chore {
-  --tone-text: var(--o-chore);
+.tone-ink {
+  --tone: var(--o-ink-3);
+  --tone-text: var(--o-ink-3);
 }
 span[class^="tone-"] {
   display: inline-grid;
   color: var(--tone-text);
 }
+/* A state's icon: 16 px where it leads a row, 12 beside a word, a logo or in
+   the sidebar, never smaller. It never animates. */
 .si {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   flex: none;
   color: var(--tone);
 }
-.dot {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  flex: none;
-  background: var(--tone, var(--o-ink-3));
+.si.s12 {
+  width: 12px;
+  height: 12px;
 }
 
 /* ── The shell: the sidebar, and the panel beside it ─────────────────────── */
@@ -130,15 +129,13 @@ span[class^="tone-"] {
   gap: 4px;
   padding: 2px 4px 10px;
 }
-/* Overlook's name (WORDMARK in js/draw.js), its O a cap high and in ink,
-   its edges shaded towards the canvas, so that it reads as a letter on the
-   dark page and the light one. */
+/* Overlook's name: the mark (MARK in js/draw.js), in ink, beside the name in
+   the page's own face. */
 .ws-name {
-  --o-pale: var(--o-ink-1);
-  --o-deep: color-mix(in oklab, var(--o-ink-1) 60%, var(--o-canvas));
-  --gaze-x: 0em;
-  --gaze-y: 0em;
+  display: flex;
   flex: 1;
+  align-items: center;
+  gap: 8px;
   min-width: 0;
   padding: 4px;
   border-radius: 6px;
@@ -148,58 +145,13 @@ span[class^="tone-"] {
   letter-spacing: var(--o-track-heading);
   white-space: nowrap;
 }
-.ws-name .o {
-  width: 1cap;
-  height: 1cap;
-  margin-inline-end: 0.012em;
-  vertical-align: baseline;
+.ws-mark {
+  display: inline-flex;
+  color: var(--o-ink-1);
 }
-.o-ring,
-.o-pale {
-  fill: var(--o-pale);
-  stop-color: var(--o-pale);
-}
-.o-mid {
-  stop-color: var(--o-ink-1);
-}
-.o-deep {
-  stop-color: var(--o-deep);
-}
-/* Each eye's pupil sits half an x-height above the baseline, inside the
-   o, hidden until the pointer is over the name or the keyboard is on it.
-   An empty inline block's bottom is on the baseline in every browser, so
-   the pupil starts from the top of one of no size. Its size is a whole
-   pixel, since a browser draws each edge on the nearest one, and the two
-   would otherwise differ. */
-.eye {
-  position: relative;
-  display: inline-block;
-}
-.eye i {
-  display: inline-block;
-  width: 0;
-  height: 0;
-}
-.eye i::after {
-  content: "";
-  position: absolute;
-  left: calc(50% + 0.018em);
-  margin-top: -0.5ex;
-  width: round(0.17em, 1px);
-  height: round(0.17em, 1px);
-  border-radius: 50%;
-  background: var(--o-ink-1);
-  opacity: 0;
-  pointer-events: none;
-  transform: translate(-50%, -50%) translate(var(--gaze-x), var(--gaze-y));
-  transition:
-    transform 180ms ease-out,
-    opacity 180ms ease-out;
-}
-.ws-name[data-looking] .eye i::after,
-.ws-name:focus-visible .eye i::after {
-  opacity: 1;
-  transition-duration: 75ms, 110ms;
+.mark {
+  width: 20px;
+  height: 20px;
 }
 .icon-btn {
   display: inline-grid;
@@ -265,9 +217,9 @@ span[class^="tone-"] {
 .nav[aria-current="page"] > .ic {
   color: var(--o-ink-1);
 }
-.nav .dot {
-  width: 6px;
-  height: 6px;
+.nav .slot {
+  display: inline-grid;
+  flex: none;
 }
 .nav .count {
   min-width: 18px;
@@ -1753,7 +1705,7 @@ main {
       minmax(max(150px, calc((100% - (var(--cols, 3) - 1) * var(--o-gap)) / var(--cols, 3))), 1fr)
     );
 }
-/* Past twelve, each app is its logo, its name, its dot and its time. */
+/* Past twelve, each app is its logo, its name, its state icon and its time. */
 .launch.compact .app {
   padding: 10px;
 }
@@ -2201,12 +2153,11 @@ main > :nth-child(n + 6) {
 /* In forced colours the page's colours give way to the few the owner picked,
    which leave a background unpainted. What says how a check, an area or a
    week went by colour alone is painted in theirs, a failure in their
-   highlight and in a shape of its own: a tall tick, a square dot, a filled
+   highlight and in a shape of its own: a tall tick and a filled
    diamond. Charts and shares keep their own colours, as many as they need
    to tell their parts apart. */
 @media (forced-colors: active) {
   .strip i,
-  .dot,
   .meter,
   .tl-track,
   .hour-chart,
@@ -2226,25 +2177,6 @@ main > :nth-child(n + 6) {
   .strip i.part {
     height: 18px;
     background: Highlight;
-  }
-  /* A dot takes its state glyph's shape: filled for up, half filled, a
-     square for down, or, unknown or with no check, a faint ring. */
-  .dot {
-    background: transparent;
-    box-shadow: inset 0 0 0 1px GrayText;
-  }
-  .dot.tone-green {
-    background: CanvasText;
-    box-shadow: none;
-  }
-  .dot.tone-orange {
-    background: linear-gradient(90deg, CanvasText 50%, transparent 0);
-    box-shadow: inset 0 0 0 1.5px CanvasText;
-  }
-  .dot.tone-red {
-    border-radius: 1px;
-    background: Highlight;
-    box-shadow: none;
   }
   .meter {
     background: Canvas;

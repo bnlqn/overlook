@@ -49,6 +49,9 @@
   "state.failing": "En échec",
   "state.down": "En panne",
   "state.unknown": "Inconnu",
+  "state.notice": "Avis",
+  "state.chore": "Entretien",
+  "state.new": "Nouveau",
   "span.minutes": "{n} min",
   "span.hours": "{n} h",
   "span.days": {

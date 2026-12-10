@@ -47,6 +47,9 @@
   "state.failing": "失敗中",
   "state.down": "ダウン",
   "state.unknown": "不明",
+  "state.notice": "お知らせ",
+  "state.chore": "やること",
+  "state.new": "新着",
   "span.minutes": "{n}分",
   "span.hours": "{n}時間",
   "span.days": {

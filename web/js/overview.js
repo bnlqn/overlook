@@ -196,7 +196,7 @@ function renderAreas(areas) {
       return `<details class="area" data-area="${a.area}" style="--i:${i}"${unfolded.has(a.area) ? " open" : ""}>
       <summary class="trow">
         <span class="tname">${svg("chevron", "ic twist")}<span class="badge">${svg(p.icon)}</span><a href="${p.href}">${pageName(p)}</a></span>
-        <span class="health tone-${TONE[a.state]}">${stateIcon(a.state)}${word(a.state)}</span>
+        <span class="health tone-${TONE[a.state]}">${stateIcon(a.state, false, 12)}${word(a.state)}</span>
         <span class="tcount" data-tip="${count}">${ring}<span aria-hidden="true">${number(a.up)} / ${number(a.checks.length)}</span><span class="spoken">${t("area.checks_up_of", { up: a.up, n: a.checks.length })}</span></span>
         <span class="tms">${ms(a.ms)}</span>
         ${strip(a.strip.map(moment), a.lately)}
@@ -303,7 +303,7 @@ function renderApps({ links, compact, columns }) {
         : [];
       const about = compact && s.description ? ` data-tip="${tip(esc(s.name), [], esc(s.description))}"` : "";
       return `<a class="app" href="${esc(s.url)}" target="_blank" rel="noopener" style="--i:${i}"${about}>
-      <span class="app-top">${badge(s, "lg")}<span class="dot tone-${TONE[state]}"></span></span>
+      <span class="app-top">${badge(s, "lg")}${stateIcon(state, true, 12)}</span>
       <span class="title">${esc(s.name)}</span><span class="${compact ? "spoken" : "detail"}">${esc(s.description || "")}</span>
       <span class="app-foot"><span>${foot ? say(foot) : ms(c.ms)}</span>${
         c
@@ -324,8 +324,7 @@ function renderApps({ links, compact, columns }) {
 
 function renderChores({ updates, due, week, next }, now) {
   $("chores-block").hidden = !updates.length && !due.length && !week.length && !next;
-  const merge = `<span class="tone-chore">${svg("pr")}</span>`;
-  const chore = `<span class="tone-chore">${svg("chore")}</span>`;
+  const merge = `<span class="tone-ink">${svg("pr")}</span>`;
   const row = (mark, title, detail, meta, href) => {
     const copy = `${mark}<span class="copy"><span class="title">${title}</span>${detail ? `<span class="detail">${detail}</span>` : ""}</span><span class="meta">${meta}</span>`;
     return href
@@ -339,11 +338,15 @@ function renderChores({ updates, due, week, next }, now) {
       updates.map((u) => row(merge, esc(u.name), t("chores.update"), ago(new Date(u.at), now), u.url)),
     ],
     [
-      chore,
+      stateIcon("chore"),
       t("chores.due"),
-      due.map((c) => row(chore, esc(c.name) + by(c), esc(c.note || ""), t("chores.due"), c.url)),
+      due.map((c) => row(stateIcon("chore"), esc(c.name) + by(c), esc(c.note || ""), t("chores.due"), c.url)),
     ],
-    [chore, t("chores.week"), week.map((c) => row(chore, esc(c.name) + by(c), esc(c.note || ""), day(c.from), c.url))],
+    [
+      stateIcon("chore"),
+      t("chores.week"),
+      week.map((c) => row(stateIcon("chore"), esc(c.name) + by(c), esc(c.note || ""), day(c.from), c.url)),
+    ],
   ].filter(([, , rows]) => rows.length);
   $("chores").innerHTML =
     groups

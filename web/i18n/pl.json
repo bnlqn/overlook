@@ -53,6 +53,9 @@
   "state.failing": "Zawodzi",
   "state.down": "Nie działa",
   "state.unknown": "Brak danych",
+  "state.notice": "Uwaga",
+  "state.chore": "Obowiązek",
+  "state.new": "Nowe",
   "span.minutes": "{n} min",
   "span.hours": "{n} godz.",
   "span.days": {

@@ -47,6 +47,9 @@
   "state.failing": "실패 중",
   "state.down": "다운",
   "state.unknown": "알 수 없음",
+  "state.notice": "알림",
+  "state.chore": "할 일",
+  "state.new": "새 항목",
   "span.minutes": "{n}분",
   "span.hours": "{n}시간",
   "span.days": {

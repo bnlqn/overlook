@@ -21,7 +21,7 @@ function draw(m) {
   document.querySelector("#checks .checks").innerHTML = checkRows(a.checks);
   // With no checks, its state says nothing, and the summary says why.
   const state = a.checks.length
-    ? `<span class="state tone-${TONE[a.state]}">${stateIcon(a.state)}${word(a.state)}</span>`
+    ? `<span class="state tone-${TONE[a.state]}">${stateIcon(a.state, false, 12)}${word(a.state)}</span>`
     : "";
   document.getElementById("summary").innerHTML = [state, summary(a.summary)].filter(Boolean).join(" · ");
   document.getElementById("charts").innerHTML = a.charts.map((c) => chart(c, range, m.now)).join("");
