@@ -271,22 +271,6 @@ A `check` is a check's name in your check engine. With two check engines
 that both have a check of that name, say which, as `Gatus Outside/Photos`;
 if you don't, the icon shows the worse of the two, and the log says so once.
 
-An app's close-up shows its **chain**: what it depends on, in the order you
-write it (the app itself comes after the routes that lead to it), each step with the state of the check that watches it, so that
-the step that is failing is the one marked. Overlook ties nothing by name or
-address, so you say what each step is and which check watches it:
-
-```yaml
-apps:
-  - name: Photos
-    url: https://photos.example.com
-    check: Photos
-    chain:                           # a kind is route, guest, host, store or backup
-      - { kind: route, name: photos.example.com, check: Reverse proxy }
-      - { kind: host, name: pve, check: Hypervisor }
-      - { kind: store, name: tank }  # no check: its state is unknown
-```
-
 Overlook ships icons for a few common apps (`web/icons`); a file of the
 same name in `icons/` beside the config wins over one of them.
 

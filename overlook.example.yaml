@@ -283,10 +283,7 @@ sources:
 # The apps the homelab hosts, and the tools that run it. An icon is a file in
 # icons/ beside this config (or one Overlook ships), or a URL. A check is a
 # Gatus check's name, which lights the app's dot: with two Gatus that both
-# have it, say which, as Gatus Outside/Photos. An app's chain is what it
-# depends on, in the order you write it: each step a kind (route, guest,
-# host, store or backup), a name, and the check, if any, that says
-# whether it works. Overlook matches nothing for you.
+# have it, say which, as Gatus Outside/Photos.
 apps:
   - name: Photos
     url: https://photos.example.com
@@ -294,9 +291,6 @@ apps:
     check: Photos
     description: The household's photos
     color: "#ED79B5"
-    chain:
-      - { kind: route, name: photos.example.com, check: Photos }
-      - { kind: host, name: pve, check: Photos }
   - name: Calendar
     url: https://dav.example.com
     icon: radicale.svg

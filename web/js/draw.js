@@ -593,7 +593,7 @@ export function closeup(c, tool, now, range) {
  * name and state, the way out to what it opens, its jump row and its
  * sections, each a [id, html], the id naming its words as closeup.<id>.
  */
-function frame({ area, list, logo, name, state, pill, out, sections }) {
+function frame({ area = null, list, logo, name, state, pill, out, sections }) {
   const jump = sections
     .map(
       ([id], i) =>
@@ -601,42 +601,16 @@ function frame({ area, list, logo, name, state, pill, out, sections }) {
     )
     .join("");
   return `<header class="cu-head">
-    <div class="cu-top"><p class="trail"><span>${t(`area.${area}`)}</span>${svg("chevron")}<a href="#" data-close>${t(list)}</a></p><button type="button" class="cu-close" data-close aria-label="${esc(t("closeup.close"))}">${svg("close")}</button></div>
+    <div class="cu-top"><p class="trail">${area ? `<span>${t(`area.${area}`)}</span>${svg("chevron")}` : ""}<a href="#" data-close>${t(list)}</a></p><button type="button" class="cu-close" data-close aria-label="${esc(t("closeup.close"))}">${svg("close")}</button></div>
     <div class="cu-title"><span class="cu-logo">${logo}</span><div><h2 id="cu-name" tabindex="-1">${esc(name)}</h2><span class="state pill tone-${TONE[state]}">${stateIcon(state, false, 12)}${pill}</span></div>${out ? `<a class="action cu-out" href="${esc(out.url)}" target="_blank" rel="noopener">${t("closeup.open", { source: out.to })}${svg("out")}</a>` : ""}</div>
   </header>
   <nav class="cu-jump" aria-label="${esc(t("closeup.jump"))}">${jump}</nav>
   <div class="cu-body">${sections.map(([, html]) => html).join("")}</div>`;
 }
 
-// The icon of each kind of step in an app's chain.
-const TIE_ICON = {
-  app: "apps",
-  route: "network",
-  guest: "stack",
-  host: "server",
-  store: "storage",
-  backup: "archive",
-};
-
 /**
- * An app's chain, the design's: each step a pill with its kind's icon, its
- * name and its state, joined by lines, the line into a step that is down
- * dashed, so that the break is where it is. Every step says its state in
- * words, as every state does, a failing one too, which is no problem yet.
- */
-export function chain(steps) {
-  return `<ol class="chain">${steps
-    .map((s, i) => {
-      const down = s.state === "down";
-      const line = i ? `<li class="lk${down ? " dn" : ""}" aria-hidden="true"></li>` : "";
-      return `${line}<li class="tn${down ? " dn" : ""}">${svg(TIE_ICON[s.kind])}<span class="spoken">${t(`kind.${s.kind}`)}: </span>${esc(s.name)}${stateIcon(s.state, true, 12)}</li>`;
-    })
-    .join("")}</ol>`;
-}
-
-/**
- * An app's close-up, in the design's order: its head, its jump row, its chain
- * and its facts. c is what appCloseup() says. Its way out is the app itself,
+ * An app's close-up, in the design's order: its head, its jump row and its
+ * facts. c is what appCloseup() says. Its way out is the app itself,
  * so that a close-up is never a dead end.
  */
 export function appCloseup(c) {
@@ -652,14 +626,9 @@ export function appCloseup(c) {
     fact(t("closeup.address"), `<span class="mono">${esc(link.url)}</span>`),
   ].join("");
   const sections = [
-    [
-      "chain",
-      `<section aria-labelledby="cu-chain">${eyebrow("chain")}${chain(c.chain)}${c.chain.length < 2 ? `<p class="empty">${t("closeup.no_chain")}</p>` : ""}</section>`,
-    ],
     ["facts", `<section aria-labelledby="cu-facts">${eyebrow("facts")}<dl class="facts">${facts}</dl></section>`],
   ];
   return frame({
-    area: "apps",
     list: "side.apps",
     logo: link.icon ? `<img src="${esc(iconSrc(link.icon))}" alt="" decoding="async">` : svg("apps"),
     name: link.name,
@@ -781,7 +750,7 @@ export function checksTable(all, view) {
 /**
  * The Apps area's list: each app, its state and how fast its check answered,
  * its name opening its close-up. Where an app is down, nothing else on the
- * row says why: its close-up has its chain.
+ * row says why: its close-up has its check.
  */
 export function appsTable(all, view) {
   const columns = [

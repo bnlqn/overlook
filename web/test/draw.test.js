@@ -588,29 +588,21 @@ test("the checks list says each check's results in words beside its ticks, and t
 });
 
 // Last, since it sets the words it needs as the one before it does.
-test("an app's close-up draws its chain, the break dashed and every step's state in words", () => {
+test("an app's close-up draws its facts and a way out, escaped, and its list a row for each", () => {
   setWords(
     {
       "state.up": "Up",
-      "state.down": "Down",
       "state.failing": "Failing",
-      "state.unknown": "Unknown",
       "col.state": "State",
       "col.check": "Check",
       "col.response": "Response",
       "col.name": "Name",
-      "kind.app": "App",
-      "kind.route": "Route",
-      "kind.host": "Host",
-      "closeup.chain": "Chain",
       "closeup.facts": "Facts",
       "closeup.details": "Details",
       "closeup.address": "Address",
-      "closeup.no_chain": "Nothing says what it depends on.",
       "closeup.close": "Close",
       "closeup.open": "Open in {source}",
       "closeup.jump": "Parts of this close-up",
-      "area.apps": "Apps",
       "side.apps": "Apps",
       "apps.no_check": "No check",
       "apps.list_hint": "Each app",
@@ -620,26 +612,16 @@ test("an app's close-up draws its chain, the break dashed and every step's state
     {},
     "en-GB",
   );
-  const link = {
-    name: "Photos <b>",
-    url: "https://photos.example.com",
-    description: "Our photos",
-    chain: [
-      { kind: "route", name: "photos.example.com", state: "up" },
-      { kind: "host", name: "pve", state: "down" },
-    ],
-  };
+  const link = { name: "Photos <b>", url: "https://photos.example.com", description: "Our photos" };
   const row = { name: link.name, state: "failing", source: "app", ms: 40, row: { link, state: "failing" } };
   const html = appCloseup(appOf({ rows: [row] }, link.name));
-  assert.equal((html.match(/<li class="tn/g) || []).length, 3, "the route, the app and the host");
-  assert.match(html, /<li class="tn dn">[\s\S]*pve[\s\S]*Down/, "the step that is down is dashed and says so");
-  assert.equal((html.match(/class="lk dn"/g) || []).length, 1, "only the line into it");
   assert.match(html, /Failing/);
+  assert.match(html, /No check/);
+  assert.match(html, /<span class="mono">https:\/\/photos.example.com<\/span>/);
   assert.doesNotMatch(html, /<b>/, "a name is escaped");
   assert.match(html, /Open in Photos &lt;b&gt;/);
+  assert.doesNotMatch(html, /class="trail"><span>/, "the trail is only the list, which is the area's name");
   const list = appsTable({ rows: [row] }, {});
   assert.match(list.body, /href="#app\/Photos%20%3Cb%3E"/);
   assert.match(list.body, />40 ms</);
-  const bare = { ...row, row: { link: { ...link, chain: [] }, state: "up" } };
-  assert.match(appCloseup(appOf({ rows: [bare] }, link.name)), /Nothing says what it depends on/);
 });

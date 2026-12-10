@@ -104,10 +104,6 @@
       "check": "Photos",
       "engine": "Gatus",
       "state": "up",
-      "chain": [
-        { "kind": "guest", "name": "immich", "state": "unknown" },
-        { "kind": "store", "name": "photos", "state": "unknown" }
-      ],
       "description": "Our photos",
       "color": "#ED79B5"
     },

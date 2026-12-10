@@ -118,40 +118,6 @@ apps:
 	}
 }
 
-// An app's chain is read as the owner wrote it: each tie of a kind the page
-// draws, named, with its check as a link's is, and in order.
-func TestLoadChain(t *testing.T) {
-	c, err := Load(write(t, `
-sources:
-  gatus:
-    - url: http://gatus:8080
-    - url: https://status.example.com
-      name: Gatus Outside
-apps:
-  - name: Photos
-    url: https://photos.example.com
-    chain:
-      - { kind: route, name: photos.example.com, check: Gatus Outside/Photos }
-      - { kind: host, name: pve }
-`))
-	if err != nil {
-		t.Fatal(err)
-	}
-	chain := c.Apps[0].Chain
-	if len(chain) != 2 || chain[0].Engine != "Gatus Outside" || chain[0].Check != "Photos" || chain[1].Name != "pve" {
-		t.Errorf("read %+v", chain)
-	}
-	for yaml, want := range map[string]string{
-		"apps: [ { name: P, url: 'https://p.example.com', chain: [ { kind: route } ] } ]":                   "apps[0].chain[0]: name is missing",
-		"apps: [ { name: P, url: 'https://p.example.com', chain: [ { name: x, kind: moon } ] } ]":           `kind "moon"`,
-		"apps: [ { name: P, url: 'https://p.example.com', chain: [ { name: x, kind: host, check: c } ] } ]": "no check engine",
-	} {
-		if _, err := Load(write(t, yaml)); err == nil || !strings.Contains(err.Error(), want) {
-			t.Errorf("%q: want an error with %q, got %v", yaml, want, err)
-		}
-	}
-}
-
 // A password is whatever the source allows, so one with a URL's own
 // characters in it still reaches the source as it is.
 func TestLoadAnyPassword(t *testing.T) {

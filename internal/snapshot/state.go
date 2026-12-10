@@ -67,32 +67,20 @@ var worse = map[string]int{"up": 0, "unknown": 1, "failing": 2, "down": 3}
 func linked(links []Link, checks []Check) []Link {
 	out := make([]Link, 0, len(links))
 	for _, l := range links {
-		l.State, l.Engine = stateOf(l.Check, l.Engine, checks)
-		// The config's own chain is left as it was.
-		l.Chain = slices.Clone(l.Chain)
-		for i, t := range l.Chain {
-			l.Chain[i].State, l.Chain[i].Engine = stateOf(t.Check, t.Engine, checks)
+		var by *Check
+		for i, c := range checks {
+			if l.Check != "" && c.Name == l.Check && (l.Engine == "" || c.Source == l.Engine) &&
+				(by == nil || worse[c.State] > worse[by.State]) {
+				by = &checks[i]
+			}
+		}
+		l.State = "unknown"
+		if by != nil {
+			l.State, l.Engine = by.State, by.Source
 		}
 		out = append(out, l)
 	}
 	return out
-}
-
-// stateOf is the state of the check of that name and the check engine it is
-// in, as linked decides: unknown, with the check engine as the config gave
-// it, where there is no such check.
-func stateOf(name, engine string, checks []Check) (string, string) {
-	var by *Check
-	for i, c := range checks {
-		if name != "" && c.Name == name && (engine == "" || c.Source == engine) &&
-			(by == nil || worse[c.State] > worse[by.State]) {
-			by = &checks[i]
-		}
-	}
-	if by == nil {
-		return "unknown", engine
-	}
-	return by.State, by.Source
 }
 
 // areaOf is an area's state (CONTEXT.md, Degraded), down when every check in

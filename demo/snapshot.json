@@ -3427,13 +3427,6 @@
       "check": "Photos",
       "engine": "Gatus",
       "state": "up",
-      "chain": [
-        { "kind": "route", "name": "photos.example.com", "check": "Router", "engine": "Gatus", "state": "up" },
-        { "kind": "guest", "name": "immich-server", "state": "unknown" },
-        { "kind": "host", "name": "pve", "check": "Hypervisor", "engine": "Gatus", "state": "up" },
-        { "kind": "store", "name": "tank/photos", "check": "NAS", "engine": "Gatus", "state": "up" },
-        { "kind": "backup", "name": "offsite copy", "check": "Offsite copy", "engine": "Gatus", "state": "up" }
-      ],
       "description": "The family's photos",
       "color": "#ED79B5"
     },
@@ -3444,18 +3437,6 @@
       "check": "Films",
       "engine": "Gatus",
       "state": "failing",
-      "chain": [
-        {
-          "kind": "route",
-          "name": "films.example.com",
-          "check": "Packet loss",
-          "engine": "Grafana",
-          "state": "failing"
-        },
-        { "kind": "guest", "name": "radarr", "state": "unknown" },
-        { "kind": "host", "name": "pve", "check": "Hypervisor", "engine": "Gatus", "state": "up" },
-        { "kind": "store", "name": "tank/media", "check": "NAS", "engine": "Gatus", "state": "up" }
-      ],
       "description": "The films, and what's coming",
       "color": "#FFC230"
     },
@@ -3466,11 +3447,6 @@
       "check": "Shows",
       "engine": "Gatus",
       "state": "up",
-      "chain": [
-        { "kind": "route", "name": "shows.example.com", "check": "Router", "engine": "Gatus", "state": "up" },
-        { "kind": "host", "name": "pve", "check": "Hypervisor", "engine": "Gatus", "state": "up" },
-        { "kind": "store", "name": "tank/media", "check": "NAS", "engine": "Gatus", "state": "up" }
-      ],
       "description": "The shows, and what airs next",
       "color": "#35C5F4"
     },
@@ -3521,19 +3497,6 @@
       "check": "Files",
       "engine": "Gatus",
       "state": "up",
-      "chain": [
-        { "kind": "route", "name": "files.example.com", "check": "Router", "engine": "Gatus", "state": "up" },
-        { "kind": "guest", "name": "nextcloud", "state": "unknown" },
-        { "kind": "host", "name": "pve", "check": "Hypervisor", "engine": "Gatus", "state": "up" },
-        { "kind": "store", "name": "tank/files", "check": "NAS", "engine": "Gatus", "state": "up" },
-        {
-          "kind": "backup",
-          "name": "nightly to backup server",
-          "check": "Backup server",
-          "engine": "Gatus",
-          "state": "up"
-        }
-      ],
       "description": "Everyone's files",
       "color": "#0082C9"
     },

@@ -376,33 +376,13 @@ func (c *Config) check() error {
 			if l.Check != "" && len(engines) == 0 {
 				return fmt.Errorf("%s[%d]: check %q, but no check engine is configured", list.name, i, l.Check)
 			}
-			list.links[i].Engine, list.links[i].Check = splitCheck(l.Check, engines, l.Engine, l.Check)
-			if list.name == "tools" && len(l.Chain) > 0 {
-				return fmt.Errorf("tools[%d]: chain is for apps", i)
-			}
-			for j, t := range l.Chain {
-				at := fmt.Sprintf("%s[%d].chain[%d]", list.name, i, j)
-				switch {
-				case t.Name == "":
-					return fmt.Errorf("%s: name is missing", at)
-				case !slices.Contains(snapshot.TieKinds, t.Kind):
-					return fmt.Errorf("%s: kind %q isn't one of %s", at, t.Kind, strings.Join(snapshot.TieKinds, ", "))
-				case t.Check != "" && len(engines) == 0:
-					return fmt.Errorf("%s: check %q, but no check engine is configured", at, t.Check)
-				}
-				list.links[i].Chain[j].Engine, list.links[i].Chain[j].Check = splitCheck(t.Check, engines, "", t.Check)
+			// Engine/Check names the check engine, when Engine is one: a
+			// check's own name may hold a slash.
+			engine, name, ok := strings.Cut(l.Check, "/")
+			if ok && slices.Contains(engines, engine) {
+				list.links[i].Engine, list.links[i].Check = engine, name
 			}
 		}
 	}
 	return nil
-}
-
-// splitCheck is a check's check engine and name, where it is written as
-// Engine/Check and Engine is one that is configured: a check's own name may
-// hold a slash. Otherwise it is the engine and name it was given.
-func splitCheck(written string, engines []string, engine, name string) (string, string) {
-	if e, n, ok := strings.Cut(written, "/"); ok && slices.Contains(engines, e) {
-		return e, n
-	}
-	return engine, name
 }

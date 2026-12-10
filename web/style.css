@@ -3618,50 +3618,6 @@ a.name:hover {
 .facts .mono {
   font: var(--o-type-code-small);
 }
-.cu-body .empty {
-  padding: var(--o-space-3) 0 0;
-}
-/* An app's chain: a pill for each step, joined by lines, the line into a step
-   that is failing or down dashed, so that the break is where it is. A
-   close-up beside a list is narrower than five steps, so the chain runs top
-   to bottom there, as it does on a phone (docs/design/pieces.md). */
-.chain {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  margin: 0;
-  padding: var(--o-space-1) 0;
-  list-style: none;
-}
-.chain .tn {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--o-space-2);
-  max-width: 100%;
-  height: 36px;
-  padding: 0 var(--o-space-3);
-  border: 1px solid var(--o-line-1);
-  border-radius: 999px;
-  background: var(--o-section);
-  font: var(--o-type-name);
-  color: var(--o-ink-1);
-  overflow-wrap: anywhere;
-}
-.chain .tn .ic {
-  flex: none;
-  color: var(--o-ink-3);
-}
-.chain .tn.dn {
-  border: 1px dashed var(--o-down);
-}
-.chain .lk {
-  height: 12px;
-  margin-left: 18px;
-  border-left: 1px solid var(--o-line-2);
-}
-.chain .lk.dn {
-  border-left: 1.5px dashed var(--o-down);
-}
 @media (max-width: 720px) {
   /* A phone: the whole screen, with no corners, over everything. */
   .closeup {

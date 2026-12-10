@@ -890,21 +890,11 @@ function appList(apps, checks) {
 }
 
 /**
- * What an app's close-up holds: its row, and its chain, each step as the
- * owner wrote them with the app after the routes that lead to it, every one with the state of its
- * check, and the names of those that are failing or down, so that the break
- * is found by looking. Null where no such app is listed.
+ * What an app's close-up holds: its row. Null where no such app is listed.
  */
 export function appCloseup(apps, name) {
   const app = apps?.rows.find((r) => r.name === name);
-  if (!app) return null;
-  const { link } = app.row;
-  // The app stands after the routes that lead to it, as the design has it.
-  const steps = link.chain ?? [];
-  const lead = steps.findIndex((s) => s.kind !== "route");
-  const at = lead < 0 ? steps.length : lead;
-  const chain = [...steps.slice(0, at), { kind: "app", name, state: app.state }, ...steps.slice(at)];
-  return { app, chain, broken: chain.filter((s) => s.state === "failing" || s.state === "down").map((s) => s.name) };
+  return app ? { app } : null;
 }
 
 /** An app's address, which is where its close-up is. */
