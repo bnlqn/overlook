@@ -28,12 +28,16 @@ type Reading struct {
 // now, a line each named by names, from readings, each host's in names'
 // order. They run over Overlook's hours (ADR 0012) from when every host has
 // a reading to this one: each hour the mean of its readings, and an hour
-// with none takes the last one's. With a host without a reading, or under
-// two hours, there are none.
+// with none takes the last one's. With no host, a host without a reading,
+// or under two hours, there are none: a chart with no line is one the page
+// can't draw.
 //
 // ponytail: an hour with no reading draws the last, which a line can't tell
 // from a level that held. If gaps inside a week turn up, draw them as gaps.
 func HostCharts(area string, now time.Time, names []string, readings [][]Reading) []Chart {
+	if len(names) == 0 {
+		return nil
+	}
 	type level struct{ cpu, mem []float64 }
 	// Each host's levels by how many hours before this one, and from how
 	// many hours ago every host has one.
