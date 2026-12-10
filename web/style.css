@@ -2119,7 +2119,7 @@ a.chore:hover {
   grid-column: 1 / -1;
   height: 14px;
   margin-top: 8px;
-  background: var(--o-line-2);
+  background: var(--o-line-1);
   overflow: hidden;
   mask: linear-gradient(90deg, #000 calc(100% - 2px), transparent 0) 0 0 / 5% 100%;
 }
@@ -2330,14 +2330,68 @@ main > :nth-child(n + 6) {
    In place of the page while there is no config: one column, and no
    sidebar, since there are no areas yet. Each adapter opens to its fields. */
 body.setup {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  /* The field is behind it, and html's canvas colour is under both. */
+  background: none;
 }
 body.setup main {
-  max-width: 760px;
+  position: relative;
+  max-width: calc(560px + 2 * var(--o-gutter));
+  padding-top: var(--o-space-16);
+}
+/* Large and faint, a field of the mark's squares lies behind the page,
+   fading away from its top left corner as the mockups' pixel fields do. Two
+   stripes cut the squares out of one colour, and a gradient fades them. */
+body.setup::before {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  background: var(--o-line-1);
+  mask-image:
+    linear-gradient(90deg, #000 0 16px, transparent 16px), linear-gradient(#000 0 16px, transparent 16px),
+    linear-gradient(135deg, #000, transparent 45%);
+  mask-size:
+    24px 24px,
+    24px 24px,
+    100% 100%;
+  mask-composite: intersect;
+  pointer-events: none;
 }
 body.setup .foot {
-  max-width: calc(760px - 64px);
+  max-width: 560px;
   justify-content: flex-end;
+}
+/* The page's one line, in display, under the mark, and what it is about in
+   ash beneath it. The line is smaller on a phone, to fit 390 px. */
+.hello-mark {
+  display: inline-flex;
+  color: var(--o-ink-1);
+}
+.hello-mark .mark {
+  width: 40px;
+  height: 40px;
+}
+.hello h1 {
+  margin: var(--o-space-5) 0 0;
+  font: var(--o-type-display);
+  letter-spacing: var(--o-track-display);
+  overflow-wrap: anywhere;
+}
+.hello p {
+  margin: var(--o-space-3) 0 0;
+  font: var(--o-type-body);
+  color: var(--o-ink-3);
+}
+@media (max-width: 720px) {
+  body.setup main {
+    padding-top: var(--o-space-8);
+  }
+  .hello h1 {
+    font-size: 40px;
+    line-height: 44px;
+  }
 }
 /* The files' hint goes under their title where both don't fit. */
 .setup .block-title {
@@ -2401,6 +2455,7 @@ body.setup .foot {
 }
 .added .where {
   min-width: 0;
+  font: var(--o-type-code-small);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -2430,15 +2485,18 @@ body.setup .foot {
   color: var(--o-ink-3);
 }
 .ask input {
-  height: 32px;
+  height: var(--o-field);
   min-width: 0;
-  padding: 0 10px;
+  padding: 0 var(--o-space-3);
   border: 0;
-  border-radius: 8px;
-  background: var(--o-press);
-  box-shadow: inset 0 0 0 0.5px var(--o-line-1);
+  border-radius: var(--o-radius-3);
+  background: var(--o-sunk);
+  box-shadow: inset 0 0 0 1px var(--o-line-3);
   color: var(--o-ink-1);
-  font: var(--o-type-small);
+  font: var(--o-type-cell);
+}
+.ask input.machine {
+  font: var(--o-type-code);
 }
 .ask input::placeholder {
   color: var(--o-ink-3);
@@ -2473,6 +2531,10 @@ body.setup .foot {
   height: 12px;
 }
 .answer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--o-space-1) var(--o-space-2);
   flex-basis: 100%;
   margin: 0;
   font: var(--o-type-meta);
@@ -2483,7 +2545,28 @@ body.setup .foot {
   display: none;
 }
 .answer.good {
+  color: var(--o-ink-2);
+}
+/* The state pill: its tint behind, its line as the edge, its icon and word. */
+.spill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 22px;
+  padding: 0 var(--o-space-2);
+  border-radius: var(--o-radius-round);
+  background: var(--o-up-tint);
+  box-shadow: inset 0 0 0 1px var(--o-up-line);
+  font: var(--o-type-label);
   color: var(--o-up-text);
+}
+.answer.bad > .si {
+  align-self: flex-start;
+  margin-top: 2px;
+}
+.answer.bad > span {
+  flex: 1;
+  min-width: 0;
 }
 .answer.bad {
   color: var(--o-down-text);
@@ -2510,7 +2593,7 @@ body.setup .foot {
 }
 .file-head code {
   margin-right: auto;
-  font: 510 12px / 1 var(--o-font-mono);
+  font: var(--o-type-code-small);
 }
 .file-head .action {
   height: 26px;
@@ -2525,7 +2608,7 @@ body.setup .foot {
   margin: 0;
   padding: 12px 14px;
   overflow-x: auto;
-  font: 400 12px / 18px var(--o-font-mono);
+  font: var(--o-type-code);
   color: var(--o-ink-2);
 }
 .restart {
@@ -2538,6 +2621,6 @@ body.setup .foot {
 .restart code,
 .block-ask code,
 .file-note code {
-  font: 12px var(--o-font-mono);
+  font: var(--o-type-code-small);
   color: var(--o-ink-2);
 }
