@@ -428,7 +428,7 @@ from the mockups' model tiles.
 
 **For** something the homelab did.
 
-- **Looks:** 40 px. Its time in `meta` `ink-3` in a fixed 48 px column; the kind's icon in
+- **Looks:** 40 px. Its time in `meta` `ink-3` in a fixed column, 48 px for a 24-hour clock and 80 px for a 12-hour one ("Tue 10:30 PM"); the kind's icon in
   `ink-3`; the event in `small` `ink-1` with its things as links (underlined on hover); its
   source in `meta` `ink-3` at the right. A problem or a control takes its state's icon in place of
   the kind's.

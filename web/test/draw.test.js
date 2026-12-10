@@ -13,9 +13,11 @@ import {
   lines,
   MARK,
   meter,
+  rise,
   section,
   seriesColours,
   shares,
+  sparkline,
   stateIcon,
   strip,
   tabIcon,
@@ -293,7 +295,7 @@ test("levels are lines from 0 to 100%, past three the highest coloured and the r
   assert.match(html, /class="stroke" d="M0\.5,82\.00L1\.5,82\.00L2\.5,82\.00" style="stroke:var\(--o-series-1\)"/);
   assert.match(html, /style="stroke:var\(--o-series-2\)"/);
   assert.doesNotMatch(html, /<b>birch/, "names are escaped");
-  assert.match(html, /<span class="scale" style="bottom:100%">100%<\/span>/);
+  assert.match(html, /<span class="scale" style="bottom:100.00%">100%<\/span>/);
   const ten = Array.from({ length: 10 }, (_, k) => line(`h${k}`, k));
   const colours = lineColours(ten);
   assert.equal(colours.filter((c) => c === "var(--o-ink-ash)").length, 7, "seven give way");
@@ -399,4 +401,46 @@ test("an icon is 16 px where it leads a row and 12 beside a word, never smaller"
   assert.match(stateIcon("up"), /class="si [^"]*"/);
   assert.doesNotMatch(stateIcon("up"), /\bs12\b/);
   assert.match(stateIcon("up", false, 12), /class="si s12 /);
+});
+
+test("a chart is thin marks: no area fill, and a line's end is a dot with its value beside it", () => {
+  const html = areas([lookups(168)], seriesColours(1), [], now);
+  assert.doesNotMatch(html, /fill-opacity|<path[^>]*fill:/, "no area colour");
+  assert.match(
+    html,
+    /class="end" style="bottom:[\d.]+%;--x:[\d.]+%"><i><\/i><b>5<\/b>/,
+    "the newest value, at the line's end",
+  );
+  assert.match(
+    lines([{ label: { name: "CPU" }, hours: Array(24).fill(40) }], ["var(--o-series-1)"], now),
+    /class="end"/,
+  );
+  assert.doesNotMatch(
+    lines(
+      [0, 1].map(() => ({ label: { name: "CPU" }, hours: Array(24).fill(40) })),
+      lineColours([0, 1]),
+      now,
+    ),
+    /class="end"/,
+    "several lines are named by the legend, not at an end",
+  );
+});
+
+test("the newest hour of a count chart says its value above its bar", () => {
+  const html = bars([lookups(24, 24), blocked(24)], seriesColours(2), now);
+  assert.equal(html.match(/class="top"/g).length, 1);
+});
+
+test("a sparkline ends in a dot, and only a failing stretch is drawn apart", () => {
+  const plain = sparkline([1, 2, 3], "var(--o-ink-3)");
+  assert.match(plain, /class="dot"/);
+  assert.doesNotMatch(plain, /class="line down"/);
+  const failed = sparkline([1, 2, 3, 4], "var(--o-ink-3)", [], [false, true, true, false]);
+  assert.equal(failed.match(/class="line down"/g).length, 1, "one failing stretch, joined to its neighbours");
+});
+
+test("a rise is an arrow and its number, the words beside it left as they are", () => {
+  const html = rise("+1,204 this week · 5 blocked");
+  assert.match(html, /<span class="change"><svg[^>]*>.*<\/svg>1,204<\/span> this week · 5 blocked/);
+  assert.equal(rise("5 of 6 up"), "5 of 6 up");
 });

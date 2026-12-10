@@ -10,13 +10,14 @@ import {
   figureMeter,
   fromSources,
   GREEN,
-  HOURS,
   hourStart,
   hourTip,
+  INK,
   key,
   legend,
   more,
   RED,
+  rise,
   seriesColours,
   shares,
   sparkline,
@@ -30,7 +31,7 @@ import {
   word,
 } from "./draw.js";
 import { PAGES, pageName, start } from "./shell.js";
-import { ago, clock, date, day, esc, list, ms, number, say, span, t, weekday, when } from "./text.js";
+import { ago, clock, date, day, esc, list, ms, number, say, span, stamp, t, weekday, when } from "./text.js";
 
 const page = (area) => PAGES.find((p) => p.area === area);
 const where = (area) => (area ? t(`area.${area}`) : "");
@@ -131,10 +132,10 @@ function renderToday({ tiles, columns }, now) {
           ? list(f.also.map(also))
           : [f.by && esc(f.by), f.detail && say(f.detail), fromSources(f)].filter(Boolean).join(" · ");
       return `<a class="figure-tile${f.wide ? " wide" : ""}${f.tone ? ` tone-${f.tone}` : ""}" href="${f.area}" style="--i:${i}">
-      <span class="label">${svg(f.icon)}${say(f.label)}</span>
+      <span class="head"><span class="ibox">${svg(f.icon)}</span><span class="label">${say(f.label)}</span></span>
       <span class="figure">${num(`${f.area}.${i}`, f.value)}${f.unit ? `<small> ${say(f.unit)}</small>` : ""}</span>
-      <span class="sub">${sub}</span>
-      <span class="viz">${sparkline(hours, HOURS, tips)}${f.shares?.length || f.wide ? shares(f, f.start) : ""}${(f.meters || []).map(figureMeter).join("")}</span></a>`;
+      <span class="sub">${rise(sub)}</span>
+      <span class="viz">${sparkline(hours, INK, tips)}${f.shares?.length || f.wide ? shares(f, f.start) : ""}${(f.meters || []).map(figureMeter).join("")}</span></a>`;
     })
     .join("");
 }
@@ -216,7 +217,7 @@ function renderEvents({ items, empty }, now) {
     items
       .map(
         (it, i) => `<li style="--i:${i}">
-    <span class="mark">${mark(it.mark)}</span><span class="feed-text">${say(it.text)} <span class="meta">${[...it.about.map(say), ago(it.at, now)].join(" · ")}</span></span></li>`,
+    <time class="at" datetime="${new Date(it.at).toISOString()}" title="${when(it.at, now)}">${stamp(it.at, now)}</time><span class="mark">${mark(it.mark)}</span><span class="feed-text">${say(it.text)}</span><span class="from">${it.about.map(say).join(" · ")}</span></li>`,
       )
       .join("") || `<li class="empty">${say(empty)}</li>`;
 }
@@ -292,7 +293,7 @@ function renderApps({ links, compact, columns }) {
   $("apps").style.setProperty("--cols", columns);
   $("apps").innerHTML = links
     .map(({ link: s, check: c, state, foot }, i) => {
-      const tint = "var(--o-series-line)";
+      const tint = INK;
       const tips = c
         ? c.recent.map((r) =>
             tip(
@@ -312,6 +313,7 @@ function renderApps({ links, compact, columns }) {
               c.recent.map((r) => r.ms),
               tint,
               tips,
+              c.recent.map((r) => !r.ok),
             )
           : ""
       }</span></a>`;

@@ -10,6 +10,7 @@ import {
   say,
   setWords,
   span,
+  stamp,
   t,
   tabTitle,
   viewerLanguage,
@@ -117,6 +118,14 @@ test("moments, from now", () => {
   assert.equal(when(new Date(2026, 9, 28, 14, 5), now), "today, 14:05");
   assert.equal(when(new Date(2026, 9, 27, 9, 30), now), "yesterday, 09:30");
   assert.match(when(new Date(2026, 9, 20, 9, 30), now), /20 Oct/);
+});
+
+test("an event's time is the clock today, the weekday this week and the day before", () => {
+  setWords(en, {}, "en-GB");
+  const now = new Date(2026, 9, 28, 15, 0);
+  assert.equal(stamp(new Date(2026, 9, 28, 14, 5), now), "14:05");
+  assert.equal(stamp(new Date(2026, 9, 27, 23, 40), now), "Tue 23:40");
+  assert.match(stamp(new Date(2026, 9, 20, 9, 30), now), /^20 Oct$/);
 });
 
 test("a message's moment counts from the moment the page is drawn for", () => {

@@ -52,6 +52,14 @@ const ICON = {
     '<path d="M1.75 3.75h6.5M5 2.25v1.5M6.75 3.75c-.4 2.9-2.2 5-4.75 6M3.25 6c.75 1.6 2 2.85 3.75 3.6"/><path d="m8 14 2.75-6.5L13.5 14M8.9 12h3.7"/>',
 };
 
+/**
+ * A change in a count, such as "+53 this week", drawn as the design's change:
+ * an arrow up and the number in a pill, the rest of the words beside it.
+ * ponytail: only rises, since no source words a fall with a sign yet; add the
+ * fall's arrow when one does.
+ */
+export const rise = (html) => html.replace(/\+(\d[\d.,]*)/g, (_, n) => `<span class="change">${svg("up")}${n}</span>`);
+
 /** A key's hint, such as the arrows or Return, drawn; a letter is typed, and several make one chord. The key's word is beside it. */
 export const key = (...names) => `<kbd>${names.map((n) => (ICON[n] ? svg(n) : n)).join("")}</kbd>`;
 
@@ -157,6 +165,9 @@ export const RED = "var(--o-down)";
  * series). Colour means a state, never an area.
  */
 export const HOURS = "var(--o-series-whole)";
+
+/** A sparkline's line: ink, thin, with ember only where a result failed. */
+export const INK = "var(--o-ink-3)";
 const PART = "var(--o-series-part)";
 
 /** The colours that tell apart the parts of one thing, in order; past them, grey. */
@@ -325,16 +336,27 @@ export const fromSources = (p) =>
 export const summary = (parts) => parts.map((part) => part.map(say).join(" ")).join(" · ");
 
 /**
- * A thin line: values left to right, from zero. Each
- * point's column brings its tooltip, from tips.
+ * A thin line: values left to right, from zero, its last point a dot in ink.
+ * Each point's column brings its tooltip, from tips. A stretch of points
+ * that fails (fails[i]), with the points either side of it, is drawn again
+ * in ember: the one place a sparkline has colour.
  */
-export function sparkline(values, color, tips = []) {
+export function sparkline(values, color, tips = [], fails = []) {
   const v = values.map((x) => (Number.isFinite(x) ? x : 0));
   const n = v.length;
   if (n < 2) return "";
   const max = Math.max(...v) || 1;
   const step = 100 / (n - 1);
   const pts = v.map((y, i) => `${(step * i).toFixed(1)} ${(27 - (24 * y) / max).toFixed(1)}`);
+  const down = [];
+  for (let i = 0; i < n; i++) {
+    if (!fails[i]) continue;
+    let j = i;
+    while (fails[j + 1]) j++;
+    down.push(`<path class="line down" d="M${pts.slice(Math.max(0, i - 1), Math.min(n, j + 2)).join(" L")}"/>`);
+    i = j;
+  }
+  const dot = `<path class="dot" d="M100 ${(27 - (24 * v[n - 1]) / max).toFixed(1)}h0"/>`;
   const hits = tips
     .map((tp, i) => {
       const x0 = Math.max(0, (i - 0.5) * step);
@@ -342,7 +364,7 @@ export function sparkline(values, color, tips = []) {
       return `<rect class="hit" x="${x0.toFixed(2)}" y="0" width="${(x1 - x0).toFixed(2)}" height="28" data-tip="${tp}"/>`;
     })
     .join("");
-  return `<svg class="spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><path class="line" d="M${pts.join(" L")}" pathLength="1" style="stroke:${color}"/>${hits}</svg>`;
+  return `<svg class="spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><path class="line" d="M${pts.join(" L")}" pathLength="1" style="stroke:${color}"/>${down.join("")}${dot}${hits}</svg>`;
 }
 
 /** The start of each of the last n hours, the last one this hour. */
@@ -391,6 +413,20 @@ export const legend = (series, colours) =>
 // Where a chart's scale lines go: the bottom, its quarters or halves, the top.
 const gridOf = (max, steps) => Array.from({ length: steps + 1 }, (_, k) => (max * k) / steps);
 
+// A line's last point, a dot with its value beside it in the margin, clear of
+// the line. at is how far up the plot it sits, in per cent.
+const ending = (text, at, n) =>
+  `<span class="end" style="bottom:${at.toFixed(2)}%;--x:${((100 * (n - 0.5)) / n).toFixed(2)}%"><i></i><b>${text}</b></span>`;
+
+// The scale's lines and numbers, but for any number that would sit under the end label.
+const scales = (marks, end) =>
+  marks
+    .map(
+      ([at, text]) =>
+        `<i class="line" style="bottom:${at.toFixed(2)}%"></i>${end != null && Math.abs(at - end) < 9 ? "" : `<span class="scale" style="bottom:${at.toFixed(2)}%">${text}</span>`}`,
+    )
+    .join("");
+
 // A chart by the hour is drawn for the eye: its scale, its hours and its
 // tooltips say nothing to a screen reader, which hears what the figure or the
 // card's line above it says of the hours instead.
@@ -412,20 +448,21 @@ export function bars(series, colours, now) {
       .slice(1)
       .map((s, k) => `<i style="height:${pct(s.hours[i])};--c:${colours[k + 1]}"></i>`)
       .join("");
-    return `<span class="hour" style="--i:${i}" data-tip="${tp}"><i class="whole" style="height:${pct(v)};--c:${HOURS}"></i>${parts}</span>`;
+    const top = i === n - 1 ? `<b class="top" style="bottom:${pct(v)}">${scaleNumber(v)}</b>` : "";
+    return `<span class="hour" style="--i:${i}" data-tip="${tp}">${top}<i class="whole" style="height:${pct(v)};--c:${HOURS}"></i>${parts}</span>`;
   });
   const { marks } = hourAxis(n, now);
-  const grid = gridOf(max, 2).map(
-    (v) =>
-      `<i class="line" style="bottom:${pct(v)}"></i><span class="scale" style="bottom:${pct(v)}">${scaleNumber(v)}</span>`,
+  const grid = scales(
+    gridOf(max, 2).map((v) => [(100 * v) / max, scaleNumber(v)]),
+    null,
   );
-  return `<div class="hour-chart" aria-hidden="true"><div class="plot">${grid.join("")}<div class="cols">${cols.join("")}</div></div><div class="axis">${marks.join("")}</div></div>`;
+  return `<div class="hour-chart" aria-hidden="true"><div class="plot">${grid}<div class="cols">${cols.join("")}</div></div><div class="axis">${marks.join("")}</div></div>`;
 }
 
 /**
- * Many hours as areas, oldest first, ending with this hour, in the colours
- * its legend has: the whole, and each part within it from the foot, each
- * with its line. Each hour is a
+ * Many hours as lines, oldest first, ending with this hour, in the colours
+ * its legend has: the whole, and each part within it, each a thin line with
+ * no fill, the whole ending in a dot with its value. Each hour is a
  * column that lights up under the pointer and brings its tooltip, with each
  * source's own whole when several add up. Over more than two days, the days
  * alternate in shade and are named under their middle; over fewer, every
@@ -438,9 +475,6 @@ export function areas(series, colours, sources, now) {
   const max = niceMax(Math.max(...series[0].hours));
   const y = (v) => (100 - (100 * v) / max).toFixed(2);
   const line = (h) => h.map((v, i) => `${i ? "L" : "M"}${i + 0.5},${y(v)}`).join("");
-  const fills = series
-    .map((s, k) => `<path d="${line(s.hours)}L${n - 0.5},100L0.5,100Z" style="fill:${colours[k]};fill-opacity:.1"/>`)
-    .join("");
   const lines = series
     .map((s, k) => `<path class="stroke" d="${line(s.hours)}" style="stroke:${colours[k]}"/>`)
     .join("");
@@ -454,12 +488,14 @@ export function areas(series, colours, sources, now) {
       return `<g class="col"><rect class="hit" x="${i}" y="0" width="1" height="100" data-tip="${tp}"/><line class="cur" x1="${i + 0.5}" x2="${i + 0.5}" y1="0" y2="100"/></g>`;
     })
     .join("");
-  const grid = gridOf(max, 4).map(
-    (v) =>
-      `<i class="line" style="bottom:${((100 * v) / max).toFixed(2)}%"></i><span class="scale" style="bottom:${((100 * v) / max).toFixed(2)}%">${scaleNumber(v)}</span>`,
+  const last = series[0].hours[n - 1];
+  const end = (100 * last) / max;
+  const grid = scales(
+    gridOf(max, 4).map((v) => [(100 * v) / max, scaleNumber(v)]),
+    end,
   );
-  return `<div class="hour-chart areas${long ? " long" : ""}" aria-hidden="true"><div class="plot">${grid.join("")}
-    <svg viewBox="0 0 ${n} 100" preserveAspectRatio="none" aria-hidden="true">${bands}<g class="series">${fills}${lines}</g>${cols}</svg>
+  return `<div class="hour-chart areas${long ? " long" : ""}" aria-hidden="true"><div class="plot">${grid}
+    <svg viewBox="0 0 ${n} 100" preserveAspectRatio="none" aria-hidden="true">${bands}<g class="series">${lines}</g>${cols}</svg>${ending(scaleNumber(last), end, n)}
   </div><div class="axis">${marks.join("")}</div></div>`;
 }
 
@@ -549,12 +585,15 @@ export function lines(series, colours, now) {
       .map((r) => r.row);
     return `<g class="col"><rect class="hit" x="${i}" y="0" width="1" height="100" data-tip="${tip(hourTitle(at(i), long), rows, i === n - 1 ? t("chart.so_far") : "")}"/><line class="cur" x1="${i + 0.5}" x2="${i + 0.5}" y1="0" y2="100"/></g>`;
   }).join("");
-  const grid = [0, 50, 100].map(
-    (v) =>
-      `<i class="line" style="bottom:${v}%"></i><span class="scale" style="bottom:${v}%">${t("percent", { n: v })}</span>`,
+  // One line says its last value at its end; several are named by the legend.
+  const last = series.length === 1 ? series[0].hours[n - 1] : null;
+  const grid = scales(
+    [0, 50, 100].map((v) => [v, t("percent", { n: v })]),
+    last,
   );
-  return `<div class="hour-chart areas lines${long ? " long" : ""}" aria-hidden="true"><div class="plot">${grid.join("")}
-    <svg viewBox="0 0 ${n} 100" preserveAspectRatio="none" aria-hidden="true">${bands}<g class="series">${strokes}</g>${cols}</svg>
+  const end = last == null ? "" : ending(t("percent", { n: Math.round(last) }), last, n);
+  return `<div class="hour-chart areas lines${long ? " long" : ""}" aria-hidden="true"><div class="plot">${grid}
+    <svg viewBox="0 0 ${n} 100" preserveAspectRatio="none" aria-hidden="true">${bands}<g class="series">${strokes}</g>${cols}</svg>${end}
   </div><div class="axis">${marks.join("")}</div></div>`;
 }
 
@@ -569,7 +608,8 @@ export function chart(c, range, now) {
   const n = Math.min(range, all);
   const cut = (x) => ({ ...x, hours: x.hours.slice(all - n) });
   const series = c.series.map(cut);
-  const colours = c.measures ? lineColours(series) : seriesColours(series.length);
+  // A count's whole is a line in ink, its parts in the greys of the bars.
+  const colours = c.measures ? lineColours(series) : ["var(--o-series-line)", ...seriesColours(series.length).slice(1)];
   const when = (i) => {
     const at = hourStart(i, n, now);
     return `<b>${n > 24 ? `${day(at)}, ` : ""}${clock(at)}</b>`;

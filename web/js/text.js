@@ -173,6 +173,19 @@ export function when(d, now) {
 }
 
 /**
+ * An event's time: the clock today, the weekday and clock within the last
+ * week, and the day before that: "14:02", "Tue 08:15", "3 Dec".
+ */
+export function stamp(d, now) {
+  const at = new Date(d);
+  const today = new Date(now);
+  today.setHours(0, 0, 0, 0);
+  if (at >= today) return clock(at);
+  if (at >= today - 6 * 864e5) return `${weekday(at)} ${clock(at)}`;
+  return at.toLocaleDateString(locale, { day: "numeric", month: "short" });
+}
+
+/**
  * Bytes in the units disks are sold in, as the viewer's language writes
  * them: "785 MB", "8.4 TB", or "8,4 To" in French. Under a kilobyte it says
  * "B" in every language, where the browser's English would say "512 byte".
