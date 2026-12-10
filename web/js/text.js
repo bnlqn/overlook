@@ -2,6 +2,8 @@
 // spans: English, under the viewer's language wherever a translation has it.
 // And whether the letters typed into ⌘K match a name.
 
+import { UP } from "./pages.js";
+
 let words = { en: {}, mine: {} };
 let locale = "en";
 let numbers = new Intl.NumberFormat(locale);
@@ -64,7 +66,7 @@ export function chosenLanguage() {
 /** Reads the English table and the one for the viewer's language. */
 export async function loadWords(viewer = viewerLanguage(chosenLanguage(), navigator.language || "en")) {
   const get = (language) =>
-    fetch(`i18n/${language}.json`).then(
+    fetch(`${UP}i18n/${language}.json`).then(
       (r) => (r.ok ? r.json() : {}),
       () => ({}),
     );

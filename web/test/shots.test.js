@@ -34,10 +34,19 @@ const PAGES = {
   apps: "apps",
   security: "security",
   checks: "checks",
-  unwatched: "unwatched",
-  guests: "guests",
-  stacks: "stacks",
   timeline: "timeline",
+  // Each area's lists are pages beneath it, two folders deep from the root in the
+  // address, so that their sidebar, fonts and logos are found by going up.
+  "servers-hosts": "servers/hosts",
+  "servers-guests": "servers/guests",
+  "servers-stacks": "servers/stacks",
+  "network-clients": "network/clients",
+  "network-devices": "network/devices",
+  "network-dns": "network/dns",
+  "storage-stores": "storage/stores",
+  "security-certificates": "security/certificates",
+  "security-ways-in": "security/ways-in",
+  "checks-unwatched": "checks/unwatched",
 };
 const WIDTHS = { desktop: [1280, 800], phone: [390, 844] };
 const THEMES = ["light", "dark"];
@@ -49,10 +58,10 @@ const THEMES = ["light", "dark"];
 const CLOSEUPS = {
   "demo-host": "servers#host/Proxmox/pve",
   "large-host": "large/servers#host/Cluster/alder",
-  "demo-guest": "guests#guest/Docker/bazarr",
-  "large-guest": "large/guests#guest/Cluster/101",
-  "demo-stack": "stacks#stack/Docker/media",
-  "large-stack": "large/stacks#stack/Docker/tools",
+  "demo-guest": "servers#guest/Docker/bazarr",
+  "large-guest": "large/servers/guests#guest/Cluster/101",
+  "demo-stack": "servers/stacks#stack/Docker/media",
+  "large-stack": "large/servers/stacks#stack/Docker/tools",
   "demo-client": "network#client/UniFi/00:00:5e:00:53:52",
   "demo-wired": "network#client/UniFi/00:00:5e:00:53:43",
   "demo-wifi": "network#wifi/UniFi/5f00000000000000000000a1",
@@ -61,7 +70,7 @@ const CLOSEUPS = {
   // in a homelab whose folder Overlook can't write in, so with no memory.
   "demo-new-client": "network#client/UniFi/00:00:5e:00:53:55",
   "nomemory-client": "nomemory/network#client/UniFi/00:00:5e:00:53:55",
-  "demo-devices": "network?list=device",
+  "demo-devices": "network/devices",
   "demo-resolver": "network#resolver/Primary%20DNS",
   "large-resolver": "large/network#resolver/Primary%20DNS",
   "demo-route": "security#route/Nginx%20Proxy%20Manager/photos.example.com",
@@ -350,9 +359,9 @@ for (const [lab, home] of Object.entries(HOMELABS)) {
 for (const [width, size] of Object.entries(WIDTHS)) {
   for (const theme of THEMES) {
     const views = ["demo", "guests", "views", width, theme].join("-");
-    list.push([views, "/guests?view=not_running", size, theme, true]);
+    list.push([views, "/servers/guests?view=not_running", size, theme, true]);
     // The clients first seen this week, each with the new icon after its name.
-    list.push([["demo", "clients", "new", width, theme].join("-"), "/network?list=client&view=new", size, theme, true]);
+    list.push([["demo", "clients", "new", width, theme].join("-"), "/network/clients?view=new", size, theme, true]);
     list.push([["demo", "kept", width, theme].join("-"), "/", size, theme, true, KEEP_LOOKED]);
   }
 }
@@ -435,7 +444,7 @@ test("a fixed view is chosen above a list, kept in the address, and left with Al
   const pressed = () => run(`document.querySelector("#hosts-views [aria-pressed=true]")?.dataset.view`);
   try {
     await to("Page.enable");
-    await to("Page.navigate", { url: `http://127.0.0.1:${server.address().port}/guests` });
+    await to("Page.navigate", { url: `http://127.0.0.1:${server.address().port}/servers/guests` });
     await cdp.event("Page.loadEventFired", sessionId);
     for (let i = 0; i < 200 && !(await rows()); i++) await new Promise((r) => setTimeout(r, 50));
     const all = await rows();
@@ -477,7 +486,7 @@ test("the frame is the design's: its groups, its trail, its freshness and band, 
   };
   try {
     await to("Page.enable");
-    await open("/guests", WIDTHS.desktop);
+    await open("/servers/guests", WIDTHS.desktop);
     // The groups, in the design's order: no eyebrow, then Areas and Watching; no launcher of apps and tools.
     assert.deepEqual(
       await run(
@@ -505,7 +514,7 @@ test("the frame is the design's: its groups, its trail, its freshness and band, 
     // G then U goes nowhere: Unwatched is a tab of Checks, with no key of its own.
     await run(`document.dispatchEvent(new KeyboardEvent("keydown", { key: "g" }))`);
     await run(`document.dispatchEvent(new KeyboardEvent("keydown", { key: "u" }))`);
-    assert.equal(await run(`location.pathname`), "/guests");
+    assert.equal(await run(`location.pathname`), "/servers/guests");
     // A phone: five entries along the bottom, in the design's order.
     await open("/", WIDTHS.phone);
     assert.deepEqual(
@@ -605,9 +614,15 @@ test("the Network's tabs show a list each, and a client's close-up opens with Re
     }
     assert.equal(await rows(), 40, "the clients first");
     await run(`document.querySelector('[data-kind="segment"]').click()`);
+    await cdp.event("Page.loadEventFired", sessionId);
+    for (let i = 0; i < 200 && (await rows()) !== 3; i++) await new Promise((r) => setTimeout(r, 50));
     assert.equal(await rows(), 3);
-    assert.equal(await run(`location.search`), "?list=segment");
+    // A tab is a link to its list's page, which the browser goes to.
+    assert.equal(await run(`location.pathname`), "/network/segments");
     await run(`document.querySelector('[data-kind="client"]').click()`);
+    await cdp.event("Page.loadEventFired", sessionId);
+    for (let i = 0; i < 200 && (await rows()) !== 40; i++) await new Promise((r) => setTimeout(r, 50));
+    assert.equal(await run(`location.pathname`), "/network/clients");
     await run(`document.querySelector("#hosts tbody tr").focus()`);
     await press("Enter");
     assert.match(await run(`location.hash`), /^#client\/UniFi\//);

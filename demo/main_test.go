@@ -151,8 +151,8 @@ func TestWrite(t *testing.T) {
 	}
 	for _, page := range []string{
 		"index.html", "timeline.html", "servers.html", "network.html", "storage.html", "apps.html", "security.html",
-		"checks.html", "unwatched.html", "guests.html", "stacks.html",
-		"small/index.html", "large/index.html", "large/servers.html",
+		"checks.html", "checks/unwatched.html", "servers/guests.html", "servers/stacks.html", "network/clients.html",
+		"small/index.html", "large/index.html", "large/servers.html", "large/servers/guests.html",
 	} {
 		html, err := os.ReadFile(filepath.Join(out, page))
 		if err != nil || !bytes.Contains(html, []byte("<html data-demo ")) {

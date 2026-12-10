@@ -1,7 +1,8 @@
 // An area's page: its state and checks, its charts by the hour, those of
-// several sources added up, then each section its sources add. The Servers
-// area's guests and stacks are pages of their own, a list each. It writes
-// what page() says of the area (page.js) and decides nothing.
+// several sources added up, then each section its sources add. Each of an
+// area's lists, such as the Servers' guests or the Network's clients, is a
+// page of its own beneath the area's, with that list alone. It writes what
+// page() says of the area (page.js) and decides nothing.
 
 import {
   appCloseup,
@@ -24,14 +25,16 @@ import {
   thingView,
   word,
 } from "./draw.js";
-import { nextSort, parseThing, parseView, thingCloseup, viewQuery } from "./page.js";
-import { HERE, pageName, start } from "./shell.js";
+import { nextSort, parseThing, parseView, THING_KINDS, thingCloseup, viewQuery } from "./page.js";
+import { HERE, PAGES, to } from "./pages.js";
+import { pageName, start } from "./shell.js";
 import { t } from "./text.js";
 
-// The area the page is of, and the kind of thing its list holds: the Servers
-// area's page lists its hosts, and its guests and stacks have pages beside it.
+// The area the page is of, and the kind of thing its list holds: an area's
+// own page lists its hosts or its things behind a tab for each kind, and each
+// list has a page of its own beneath it.
 const AREA = HERE.area ?? HERE.of;
-const KIND = { guests: "guest", stacks: "stack" }[HERE.page] ?? "host";
+const KIND = HERE.kind ?? "host";
 
 // The hours the charts show: the last day, or all their sources keep, until
 // the owner picks.
@@ -43,7 +46,8 @@ const $ = (id) => document.getElementById(id);
 // The lists an area can have, each in a section of area.html named by its id:
 // the page's own, which is the Servers area's hosts, guests or stacks, or the
 // Network area's things behind a tab for each kind of them, and the Network
-// area's resolvers and routes. Each is looked at as its owner left it, kept
+// area's resolvers and the Security area's routes. A list's page shows that
+// list alone. Each is looked at as its owner left it, kept
 // in the address (the page's own plainly, the others' under their id, as
 // routes.sort=to), so that a link or a reload shows the same rows. Some have
 // fixed views above them (page.js's VIEWS), which are in the address too.
@@ -55,13 +59,13 @@ const LISTS = [
       ({
         host: () =>
           a.lists
-            ? thingsTable(listIn(a, view), view)
+            ? thingsTable(listIn(a), view)
             : a.hosts
               ? hostsTable(a.hosts, view)
               : a.apps && appsTable(a.apps, view),
         guest: () => a.guests && guestsTable(a.guests, view, a.hosts?.rows),
         stack: () => a.stacks && stacksTable(a.stacks, view),
-      })[KIND](),
+      })[THING_KINDS.includes(KIND) ? "host" : KIND](),
   },
   { id: "resolvers", prefix: "resolvers.", table: (a, view) => a.resolvers && resolversTable(a.resolvers, view) },
   { id: "routes", prefix: "routes.", table: (a, view) => a.routes && routesTable(a.routes, view) },
@@ -70,8 +74,8 @@ const LISTS = [
   view: parseView(location.search, l.prefix),
 }));
 
-/** The things the view names, or the first kind of them. */
-const listIn = (a, view) => a.lists.find((l) => l.kind === view.kind) ?? a.lists[0];
+/** The things the page's address names, or the first kind of them. */
+const listIn = (a) => a.lists.find((l) => l.kind === KIND) ?? a.lists[0];
 
 /**
  * A list. All of it, or with typing only its rows, so that the field stays
@@ -79,13 +83,13 @@ const listIn = (a, view) => a.lists.find((l) => l.kind === view.kind) ?? a.lists
  * only after the owner changed the list, never on every new snapshot.
  */
 function drawList(l, a, { all = true, said = false } = {}) {
-  const h = l.table(a, l.view);
+  // A list's page shows that list alone.
+  const h = (HERE.list ?? l.id) === l.id && l.table(a, l.view);
   $(l.id).hidden = !h;
   // With one kind only, as Security's certificates are, there is no tab to go to.
-  if (l.id === "hosts") $("hosts-kinds").hidden = !(a.lists?.length > 1) || KIND !== "host";
+  if (l.id === "hosts") $("hosts-kinds").hidden = !(a.lists?.length > 1) || (HERE.list ?? "hosts") !== "hosts";
   if (!h) return;
-  if (l.id === "hosts" && !$("hosts-kinds").hidden)
-    $("hosts-kinds").innerHTML = kindTabs(a.lists, listIn(a, l.view).kind);
+  if (l.id === "hosts" && !$("hosts-kinds").hidden) $("hosts-kinds").innerHTML = kindTabs(a.lists, listIn(a).kind);
   $(`${l.id}-views`).innerHTML = h.views ?? "";
   if (all) {
     document.querySelector(`#${l.id} .lst-head`).innerHTML = h.head;
@@ -127,6 +131,14 @@ function change(l, next, { all = true, focus = null } = {}) {
 // #app/Name or #route/Source/name, so that a link, the back button and a reload all show
 // it. It sits over the lists, which stay usable at its left, except on a
 // phone, where it is the whole screen and the page behind is out of reach.
+
+// A close-up opened from a shared address, such as /servers#guest/Proxmox/105,
+// opens over its thing's own list, here Guests, so the address says where it is.
+{
+  const want = parseThing(location.hash);
+  const home = want && !HERE.of && PAGES.find((p) => p.of === AREA && p.kind === want.kind);
+  if (home) location.replace(`${to(home.href)}${location.search}${location.hash}`);
+}
 
 const panel = $("closeup");
 const phone = matchMedia("(max-width: 719.98px)");
@@ -179,8 +191,8 @@ function drawCloseup(m) {
 function draw(m) {
   last = m;
   const a = m.areas.find((x) => x.area === AREA);
-  // A guests or stacks page is its list and little else.
-  const alone = KIND !== "host";
+  // A list's page is its list and little else.
+  const alone = !!HERE.of;
   // An area's lists are screens of the area, so the area is their eyebrow;
   // its first screen takes the area's own name.
   const area = t(`area.${a.area}`);
@@ -189,7 +201,14 @@ function draw(m) {
   eyebrow.textContent = HERE.of ? area : "";
   document.getElementById("title").innerHTML = HERE.of ? pageName(HERE) : area;
   $("tabs").innerHTML =
-    AREA === "servers" ? serverTabs(HERE.href, a.hosts?.rows.length, a.guests?.rows.length, a.stacks?.rows.length) : "";
+    AREA === "servers"
+      ? serverTabs(
+          HERE.of ? HERE.href : "servers/hosts",
+          a.hosts?.rows.length,
+          a.guests?.rows.length,
+          a.stacks?.rows.length,
+        )
+      : "";
   document.getElementById("checks").hidden = alone || !a.checks.length;
   document.querySelector("#checks .checks").innerHTML = checkRows(a.checks);
   // With no checks, its state says nothing, and the summary says why.
@@ -210,14 +229,6 @@ document.addEventListener("click", (e) => {
   if (!b || !last) return;
   range = b.dataset.hours === "all" ? Number.POSITIVE_INFINITY : +b.dataset.hours;
   draw(last);
-});
-
-// A tab shows the list of its kind, with nothing set but the kind.
-$("hosts-kinds").addEventListener("click", (e) => {
-  const tab = e.target.closest("[data-kind]");
-  if (!tab) return;
-  e.preventDefault();
-  change(LISTS[0], { kind: tab.dataset.kind }, { focus: `[data-kind="${tab.dataset.kind}"]` });
 });
 
 addEventListener("hashchange", () => last && drawCloseup(last));

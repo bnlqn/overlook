@@ -1116,6 +1116,7 @@ export function resolverList(sources, sections) {
       return {
         name: s.name,
         source: s.name,
+        product: productOf(s.adapter),
         state: UNWATCHED,
         tone: noticed ? "orange" : null,
         icon: s.icon ?? null,
@@ -1229,32 +1230,39 @@ export function thingCloseup(area, kind, source, name) {
 
 /**
  * A thing's address, which is where its close-up is: its kind, its source
- * and its name or id. A resolver is its own source, so it says its name once;
- * an id keeps its colons, as a MAC address has.
- *
- * ponytail: a resolver is its own source, so its address is #resolver/Name,
- * where the plan has #resolver/AdGuard/Primary DNS, the product and then the
- * resolver. Overlook has the product only as an adapter's key, never as the
- * name the plan writes, so the second part waits for `things:`.
+ * and its name or id, as the plan writes them (docs/screens/README.md). A
+ * resolver is its own source, so it says its product, the adapter's name that
+ * reads it, and then its own name; an app is its own source and says its
+ * name once. An id keeps its colons, as a MAC address has.
  */
-export const thingAddress = (kind, source, name) =>
-  kind === "resolver" || kind === "app"
-    ? `#${kind}/${encodeURIComponent(name)}`
-    : `#${kind}/${encodeURIComponent(source)}/${
-        THING_KINDS.includes(kind) ? encodeURIComponent(name).replaceAll("%3A", ":") : encodeURIComponent(name)
-      }`;
+export const thingAddress = (kind, source, name, product = "") =>
+  kind === "app"
+    ? `#app/${encodeURIComponent(name)}`
+    : kind === "resolver"
+      ? `#resolver/${encodeURIComponent(product)}/${encodeURIComponent(name)}`
+      : `#${kind}/${encodeURIComponent(source)}/${
+          THING_KINDS.includes(kind) ? encodeURIComponent(name).replaceAll("%3A", ":") : encodeURIComponent(name)
+        }`;
+
+/**
+ * An adapter's product, as its address says it: the name the setup page gives
+ * it, in English whatever the viewer reads, since an address is the same for
+ * everyone. An adapter with no name there says its key.
+ */
+export const productOf = (adapter) => english(`setup.adapter.${adapter}`).replace(/^setup\.adapter\./, "");
 
 /** The thing an address names, an app or a resolver being its own source, { kind, source, name }, or null. */
 export function parseThing(hash) {
   const m =
-    /^#(?:(resolver|app)\/([^/]+)|(host|guest|stack|route|client|device|port|wifi|segment|store|backup|backuprun|folder|certificate)\/([^/]+)\/([^/]+))$/.exec(
+    /^#(?:(app)\/([^/]+)|(resolver)\/([^/]+)\/([^/]+)|(host|guest|stack|route|client|device|port|wifi|segment|store|backup|backuprun|folder|certificate)\/([^/]+)\/([^/]+))$/.exec(
       hash,
     );
   if (!m) return null;
   try {
-    return m[1]
-      ? { kind: m[1], source: decodeURIComponent(m[2]), name: decodeURIComponent(m[2]) }
-      : { kind: m[3], source: decodeURIComponent(m[4]), name: decodeURIComponent(m[5]) };
+    if (m[1]) return { kind: "app", source: decodeURIComponent(m[2]), name: decodeURIComponent(m[2]) };
+    // The product only says which resolver is meant to whoever reads the address.
+    if (m[3]) return { kind: "resolver", source: decodeURIComponent(m[5]), name: decodeURIComponent(m[5]) };
+    return { kind: m[6], source: decodeURIComponent(m[7]), name: decodeURIComponent(m[8]) };
   } catch {
     return null;
   }
@@ -1336,9 +1344,8 @@ export function nextSort(view, column) {
  * A view as the address's query, "" where it is the list as it opens. A
  * page with several lists gives each its own prefix, as "routes.".
  */
-export function viewQuery({ q, state, source, area, kind, what, view, sort, desc }, prefix = "") {
+export function viewQuery({ q, state, source, area, what, view, sort, desc }, prefix = "") {
   const p = new URLSearchParams();
-  if (kind) p.set(`${prefix}list`, kind);
   if (view) p.set(`${prefix}view`, view);
   if (q) p.set(`${prefix}q`, q);
   if (state) p.set(`${prefix}state`, state);
@@ -1360,7 +1367,6 @@ export function parseView(query, prefix = "") {
   if (STATES.includes(get("state"))) view.state = get("state");
   if (get("source")) view.source = get("source");
   if (AREAS.includes(get("area"))) view.area = get("area");
-  if (THING_KINDS.includes(get("list"))) view.kind = get("list");
   if (WHATS.includes(get("what"))) view.what = get("what");
   if (/^[a-z_]+$/.test(get("view") ?? "")) view.view = get("view");
   if (SORTS.includes(get("sort"))) {

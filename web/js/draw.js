@@ -4,6 +4,7 @@
 // here or by t().
 
 import { AREAS, factColumn, narrow, RECENT, STATES, thingAddress, VIEWS, WHATS } from "./page.js";
+import { PAGES, to } from "./pages.js";
 import { clock, code, compact, day, esc, list, ms, number, say, sayCode, span, t, weekday, when } from "./text.js";
 
 // 16 px strokes for the pages, figures and events; apps and tools show their
@@ -211,7 +212,7 @@ export const shareColour = (s, i, start = 0) =>
       : (SHARES[(s.slot ?? i) + start] ?? "var(--o-series-other)");
 
 /** An icon's address: a URL as given, or a file the server has in icons/. */
-const iconSrc = (icon) => (/^(https?:)?\/\//.test(icon) ? icon : `icons/${icon}`);
+const iconSrc = (icon) => (/^(https?:)?\/\//.test(icon) ? icon : to(`icons/${icon}`));
 
 /** An app's or a tool's logo on its tile; size is xs, sm, md or lg. */
 export const badge = (s, size = "md") =>
@@ -521,7 +522,7 @@ const LISTED = {
 };
 
 /** The address of a thing from any page: the page that lists it, then its own address. */
-export const link = (kind, source, name) => `${LISTED[kind][0]}${thingAddress(kind, source, name)}`;
+export const link = (kind, source, name) => `${to(LISTED[kind][0])}${thingAddress(kind, source, name)}`;
 
 /**
  * A close-up, in the design's order: its head, its jump row, its facts, its
@@ -840,7 +841,7 @@ export function thingView(c, tool, now = Date.now()) {
  * marked as the current page. A count follows a tab where something waits.
  */
 export function listTabs(here, unwatched) {
-  return tabBar("checks.tabs", [["checks"], ["unwatched", unwatched]], here);
+  return tabBar("checks.tabs", [["checks"], ["checks/unwatched", unwatched]], here);
 }
 
 /**
@@ -849,17 +850,22 @@ export function listTabs(here, unwatched) {
  */
 export function serverTabs(here, hosts, guests, stacks) {
   const shown = [
-    ["servers", hosts],
-    ["guests", guests],
-    ["stacks", stacks],
+    ["servers/hosts", hosts],
+    ["servers/guests", guests],
+    ["servers/stacks", stacks],
   ].filter(([page, n]) => n || page === here);
   return shown.length > 1 ? tabBar("servers.tabs", shown, here) : "";
 }
 
 function tabBar(label, tabs, here) {
-  const words = { servers: "section.hosts", guests: "page.guests", stacks: "page.stacks" };
+  const words = {
+    "servers/hosts": "section.hosts",
+    "servers/guests": "page.guests",
+    "servers/stacks": "page.stacks",
+    "checks/unwatched": "page.unwatched",
+  };
   const tab = ([page, count]) =>
-    `<a href="${page}"${page === here ? ' aria-current="page"' : ""}>${t(words[page] ?? `page.${page}`)}${count ? `<span class="count">${number(count)}</span>` : ""}</a>`;
+    `<a href="${to(page)}"${page === here ? ' aria-current="page"' : ""}>${t(words[page] ?? `page.${page}`)}${count ? `<span class="count">${number(count)}</span>` : ""}</a>`;
   return `<nav class="tabs" aria-label="${esc(t(label))}">${tabs.map(tab).join("")}</nav>`;
 }
 
@@ -1053,7 +1059,7 @@ export function unwatchedTable(all, view) {
  */
 export function kindTabs(lists, kind) {
   const tab = (l) =>
-    `<a href="?list=${l.kind}" data-kind="${l.kind}"${l.kind === kind ? ' aria-current="page"' : ""}>${t(`things.${l.kind}`)}<span class="count">${number(l.rows.length)}</span></a>`;
+    `<a href="${to(PAGES.find((p) => p.kind === l.kind).href)}" data-kind="${l.kind}"${l.kind === kind ? ' aria-current="page"' : ""}>${t(`things.${l.kind}`)}<span class="count">${number(l.rows.length)}</span></a>`;
   return `<nav class="tabs" aria-label="${esc(t("list.kinds"))}">${lists.map(tab).join("")}</nav>`;
 }
 
@@ -1264,7 +1270,7 @@ export function resolversTable(all, view) {
   const rows = narrow(all.rows, view);
   const cells = rows.map((r) => ({
     state: stateCell(r.state),
-    name: `<a class="name" href="${thingAddress("resolver", r.source, r.name)}">${esc(r.name)}</a>${[
+    name: `<a class="name" href="${thingAddress("resolver", r.source, r.name, r.product)}">${esc(r.name)}</a>${[
       r.blocking && say(r.blocking),
       r.detail && say(r.detail),
     ]

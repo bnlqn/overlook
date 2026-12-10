@@ -1332,8 +1332,9 @@ test("a thing's address keeps its colons, round-trips, and a view names its list
     name: "00:00:5e:00:53:20/3",
   });
   for (const bad of ["", "#thing/a/b", "#client/a", "#client/a/b/c"]) assert.equal(parseThing(bad), null);
-  assert.deepEqual(parseView(viewQuery({ kind: "wifi", sort: "bands" })), { kind: "wifi", sort: "bands" });
-  assert.deepEqual(parseView("?list=host"), {});
+  assert.deepEqual(parseView(viewQuery({ sort: "bands" })), { sort: "bands" });
+  // The list is the page's address now, never a query.
+  assert.deepEqual(parseView("?list=wifi"), {});
 });
 
 test("Storage lists its stores, backups, backup runs and sync folders, each a close-up of its own", () => {
@@ -1536,10 +1537,16 @@ test("a close-up's address round-trips for each kind, and one that isn't names n
     ["client", "UniFi", "00:00:5e:00:53:41"],
     ["route", "Nginx Proxy Manager", "a/b c"],
     ["certificate", "Traefik", "*.example.com"],
-    ["resolver", "Kids' DNS", "Kids' DNS"],
   ])
     assert.deepEqual(parseThing(thingAddress(kind, source, name)), { kind, source, name });
-  for (const bad of ["", "#resolver", "#resolver/a/b", "#route/x", "#thing/a/b", "#route/%E0%A4/b"])
+  // A resolver says its product, as the plan writes it, and then its name.
+  assert.equal(thingAddress("resolver", "Kids' DNS", "Kids' DNS", "Pi-hole"), "#resolver/Pi-hole/Kids'%20DNS");
+  assert.deepEqual(parseThing("#resolver/Pi-hole/Kids'%20DNS"), {
+    kind: "resolver",
+    source: "Kids' DNS",
+    name: "Kids' DNS",
+  });
+  for (const bad of ["", "#resolver", "#resolver/a", "#route/x", "#thing/a/b", "#route/%E0%A4/b"])
     assert.equal(parseThing(bad), null);
 });
 

@@ -596,7 +596,7 @@ test("the Network's lists are tabbed by kind, and each client opens a close-up w
   const network = page(read, Date.parse(read.at)).areas.find((a) => a.area === "network");
 
   const tabs = kindTabs(network.lists, "device");
-  assert.match(tabs, /href="\?list=client" data-kind="client">Clients<span class="count">40<\/span>/);
+  assert.match(tabs, /href="network\/clients" data-kind="client">Clients<span class="count">40<\/span>/);
   assert.match(tabs, /data-kind="device" aria-current="page">Devices/);
 
   const clients = thingsTable(network.lists[0], {});
@@ -777,6 +777,7 @@ test("a route's close-up says where it sends traffic, and a resolver's list link
         {
           name: "Primary DNS",
           source: "Primary DNS",
+          product: "AdGuard Home",
           state: "up",
           blocking: null,
           detail: null,
@@ -787,7 +788,7 @@ test("a route's close-up says where it sends traffic, and a resolver's list link
     },
     {},
   );
-  assert.match(list.body, /href="#resolver\/Primary%20DNS"/);
+  assert.match(list.body, /href="#resolver\/AdGuard%20Home\/Primary%20DNS"/);
   assert.match(list.body, /31.4%/);
 });
 

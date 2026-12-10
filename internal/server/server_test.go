@@ -4,8 +4,10 @@ import (
 	"encoding/json"
 	"fmt"
 	"io/fs"
+	"maps"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -40,21 +42,23 @@ func TestRoutes(t *testing.T) {
 		t.Fatal(err)
 	}
 	for path, want := range map[string]string{
-		"/":                "<main",
-		"/network":         `src="js/area.js"`,
-		"/guests":          `src="js/area.js"`,
-		"/stacks":          `src="js/area.js"`,
-		"/checks":          `src="js/checks.js"`,
-		"/unwatched":       `src="js/checks.js"`,
-		"/chores":          `src="js/chores.js"`,
-		"/timeline":        `src="js/timeline.js"`,
-		"/js/text.js":      "export function t",
-		"/custom.css":      "body{}",
-		"/tokens.css":      "--o-canvas:",
-		"/icons/gatus.svg": "<svg",
-		"/i18n/en.json":    `"title":"Overlook"`,
-		"/i18n/fr.json":    `"title": "`,
-		"/i18n/nl.json":    `{}`, // a language with no translation yet
+		"/":                 "<main",
+		"/network":          `src="js/area.js"`,
+		"/network/clients":  `src="../js/area.js"`,
+		"/servers/hosts":    `src="../js/area.js"`,
+		"/servers/guests":   `src="../js/area.js"`,
+		"/servers/stacks":   `src="../js/area.js"`,
+		"/checks":           `src="js/checks.js"`,
+		"/checks/unwatched": `src="../js/checks.js"`,
+		"/chores":           `src="js/chores.js"`,
+		"/timeline":         `src="js/timeline.js"`,
+		"/js/text.js":       "export function t",
+		"/custom.css":       "body{}",
+		"/tokens.css":       "--o-canvas:",
+		"/icons/gatus.svg":  "<svg",
+		"/i18n/en.json":     `"title":"Overlook"`,
+		"/i18n/fr.json":     `"title": "`,
+		"/i18n/nl.json":     `{}`, // a language with no translation yet
 		// What installs the page on a phone, from Overlook itself, at an
 		// address relative to the page's own.
 		"/manifest.json":        `"start_url": "./"`,
@@ -83,6 +87,70 @@ func TestRoutes(t *testing.T) {
 		if rec := get(t, h, path); rec.Code != http.StatusNotFound && rec.Code != http.StatusBadRequest {
 			t.Errorf("%s: %d, want nothing", path, rec.Code)
 		}
+	}
+}
+
+// Every page works under a path a proxy gives it, as Home Assistant's ingress
+// does (ADR 0019): each address in a page, resolved against the page's own,
+// reaches a file, however deep the page is.
+func TestPagesUnderAPath(t *testing.T) {
+	t.Parallel()
+	h, err := New(t.Context(), config.Config{}, t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	const prefix = "/api/hassio_ingress/0a1b2c3d"
+	under := http.StripPrefix(prefix, h)
+	attribute := regexp.MustCompile(`(?:href|src)="([^"#]*)"`)
+	pages := slices.Sorted(maps.Keys(web.Pages))
+	for _, address := range append(pages, "") {
+		base, err := url.Parse("http://host" + prefix + "/" + address)
+		if err != nil {
+			t.Fatal(err)
+		}
+		rec := get(t, under, base.Path)
+		if rec.Code != http.StatusOK {
+			t.Errorf("%s: %d", address, rec.Code)
+			continue
+		}
+		for _, m := range attribute.FindAllStringSubmatch(rec.Body.String(), -1) {
+			ref, err := base.Parse(m[1])
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !strings.HasPrefix(ref.Path, prefix+"/") {
+				t.Errorf("%s: %q leaves the path it is under, for %s", address, m[1], ref.Path)
+				continue
+			}
+			if got := get(t, under, ref.Path); got.Code != http.StatusOK {
+				t.Errorf("%s: %q is %d at %s", address, m[1], got.Code, ref.Path)
+			}
+		}
+	}
+}
+
+// The pages the server has are the areas', their lists, the checks, the
+// chores and the timeline, and the page's own table of pages names no other.
+func TestPagesAreServed(t *testing.T) {
+	t.Parallel()
+	for _, area := range snapshot.Areas {
+		if _, ok := web.Pages[area]; !ok {
+			t.Errorf("no page for the %s area", area)
+		}
+	}
+	shell, err := os.ReadFile("../../web/js/pages.js")
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := 0
+	for _, m := range regexp.MustCompile(`href: "([^"]+)"`).FindAllStringSubmatch(string(shell), -1) {
+		found++
+		if _, ok := web.Pages[m[1]]; !ok {
+			t.Errorf("js/pages.js has %q, which the server doesn't serve", m[1])
+		}
+	}
+	if found != len(web.Pages) {
+		t.Errorf("js/pages.js names %d pages, the server serves %d", found, len(web.Pages))
 	}
 }
 

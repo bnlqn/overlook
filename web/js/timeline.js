@@ -5,7 +5,8 @@
 import { LIMIT, listBar, stateIcon, svg } from "./draw.js";
 import { fitLanes, lanes } from "./lanes.js";
 import { AROUND, narrowTimeline, parseTimeline, timelineQuery } from "./page.js";
-import { PAGES, start } from "./shell.js";
+import { PAGES } from "./pages.js";
+import { start } from "./shell.js";
 import { clock, day, esc, say, t, when } from "./text.js";
 
 let last = null;

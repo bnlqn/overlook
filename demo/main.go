@@ -21,7 +21,6 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/bnlqn/overlook/internal/snapshot"
 	"github.com/bnlqn/overlook/web"
 )
 
@@ -117,42 +116,21 @@ func draw(out string, snap []byte) error {
 		return err
 	}
 
-	// Each area's page under its name, which GitHub Pages serves at /servers
-	// and the others, as the server does.
-	area, err := fs.ReadFile(web.FS, "area.html")
-	if err != nil {
-		return err
-	}
-	if area, err = demo(area); err != nil {
-		return err
-	}
-	// Servers' guests and stacks are drawn by it too.
-	for _, a := range append([]string{"guests", "stacks"}, snapshot.Areas...) {
-		if err := put(a+".html", area); err != nil {
+	// Each page at its address, which GitHub Pages serves without its .html,
+	// as the server does: servers/guests.html is /servers/guests. Its
+	// addresses go up as far as its depth, so that it works under whatever
+	// path the site is served at (ADR 0019).
+	for address := range web.Pages {
+		html, err := web.Page(address)
+		if err != nil {
 			return err
 		}
-	}
-
-	// The unwatched page is the checks page under its own name.
-	checks, err := fs.ReadFile(web.FS, "checks.html")
-	if err != nil {
-		return err
-	}
-	if checks, err = demo(checks); err != nil {
-		return err
-	}
-	if err := put("unwatched.html", checks); err != nil {
-		return err
-	}
-	chores, err := fs.ReadFile(web.FS, "chores.html")
-	if err != nil {
-		return err
-	}
-	if chores, err = demo(chores); err != nil {
-		return err
-	}
-	if err := put("chores.html", chores); err != nil {
-		return err
+		if html, err = demo(html); err != nil {
+			return err
+		}
+		if err := put(address+".html", html); err != nil {
+			return err
+		}
 	}
 
 	english, err := web.English()

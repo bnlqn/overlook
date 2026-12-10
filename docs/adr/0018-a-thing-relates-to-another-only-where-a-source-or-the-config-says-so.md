@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: proposed, amended by the plan of screens (docs/screens/README.md)
 ---
 
 # A thing relates to another only where a source or the config says so
@@ -28,7 +28,9 @@ Proposed on 9 November 2026, for the road to v0.8, from a brief that asked for O
 - A thing `things:` names that no source gives is a warning in the log, as a link's missing check is now.
 - A Docker source is one host, the one it runs on, named as the source is. Its containers run on it, as the source says, and `same:` ties it to the Proxmox VE guest or the Beszel host it is.
 - ⌘K reaches every thing. Enter opens its close-up, ⌘ or Ctrl with Enter goes to it in its source, and with nothing typed ⌘K lists the problems first. It only goes places, and keeps nothing in the browser.
-- An event carries the thing it is about, so that an area page lists its area's whole week and a close-up its thing's. The overview keeps its newest eight, and the week gets no page of its own.
+- An event carries the thing it is about, so that an area page lists its area's whole week and a close-up its thing's. The overview keeps its newest eight. The week has a page of its own, the Timeline at `/timeline`, which opens on a moment with `?at=` in the owner's own time to the minute, such as `/timeline?at=2026-12-08T13:31`, and lists everything that began within ten minutes of it.
+
+Decided on 10 December 2026, amending this: it said the week gets no page of its own. The plan of screens (docs/screens/README.md, section 6, and D4) gives it one, since the week is what an owner reads to see what happened and in what order, and an overview of eight lines can't. Nothing else in this decision changes: an event still carries the thing it is about, a close-up still names no cause, and the Timeline only lists what the sources remember.
 - MCP gains a seventh tool, `close_up`, which takes the same address and gives what the close-up shows, and the other six give each thing's address, as ADR 0015 has the tools change when the page does.
 - A close-up links into its source through its adapter's `link:`, as a check engine's does, since the address Overlook reads a source at often doesn't open in a browser.
 - The ten minutes are a fixed value, not a setting.

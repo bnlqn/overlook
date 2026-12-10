@@ -4,7 +4,8 @@
 
 import { checksTable, listTabs, summary, unwatchedTable } from "./draw.js";
 import { checkList, nextSort, parseView, viewQuery } from "./page.js";
-import { HERE, start } from "./shell.js";
+import { HERE } from "./pages.js";
+import { start } from "./shell.js";
 import { t } from "./text.js";
 
 // How the list is looked at, kept in the address, so that a link or a reload
@@ -53,7 +54,7 @@ function draw(m) {
   $("eyebrow").textContent = unwatched ? t("page.checks") : "";
   $("title").textContent = t(`page.${HERE.page}`);
   const n = m.unwatched?.rows.length ?? 0;
-  $("tabs").innerHTML = listTabs(HERE.page, n);
+  $("tabs").innerHTML = listTabs(HERE.href, n);
   $("summary").innerHTML = summary(
     unwatched
       ? [[n ? { key: "unwatched.summary", args: { n } } : { key: "unwatched.none" }]]

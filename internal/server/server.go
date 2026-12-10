@@ -68,32 +68,19 @@ func New(ctx context.Context, c config.Config, dir string) (http.Handler, error)
 
 	mux := http.NewServeMux()
 	mux.Handle("GET /", http.FileServerFS(web.FS))
-	for _, area := range snapshot.Areas {
-		mux.HandleFunc("GET /"+area, func(w http.ResponseWriter, r *http.Request) {
-			http.ServeFileFS(w, r, web.FS, "area.html")
+	// Each page at its own address, a list of an area under the area's, with
+	// its addresses written for the depth it sits at, so that they stay
+	// relative and work under any path a proxy gives the page (ADR 0019).
+	for address := range web.Pages {
+		html, err := web.Page(address)
+		if err != nil {
+			return nil, err
+		}
+		mux.HandleFunc("GET /"+address, func(w http.ResponseWriter, _ *http.Request) {
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_, _ = w.Write(html)
 		})
 	}
-	// Servers' guests and stacks are lists of their own, drawn by the area's
-	// page, at addresses beside it for the same reason as the checks' below.
-	for _, name := range []string{"guests", "stacks"} {
-		mux.HandleFunc("GET /"+name, func(w http.ResponseWriter, r *http.Request) {
-			http.ServeFileFS(w, r, web.FS, "area.html")
-		})
-	}
-	mux.HandleFunc("GET /timeline", func(w http.ResponseWriter, r *http.Request) {
-		http.ServeFileFS(w, r, web.FS, "timeline.html")
-	})
-	// The checks and what none watches are two addresses of one file. They
-	// are not under /checks/, so that the page's relative addresses, which
-	// let it sit behind a path of a proxy's, reach the same files from both.
-	for _, name := range []string{"checks", "unwatched"} {
-		mux.HandleFunc("GET /"+name, func(w http.ResponseWriter, r *http.Request) {
-			http.ServeFileFS(w, r, web.FS, "checks.html")
-		})
-	}
-	mux.HandleFunc("GET /chores", func(w http.ResponseWriter, r *http.Request) {
-		http.ServeFileFS(w, r, web.FS, "chores.html")
-	})
 	mux.HandleFunc("GET /snapshot", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Cache-Control", "no-store")

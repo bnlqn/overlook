@@ -6,26 +6,8 @@ import { choiceItems, choices, listen } from "./choices.js";
 import { REPO } from "./config.js";
 import { badge, by, key, MARK, stateIcon, svg, tabIcon, word } from "./draw.js";
 import { asIfNow, PINNED, page, readPins } from "./page.js";
+import { HERE, PAGES, to } from "./pages.js";
 import { age, drawnAt, esc, loadWords, matches, number, t, tabTitle, translate, when } from "./text.js";
-
-/** The pages, in the sidebar's order; key goes after G to jump there. */
-export const PAGES = [
-  { href: "./", icon: "pulse", key: "o" },
-  { href: "chores", icon: "chore", key: "c", words: "chores.title" },
-  { href: "timeline", page: "timeline", icon: "clock", key: "t" },
-  { href: "servers", area: "servers", icon: "server", key: "s" },
-  { href: "network", area: "network", icon: "network", key: "n" },
-  { href: "storage", area: "storage", icon: "storage", key: "d" },
-  { href: "apps", area: "apps", icon: "apps", key: "a" },
-  { href: "security", area: "security", icon: "shield", key: "w" },
-  // The checks, and what no check watches: pages of their own, not areas.
-  // What no check watches is a screen of Checks, reached from its tabs.
-  { href: "checks", page: "checks", icon: "check", key: "k" },
-  { href: "unwatched", page: "unwatched", of: "checks", icon: "eye" },
-  // The Servers area's other lists: pages of their own, in the area they are of.
-  { href: "guests", page: "guests", of: "servers", icon: "box" },
-  { href: "stacks", page: "stacks", of: "servers", icon: "stack" },
-];
 
 /** A page's name. */
 export const pageName = (p) => t(p.words ?? (p.area ? `area.${p.area}` : p.page ? `page.${p.page}` : "page.overview"));
@@ -38,9 +20,6 @@ const DEMO = document.documentElement.hasAttribute("data-demo");
 
 const [HOME, CHORES, TIMELINE] = PAGES;
 const CHECKS = PAGES.find((p) => p.page === "checks");
-
-/** The page showing. */
-export const HERE = PAGES.find((p) => p.href !== "./" && p.href === location.pathname.split("/").pop()) || HOME;
 
 /** The page or area the one showing is a screen of, which the trail and the phone's back arrow name. */
 const PARENT = HERE.of ? PAGES.find((p) => (p.area ?? p.page) === HERE.of) : null;
@@ -74,11 +53,11 @@ const kept = (name) => {
 
 function shell() {
   const entry = (p, here, tail = "") =>
-    `<a class="nav" href="${p.href}"${here ? ' aria-current="page"' : ""} data-tip="${pageName(p)}">${svg(p.icon)}<span class="nm">${pageName(p)}</span>${tail}</a>`;
+    `<a class="nav" href="${to(p.href)}"${here ? ' aria-current="page"' : ""} data-tip="${pageName(p)}">${svg(p.icon)}<span class="nm">${pageName(p)}</span>${tail}</a>`;
   const count = (id, calm = false) => `<span class="count${calm ? " calm" : ""}" id="${id}" hidden></span>`;
   const areas = PAGES.filter((p) => p.area).map(
     (p) =>
-      `<a class="nav" href="${p.href}"${p.area === inArea ? ' aria-current="page"' : ""} data-area="${p.area}" data-tip="${pageName(p)}" hidden>${svg(p.icon)}<span class="nm">${pageName(p)}</span><i class="slot"></i><span class="count" hidden></span></a>`,
+      `<a class="nav" href="${to(p.href)}"${p.area === inArea ? ' aria-current="page"' : ""} data-area="${p.area}" data-tip="${pageName(p)}" hidden>${svg(p.icon)}<span class="nm">${pageName(p)}</span><i class="slot"></i><span class="count" hidden></span></a>`,
   );
   const group = (words, inner, id = "") =>
     `<div class="grp"${id ? ` id="${id}"` : ""}><p class="eyebrow">${t(words)}</p>${inner}</div>`;
@@ -87,7 +66,7 @@ function shell() {
     "afterbegin",
     `<aside class="side" id="side">
       <div class="ws">
-        <a class="ws-name" href="./"><span class="ws-mark">${MARK()}</span><span class="ws-text"><b>Overlook</b><small id="ws-state"></small></span></a>
+        <a class="ws-name" href="${to("")}"><span class="ws-mark">${MARK()}</span><span class="ws-text"><b>Overlook</b><small id="ws-state"></small></span></a>
         <button class="icon-btn fold" type="button" data-fold aria-pressed="${document.body.classList.contains("folded")}" aria-label="${esc(t("side.fold"))}">${svg("sidebar")}</button>
       </div>
       <nav aria-label="Overlook">
@@ -102,11 +81,11 @@ function shell() {
       </nav>
     </aside>
     <nav class="bbar" aria-label="Overlook">
-      <a class="bb" href="./"${HERE === HOME ? ' aria-current="page"' : ""}>${svg("pulse")}${pageName(HOME)}${count("bar-count")}</a>
+      <a class="bb" href="${to("")}"${HERE === HOME ? ' aria-current="page"' : ""}>${svg("pulse")}${pageName(HOME)}${count("bar-count")}</a>
       <button class="bb" type="button" data-sheet="areas-sheet" aria-expanded="false" aria-controls="areas-sheet"${inArea ? ' aria-current="page"' : ""}>${svg("apps")}${t("side.areas")}</button>
       <button class="bb" type="button" data-palette>${svg("search")}${t("search")}</button>
-      <a class="bb" href="chores"${HERE === CHORES ? ' aria-current="page"' : ""}>${svg("chore")}${pageName(CHORES)}${count("bar-chore-count", true)}</a>
-      <a class="bb" href="timeline"${HERE === TIMELINE ? ' aria-current="page"' : ""}>${svg("clock")}${pageName(TIMELINE)}</a>
+      <a class="bb" href="${to("chores")}"${HERE === CHORES ? ' aria-current="page"' : ""}>${svg("chore")}${pageName(CHORES)}${count("bar-chore-count", true)}</a>
+      <a class="bb" href="${to("timeline")}"${HERE === TIMELINE ? ' aria-current="page"' : ""}>${svg("clock")}${pageName(TIMELINE)}</a>
     </nav>
     <div class="sheet" id="areas-sheet" role="group" aria-label="${t("side.areas")}"></div>
     <div class="sheet menu" id="more-sheet" role="group" aria-label="${esc(t("bar.more"))}">${entry(CHECKS, false)}</div>
@@ -124,12 +103,12 @@ function shell() {
   const steps = trail
     .map((p, i) =>
       i < trail.length - 1
-        ? `<li><a href="${p.href}">${pageName(p)}</a>${svg("chevron")}</li>`
+        ? `<li><a href="${to(p.href)}">${pageName(p)}</a>${svg("chevron")}</li>`
         : `<li aria-current="page">${pageName(p)}</li>`,
     )
     .join("");
   const back = PARENT
-    ? `<a class="back" href="${PARENT.href}">${svg("chevron", "ic flip")}${pageName(PARENT)}</a>`
+    ? `<a class="back" href="${to(PARENT.href)}">${svg("chevron", "ic flip")}${pageName(PARENT)}</a>`
     : "";
   // The ⋯ menu is the overview's, where a phone finds what the bottom bar has no room for.
   const more =
@@ -228,7 +207,7 @@ function paintShell(m) {
   $("areas-sheet").innerHTML = shown
     .map(
       ([p, area]) =>
-        `<a href="${p.href}"${p.area === inArea ? ' aria-current="page"' : ""}>${svg(p.icon)}<span class="nm">${pageName(p)}</span>${area.state === "up" ? "" : problems(area) ? `<span>${problems(area)}</span>` : ""}${stateOf(area)}</a>`,
+        `<a href="${to(p.href)}"${p.area === inArea ? ' aria-current="page"' : ""}>${svg(p.icon)}<span class="nm">${pageName(p)}</span>${area.state === "up" ? "" : problems(area) ? `<span>${problems(area)}</span>` : ""}${stateOf(area)}</a>`,
     )
     .join("");
   paintPinned(m);
@@ -309,8 +288,12 @@ function palette() {
   document.body.append(box);
   const input = box.querySelector("input");
   const results = box.querySelector(".pal-list");
+  // The checks are no area, so their pages are always there.
   const pages = () =>
-    PAGES.filter((p) => !(p.area ?? p.of) || last?.areas.find((a) => a.area === (p.area ?? p.of)).shown);
+    PAGES.filter((p) => {
+      const area = p.area ?? p.of;
+      return !area || area === "checks" || last?.areas.find((a) => a.area === area).shown;
+    });
   // Each entry as HTML, and the words it's found by, as written.
   const link =
     (group) =>
@@ -329,7 +312,7 @@ function palette() {
       name: pageName(p),
       words: [pageName(p)],
       glyph: svg(p.icon),
-      href: p.href,
+      href: to(p.href),
       hint: p.key ? `<kbd>G</kbd><kbd>${p.key.toUpperCase()}</kbd>` : "",
     })),
     ...(last ? last.apps.links : []).map(link(t("side.apps"))),
@@ -431,7 +414,7 @@ function palette() {
       return;
     }
     const p = Date.now() - g < 800 && pages().find((p) => p.key === e.key.toLowerCase());
-    if (p) location.href = p.href;
+    if (p) location.href = to(p.href);
     g = e.key.toLowerCase() === "g" ? Date.now() : 0;
   });
 }
@@ -532,7 +515,7 @@ export async function start(draw) {
   const run = async () => {
     document.body.classList.add("loading");
     try {
-      const read = await fetch(DEMO ? "snapshot.json" : "snapshot", { cache: "no-store" }).then(
+      const read = await fetch(to(DEMO ? "snapshot.json" : "snapshot"), { cache: "no-store" }).then(
         (r) => (r.ok ? r.json() : null),
         () => null,
       );

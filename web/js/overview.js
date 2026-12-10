@@ -32,8 +32,9 @@ import {
   word,
 } from "./draw.js";
 import { fitLanes, lanes } from "./lanes.js";
-import { PINNED, PINS, readLooked, readPins, since, togglePin, visit } from "./page.js";
-import { PAGES, pageName, start } from "./shell.js";
+import { PINNED, PINS, readLooked, readPins, since, timelineQuery, togglePin, visit } from "./page.js";
+import { PAGES, to } from "./pages.js";
+import { pageName, start } from "./shell.js";
 import { ago, clock, day, esc, list, ms, number, say, stamp, t, when } from "./text.js";
 
 const page = (area) => PAGES.find((p) => p.area === area);
@@ -53,7 +54,7 @@ function renderStatus(homelab) {
 
 function renderActions(updates, tools) {
   const target =
-    updates.length === 1 ? `href="${esc(updates[0].url)}" target="_blank" rel="noopener"` : 'href="chores"';
+    updates.length === 1 ? `href="${esc(updates[0].url)}" target="_blank" rel="noopener"` : `href="${to("chores")}"`;
   const merge = updates.length
     ? `<a class="action strong" ${target}>${svg("pr")}${t("actions.merge", { n: updates.length })}</a>`
     : "";
@@ -121,7 +122,7 @@ function renderToday({ tiles, columns }, now) {
         : f.also
           ? list(f.also.map(also))
           : [f.by && esc(f.by), f.detail && say(f.detail), fromSources(f)].filter(Boolean).join(" · ");
-      return `<a class="figure-tile${f.wide ? " wide" : ""}${f.tone ? ` tone-${f.tone}` : ""}" href="${f.area}" style="--i:${i}">
+      return `<a class="figure-tile${f.wide ? " wide" : ""}${f.tone ? ` tone-${f.tone}` : ""}" href="${to(f.area)}" style="--i:${i}">
       <span class="head"><span class="ibox">${svg(f.icon)}</span><span class="label">${say(f.label)}</span></span>
       <span class="figure">${num(`${f.area}.${i}`, f.value)}${f.unit ? `<small> ${say(f.unit)}</small>` : ""}</span>
       <span class="sub">${rise(sub)}</span>
@@ -187,7 +188,7 @@ function renderAreas(areas) {
       );
       return `<details class="area" data-area="${a.area}" style="--i:${i}"${unfolded.has(a.area) ? " open" : ""}>
       <summary class="trow">
-        <span class="tname">${svg("chevron", "ic twist")}<span class="badge">${svg(p.icon)}</span><a href="${p.href}">${pageName(p)}</a></span>
+        <span class="tname">${svg("chevron", "ic twist")}<span class="badge">${svg(p.icon)}</span><a href="${to(p.href)}">${pageName(p)}</a></span>
         <span class="health tone-${TONE[a.state]}">${stateIcon(a.state, false, 12)}${word(a.state)}</span>
         <span class="tcount" data-tip="${count}">${ring}<span aria-hidden="true">${number(a.up)} / ${number(a.checks.length)}</span><span class="spoken">${t("area.checks_up_of", { up: a.up, n: a.checks.length })}</span></span>
         <span class="tms">${ms(a.ms)}</span>
@@ -254,7 +255,7 @@ function renderSince(items, now) {
   );
   if (said.more)
     rows.push(
-      `<li class="more" style="--i:${rows.length}"><a href="timeline?at=${looked}">${t("since.more", { n: said.more })}${svg("chevron")}</a></li>`,
+      `<li class="more" style="--i:${rows.length}"><a href="${to("timeline")}${timelineQuery({ at: looked })}">${t("since.more", { n: said.more })}${svg("chevron")}</a></li>`,
     );
   $("since").innerHTML = rows.join("") || `<li class="empty">${t("since.none")}</li>`;
 }
