@@ -1024,5 +1024,13 @@
   "finding.nomemory": "Overlook 没有这项发现所需的记录。",
   "finding.room.ok": "在未来 {days} 天的预测内，没有存储池会满。",
   "finding.room.fails": "在未来 {days} 天的预测内会满的存储池（{n}）：{names}。",
-  "finding.room.noreadings": "Overlook 还没有记录任何存储池两小时的读数，因此无法回答。"
+  "finding.room.noreadings": "Overlook 还没有记录任何存储池两小时的读数，因此无法回答。",
+  "docker.control.restart.pill": "重启",
+  "docker.control.restart.signin": "登录后重启",
+  "docker.control.restart.title": "重启 {name}？",
+  "docker.control.restart.about": "Docker 会重启该容器。通常在 20 秒内恢复。",
+  "docker.control.restart.verb": "重启 {name}",
+  "docker.control.restart.running": "正在重启 {name}",
+  "docker.control.restart.done": "{name} 已重新运行",
+  "docker.control.restart.exited": "{name} 再次退出（{code}）"
 }

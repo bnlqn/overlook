@@ -1278,5 +1278,13 @@
   "finding.nomemory": "У Overlook нет памяти, которая нужна этой находке.",
   "finding.room.ok": "Ни одно хранилище не заполнится за ближайшие {days} дн.",
   "finding.room.fails": "Места не хватит в ближайшие {days} дн. ({n}): {names}.",
-  "finding.room.noreadings": "Overlook ещё не накопил двухчасовых замеров ни одного хранилища, поэтому не может ответить."
+  "finding.room.noreadings": "Overlook ещё не накопил двухчасовых замеров ни одного хранилища, поэтому не может ответить.",
+  "docker.control.restart.pill": "Перезапустить",
+  "docker.control.restart.signin": "Войдите, чтобы перезапустить",
+  "docker.control.restart.title": "Перезапустить {name}?",
+  "docker.control.restart.about": "Docker перезапускает контейнер. Обычно он возвращается меньше чем за 20 секунд.",
+  "docker.control.restart.verb": "Перезапустить {name}",
+  "docker.control.restart.running": "Перезапуск {name}",
+  "docker.control.restart.done": "{name} снова работает",
+  "docker.control.restart.exited": "{name} снова завершился ({code})"
 }

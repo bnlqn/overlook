@@ -1283,5 +1283,13 @@
   "finding.nomemory": "Overlook nie ma pamięci, której to ustalenie potrzebuje.",
   "finding.room.ok": "Żaden magazyn nie zapełni się w prognozie na {days} dni.",
   "finding.room.fails": "Zapełni się w prognozie na {days} dni ({n}): {names}.",
-  "finding.room.noreadings": "Overlook nie zapisał jeszcze dwóch godzin odczytów żadnego magazynu, więc nie może tego powiedzieć."
+  "finding.room.noreadings": "Overlook nie zapisał jeszcze dwóch godzin odczytów żadnego magazynu, więc nie może tego powiedzieć.",
+  "docker.control.restart.pill": "Uruchom ponownie",
+  "docker.control.restart.signin": "Zaloguj się, aby uruchomić ponownie",
+  "docker.control.restart.title": "Uruchomić ponownie {name}?",
+  "docker.control.restart.about": "Docker uruchamia kontener ponownie. Zwykle wraca w mniej niż 20 sekund.",
+  "docker.control.restart.verb": "Uruchom ponownie {name}",
+  "docker.control.restart.running": "Ponowne uruchamianie {name}",
+  "docker.control.restart.done": "{name} znowu działa",
+  "docker.control.restart.exited": "{name} znowu się zakończył ({code})"
 }

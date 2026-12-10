@@ -1116,5 +1116,13 @@
   "finding.nomemory": "Overlook no tiene memoria, y este hallazgo la necesita.",
   "finding.room.ok": "Ningún almacén se llenará en los próximos {days} días.",
   "finding.room.fails": "Se llenará en los próximos {days} días ({n}): {names}.",
-  "finding.room.noreadings": "Overlook aún no ha guardado dos horas de lecturas de ningún almacén, así que no puede decirlo."
+  "finding.room.noreadings": "Overlook aún no ha guardado dos horas de lecturas de ningún almacén, así que no puede decirlo.",
+  "docker.control.restart.pill": "Reiniciar",
+  "docker.control.restart.signin": "Inicia sesión para reiniciar",
+  "docker.control.restart.title": "¿Reiniciar {name}?",
+  "docker.control.restart.about": "Docker reinicia el contenedor. Suele volver en menos de 20 segundos.",
+  "docker.control.restart.verb": "Reiniciar {name}",
+  "docker.control.restart.running": "Reiniciando {name}",
+  "docker.control.restart.done": "{name} vuelve a funcionar",
+  "docker.control.restart.exited": "{name} ha vuelto a terminar ({code})"
 }

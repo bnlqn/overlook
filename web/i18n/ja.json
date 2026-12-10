@@ -1024,5 +1024,13 @@
   "finding.nomemory": "この検出に必要な記録を、Overlookは持っていません。",
   "finding.room.ok": "{days}日先までの見通しで、いっぱいになる保存先はありません。",
   "finding.room.fails": "{days}日先までの見通しでいっぱいになる保存先（{n}）：{names}。",
-  "finding.room.noreadings": "Overlookはまだどの保存先についても2時間分の測定値を記録していないため、答えられません。"
+  "finding.room.noreadings": "Overlookはまだどの保存先についても2時間分の測定値を記録していないため、答えられません。",
+  "docker.control.restart.pill": "再起動",
+  "docker.control.restart.signin": "サインインして再起動",
+  "docker.control.restart.title": "{name}を再起動しますか？",
+  "docker.control.restart.about": "Dockerがコンテナを再起動します。通常は20秒以内に戻ります。",
+  "docker.control.restart.verb": "{name}を再起動",
+  "docker.control.restart.running": "{name}を再起動中",
+  "docker.control.restart.done": "{name}は再び動いています",
+  "docker.control.restart.exited": "{name}がまた終了しました（{code}）"
 }

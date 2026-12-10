@@ -1116,5 +1116,13 @@
   "finding.nomemory": "Overlook n'a pas de mémoire, et ce constat en a besoin.",
   "finding.room.ok": "Aucun espace de stockage ne sera plein d'ici {days} jours.",
   "finding.room.fails": "Plein d'ici {days} jours ({n}) : {names}.",
-  "finding.room.noreadings": "Overlook n'a encore conservé deux heures de relevés d'aucun espace de stockage, il ne peut donc pas le dire."
+  "finding.room.noreadings": "Overlook n'a encore conservé deux heures de relevés d'aucun espace de stockage, il ne peut donc pas le dire.",
+  "docker.control.restart.pill": "Redémarrer",
+  "docker.control.restart.signin": "Se connecter pour redémarrer",
+  "docker.control.restart.title": "Redémarrer {name} ?",
+  "docker.control.restart.about": "Docker redémarre le conteneur. Il est en général de retour en moins de 20 secondes.",
+  "docker.control.restart.verb": "Redémarrer {name}",
+  "docker.control.restart.running": "Redémarrage de {name}",
+  "docker.control.restart.done": "{name} fonctionne de nouveau",
+  "docker.control.restart.exited": "{name} s’est de nouveau arrêté ({code})"
 }
