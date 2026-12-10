@@ -62,7 +62,7 @@ func New(c config.Config, dir string) (http.Handler, error) {
 			http.ServeFileFS(w, r, web.FS, "area.html")
 		})
 	}
-	mux.HandleFunc("GET /timeline",func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("GET /timeline", func(w http.ResponseWriter, r *http.Request) {
 		http.ServeFileFS(w, r, web.FS, "timeline.html")
 	})
 	// The checks and what none watches are two addresses of one file. They
