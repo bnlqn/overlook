@@ -22,8 +22,8 @@ import (
 const File = "overlook.db"
 
 // version is the file's, which a release that changes the file raises.
-// Version 1 is the first.
-const version = 1
+// Version 1 is the first; 2 adds the hourly readings.
+const version = 2
 
 // Week is how many hours a client's presence is read over.
 const Week = 7 * 24
@@ -43,8 +43,13 @@ var ctx = context.Background()
 // Memory is the file, open.
 type Memory struct {
 	db   *sql.DB
-	keep time.Duration
+	keep Keep
+	path string
 }
+
+// Keep is how long each part of the memory is kept (ADR 0022): a client not
+// seen again, and a reading.
+type Keep struct{ Clients, Readings time.Duration }
 
 // Seen is what the memory knows of a client.
 type Seen struct {
@@ -55,16 +60,17 @@ type Seen struct {
 }
 
 // Open opens the memory in folder, which it makes if it isn't there, and
-// makes the file if it isn't there either. A client not seen for keep is
-// forgotten. The error is ErrFolder where nothing can be written, so that
+// makes the file if it isn't there either. A client not seen for keep.Clients,
+// and a reading past keep.Readings, is forgotten. The error is ErrFolder where nothing can be written, so that
 // Overlook can say why it has no memory, and ErrNewer for a file a newer
 // release moved on, which is left as it is.
-func Open(folder string, keep time.Duration) (*Memory, error) {
+func Open(folder string, keep Keep) (*Memory, error) {
 	if err := os.MkdirAll(folder, 0o750); err != nil {
 		return nil, fmt.Errorf("%w: %w", ErrFolder, err)
 	}
+	path := filepath.Join(folder, File)
 	// busy_timeout, so that a file shared with another Overlook waits for it.
-	db, err := sql.Open("sqlite", "file:"+filepath.ToSlash(filepath.Join(folder, File))+"?_pragma=busy_timeout(5000)")
+	db, err := sql.Open("sqlite", "file:"+filepath.ToSlash(path)+"?_pragma=busy_timeout(5000)")
 	if err != nil {
 		return nil, err
 	}
@@ -72,7 +78,7 @@ func Open(folder string, keep time.Duration) (*Memory, error) {
 	// inside the file; two readers at once wait their turn, which a homelab's
 	// few clients never notice. A page that outgrows it will need a pool.
 	db.SetMaxOpenConns(1)
-	m := &Memory{db: db, keep: keep}
+	m := &Memory{db: db, keep: keep, path: path}
 	if err := m.migrate(); err != nil {
 		_ = db.Close()
 		return nil, err
@@ -102,6 +108,14 @@ func (m *Memory) migrate() error {
 		}
 		return nil
 	}
+	if v == 1 {
+		// A copy first, so that a release that goes wrong loses nothing.
+		copied := m.path + ".v1"
+		_ = os.Remove(copied)
+		if _, err := m.db.ExecContext(ctx, `VACUUM INTO ?`, copied); err != nil {
+			return fmt.Errorf("%w: %w", ErrFolder, err)
+		}
+	}
 	_, err := m.db.ExecContext(ctx, `
 CREATE TABLE IF NOT EXISTS clients (
 	source TEXT NOT NULL, id TEXT NOT NULL, first INTEGER NOT NULL, last INTEGER NOT NULL,
@@ -109,7 +123,10 @@ CREATE TABLE IF NOT EXISTS clients (
 CREATE TABLE IF NOT EXISTS presence (
 	source TEXT NOT NULL, id TEXT NOT NULL, hour INTEGER NOT NULL,
 	PRIMARY KEY (source, id, hour)) WITHOUT ROWID;
-PRAGMA user_version = 1`)
+CREATE TABLE IF NOT EXISTS readings (
+	source TEXT NOT NULL, thing TEXT NOT NULL, measure TEXT NOT NULL, hour INTEGER NOT NULL, value REAL NOT NULL,
+	PRIMARY KEY (source, thing, measure, hour)) WITHOUT ROWID;
+PRAGMA user_version = 2`)
 	if err != nil {
 		return fmt.Errorf("%w: %w", ErrFolder, err)
 	}
@@ -139,7 +156,7 @@ func (m *Memory) Saw(source string, ids []string, at time.Time) error {
 		}
 	}
 	// What is past its keep, as of the moment recorded.
-	gone := at.Add(-m.keep)
+	gone := at.Add(-m.keep.Clients)
 	if _, err := tx.ExecContext(ctx, `DELETE FROM clients WHERE last < ?`, gone.Unix()); err != nil {
 		return err
 	}

@@ -18,7 +18,7 @@ var noon = time.Date(2026, 12, 9, 12, 0, 0, 0, time.UTC)
 func open(t *testing.T, keep time.Duration) (*memory.Memory, string) {
 	t.Helper()
 	dir := t.TempDir()
-	m, err := memory.Open(dir, keep)
+	m, err := memory.Open(dir, memory.Keep{Clients: keep, Readings: 30 * 24 * time.Hour})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -78,7 +78,7 @@ func TestOpenKeepsWhatWasWritten(t *testing.T) {
 	if err := m.Close(); err != nil {
 		t.Fatal(err)
 	}
-	again, err := memory.Open(dir, 24*time.Hour)
+	again, err := memory.Open(dir, memory.Keep{Clients: 24 * time.Hour, Readings: time.Hour})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -97,10 +97,10 @@ func TestOpenSaysWhyThereIsNoMemory(t *testing.T) {
 	if err := os.Chmod(dir, 0o500); err != nil { //nolint:gosec // a folder to be read-only
 		t.Fatal(err)
 	}
-	if _, err := memory.Open(dir, time.Hour); !errors.Is(err, memory.ErrFolder) {
+	if _, err := memory.Open(dir, memory.Keep{Clients: time.Hour, Readings: time.Hour}); !errors.Is(err, memory.ErrFolder) {
 		t.Errorf("a folder it can't write to: %v", err)
 	}
-	if _, err := memory.Open(filepath.Join(dir, "none", "here"), time.Hour); !errors.Is(err, memory.ErrFolder) {
+	if _, err := memory.Open(filepath.Join(dir, "none", "here"), memory.Keep{Clients: time.Hour}); !errors.Is(err, memory.ErrFolder) {
 		t.Errorf("a folder it can't make: %v", err)
 	}
 }
@@ -126,7 +126,7 @@ func TestOpenReadsVersionOne(t *testing.T) {
 		}
 	}
 	_ = db.Close()
-	m, err := memory.Open(dir, 90*24*time.Hour)
+	m, err := memory.Open(dir, memory.Keep{Clients: 90 * 24 * time.Hour, Readings: time.Hour})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -147,7 +147,7 @@ func TestOpenLeavesAFileOfANewerOverlookAlone(t *testing.T) {
 		t.Fatal(err)
 	}
 	_ = db.Close()
-	if _, err := memory.Open(dir, time.Hour); !errors.Is(err, memory.ErrNewer) {
+	if _, err := memory.Open(dir, memory.Keep{Clients: time.Hour, Readings: time.Hour}); !errors.Is(err, memory.ErrNewer) {
 		t.Errorf("a newer file: %v", err)
 	}
 }

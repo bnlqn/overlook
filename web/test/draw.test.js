@@ -379,6 +379,36 @@ test("a chart's legend is in the colours it's drawn in, over the hours picked", 
   assert.doesNotMatch(added, /class="pills"/, "a day has no other range");
 });
 
+test("a chart says when its history began, whatever range it shows", () => {
+  const room = {
+    title: { name: "Room used" },
+    measures: true,
+    sources: [{ name: "Proxmox" }],
+    lacking: [],
+    series: [{ label: { name: "Room used" }, hours: Array(72).fill(41) }],
+  };
+  for (const range of [24, Number.POSITIVE_INFINITY]) {
+    const html = chart(room, range, now);
+    // 72 hours, this one the last: it began 71 hours before this hour, three days earlier.
+    assert.match(html, /chart\.began/, `at ${range}`);
+  }
+});
+
+test("a store's close-up draws the room the memory kept, under Charts", () => {
+  const store = { kind: "store", source: "Proxmox", facts: [], row: {}, charts: [] };
+  const base = { thing: store, ties: [], held: [], memory: { kept: true } };
+  assert.doesNotMatch(thingView(base, undefined, now), /cu-charts/, "nothing kept, no Charts");
+  const kept = {
+    title: { name: "Room used" },
+    measures: true,
+    series: [{ label: { name: "Room used" }, hours: Array(48).fill(40) }],
+  };
+  assert.match(
+    thingView({ ...base, thing: { ...store, charts: [kept] } }, undefined, now),
+    /cu-charts[\s\S]*class="tile chart"/,
+  );
+});
+
 test("a wide tile names each figure under its bar, in its part's colour", () => {
   const html = shares(
     {

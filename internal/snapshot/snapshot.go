@@ -6,6 +6,7 @@ package snapshot
 import (
 	"context"
 	"log/slog"
+	"math"
 	"runtime/debug"
 	"slices"
 	"strings"
@@ -216,6 +217,32 @@ func (r *Reader) recall(source string, rows []Row, now time.Time) {
 	}
 }
 
+// RoomChart is the title of a store's room by the hour.
+var RoomChart = Text{Key: "chart.room"}
+
+// keepRoom records how full each store of rows is, in percent, and gives it
+// the chart of its room by the hour, from when the memory first read it: a
+// store's source says how full it is now and keeps no history of it. Under
+// two hours there is nothing to draw.
+func (r *Reader) keepRoom(source string, rows []Row, now time.Time) {
+	if r.mem == nil {
+		return
+	}
+	for _, row := range rows {
+		if row.Thing == nil || row.Thing.Kind != "store" || row.Meter == nil || row.Meter.Total <= 0 {
+			continue
+		}
+		used := math.Round(1000*row.Meter.Used/row.Meter.Total) / 10
+		if err := r.mem.Record(source, row.Thing.ID, "room", used, now); err != nil {
+			slog.Warn("the memory didn't keep a store's room", "source", source, "error", err)
+			continue
+		}
+		if hours, _ := r.mem.Readings(source, row.Thing.ID, "room", now); len(hours) >= 2 {
+			row.Thing.Charts = []Chart{{Title: RoomChart, Measures: true, Source: source, Series: []Series{{Label: RoomChart, Hours: hours}}}}
+		}
+	}
+}
+
 // Snapshot returns the last snapshot, or a new one if it's older than fresh.
 // Every source is read in parallel, each for at most timeout, and given the
 // same moment, the snapshot's, so all agree on what today is. A request that
@@ -284,6 +311,7 @@ func (r *Reader) Snapshot() Snapshot {
 				if src.Clients {
 					r.recall(src.Name, s.Rows, now)
 				}
+				r.keepRoom(src.Name, s.Rows, now)
 				snap.Sections = append(snap.Sections, s)
 			}
 			for _, c := range p.Charts {

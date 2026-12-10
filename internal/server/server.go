@@ -53,7 +53,7 @@ func New(ctx context.Context, c config.Config, dir string) (http.Handler, error)
 	}
 	reader := snapshot.NewReader(c.Readers(), c.Apps, c.Tools)
 	folder := cmp.Or(c.Memory.Path, dir)
-	m, err := memory.Open(folder, c.Memory.Clients())
+	m, err := memory.Open(folder, memory.Keep{Clients: c.Memory.Clients(), Readings: c.Memory.Readings()})
 	if err != nil {
 		slog.Warn("starting without a memory", "folder", folder, "error", err)
 		reader.Remember(nil, nowhere(err, folder))

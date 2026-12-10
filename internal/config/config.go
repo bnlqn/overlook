@@ -94,7 +94,15 @@ type Memory struct {
 		// config says. The other parts of the memory take their own keys
 		// as they are built (ADR 0022).
 		Clients int `yaml:"clients"`
+		// Readings is the days the hourly readings are kept, 30 unless
+		// the config says.
+		Readings int `yaml:"readings"`
 	} `yaml:"keep"`
+}
+
+// Readings is how long the hourly readings are kept.
+func (m Memory) Readings() time.Duration {
+	return time.Duration(cmp.Or(m.Keep.Readings, 30)) * 24 * time.Hour
 }
 
 // Clients is how long a client not seen again is kept.
@@ -398,6 +406,9 @@ func (c *Config) check() error {
 	// A day count that doesn't fit a duration would wrap into the past.
 	if d := c.Memory.Keep.Clients; d < 0 || d > 36500 {
 		return fmt.Errorf("memory.keep.clients: %d days isn't between 1 and 36500", d)
+	}
+	if d := c.Memory.Keep.Readings; d < 0 || d > 36500 {
+		return fmt.Errorf("memory.keep.readings: %d days isn't between 1 and 36500", d)
 	}
 	// The check engines, which a link's check names.
 	var engines []string

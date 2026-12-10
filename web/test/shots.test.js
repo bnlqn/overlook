@@ -81,6 +81,8 @@ const CLOSEUPS = {
   "large-certificate": "large/security#certificate/Nginx%20Proxy%20Manager/Old%20VPN",
   "demo-store": "storage#store/Proxmox/tank",
   "large-store": "large/storage#store/Vault/tank",
+  // A store's room by the hour from the memory: 30 days of it, and a week, which says when its history began.
+  "demo-store-week": "storage#store/Proxmox/rpool",
   "demo-backup": "storage#backup/Backup%20Server/vm%2F100",
   "demo-run": "storage#run/Backup%20Server/last",
   "demo-folder": "storage#folder/Syncthing/Documents",

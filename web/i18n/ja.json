@@ -239,6 +239,8 @@
   "chart.highest": "最大",
   "chart.processor": "CPU",
   "chart.memory": "メモリ",
+  "chart.room": "使用率",
+  "chart.began": "{at:day}から記録",
   "section.hosts": "ホスト",
   "section.resolvers": "リゾルバー",
   "section.routes": "ルート",

@@ -293,6 +293,8 @@
   "chart.highest": "Максимум",
   "chart.processor": "Процессор",
   "chart.memory": "Память",
+  "chart.room": "Занятое место",
+  "chart.began": "История с {at:day}",
   "section.hosts": "Хосты",
   "section.resolvers": "Резолверы",
   "section.routes": "Маршруты",
