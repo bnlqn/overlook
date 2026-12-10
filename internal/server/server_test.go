@@ -44,6 +44,7 @@ func TestRoutes(t *testing.T) {
 		"/network":         `src="js/area.js"`,
 		"/js/text.js":      "export function t",
 		"/custom.css":      "body{}",
+		"/tokens.css":      "--o-canvas:",
 		"/icons/gatus.svg": "<svg",
 		"/i18n/en.json":    `"title":"Overlook"`,
 		"/i18n/fr.json":    `"title": "`,
@@ -62,6 +63,13 @@ func TestRoutes(t *testing.T) {
 		if csp := rec.Header().Get("Content-Security-Policy"); !strings.Contains(csp, "script-src 'self';") || !strings.HasSuffix(csp, "frame-ancestors 'self'") {
 			t.Errorf("%s: no policy: %q", path, csp)
 		}
+	}
+	// The owner's custom.css comes last, so it can change what the tokens and
+	// the stylesheet set.
+	page := get(t, h, "/").Body.String()
+	tokens, style, custom := strings.Index(page, `href="tokens.css"`), strings.Index(page, `href="style.css"`), strings.Index(page, `href="custom.css"`)
+	if tokens < 0 || tokens > style || style > custom {
+		t.Errorf("stylesheets in the wrong order: tokens %d, style %d, custom %d", tokens, style, custom)
 	}
 	// /setup too, which a setup page still open asks for until Overlook is
 	// back with its config.
