@@ -91,3 +91,17 @@ test("the home-screen icon is a square image, 512 px", () => {
   assert.equal(png.readUInt32BE(20), 512);
   assert.equal(png[25], 2, "colour type 2: RGB, with no alpha to round it by");
 });
+
+test("no chart is drawn with a gradient or an area colour", () => {
+  const chartRule = /^(\.spark|\.hour-chart|\.strip|\.tl-|\.legend)/;
+  const rules = [...code(stylesheet).matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, sel]) => chartRule.test(sel.trim()));
+  assert.ok(rules.length > 10);
+  for (const [, sel, body] of rules) assert.doesNotMatch(body, /gradient|fill-opacity/, sel.trim());
+});
+
+test("a failed result stands taller than a passed one in forced colours", () => {
+  const forced = code(stylesheet).slice(code(stylesheet).indexOf("@media (forced-colors: active)"));
+  const tall = Number(forced.match(/\.strip i\.part \{[^}]*?height: (\d+)px/)?.[1]);
+  const short = Number(code(stylesheet).match(/\.strip i \{[^}]*?height: (\d+)px/)?.[1]);
+  assert.ok(tall > short, `${tall} against ${short}`);
+});

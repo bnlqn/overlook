@@ -10,9 +10,9 @@ import {
   figureMeter,
   fromSources,
   GREEN,
-  HOURS,
   hourStart,
   hourTip,
+  INK,
   key,
   legend,
   more,
@@ -134,7 +134,7 @@ function renderToday({ tiles, columns }, now) {
       <span class="label">${svg(f.icon)}${say(f.label)}</span>
       <span class="figure">${num(`${f.area}.${i}`, f.value)}${f.unit ? `<small> ${say(f.unit)}</small>` : ""}</span>
       <span class="sub">${sub}</span>
-      <span class="viz">${sparkline(hours, HOURS, tips)}${f.shares?.length || f.wide ? shares(f, f.start) : ""}${(f.meters || []).map(figureMeter).join("")}</span></a>`;
+      <span class="viz">${sparkline(hours, INK, tips)}${f.shares?.length || f.wide ? shares(f, f.start) : ""}${(f.meters || []).map(figureMeter).join("")}</span></a>`;
     })
     .join("");
 }
@@ -292,7 +292,7 @@ function renderApps({ links, compact, columns }) {
   $("apps").style.setProperty("--cols", columns);
   $("apps").innerHTML = links
     .map(({ link: s, check: c, state, foot }, i) => {
-      const tint = "var(--o-series-line)";
+      const tint = INK;
       const tips = c
         ? c.recent.map((r) =>
             tip(
@@ -312,6 +312,7 @@ function renderApps({ links, compact, columns }) {
               c.recent.map((r) => r.ms),
               tint,
               tips,
+              c.recent.map((r) => !r.ok),
             )
           : ""
       }</span></a>`;
