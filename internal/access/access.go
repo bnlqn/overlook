@@ -201,7 +201,7 @@ func (g *Guard) Touch(w http.ResponseWriter, r *http.Request) {
 	if id == "" {
 		return
 	}
-	c := g.cookie(g.seal(strconv.FormatInt(g.now().Add(session).Unix(), 10) + "-" + id))
+	c := g.cookie(g.seal(strconv.FormatInt(g.now().Add(session).Unix(), 10) + "-" + id)) //nolint:gosec // Secure is set on the next line, from Secure
 	c.Secure = Secure(r)
 	http.SetCookie(w, c)
 }
@@ -211,7 +211,7 @@ func (g *Guard) Touch(w http.ResponseWriter, r *http.Request) {
 // ponytail: no list of ended sessions; keep their ids until they would have
 // expired if a copied cookie ever matters.
 func (g *Guard) Signout(w http.ResponseWriter, r *http.Request) {
-	c := g.cookie("")
+	c := g.cookie("") //nolint:gosec // Secure is set on the next line, from Secure
 	c.Expires, c.MaxAge, c.Secure = time.Unix(0, 0), -1, Secure(r)
 	http.SetCookie(w, c)
 }
