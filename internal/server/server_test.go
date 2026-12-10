@@ -35,7 +35,7 @@ func TestRoutes(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, "overlook.yaml"), []byte("apps: []"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	h, err := New(config.Config{}, dir)
+	h, err := New(t.Context(), config.Config{}, dir)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -99,7 +99,7 @@ func TestSnapshot(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	h, err := New(c, dir)
+	h, err := New(t.Context(), c, dir)
 	if err != nil {
 		t.Fatal(err)
 	}

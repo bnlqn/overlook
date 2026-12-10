@@ -27,7 +27,7 @@ import (
 const Area = "network"
 
 // Adapter says what this adapter is, for the config and its test.
-var Adapter = snapshot.Adapter[Config]{Key: "unifi", Area: Area, Read: Read}
+var Adapter = snapshot.Adapter[Config]{Key: "unifi", Area: Area, Clients: true, Read: Read}
 
 // integration is where the console serves the Network application's
 // documented API. older is where it serves the API before it, which nothing

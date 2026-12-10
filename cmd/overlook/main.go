@@ -41,7 +41,10 @@ func run() error {
 	listen := flag.String("listen", ":8080", "the address to serve the page on")
 	flag.Parse()
 
-	handler, sources, err := open(*path)
+	// A container stops with SIGTERM: finish what's being served, then stop.
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	handler, sources, err := open(ctx, *path)
 	if err != nil {
 		return err
 	}
@@ -54,9 +57,6 @@ func run() error {
 		IdleTimeout:  2 * time.Minute,
 	}
 
-	// A container stops with SIGTERM: finish what's being served, then stop.
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
 	served := make(chan error, 1)
 	go func() { served <- srv.ListenAndServe() }()
 	slog.Info("overlook is serving", "version", snapshot.Version, "address", *listen, "sources", sources)
@@ -76,7 +76,7 @@ func run() error {
 // open serves the page for the config at path, and says how many sources it
 // reads; or, while there is no config at all, the setup page (ADR 0014). A
 // config that is there but wrong stops Overlook, and says why.
-func open(path string) (http.Handler, int, error) {
+func open(ctx context.Context, path string) (http.Handler, int, error) {
 	if _, err := os.Stat(path); errors.Is(err, fs.ErrNotExist) {
 		// The setup page asks for the code before it tries a source, so that
 		// only someone who can read this log can have Overlook read with it.
@@ -89,6 +89,6 @@ func open(path string) (http.Handler, int, error) {
 	if err != nil {
 		return nil, 0, err
 	}
-	h, err := server.New(c, filepath.Dir(path))
+	h, err := server.New(ctx, c, filepath.Dir(path))
 	return h, len(c.Readers()), err
 }

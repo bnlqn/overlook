@@ -69,11 +69,32 @@ type Config struct {
 	// unless the owner turns it on, since it hands the homelab's state to a
 	// model (ADR 0015).
 	MCP bool `yaml:"mcp"`
+	// Memory says where Overlook keeps what it remembers and for how long
+	// (ADR 0022).
+	Memory Memory `yaml:"memory"`
 
 	// readers are the sources check let through, each with its read.
 	readers []snapshot.Source
 	// adapters are every adapter, as check met them.
 	adapters []Adapter
+}
+
+// Memory is the config's `memory:`: the folder the memory's file is in, which
+// is the config's own when it says none, and how many days each part of the
+// memory is kept.
+type Memory struct {
+	Path string `yaml:"path"`
+	Keep struct {
+		// Clients is the days a client not seen again is kept, 90 unless the
+		// config says. The other parts of the memory take their own keys
+		// as they are built (ADR 0022).
+		Clients int `yaml:"clients"`
+	} `yaml:"keep"`
+}
+
+// Clients is how long a client not seen again is kept.
+func (m Memory) Clients() time.Duration {
+	return time.Duration(cmp.Or(m.Keep.Clients, 90)) * 24 * time.Hour
 }
 
 // Sources are the sources to read, by adapter: each adapter's own config.
@@ -144,7 +165,7 @@ func add[C any, P interface {
 		if slices.ContainsFunc(c.readers, func(s snapshot.Source) bool { return s.Name == n }) {
 			return fmt.Errorf("sources.%s[%d]: another source is named %s: give each a name", a.Key, i, n)
 		}
-		c.readers = append(c.readers, snapshot.Source{Name: n, Adapter: a.Key, Area: a.Area, Kind: a.Kind, Storage: a.Storage, Icon: icon(a.Key), Read: func(ctx context.Context, now time.Time) (snapshot.Parts, error) { return a.Read(ctx, src, now) }})
+		c.readers = append(c.readers, snapshot.Source{Name: n, Adapter: a.Key, Area: a.Area, Kind: a.Kind, Storage: a.Storage, Clients: a.Clients, Icon: icon(a.Key), Read: func(ctx context.Context, now time.Time) (snapshot.Parts, error) { return a.Read(ctx, src, now) }})
 	}
 	return nil
 }
@@ -351,6 +372,10 @@ func (c *Config) check() error {
 		add(c, ical.Adapter, c.Sources.Ical),
 	); err != nil {
 		return err
+	}
+	// A day count that doesn't fit a duration would wrap into the past.
+	if d := c.Memory.Keep.Clients; d < 0 || d > 36500 {
+		return fmt.Errorf("memory.keep.clients: %d days isn't between 1 and 36500", d)
 	}
 	// The check engines, which a link's check names.
 	var engines []string

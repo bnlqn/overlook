@@ -48,7 +48,8 @@ and open <http://localhost:8080>. Give it a config that isn't there, in a folder
 | `cmd/overlook` | the binary: flags, the server's start and its graceful stop |
 | `internal/config` | `overlook.yaml`: strict loading, `${VAR}`s and `.env`, every adapter's config, and what the setup page asks of each (ADR 0014) |
 | `internal/fetch` | the only way to read a source: a `fetch.Source` for each, which sends GET requests under its address and a login where it offers no other way in, and NUT's LIST VAR, nothing else (ADR 0001, ADR 0009, ADR 0013) |
-| `internal/snapshot` | the shapes every adapter gives back, what every resolver and media server shows whichever adapter reads it (ADR 0012), how every store and backup run shows in Storage (ADR 0016), the reader that builds a snapshot on demand (ADR 0004), and the state of each check, app, tool, area and the homelab, which it decides as its last step (ADR 0017) |
+| `internal/snapshot` | the shapes every adapter gives back, what every resolver and media server shows whichever adapter reads it (ADR 0012), how every store and backup run shows in Storage (ADR 0016), the reader that builds a snapshot on demand and reads the client sources every five minutes (ADR 0022), and the state of each check, app, tool, area and the homelab, which it decides as its last step (ADR 0017) |
+| `internal/memory` | the memory: one SQLite file, its version and the clients seen, when and in which hours, kept as long as the config says (ADR 0022) |
 | `internal/adapters/<name>` | one adapter each, with its recorded answers in `testdata/` |
 | `internal/adapters/adaptertest` | the contract test every adapter passes |
 | `internal/server` | the routes, the setup page's and its try's while there is no config, and the headers every answer carries |

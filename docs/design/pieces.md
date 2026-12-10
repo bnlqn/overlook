@@ -27,7 +27,7 @@ named by the state: `down`, `down-text`, `down-tint`, `down-line`.
 | [What the homelab is and did](#what-the-homelab-is-and-did) | area tile · figure · figure strip · source tile · event row · person row |
 | [Lists](#lists) | section · table · row · list bar · saved views · selection bar · more rows · bar list |
 | [A close-up](#a-close-up) | close-up · close-up head · jump row · facts · side by side · ties · chain · reach |
-| [Charts](#charts) | sparkline · line chart · count chart · lanes · result strip · backup grid · room meter · gauge · range bars · hour strip · share ring · range switch · moment · legend |
+| [Charts](#charts) | sparkline · line chart · count chart · lanes · result strip · backup grid · presence grid · room meter · gauge · range bars · hour strip · share ring · range switch · moment · legend |
 | [The network](#the-network) | map · switch front · address map · signal |
 | [Over the page](#over-the-page) | peek · palette · menu · control dialog · toast · keys sheet |
 | [Controls and fields](#controls-and-fields) | button · icon button · segmented switch · toggle · field · select · checkbox · copy block · log lines |
@@ -697,6 +697,18 @@ hours.
   backup in `line-2`, a failed one in `down`, none as an empty
   `line-1` outline. Nights along the top in `micro`, newest at the right.
 - **On:** Storage › Backups.
+
+### Presence grid
+
+**For** the hours a client was online over the last week (the memory, ADR 0022).
+
+- **Looks:** as the backup grid: a row per day, oldest first, with its weekday at the left in
+  `micro` `ink-3`; a column per hour of the day, 14 px tall, 2 px apart, `radius-1`, the width
+  shared; an hour online in `series-whole`, an hour offline an empty `line-1` outline, an hour before
+  the first reading or after now left blank. The hours 00:00, 06:00, 12:00 and 18:00 are named
+  along the top in `micro` `ink-3`. It is grey, since being online is no state.
+- **Reads aloud:** one image named "Online in 96 of the last 168 hours".
+- **On:** a client's close-up, under Charts.
 
 ### Room meter
 

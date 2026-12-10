@@ -334,6 +334,8 @@ function areaOf(area, snap, checks, engines) {
     hosts: hostList(own),
     apps: area === "apps" ? appList(snap.apps, checks) : null,
     lists: thingLists(own),
+    // Whether Overlook has a memory, and why not, which a client's close-up says.
+    memory: snap.memory ?? { kept: false },
     guests,
     stacks: stackList(guests),
     resolvers: resolverList(
@@ -942,6 +944,8 @@ export function thingLists(sections) {
         disk: null,
         facts: r.thing.facts ?? [],
         ties: r.thing.ties ?? [],
+        // What Overlook's memory knows of a client, where it has one.
+        seen: r.thing.seen ?? null,
         row: r,
       };
       for (const m of r.meters ?? []) {
@@ -968,6 +972,7 @@ function tiedCloseup(area, kind, source, id) {
   const at = (k, i) => all.find((r) => r.kind === k && r.id === i);
   return {
     thing,
+    memory: area.memory,
     ties: thing.ties.map((t) => ({ role: t.role, row: at(t.kind, t.id) })).filter((t) => t.row),
     held: THING_KINDS.map((k) => ({
       kind: k,
@@ -1371,8 +1376,10 @@ export function parseView(query, prefix = "") {
 // list and kept in the address as view=<id>. The plan's other views wait for
 // what they need: Update waiting and No backup in 24 h for what a guest's
 // source says of images and backups, Templates for a source that lists them
-// (Proxmox VE's guests leave templates out), and each of Clients' for memory
-// or for a client's signal and traffic.
+// (Proxmox VE's guests leave templates out), and the rest of Clients' for
+// what the memory doesn't yet say of a client who has gone, or for a
+// client's signal and traffic. A view that needs what a row may lack is
+// drawn only where a row has it.
 
 // What a guest's source says when it is not running.
 const NOT_RUNNING = new Set(["proxmox.stopped", "docker.exited", "docker.dead", "docker.created", "docker.paused"]);
@@ -1386,7 +1393,11 @@ export const VIEWS = {
   ],
   // A client with no name from its source is shown by its address, which
   // is all a client's detail adds (UniFi's adapter).
-  client: [{ id: "unknown", words: "views.unknown", is: (r) => !r.detail }],
+  client: [
+    // First seen within the week and not known (Seen.New, which Go decides).
+    { id: "new", words: "views.new", icon: "new", needs: "seen", is: (r) => r.seen?.new === true },
+    { id: "unknown", words: "views.unknown", is: (r) => !r.detail },
+  ],
   // ponytail: "within 30 days" is its source's own warning, which is 30 days
   // for both proxies Overlook reads; a source that warns sooner or later will
   // need the certificate to say how many days it is within.

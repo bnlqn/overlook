@@ -1,0 +1,196 @@
+// Package memory is what Overlook keeps itself, in one SQLite file, because
+// no source keeps it: the clients it has seen, when, and the hours each was
+// online, for as long as the config says (ADR 0022). It is the only thing
+// Overlook writes, and only in the folder the owner gave it room in.
+package memory
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+	"time"
+
+	// SQLite in pure Go, so that the binary stays one static file (ADR 0022).
+	_ "modernc.org/sqlite"
+)
+
+// File is the memory's name in its folder.
+const File = "overlook.db"
+
+// version is the file's, which a release that changes the file raises.
+// Version 1 is the first.
+const version = 1
+
+// Week is how many hours a client's presence is read over.
+const Week = 7 * 24
+
+var (
+	// ErrFolder says the folder can't be written in, or made.
+	ErrFolder = errors.New("no folder to write in")
+	// ErrNewer says the file was made by a newer Overlook, which this one
+	// leaves as it is.
+	ErrNewer = errors.New("the file is of a newer Overlook")
+)
+
+// ctx is what every query runs under: the file is local and its answers are
+// quick, so nothing is waited on or cancelled.
+var ctx = context.Background()
+
+// Memory is the file, open.
+type Memory struct {
+	db   *sql.DB
+	keep time.Duration
+}
+
+// Seen is what the memory knows of a client.
+type Seen struct {
+	First, Last time.Time
+	// Hours are the last week by the hour, oldest first, ending with the
+	// hour it was asked in: whether the client was seen online in it.
+	Hours []bool
+}
+
+// Open opens the memory in folder, which it makes if it isn't there, and
+// makes the file if it isn't there either. A client not seen for keep is
+// forgotten. The error is ErrFolder where nothing can be written, so that
+// Overlook can say why it has no memory, and ErrNewer for a file a newer
+// release moved on, which is left as it is.
+func Open(folder string, keep time.Duration) (*Memory, error) {
+	if err := os.MkdirAll(folder, 0o750); err != nil {
+		return nil, fmt.Errorf("%w: %w", ErrFolder, err)
+	}
+	// busy_timeout, so that a file shared with another Overlook waits for it.
+	db, err := sql.Open("sqlite", "file:"+filepath.ToSlash(filepath.Join(folder, File))+"?_pragma=busy_timeout(5000)")
+	if err != nil {
+		return nil, err
+	}
+	// ponytail: one connection, so writes never queue against each other
+	// inside the file; two readers at once wait their turn, which a homelab's
+	// few clients never notice. A page that outgrows it will need a pool.
+	db.SetMaxOpenConns(1)
+	m := &Memory{db: db, keep: keep}
+	if err := m.migrate(); err != nil {
+		_ = db.Close()
+		return nil, err
+	}
+	return m, nil
+}
+
+// migrate makes the tables of a new file, and leaves one of a newer release
+// alone. A release that raises version moves the file on here, after copying
+// it beside itself.
+func (m *Memory) migrate() error {
+	var v int
+	if err := m.db.QueryRowContext(ctx, `PRAGMA user_version`).Scan(&v); err != nil {
+		return fmt.Errorf("%w: %w", ErrFolder, err)
+	}
+	if v > version {
+		return fmt.Errorf("%w: version %d, where this one knows %d", ErrNewer, v, version)
+	}
+	if v == version {
+		// Reading is no proof the folder can be written in: try.
+		_, err := m.db.ExecContext(ctx, `CREATE TABLE IF NOT EXISTS probe (x)`)
+		if err == nil {
+			_, err = m.db.ExecContext(ctx, `DROP TABLE probe`)
+		}
+		if err != nil {
+			return fmt.Errorf("%w: %w", ErrFolder, err)
+		}
+		return nil
+	}
+	_, err := m.db.ExecContext(ctx, `
+CREATE TABLE IF NOT EXISTS clients (
+	source TEXT NOT NULL, id TEXT NOT NULL, first INTEGER NOT NULL, last INTEGER NOT NULL,
+	PRIMARY KEY (source, id)) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS presence (
+	source TEXT NOT NULL, id TEXT NOT NULL, hour INTEGER NOT NULL,
+	PRIMARY KEY (source, id, hour)) WITHOUT ROWID;
+PRAGMA user_version = 1`)
+	if err != nil {
+		return fmt.Errorf("%w: %w", ErrFolder, err)
+	}
+	return nil
+}
+
+// Close closes the file.
+func (m *Memory) Close() error { return m.db.Close() }
+
+// Saw records that the clients ids of source were there at at, and forgets
+// what is past its keep.
+func (m *Memory) Saw(source string, ids []string, at time.Time) error {
+	tx, err := m.db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback() }()
+	now, hour := at.Unix(), at.Unix()/3600
+	for _, id := range ids {
+		if _, err := tx.ExecContext(ctx, `INSERT INTO clients (source, id, first, last) VALUES (?, ?, ?, ?)
+			ON CONFLICT (source, id) DO UPDATE SET last = max(last, excluded.last), first = min(first, excluded.first)`,
+			source, id, now, now); err != nil {
+			return err
+		}
+		if _, err := tx.ExecContext(ctx, `INSERT OR IGNORE INTO presence (source, id, hour) VALUES (?, ?, ?)`, source, id, hour); err != nil {
+			return err
+		}
+	}
+	// What is past its keep, as of the moment recorded.
+	gone := at.Add(-m.keep)
+	if _, err := tx.ExecContext(ctx, `DELETE FROM clients WHERE last < ?`, gone.Unix()); err != nil {
+		return err
+	}
+	if _, err := tx.ExecContext(ctx, `DELETE FROM presence WHERE hour < ?`, gone.Unix()/3600); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+// Seen is what the memory knows of each of ids of source, as of now; a
+// client it never saw is left out. An error is read as the memory knowing
+// nothing, since the page is drawn without it.
+func (m *Memory) Seen(source string, ids []string, now time.Time) map[string]Seen {
+	out := map[string]Seen{}
+	if len(ids) == 0 {
+		return out
+	}
+	marks := strings.TrimSuffix(strings.Repeat("?,", len(ids)), ",")
+	args := []any{source}
+	for _, id := range ids {
+		args = append(args, id)
+	}
+	rows, err := m.db.QueryContext(ctx, `SELECT id, first, last FROM clients WHERE source = ? AND id IN (`+marks+`)`, args...) //nolint:gosec // only question marks are joined in
+	if err != nil {
+		return out
+	}
+	for rows.Next() {
+		var id string
+		var first, last int64
+		if rows.Scan(&id, &first, &last) == nil {
+			out[id] = Seen{First: time.Unix(first, 0), Last: time.Unix(last, 0), Hours: make([]bool, Week)}
+		}
+	}
+	_ = rows.Close()
+	this := now.Unix() / 3600
+	hours, err := m.db.QueryContext(ctx, `SELECT id, hour FROM presence WHERE source = ? AND hour > ? AND id IN (`+marks+`)`, append([]any{source, this - Week}, args[1:]...)...) //nolint:gosec // as above
+	if err != nil {
+		return out
+	}
+	defer hours.Close()
+	for hours.Next() {
+		var id string
+		var hour int64
+		if hours.Scan(&id, &hour) != nil {
+			continue
+		}
+		if i := int(hour - (this - Week + 1)); i >= 0 && i < Week {
+			if s, ok := out[id]; ok {
+				s.Hours[i] = true
+			}
+		}
+	}
+	return out
+}

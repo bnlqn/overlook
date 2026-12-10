@@ -258,7 +258,7 @@ func TestMCPOff(t *testing.T) {
 	t.Parallel()
 	body, headers := modern("tools/list", "")
 	for on, want := range map[bool]int{true: http.StatusOK, false: http.StatusMethodNotAllowed} {
-		h, err := New(config.Config{MCP: on}, t.TempDir())
+		h, err := New(t.Context(), config.Config{MCP: on}, t.TempDir())
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -266,7 +266,7 @@ func TestMCPOff(t *testing.T) {
 			t.Errorf("mcp: %v: %d, want %d", on, got.code, want)
 		}
 	}
-	h, err := New(config.Config{MCP: true}, t.TempDir())
+	h, err := New(t.Context(), config.Config{MCP: true}, t.TempDir())
 	if err != nil {
 		t.Fatal(err)
 	}

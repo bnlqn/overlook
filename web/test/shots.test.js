@@ -12,7 +12,7 @@
 
 import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { delimiter, extname, join } from "node:path";
@@ -57,6 +57,10 @@ const CLOSEUPS = {
   "demo-wired": "network#client/UniFi/00:00:5e:00:53:43",
   "demo-wifi": "network#wifi/UniFi/5f00000000000000000000a1",
   "demo-segment": "network#segment/UniFi/5f0000000000000000000002",
+  // A client first seen two days ago, the clients new this week, and a client
+  // in a homelab whose folder Overlook can't write in, so with no memory.
+  "demo-new-client": "network#client/UniFi/00:00:5e:00:53:55",
+  "nomemory-client": "nomemory/network#client/UniFi/00:00:5e:00:53:55",
   "demo-devices": "network?list=device",
   "demo-resolver": "network#resolver/Primary%20DNS",
   "large-resolver": "large/network#resolver/Primary%20DNS",
@@ -154,6 +158,15 @@ before(async () => {
   scratch = mkdtempSync(join(tmpdir(), "overlook-shots-"));
   site = join(scratch, "site");
   execFileSync("go", ["run", "./demo", "-out", site], { cwd: ROOT, stdio: "inherit" });
+  // The demo again as a homelab with no folder to write in: its snapshot says
+  // why there is no memory, and none of its clients has what a memory gives.
+  // (Copied aside first, since a folder can't be copied into itself.)
+  cpSync(site, join(scratch, "bare"), { recursive: true, filter: (from) => !/\/(small|large)$/.test(from) });
+  cpSync(join(scratch, "bare"), join(site, "nomemory"), { recursive: true });
+  const bare = JSON.parse(readFileSync(join(site, "snapshot.json"), "utf8"));
+  bare.memory = { kept: false, why: { key: "memory.why.folder", args: { path: "/etc/overlook" } } };
+  for (const s of bare.sections) for (const r of s.rows) if (r.thing) delete r.thing.seen;
+  writeFileSync(join(site, "nomemory", "snapshot.json"), JSON.stringify(bare));
 
   // The demo's own server is for looking; this one is on a port of its own,
   // and serves /servers as servers.html, as GitHub Pages does.
@@ -338,6 +351,8 @@ for (const [width, size] of Object.entries(WIDTHS)) {
   for (const theme of THEMES) {
     const views = ["demo", "guests", "views", width, theme].join("-");
     list.push([views, "/guests?view=not_running", size, theme, true]);
+    // The clients first seen this week, each with the new icon after its name.
+    list.push([["demo", "clients", "new", width, theme].join("-"), "/network?list=client&view=new", size, theme, true]);
     list.push([["demo", "kept", width, theme].join("-"), "/", size, theme, true, KEEP_LOOKED]);
   }
 }

@@ -5,6 +5,7 @@
 package server
 
 import (
+	"cmp"
 	"context"
 	"crypto/rand"
 	"crypto/subtle"
@@ -24,6 +25,7 @@ import (
 
 	"github.com/bnlqn/overlook/internal/config"
 	"github.com/bnlqn/overlook/internal/fetch"
+	"github.com/bnlqn/overlook/internal/memory"
 	"github.com/bnlqn/overlook/internal/snapshot"
 	"github.com/bnlqn/overlook/web"
 )
@@ -39,13 +41,28 @@ const policy = "default-src 'self'; script-src 'self'; style-src 'self'; style-s
 // language is a translation's file name: its language's code.
 var language = regexp.MustCompile(`^[a-z]{2,3}\.json$`)
 
-// New serves the page for c, whose own files are in dir.
-func New(c config.Config, dir string) (http.Handler, error) {
+// New serves the page for c, whose own files are in dir, and keeps its
+// memory (ADR 0022) until ctx ends, reading the sources that give clients
+// every five minutes meanwhile. Where it can't open the memory it serves the
+// page without one and says why in the snapshot.
+func New(ctx context.Context, c config.Config, dir string) (http.Handler, error) {
 	words, err := words()
 	if err != nil {
 		return nil, err
 	}
 	reader := snapshot.NewReader(c.Readers(), c.Apps, c.Tools)
+	folder := cmp.Or(c.Memory.Path, dir)
+	m, err := memory.Open(folder, c.Memory.Clients())
+	if err != nil {
+		slog.Warn("starting without a memory", "folder", folder, "error", err)
+		reader.Remember(nil, nowhere(err, folder))
+	} else {
+		reader.Remember(m, nil)
+		go func() {
+			reader.Watch(ctx, snapshot.ClientsEvery)
+			_ = m.Close()
+		}()
+	}
 	own := os.DirFS(filepath.Join(dir, "icons"))
 
 	mux := http.NewServeMux()
@@ -117,6 +134,18 @@ func New(c config.Config, dir string) (http.Handler, error) {
 		})
 	}
 	return secure(mux), nil
+}
+
+// nowhere is why there is no memory, in the page's words: no folder to write
+// in, a file of a newer Overlook, or something else.
+func nowhere(err error, folder string) *snapshot.Text {
+	switch {
+	case errors.Is(err, memory.ErrFolder):
+		return &snapshot.Text{Key: "memory.why.folder", Args: map[string]any{"path": folder}}
+	case errors.Is(err, memory.ErrNewer):
+		return &snapshot.Text{Key: "memory.why.newer"}
+	}
+	return &snapshot.Text{Key: "memory.why.other"}
 }
 
 // Code makes a setup code (ADR 0018): twelve characters of base32, which
