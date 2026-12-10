@@ -101,8 +101,12 @@ Built with ADR 0021: the fixed list (`fetch.Control`, sent only through
 afterwards, the toast with Undo for ten seconds where the control has an undo
 that is gentle, rows selected for gentle and disruptive controls, and the record
 (on the Timeline under Controls). Docker declares the first, restart, which
-asks for the proxy to let restarts through; each other comes with the controls
-ticket of its source, after this table.
+asks for the proxy to let restarts through. UniFi declares block, unblock and
+reconnect for a client, and AdGuard Home and Pi-hole declare pause (10
+minutes, which ends by itself) and its undo, resume; the other lengths, 1 and
+60 minutes, and the rest of the table, come with the controls ticket of their
+source, after this table. A control may carry a fixed JSON body, and a source
+that logs in is sent its session (ADR 0021, amended).
 
 `control:` takes a control's ID or a level, `gentle`, `disruptive` or `stopping`,
 each in a list, as `control: [gentle, restart]`.

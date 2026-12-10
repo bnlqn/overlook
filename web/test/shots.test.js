@@ -189,6 +189,12 @@ const OFFERS = [
   { source: "Docker", adapter: "docker", id: "restart", level: "disruptive", kind: "guest" },
   { source: "Docker", adapter: "docker", id: "stop", level: "stopping", kind: "guest" },
   { source: "Docker", adapter: "docker", id: "pause", level: "gentle", kind: "guest" },
+  // What UniFi grants of a client, and what a resolver grants of its blocking.
+  { source: "UniFi", adapter: "unifi", id: "block", level: "stopping", kind: "client", undo: "unblock" },
+  { source: "UniFi", adapter: "unifi", id: "unblock", level: "gentle", kind: "client" },
+  { source: "UniFi", adapter: "unifi", id: "reconnect", level: "disruptive", kind: "client" },
+  { source: "Primary DNS", adapter: "adguard", id: "pause", level: "gentle", kind: "resolver", undo: "resume" },
+  { source: "Primary DNS", adapter: "adguard", id: "resume", level: "gentle", kind: "resolver" },
 ];
 const SIGNED = { password: true, signed: true, token: "t", offers: OFFERS };
 const NOPASSWORD = { ...SIGNED, password: false, signed: false, token: "" };
@@ -601,6 +607,42 @@ for (const [width, size] of Object.entries(WIDTHS)) {
         SIGNED,
         `for (const box of [...document.querySelectorAll("[data-select]")].slice(0, 3)) box.click();
          document.querySelector('[data-many="restart"]').click();`,
+      ),
+    ]);
+    // A client's close-up with its controls: the confirmation of reconnecting, which asks once, and of
+    // blocking, which asks for the name typed; and a resolver's, with its pause done at once and its toast's Undo.
+    const CLIENT = "/network#client/UniFi/00:00:5e:00:53:52";
+    const RESOLVER = "/network#resolver/AdGuard%20Home/Primary%20DNS";
+    list.push([at("client"), CLIENT, size, theme, false, "", controlsAct(SIGNED)]);
+    list.push([
+      at("client-reconnect"),
+      CLIENT,
+      size,
+      theme,
+      false,
+      "",
+      controlsAct(SIGNED, click('[data-control="reconnect"]')),
+    ]);
+    list.push([
+      at("client-block"),
+      CLIENT,
+      size,
+      theme,
+      false,
+      "",
+      controlsAct(SIGNED, click('[data-control="block"]')),
+    ]);
+    list.push([at("resolver"), RESOLVER, size, theme, false, "", controlsAct(SIGNED)]);
+    list.push([
+      at("resolver-paused"),
+      RESOLVER,
+      size,
+      theme,
+      false,
+      "",
+      controlsAct(
+        SIGNED,
+        `controls.show({ adapter: "adguard", control: "pause", source: "Primary DNS", thing: "Primary DNS", done: true, said: "adguard.control.pause.done", name: "Primary DNS", args: {}, took: 1e9 }, () => {})`,
       ),
     ]);
     list.push([at("timeline"), "/controls/timeline", size, theme, true]);

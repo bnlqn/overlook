@@ -19,6 +19,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/bnlqn/overlook/internal/control"
 	"github.com/bnlqn/overlook/internal/fetch"
 	"github.com/bnlqn/overlook/internal/snapshot"
 )
@@ -27,7 +28,7 @@ import (
 const Area = "network"
 
 // Adapter says what this adapter is, for the config and its test.
-var Adapter = snapshot.Adapter[Config]{Key: "unifi", Area: Area, Clients: true, Read: Read}
+var Adapter = snapshot.Adapter[Config]{Key: "unifi", Area: Area, Clients: true, Read: Read, Source: func(c Config) fetch.Source { return c.source }}
 
 // integration is where the console serves the Network application's
 // documented API. older is where it serves the API before it, which nothing
@@ -60,13 +61,17 @@ type Config struct {
 	// Link is where the page sends the owner to update or adopt a device,
 	// if not URL, such as the console's page on unifi.ui.com.
 	Link string `yaml:"link"`
+	// Control is the owner's grant (ADR 0021): block, unblock, reconnect,
+	// or a level.
+	Control control.Grant `yaml:"control"`
 
 	source fetch.Source
 }
 
 // Check fills c's defaults and refuses what can't work.
 func (c *Config) Check() error {
-	c.source = fetch.Source{URL: c.URL, CA: c.CA, ServerName: c.ServerName, Header: http.Header{"X-Api-Key": {c.Key}}}
+	key := http.Header{"X-Api-Key": {c.Key}}
+	c.source = fetch.Source{URL: c.URL, CA: c.CA, ServerName: c.ServerName, Header: key, Write: key, Controls: controls}
 	if err := c.source.Check(); err != nil {
 		return err
 	}

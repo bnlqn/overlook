@@ -8,6 +8,8 @@ An adapter may declare controls: changes it can make in its source, such as rest
 
 Decided on 10 December 2026, as the frame of the plan's third road was built. It was proposed on 8 December 2026, for the plan in `docs/screens/`, when the owner asked for one place to see and run the homelab from, and every row on the page ended in a link out. Gone through decision by decision with the maintainer (`docs/screens/decisions.md`, D1 and D12).
 
+Amended on 10 December 2026, as the first controls of UniFi, AdGuard Home and Pi-hole were built: none of their changes is a method and a path alone. UniFi's command for a client, AdGuard Home's pause and Pi-hole's both take a JSON body, and Pi-hole takes nothing without the session its login gives. So a control may carry a fixed `Body`, written in the list as the path is, which holds `{thing}` once at most, in a JSON string, escaped; a list is held to what its adapter sends, body included. And `Source.Do` sends a source's session, as a read does, and logs in again once if the source refuses it, which changes nothing since a refused request did nothing. A body is never built from anything the source or the page says but the thing's identifier, and a login is still the one POST ADR 0009 allows. The options below stand.
+
 ## Considered options
 
 - **Never, as today.** The runner-up: it keeps the README's first promise whole. Rejected: every control becomes a link to the place in the source where it is done, and the owner leaves the page for each one, which is what made it feel like a list of links.

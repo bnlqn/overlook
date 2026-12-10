@@ -3,6 +3,7 @@ package pihole
 import (
 	"context"
 	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
@@ -10,8 +11,53 @@ import (
 	"time"
 
 	"github.com/bnlqn/overlook/internal/adapters/adaptertest"
+	"github.com/bnlqn/overlook/internal/control"
+	"github.com/bnlqn/overlook/internal/fetch"
 	"github.com/bnlqn/overlook/internal/snapshot"
 )
+
+// Pausing blocking is POST /api/dns/blocking with a fixed body, sent with the
+// session the login gives, and it is said to have happened only when the
+// blocking status says so (ADR 0021).
+func TestPauseControls(t *testing.T) {
+	t.Parallel()
+	c := Config{URL: "http://pihole.example.com", Password: "app-password", Control: control.Grant{"gentle"}}
+	if err := c.Check(); err != nil {
+		t.Fatal(err)
+	}
+	s := Adapter.Source(c)
+	adaptertest.Controls(t, s)
+	adaptertest.ControlWords(t, "pihole", s)
+	pause, resume := s.Controls[0], s.Controls[1]
+	if pause.ID != "pause" || pause.Level != fetch.Gentle || pause.Path != "/api/dns/blocking" || pause.Body != `{"blocking":false,"timer":600}` || pause.Undo != "resume" || pause.Kind != "resolver" {
+		t.Fatalf("%+v", pause)
+	}
+	if resume.ID != "resume" || resume.Body != `{"blocking":true}` {
+		t.Fatalf("%+v", resume)
+	}
+	for _, tc := range []struct {
+		c      fetch.Control
+		status string
+		done   bool
+		said   string
+	}{
+		{pause, `{"blocking":"disabled","timer":598.2}`, true, "pihole.control.pause.done"},
+		{pause, `{"blocking":"enabled","timer":null}`, false, ""},
+		{resume, `{"blocking":"enabled","timer":null}`, true, "pihole.control.resume.done"},
+		{resume, `{"blocking":"disabled","timer":12}`, false, ""},
+	} {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write([]byte(tc.status)) }))
+		cc := Config{URL: srv.URL}
+		if err := cc.Check(); err != nil {
+			t.Fatal(err)
+		}
+		got := tc.c.Check(context.Background(), cc.source, "Pi-hole")
+		srv.Close()
+		if got.Done != tc.done || got.Said != tc.said {
+			t.Errorf("%s with %s: %+v", tc.c.ID, tc.status, got)
+		}
+	}
+}
 
 // testdata holds answers recorded from a scratch Pi-hole 2026.10 (ADR 0008),
 // which testdata/fill.sh fills: 57 lookups from four invented clients and

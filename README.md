@@ -916,13 +916,32 @@ sources:
       key: ${UNIFI_KEY}
       ca: /etc/overlook/unifi.pem    # the console's own certificate
       server_name: unifi.local       # the name it's for
+      # control: [reconnect]         # off until granted; see Blocking and reconnecting a client
 ```
 
 **Key:** an API key, from the Network application's **Integrations**:
 **Create New API Key**, with **Never Expires**. UniFi has no read-only key,
 so it could change anything on the console, every site and device; what
-keeps it harmless is that Overlook only ever sends GET (ADR 0001). It needs
-UniFi OS and Network 10.0 or later.
+keeps it harmless is that Overlook only ever sends GET (ADR 0001), unless
+you grant it a control, below. It needs UniFi OS and Network 10.0 or later.
+
+**Blocking and reconnecting a client** are UniFi's controls (ADR 0021), off
+until you grant them: `control: [block, unblock, reconnect]`, or a level
+(`stopping`, `gentle`, `disruptive`), on the source, and you signed in with a
+password (`overlook password`). Blocking keeps a client off the network until
+it is unblocked, so it is a stopping control: it shows what the client holds
+up and asks for the client's name typed. Reconnecting sends the client away
+so that it joins again, and asks once. Each is one `POST` of a command and the
+client's MAC to `/proxy/network/api/s/default/cmd/stamgr`, the older API's
+command path, which Ubiquiti doesn't document (its documented API has no
+command for it), though the community's client libraries use it, and then
+Overlook reads the console's
+known clients, or its connected ones, again to say whether the client is
+blocked, unblocked or connected again. UniFi's API key is the only fence
+besides the grant and the list, since it is not a read-only key. Two limits:
+the site is the one called `default`, and a console that refuses the API key
+on the older API's writes fails the control in words, which is its answer, not
+a fault in Overlook.
 
 **Certificate:** the console signs its own, for `unifi.local`, and Overlook
 never reads a source it can't check. Save it with
@@ -964,14 +983,26 @@ sources:
       url: http://dns2.example.com
       user: overlook
       password: ${ADGUARD_PASSWORD}
+      # control: [pause]             # off until granted; see Pausing blocking
 ```
 
 **Key:** a login, as `user` and `password`. AdGuard Home has no
 read-only users, so that login could change anything; what keeps it
-harmless is that Overlook only ever sends GET (ADR 0001). Give Overlook a
+harmless is that Overlook only ever sends GET (ADR 0001), unless you grant
+it a control, below. Give Overlook a
 user of its own: add it under `users:` in `AdGuardHome.yaml`, with its
 password hashed by `htpasswd -B -C 10 -n -b overlook <password>`, and
 restart AdGuard Home.
+
+**Pausing blocking** is its control (ADR 0021), off until you grant it:
+`control: [pause]`, or `control: [gentle]`, on the source, and you signed in with
+a password (`overlook password`). It is asked for from a resolver's close-up and
+done at once, with an Undo for ten seconds, which is `resume`. It sends one
+`POST /control/protection` with `{"enabled":false,"duration":600000}`, and
+AdGuard Home starts blocking again by itself after 10 minutes. Overlook then
+reads `/control/status` again to say whether it is paused; [AdGuard Home's
+API](https://github.com/AdguardTeam/AdGuardHome/blob/master/openapi/openapi.yaml)
+documents the call. The login that reads is the one that writes.
 
 **Today** starts at midnight in Overlook's time zone: set `TZ`, such as
 `TZ=Europe/Brussels`, in its container. AdGuard Home keeps statistics by
@@ -996,6 +1027,7 @@ sources:
     - name: Kids' DNS
       url: http://pihole.example.com
       password: ${PIHOLE_PASSWORD}
+      # control: [pause]             # off until granted; see Pausing blocking
 ```
 
 **Key:** an app password, from Settings, Web interface / API, in expert
@@ -1004,9 +1036,20 @@ so Overlook logs in with one POST, keeps the session in memory and sends it
 with each GET, logging in again only when Pi-hole forgets it (ADR 0009). An
 app password logs in without the second factor, if you set one, and Pi-hole
 has no read-only one, so it could change anything; what keeps it harmless is
-that Overlook sends nothing else. With no password set in Pi-hole, leave
-`password` out. Each Overlook keeps one of the sessions Pi-hole allows, 16
-unless you changed `webserver.api.max_sessions`.
+that Overlook sends nothing else, unless you grant it a control, below. With
+no password set in Pi-hole, leave `password` out. Each Overlook keeps one of
+the sessions Pi-hole allows, 16 unless you changed `webserver.api.max_sessions`.
+
+**Pausing blocking** is its control (ADR 0021), off until you grant it:
+`control: [pause]`, or `control: [gentle]`, on the source, and you signed in
+with a password (`overlook password`). It is asked for from a resolver's
+close-up and done at once, with an Undo for ten seconds, which is `resume`.
+It sends one `POST /api/dns/blocking` with
+`{"blocking":false,"timer":600}`, under the session the login gives, and
+Pi-hole starts blocking again by itself after 10 minutes. Overlook then reads
+`/api/dns/blocking` again to say whether it is paused. The app password that
+reads is the one that writes; if your Pi-hole refuses an app password this
+change, the control fails in words and nothing else is touched.
 
 Recorded from a scratch Pi-hole 2026.10 with invented clients and domains
 (ADR 0008), until someone who runs one records it from theirs: the compose
