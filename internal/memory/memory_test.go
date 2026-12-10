@@ -3,8 +3,10 @@ package memory_test
 import (
 	"database/sql"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -226,5 +228,100 @@ func TestLookupsAreOffUntilTheOwnerTurnsThemOn(t *testing.T) {
 	var none *memory.Memory
 	if none.Lookups() {
 		t.Error("no memory has lookups on")
+	}
+}
+
+// handWritten makes a file as an older release left it, with the statements
+// given: by hand, not by Open, so that these tests still read what shipped
+// when Open has changed (ADR 0022).
+func handWritten(t *testing.T, version int, statements ...string) string {
+	t.Helper()
+	dir := t.TempDir()
+	db, err := sql.Open("sqlite", filepath.Join(dir, memory.File))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	for _, q := range append(statements, fmt.Sprintf(`PRAGMA user_version = %d`, version)) {
+		if _, err := db.ExecContext(t.Context(), q); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return dir
+}
+
+const (
+	v1Tables = `CREATE TABLE clients (source TEXT NOT NULL, id TEXT NOT NULL, first INTEGER NOT NULL, last INTEGER NOT NULL, PRIMARY KEY (source, id)) WITHOUT ROWID;
+CREATE TABLE presence (source TEXT NOT NULL, id TEXT NOT NULL, hour INTEGER NOT NULL, PRIMARY KEY (source, id, hour)) WITHOUT ROWID`
+	v2Tables = `CREATE TABLE readings (source TEXT NOT NULL, thing TEXT NOT NULL, measure TEXT NOT NULL, hour INTEGER NOT NULL, value REAL NOT NULL, PRIMARY KEY (source, thing, measure, hour)) WITHOUT ROWID;
+CREATE TABLE record (id INTEGER PRIMARY KEY, at INTEGER NOT NULL, who TEXT NOT NULL, source TEXT NOT NULL, control TEXT NOT NULL, level TEXT NOT NULL, thing TEXT NOT NULL, name TEXT NOT NULL, outcome TEXT NOT NULL, said TEXT NOT NULL, took INTEGER NOT NULL);
+CREATE INDEX record_at ON record (at)`
+	v3Tables = `CREATE TABLE facts (thing TEXT NOT NULL, fact TEXT NOT NULL, value TEXT NOT NULL, PRIMARY KEY (thing, fact, value)) WITHOUT ROWID`
+)
+
+// Version 2 added the readings and the record: a later release copies the
+// file aside, reads what is in it and adds what version 3 and 4 added.
+func TestOpenReadsVersionTwo(t *testing.T) {
+	t.Parallel()
+	dir := handWritten(t, 2, v1Tables, v2Tables,
+		`INSERT INTO clients VALUES ('UniFi', 'a', 1796817600, 1796817600)`,
+		fmt.Sprintf(`INSERT INTO readings VALUES ('Proxmox VE', 'pve1', 'room', %d, 41.5)`, noon.Unix()/3600),
+		fmt.Sprintf(`INSERT INTO record VALUES (1, %d, 'owner', 'Proxmox VE', 'restart', 'disruptive', '101', 'web', 'done', '{}', 1200)`, noon.Unix()),
+	)
+	m, err := memory.Open(dir, memory.Keep{Clients: 90 * 24 * time.Hour, Readings: 30 * 24 * time.Hour})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer m.Close()
+	if _, err := os.Stat(filepath.Join(dir, memory.File+".v2")); err != nil {
+		t.Errorf("no copy of version 2 beside it: %v", err)
+	}
+	if len(m.Seen("UniFi", []string{"a"}, noon)) != 1 {
+		t.Error("version 2's client was not read")
+	}
+	if got, _ := m.Readings("Proxmox VE", "pve1", "room", noon); len(got) == 0 {
+		t.Error("version 2's reading was not read")
+	}
+	if e := m.Entries(noon.Add(-time.Hour), 5); len(e) != 1 || e[0].Control != "restart" || e[0].Outcome != "done" {
+		t.Errorf("version 2's record: %+v", e)
+	}
+	if err := m.Say("client/UniFi/a", "name", "Hall camera"); err != nil {
+		t.Errorf("version 2 was not given the facts: %v", err)
+	}
+	if err := m.Set("lookups", "on"); err != nil || !m.Lookups() {
+		t.Errorf("version 2 was not given the settings: %v", err)
+	}
+}
+
+// Version 3 added the facts. A control still asked for when the release that
+// wrote it stopped never ended, and is said to have failed; version 4's
+// settings are added.
+func TestOpenReadsVersionThree(t *testing.T) {
+	t.Parallel()
+	dir := handWritten(t, 3, v1Tables, v2Tables, v3Tables,
+		`INSERT INTO facts VALUES ('client/UniFi/a', 'name', 'Hall camera')`,
+		fmt.Sprintf(`INSERT INTO record VALUES (1, %d, 'owner', 'Proxmox VE', 'restart', 'disruptive', '101', 'web', 'asked', '', 0)`, noon.Unix()),
+		fmt.Sprintf(`INSERT INTO record VALUES (2, %d, 'owner', 'Proxmox VE', 'restart', 'disruptive', '102', 'db', 'done', '{}', 900)`, noon.Unix()+1),
+	)
+	m, err := memory.Open(dir, memory.Keep{Clients: 90 * 24 * time.Hour, Readings: 30 * 24 * time.Hour})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer m.Close()
+	if f := m.Facts(); len(f) != 1 || f[0].Value != "Hall camera" {
+		t.Errorf("version 3's facts: %+v", f)
+	}
+	got := map[int64]memory.Entry{}
+	for _, e := range m.Entries(noon.Add(-time.Hour), 5) {
+		got[e.ID] = e
+	}
+	if e := got[1]; e.Outcome != "failed" || !strings.Contains(e.Said, "control.interrupted") {
+		t.Errorf("a control asked and never ended is said to have failed: %+v", e)
+	}
+	if e := got[2]; e.Outcome != "done" || e.Said != "{}" {
+		t.Errorf("one that ended is left as it was: %+v", e)
+	}
+	if err := m.Set("lookups", "on"); err != nil || !m.Lookups() {
+		t.Errorf("version 3 was not given the settings: %v", err)
 	}
 }
