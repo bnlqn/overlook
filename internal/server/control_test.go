@@ -57,7 +57,9 @@ func newShop(t *testing.T, grant control.Grant) *shop {
 	g := access.New(hash, nil)
 	svc := control.New(t.Context(), []control.Target{{Source: "Fixture", Adapter: "fixture", Src: src, Grant: grant}}, m)
 	svc.Every, svc.Timeout = 5*time.Millisecond, 200*time.Millisecond
-	svc.Names = func(_, _, thing string) (string, bool) { return map[string]string{"web": "Web server"}[thing], thing == "web" }
+	svc.Names = func(_, _, thing string) (string, bool) {
+		return map[string]string{"web": "Web server"}[thing], thing == "web"
+	}
 	mux := http.NewServeMux()
 	if err := signin(mux, g, m); err != nil {
 		t.Fatal(err)
