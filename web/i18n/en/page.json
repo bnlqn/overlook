@@ -98,7 +98,7 @@
   "status.up": "Everything is up",
   "status.no_checks": "No checks",
   "status.no_engine": "Problems come only from a check engine, and the config has none: add one, such as {engines:choice}",
-  "status.problems": { "one": "{n} problem", "other": "{n} problems" },
+  "status.problems": { "one": "{n} problem needs you", "other": "{n} problems need you" },
   "status.areas_down": "{areas:areas} down",
   "status.areas_degraded": "{areas:areas} degraded",
   "status.every_down": "Every area down",

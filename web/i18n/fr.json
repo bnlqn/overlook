@@ -110,8 +110,8 @@
   "status.no_checks": "Aucun contrôle",
   "status.no_engine": "Les problèmes ne viennent que d’un moteur de contrôles, et la config n’en a aucun : ajoutez-en un, par exemple {engines:choice}",
   "status.problems": {
-    "one": "{n} problème",
-    "other": "{n} problèmes"
+    "one": "{n} problème à traiter",
+    "other": "{n} problèmes à traiter"
   },
   "status.areas_down": "{areas:areas} en panne",
   "status.areas_degraded": "{areas:areas} en mode dégradé",

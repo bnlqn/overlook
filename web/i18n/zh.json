@@ -101,7 +101,7 @@
   "status.no_checks": "没有检查",
   "status.no_engine": "问题只来自检查引擎，而配置中没有：请添加一个，例如{engines:choice}",
   "status.problems": {
-    "other": "{n}个问题"
+    "other": "{n}个问题需要处理"
   },
   "status.areas_down": "{areas:areas}故障",
   "status.areas_degraded": "{areas:areas}降级",

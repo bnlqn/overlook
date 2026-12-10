@@ -65,7 +65,6 @@ function countUp(root) {
 
 function renderStatus(homelab) {
   $("status").className = `status tone-${TONE[homelab.state]}`;
-  $("status-icon").innerHTML = stateIcon(homelab.state);
   $("headline").innerHTML = say(homelab.headline);
   $("summary").innerHTML = summary(homelab.summary);
 }
@@ -88,22 +87,31 @@ function renderActions(updates, tools) {
     `<button class="action" type="button" data-palette>${svg("search")}${t("actions.everything")}${key("command", "K")}</button>`;
 }
 
-function renderProblems(problems, now) {
-  $("problems").hidden = !problems.length;
+function renderProblems(problems, failing, now) {
+  $("problems").hidden = !problems.length && !failing.length;
   $("status").classList.toggle("problem", problems.length > 0);
-  $("problem-n").textContent = number(problems.length);
-  $("problem-list").innerHTML = problems
-    .map((c) => {
-      const since = c.since && t("problem.since", { at: c.since, ms: now - c.since });
-      return `
+  $("problem-n").textContent = problems.length ? number(problems.length) : "";
+  const down = problems.map((c) => {
+    const since = c.since && t("problem.since", { at: c.since, ms: now - c.since });
+    return `
     <a class="inbox-row" href="${esc(c.url)}" target="_blank" rel="noopener">
       ${stateIcon("down")}
-      <span class="copy"><span class="title strong">${esc(c.name)}</span>
+      <span class="copy"><span class="title strong">${esc(c.name)} <span class="state tone-red">${word("down")}</span></span>
         <span class="detail">${[where(c.area), since].filter(Boolean).join(" · ")}</span></span>
       <code class="why">${esc(c.why || "")}</code>
       <span class="go">${t("problem.open", { source: c.source })} ${svg("out")}</span></a>`;
-    })
-    .join("");
+  });
+  // A failing row, the early warning, is the same row in the failing icon and
+  // colour, with how often it has failed in place of "down".
+  const warned = failing.map(
+    (c) => `
+    <a class="inbox-row" href="${esc(c.url)}" target="_blank" rel="noopener">
+      ${stateIcon("failing")}
+      <span class="copy"><span class="title strong">${esc(c.name)} <span class="state tone-orange">${say(c.health)}</span></span>
+        <span class="detail">${where(c.area)}</span></span>
+      <span class="go">${t("problem.open", { source: c.source })} ${svg("out")}</span></a>`,
+  );
+  $("problem-list").innerHTML = [...down, ...warned].join("");
 }
 
 // ── Today: each figure, opening its area's page ──────────────────────────
@@ -375,7 +383,7 @@ $("areas").addEventListener(
 start((m) => {
   renderStatus(m.homelab);
   renderActions(m.chores.updates, m.tools);
-  renderProblems(m.problems, m.now);
+  renderProblems(m.problems, m.failing, m.now);
   renderToday(m.today, m.now);
   renderHours(m.today.tiles, m.now);
   renderAreas(m.areas.filter((a) => a.judged));

@@ -101,7 +101,7 @@
   "status.no_checks": "チェックなし",
   "status.no_engine": "障害を知らせるのはチェックエンジンだけですが、設定にありません。{engines:choice}などを追加してください",
   "status.problems": {
-    "other": "{n}件の障害"
+    "other": "{n}件の障害に対応が必要です"
   },
   "status.areas_down": "{areas:areas}がダウン",
   "status.areas_degraded": "{areas:areas}が機能低下",

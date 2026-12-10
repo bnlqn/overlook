@@ -110,8 +110,8 @@
   "status.no_checks": "Keine Checks",
   "status.no_engine": "Probleme kommen nur von einer Check-Engine, und die Konfiguration hat keine: Füge eine hinzu, etwa {engines:choice}",
   "status.problems": {
-    "one": "{n} Problem",
-    "other": "{n} Probleme"
+    "one": "{n} Problem braucht dich",
+    "other": "{n} Probleme brauchen dich"
   },
   "status.areas_down": "{areas:areas} ausgefallen",
   "status.areas_degraded": "{areas:areas} eingeschränkt",

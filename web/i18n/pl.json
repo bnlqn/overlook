@@ -128,10 +128,10 @@
   "status.no_checks": "Brak testów",
   "status.no_engine": "Problemy zgłasza tylko silnik testów, a w konfiguracji nie ma żadnego: dodaj któryś, np. {engines:choice}",
   "status.problems": {
-    "one": "{n} problem",
-    "few": "{n} problemy",
-    "many": "{n} problemów",
-    "other": "{n} problemu"
+    "one": "{n} problem do rozwiązania",
+    "few": "{n} problemy do rozwiązania",
+    "many": "{n} problemów do rozwiązania",
+    "other": "{n} problemu do rozwiązania"
   },
   "status.areas_down": "Nie działa: {areas:areas}",
   "status.areas_degraded": "Działa częściowo: {areas:areas}",

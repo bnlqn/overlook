@@ -110,8 +110,8 @@
   "status.no_checks": "Sin comprobaciones",
   "status.no_engine": "Los problemas solo vienen de un motor de comprobaciones, y la configuración no tiene ninguno: añade uno, como {engines:choice}",
   "status.problems": {
-    "one": "{n} problema",
-    "other": "{n} problemas"
+    "one": "{n} problema te necesita",
+    "other": "{n} problemas te necesitan"
   },
   "status.areas_down": "Caída en {areas:areas}",
   "status.areas_degraded": "Servicio degradado en {areas:areas}",
