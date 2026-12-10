@@ -6,7 +6,7 @@
 
 import { choices, listen } from "./choices.js";
 import { anchor, dotenv, readme, yaml } from "./config.js";
-import { badge, stateIcon, svg } from "./draw.js";
+import { badge, MARK, stateIcon, svg } from "./draw.js";
 import { AREAS } from "./page.js";
 import { english, esc, list, loadWords, say, t, translate } from "./text.js";
 
@@ -62,11 +62,14 @@ async function takeCode(form) {
   ask(r?.status === 401 ? t("setup.code_wrong") : r ? esc((await r.text()).trim()) : t("overlook.no_answer"));
 }
 
+// The fields that hold what a machine wrote, which are set in Mono.
+const MACHINE = new Set(["url", "host", "alertmanager", "ca", "repos", "datastore", "ups", "server_name"]);
+
 // One field of a source to type.
 function field(ask) {
   const label = t(`setup.field.${ask.field}`);
   return `<label class="ask"><span>${label}${ask.optional ? `<i>${t("setup.optional")}</i>` : ""}</span>
-    <input name="${ask.field}" type="${ask.key ? "password" : "text"}" placeholder="${esc(ask.example ?? "")}"
+    <input name="${ask.field}" type="${ask.key ? "password" : "text"}"${MACHINE.has(ask.field) || ask.key ? ' class="machine"' : ""} placeholder="${esc(ask.example ?? "")}"
       autocomplete="off" spellcheck="false" autocapitalize="off"${ask.optional ? "" : " required"}></label>`;
 }
 
@@ -87,6 +90,9 @@ function adapter(a) {
   </details>`;
 }
 
+// A state pill (docs/design/pieces.md): the source answered.
+const pill = (word) => `<span class="spill">${stateIcon("up", false, 12)}${word}</span>`;
+
 // What a try found, in the page's words, or that it found nothing.
 function found(got) {
   const parts = [
@@ -98,7 +104,7 @@ function found(got) {
     got.events && t("setup.found.events", { n: got.events }),
     got.chores && t("setup.found.chores", { n: got.chores }),
   ].filter(Boolean);
-  return parts.length ? `${t("setup.answered")} · ${list(parts)}` : t("setup.answered_empty");
+  return parts.length ? `${pill(t("setup.answered"))}<span>${list(parts)}</span>` : pill(t("setup.answered_empty"));
 }
 
 // Why a try failed, as what to do about it, which the server words, with
@@ -118,7 +124,7 @@ async function tryOne(form) {
   }
   const tell = (tone, html) => {
     answer.className = `answer ${tone}`;
-    answer.innerHTML = html;
+    answer.innerHTML = tone === "bad" ? `${stateIcon("down", false, 12)}<span>${html}</span>` : html;
   };
   button.disabled = true;
   tell("", t("setup.trying"));
@@ -198,7 +204,7 @@ async function start() {
   document.querySelector("main").insertAdjacentHTML("afterend", `<footer class="foot">${choices()}</footer>`);
   listen();
   document.title = t("setup.title");
-  $("status-icon").innerHTML = svg("mark", "ic si");
+  $("hello-mark").innerHTML = MARK();
   $("code-form").insertAdjacentHTML("afterbegin", field({ field: "code" }));
   const setup = await fetch("setup").then((r) => r.json());
   adapters = setup.adapters;
