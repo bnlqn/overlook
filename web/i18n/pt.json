@@ -49,6 +49,9 @@
   "state.failing": "Falhando",
   "state.down": "Fora do ar",
   "state.unknown": "Desconhecido",
+  "state.notice": "Aviso",
+  "state.chore": "Afazer",
+  "state.new": "Novo",
   "span.minutes": "{n} min",
   "span.hours": "{n} h",
   "span.days": {
