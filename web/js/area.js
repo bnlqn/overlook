@@ -2,8 +2,8 @@
 // several sources added up, then each section its sources add. It writes what
 // page() says of the area (page.js) and decides nothing.
 
-import { chart, checkRows, hostsTable, section, stateIcon, summary, svg, TONE, word } from "./draw.js";
-import { nextSort, parseView, viewQuery } from "./page.js";
+import { chart, checkRows, hostsTable, section, stateIcon, summary, svg, TONE, viewsBar, word } from "./draw.js";
+import { nextSort, parseView, readViews, viewQuery, withoutView, withView } from "./page.js";
 import { HERE, start } from "./shell.js";
 import { t } from "./text.js";
 
@@ -18,6 +18,32 @@ let view = parseView(location.search);
 
 const $ = (id) => document.getElementById(id);
 
+// The views the owner saved, kept by this browser, as the look and the
+// language are (ADR 0004: Overlook keeps nothing), and what the owner is in
+// the middle of: naming a view, or being asked whether to delete one.
+const KEPT = `overlook.views.${HERE.area}`;
+let ask = null;
+
+function stored() {
+  try {
+    return readViews(localStorage.getItem(KEPT) ?? "");
+  } catch {
+    return [];
+  }
+}
+
+function store(saved) {
+  try {
+    localStorage.setItem(KEPT, JSON.stringify(saved));
+  } catch {
+    // A browser that keeps nothing keeps no views.
+  }
+}
+
+const drawViews = () => {
+  $("hosts-views").innerHTML = viewsBar({ saved: stored(), view, ask });
+};
+
 /**
  * The hosts list. All of it, or with typing only its rows, so that the field
  * stays under the owner's hands; said is what a screen reader is told, which
@@ -27,6 +53,7 @@ function drawHosts(a, { all = true, said = false } = {}) {
   $("hosts").hidden = !a.hosts;
   if (!a.hosts) return;
   const h = hostsTable(a.hosts, view);
+  drawViews();
   if (all) {
     document.querySelector("#hosts .lst-head").innerHTML = h.head;
     $("hosts-bar").innerHTML = h.bar;
@@ -47,6 +74,7 @@ function drawHosts(a, { all = true, said = false } = {}) {
 /** Keeps the view in the address and draws the list again, the keyboard where it was. */
 function change(next, { all = true, focus = null } = {}) {
   view = next;
+  ask = null;
   history.replaceState(null, "", `${location.pathname}${viewQuery(view)}${location.hash}`);
   drawHosts(
     last.areas.find((x) => x.area === HERE.area),
@@ -110,6 +138,50 @@ list.addEventListener("click", (e) => {
       { focus: "[data-search]" },
     );
   if (e.target.closest("[data-all]")) return change({ ...view, all: true }, { focus: "[data-all]" });
+});
+
+// Saved views: apply one, name the one in force, or delete one when asked.
+$("hosts-views").addEventListener("click", (e) => {
+  const on = (attr) => e.target.closest(`[${attr}]`);
+  const named = (attr) => on(attr)?.getAttribute(attr);
+  const again = (focus) => {
+    drawViews();
+    document.querySelector(focus)?.focus();
+  };
+  const [chosen, drop] = [named("data-view"), named("data-view-delete")];
+  if (chosen !== undefined) {
+    const saved = stored().find((v) => v.name === chosen);
+    return saved && change(parseView(saved.query), { focus: "[data-view][aria-pressed=true]" });
+  }
+  if (on("data-view-save")) {
+    ask = { save: true };
+    return again("[data-view-name]");
+  }
+  if (drop !== undefined) {
+    ask = { drop };
+    return again("[data-view-keep]");
+  }
+  if (on("data-view-cancel") || on("data-view-keep")) {
+    ask = null;
+    return again("[data-search]");
+  }
+  const done = named("data-view-drop-do");
+  if (done !== undefined) {
+    store(withoutView(stored(), done));
+    ask = null;
+    $("hosts-status").textContent = t("views.deleted", { name: done });
+    again("[data-search]");
+  }
+});
+
+$("hosts-views").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const name = $("hosts-views").querySelector("[data-view-name]").value;
+  store(withView(stored(), name, view));
+  ask = null;
+  $("hosts-status").textContent = t("views.saved", { name: name.trim() });
+  drawViews();
+  document.querySelector("[data-search]")?.focus();
 });
 
 // j and k walk the rows, the one reached showing its ring.

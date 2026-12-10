@@ -6,7 +6,19 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { AREAS, asIfNow, hostList, narrow, nextSort, page, parseView, viewQuery } from "../js/page.js";
+import {
+  AREAS,
+  asIfNow,
+  hostList,
+  narrow,
+  nextSort,
+  page,
+  parseView,
+  readViews,
+  viewQuery,
+  withoutView,
+  withView,
+} from "../js/page.js";
 import { setWords } from "../js/text.js";
 
 // A demo homelab as page() says it, at the moment it was read.
@@ -1184,4 +1196,44 @@ test("a view round-trips through the address, and a head sorts then reverses", (
   assert.deepEqual(nextSort({ sort: "cpu", desc: true }, "cpu"), { sort: "cpu" });
   assert.deepEqual(nextSort({}, "name"), { sort: "name" });
   assert.deepEqual(nextSort({ sort: "name" }, "name"), { sort: "name", desc: true });
+});
+
+// ── Saved views ──────────────────────────────────────────────────────────
+
+test("a saved view keeps a list's filter and sort, and is named again to replace it", () => {
+  let saved = withView([], "  Broken  ", { state: "down", sort: "name", all: true });
+  assert.deepEqual(saved, [{ name: "Broken", query: "?state=down&sort=name" }]);
+  saved = withView(saved, "Pve", { source: "Proxmox VE" });
+  saved = withView(saved, "Broken", { state: "failing" });
+  assert.deepEqual(
+    saved.map((v) => [v.name, v.query]),
+    [
+      ["Broken", "?state=failing"],
+      ["Pve", "?source=Proxmox+VE"],
+    ],
+  );
+  assert.deepEqual(parseView(saved[1].query), { source: "Proxmox VE" });
+});
+
+test("a view with no name, or with nothing set, is not saved", () => {
+  assert.deepEqual(withView([], "   ", { q: "pve" }), []);
+  assert.deepEqual(withView([], "Everything", {}), []);
+  assert.deepEqual(withView([], "Everything", { all: true }), []);
+});
+
+test("a view is deleted by its name", () => {
+  const saved = [
+    { name: "A", query: "?q=a" },
+    { name: "B", query: "?q=b" },
+  ];
+  assert.deepEqual(withoutView(saved, "A"), [{ name: "B", query: "?q=b" }]);
+  assert.deepEqual(withoutView(saved, "C"), saved);
+});
+
+test("what the browser kept is read back, and anything else is no views", () => {
+  const saved = [{ name: "A", query: "?q=a" }];
+  assert.deepEqual(readViews(JSON.stringify(saved)), saved);
+  for (const bad of ["", "nope", "{}", "null", '[1,{"name":"x"},{"name":2,"query":"?q=a"}]'])
+    assert.deepEqual(readViews(bad), []);
+  assert.deepEqual(readViews(JSON.stringify([...saved, { name: "x" }, "y"])), saved);
 });

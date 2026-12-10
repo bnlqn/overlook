@@ -240,7 +240,7 @@ after(async () => {
 });
 
 // One shot of the page at path, in the width and the theme.
-async function shoot(path, [width, height], theme) {
+async function shoot(path, [width, height], theme, before = "") {
   const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank" });
   const { sessionId } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });
   const to = (method, params) => cdp.send(method, params, sessionId);
@@ -261,6 +261,7 @@ async function shoot(path, [width, height], theme) {
           static now() { return now; }
         }; }`,
     });
+    if (before) await to("Page.addScriptToEvaluateOnNewDocument", { source: before });
     await to("Page.navigate", { url: `http://127.0.0.1:${server.address().port}${path}` });
     await cdp.event("Page.loadEventFired", sessionId);
     // Drawn once the words, the fonts and the snapshot are in and the first
@@ -302,6 +303,13 @@ async function shoot(path, [width, height], theme) {
   }
 }
 
+// What a browser that kept two saved views of the Servers area would hold.
+const SAVED = JSON.stringify([
+  { name: "Busiest", query: "?sort=cpu&desc=1" },
+  { name: "By name", query: "?sort=name" },
+]);
+const KEEP_VIEWS = `localStorage.setItem("overlook.views.servers", ${JSON.stringify(SAVED)});`;
+
 const skip = browser ? false : "no Chromium found: set OVERLOOK_BROWSER to one";
 
 for (const [lab, home] of Object.entries(HOMELABS)) {
@@ -331,5 +339,74 @@ for (const [lab, home] of Object.entries(HOMELABS)) {
     }
   }
 }
+
+// The Servers page with two saved views, one of them in force.
+for (const [width, size] of Object.entries(WIDTHS)) {
+  for (const theme of THEMES) {
+    const name = ["demo", "servers", "views", width, theme].join("-");
+    test(`${name} looks as recorded`, { skip }, async () => {
+      const png = await shoot("/servers?sort=cpu&desc=1", size, theme, KEEP_VIEWS);
+      const file = join(RECORDED, `${name}.png`);
+      if (RECORD) {
+        mkdirSync(RECORDED, { recursive: true });
+        writeFileSync(file, png);
+        return;
+      }
+      assert.ok(existsSync(file), `${name} has no recorded image: record the images again with \`make shots\``);
+      assert.equal(differing(decode(readFileSync(file)), decode(png)), 0, `${name} differs from the recorded image`);
+    });
+  }
+}
+
+test("a saved view survives a reload, and is deleted when asked", { skip }, async () => {
+  const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank" });
+  const { sessionId } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });
+  const to = (method, params) => cdp.send(method, params, sessionId);
+  const run = async (expression) => {
+    const { result } = await to("Runtime.evaluate", { expression, awaitPromise: true });
+    return result.value;
+  };
+  const drawn = async () => {
+    for (let i = 0; i < 200; i++) {
+      if (await run(`!!document.querySelector("#hosts-body tr")`)) return;
+      await new Promise((r) => setTimeout(r, 50));
+    }
+    assert.fail("the hosts never drew");
+  };
+  try {
+    await to("Page.enable");
+    await to("Page.navigate", { url: `http://127.0.0.1:${server.address().port}/servers?sort=up` });
+    await cdp.event("Page.loadEventFired", sessionId);
+    await run(`localStorage.clear()`);
+    await to("Page.reload");
+    await cdp.event("Page.loadEventFired", sessionId);
+    await drawn();
+    await run(`document.querySelector("[data-view-save]").click()`);
+    await run(`document.querySelector("[data-view-name]").value = "Mine"`);
+    await run(`document.querySelector("[data-view-form]").requestSubmit()`);
+    assert.equal(await run(`document.querySelector("[data-view='Mine']")?.getAttribute("aria-pressed")`), "true");
+
+    await to("Page.navigate", { url: `http://127.0.0.1:${server.address().port}/servers` });
+    await cdp.event("Page.loadEventFired", sessionId);
+    await drawn();
+    assert.equal(await run(`document.querySelector("[data-view='Mine']")?.getAttribute("aria-pressed")`), "false");
+    await run(`document.querySelector("[data-view='Mine']").click()`);
+    assert.match(await run(`location.search`), /sort=up/);
+
+    // Asked first; keeping it leaves it, deleting removes it.
+    await run(`document.querySelector("[data-view-delete='Mine']").click()`);
+    await run(`document.querySelector("[data-view-keep]").click()`);
+    assert.ok(await run(`!!document.querySelector("[data-view='Mine']")`));
+    await run(`document.querySelector("[data-view-delete='Mine']").click()`);
+    await run(`document.querySelector("[data-view-drop-do]").click()`);
+    assert.ok(!(await run(`!!document.querySelector("[data-view='Mine']")`)));
+    await to("Page.navigate", { url: `http://127.0.0.1:${server.address().port}/servers` });
+    await cdp.event("Page.loadEventFired", sessionId);
+    await drawn();
+    assert.ok(!(await run(`!!document.querySelector("[data-view='Mine']")`)));
+  } finally {
+    await cdp.send("Target.closeTarget", { targetId });
+  }
+});
 
 if (!browser) console.log("shots: no Chromium found, so the page's look is not checked; set OVERLOOK_BROWSER to one");

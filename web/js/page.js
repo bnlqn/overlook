@@ -856,3 +856,32 @@ export function parseView(query) {
   }
   return view;
 }
+
+// ── Saved views ──────────────────────────────────────────────────────────
+// A view the owner saved: a name and the query of the address that shows
+// it, so that applying one is reading an address (parseView). Overlook
+// keeps nothing (ADR 0004); the browser keeps them (js/area.js).
+
+/** The views a browser kept, as text: the well-formed ones, or none. */
+export function readViews(text) {
+  try {
+    const saved = JSON.parse(text);
+    return Array.isArray(saved)
+      ? saved.filter((v) => v && typeof v.name === "string" && typeof v.query === "string")
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+/** The views with view saved as name, in place of one of that name. Nothing set, or no name, saves nothing. */
+export function withView(saved, name, view) {
+  const [n, query] = [name.trim(), viewQuery({ ...view, all: undefined })];
+  if (!n || !query) return saved;
+  return saved.some((v) => v.name === n)
+    ? saved.map((v) => (v.name === n ? { name: n, query } : v))
+    : [...saved, { name: n, query }];
+}
+
+/** The views without the one named. */
+export const withoutView = (saved, name) => saved.filter((v) => v.name !== name);
