@@ -42,7 +42,7 @@ const ICON = {
   out: '<path d="M6 3.25h6.75V10M12.5 3.5 3.5 12.5"/>',
   pr: '<circle cx="4.5" cy="3.75" r="1.75"/><circle cx="4.5" cy="12.25" r="1.75"/><circle cx="11.5" cy="12.25" r="1.75"/><path d="M4.5 5.5v5M11.5 10.5V6.25a2 2 0 0 0-2-2H7.5M9 2.75 7.5 4.25 9 5.75"/>',
   close: '<path d="m4 4 8 8M12 4l-8 8"/>',
-  chevron:'<path d="m6 3.5 4.5 4.5L6 12.5"/>',
+  chevron: '<path d="m6 3.5 4.5 4.5L6 12.5"/>',
   caret: '<path d="m4.5 6.5 3.5 3.5 3.5-3.5"/>',
   // The footer's looks, and its languages.
   monitor: '<rect x="2" y="2.75" width="12" height="8.25" rx="1.5"/><path d="M5.5 13.5h5M8 11v2.5"/>',
@@ -492,14 +492,20 @@ export function closeup(c, tool, now, range) {
   const eyebrow = (id, key) => `<h3 class="eyebrow" id="cu-${id}">${t(key)}</h3>`;
   const fact = (name, value) => (value ? `<dt>${name}</dt><dd>${value}</dd>` : "");
   const facts = [
-    fact(t("col.state"), `<span class="state tone-${TONE[h.state]}">${stateIcon(h.state, false, 12)}${word(h.state)}</span>`),
+    fact(
+      t("col.state"),
+      `<span class="state tone-${TONE[h.state]}">${stateIcon(h.state, false, 12)}${word(h.state)}</span>`,
+    ),
     fact(t("col.source"), esc(h.source)),
     fact(t("col.up"), h.up === null ? "" : span(h.up)),
     fact(t("closeup.details"), h.detail ? say(h.detail) : ""),
   ].join("");
   const meters = h.row.meters?.length ? `<div class="meters">${h.row.meters.map(figureMeter).join("")}</div>` : "";
   const sections = [
-    ["facts", `<section aria-labelledby="cu-facts">${eyebrow("facts", "closeup.facts")}<dl class="facts">${facts}</dl>${meters}</section>`],
+    [
+      "facts",
+      `<section aria-labelledby="cu-facts">${eyebrow("facts", "closeup.facts")}<dl class="facts">${facts}</dl>${meters}</section>`,
+    ],
   ];
   const tied = (head, items) => `<h4 class="eyebrow">${t(head)}</h4><ul class="tied">${items.join("")}</ul>`;
   const li = (state, title, detail) =>
@@ -529,14 +535,24 @@ export function closeup(c, tool, now, range) {
       ),
   ].filter(Boolean);
   if (ties.length)
-    sections.push(["ties", `<section aria-labelledby="cu-ties">${eyebrow("ties", "closeup.ties")}${ties.join("")}</section>`]);
+    sections.push([
+      "ties",
+      `<section aria-labelledby="cu-ties">${eyebrow("ties", "closeup.ties")}${ties.join("")}</section>`,
+    ]);
   if (c.charts.length) {
     // Each chart is the host's own line, of its own source.
-    const own = (x) => chart({ ...x, lacking: [], sources: x.sources.filter((y) => y.name === h.source), by: undefined }, range, now);
-    sections.push(["charts", `<section aria-labelledby="cu-charts">${eyebrow("charts", "closeup.charts")}${c.charts.map(own).join("")}</section>`]);
+    const own = (x) =>
+      chart({ ...x, lacking: [], sources: x.sources.filter((y) => y.name === h.source), by: undefined }, range, now);
+    sections.push([
+      "charts",
+      `<section aria-labelledby="cu-charts">${eyebrow("charts", "closeup.charts")}${c.charts.map(own).join("")}</section>`,
+    ]);
   }
   const jump = sections
-    .map(([id], i) => `<button type="button" data-jump="cu-${id}"${i ? "" : ' aria-current="true"'}>${t(`closeup.${id}`)}</button>`)
+    .map(
+      ([id], i) =>
+        `<button type="button" data-jump="cu-${id}"${i ? "" : ' aria-current="true"'}>${t(`closeup.${id}`)}</button>`,
+    )
     .join("");
   const logo = h.icon ? `<img src="${esc(iconSrc(h.icon))}" alt="" decoding="async">` : svg("server");
   return `<header class="cu-head">
