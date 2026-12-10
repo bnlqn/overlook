@@ -2213,6 +2213,43 @@ a.chore:hover {
   text-decoration-color: var(--o-ink-3);
   text-underline-offset: 3px;
 }
+/* The list tabs: the pages of one screen, under its head, the one in view
+   underlined. Phone: they scroll sideways and never wrap. */
+.tabs {
+  display: flex;
+  gap: var(--o-space-6);
+  margin-top: var(--o-space-4);
+  overflow-x: auto;
+  border-bottom: 1px solid var(--o-line-1);
+}
+.tabs a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  font: var(--o-type-name);
+  white-space: nowrap;
+  color: var(--o-ink-3);
+}
+.tabs a:hover {
+  color: var(--o-ink-1);
+}
+.tabs a[aria-current="page"] {
+  border-bottom-color: var(--o-ink-1);
+  color: var(--o-ink-1);
+}
+.tabs .count {
+  font: var(--o-type-meta);
+  color: var(--o-ink-3);
+}
+.tbl a.name:hover {
+  text-decoration: underline;
+}
+.tbl .c-recent .strip {
+  min-width: 120px;
+}
 .by {
   color: var(--o-ink-3);
   font-weight: 400;
@@ -2799,6 +2836,8 @@ main > :nth-child(n + 6) {
     overflow-x: auto;
   }
   .tbl .c-source,
+  .tbl .c-area,
+  .tbl .c-ms,
   .tbl .c-up,
   .tbl .c-disk {
     display: none;

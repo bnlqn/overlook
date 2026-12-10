@@ -151,6 +151,7 @@ func TestWrite(t *testing.T) {
 	}
 	for _, page := range []string{
 		"index.html", "servers.html", "network.html", "storage.html", "apps.html",
+		"checks.html", "unwatched.html",
 		"small/index.html", "large/index.html", "large/servers.html",
 	} {
 		html, err := os.ReadFile(filepath.Join(out, page))

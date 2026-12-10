@@ -63,6 +63,8 @@ test("every message the page names is in the English table", () => {
     // The messages the page names by a variable's value.
     ...AREAS.map((a) => `area.${a}`),
     ...["up", "degraded", "failing", "down", "unknown"].map((s) => `state.${s}`),
+    ...["checks", "unwatched"].map((p) => `page.${p}`),
+    ...["app", "tool"].map((k) => `kind.${k}`),
     ...["down", "degraded"].flatMap((s) => [`status.areas_${s}`, `status.every_${s}`]),
     // The setup page's groups past the areas; its adapters', fields' and
     // failures' words are checked by the server's tests, which know them.

@@ -15,10 +15,13 @@ export const PAGES = [
   { href: "network", area: "network", icon: "network", key: "n" },
   { href: "storage", area: "storage", icon: "storage", key: "t" },
   { href: "apps", area: "apps", icon: "apps", key: "a" },
+  // The checks, and what no check watches: pages of their own, not areas.
+  { href: "checks", page: "checks", icon: "check", key: "k" },
+  { href: "unwatched", page: "unwatched", icon: "eye", key: "u" },
 ];
 
 /** A page's name. */
-export const pageName = (p) => t(p.area ? `area.${p.area}` : "page.overview");
+export const pageName = (p) => t(p.area ? `area.${p.area}` : p.page ? `page.${p.page}` : "page.overview");
 
 /**
  * The demo, which has no server, marks its pages (demo/main.go): it reads an
@@ -27,7 +30,7 @@ export const pageName = (p) => t(p.area ? `area.${p.area}` : "page.overview");
 const DEMO = document.documentElement.hasAttribute("data-demo");
 
 /** The page showing. */
-export const HERE = PAGES.find((p) => p.area && p.area === location.pathname.split("/").pop()) || PAGES[0];
+export const HERE = PAGES.find((p) => (p.area ?? p.page) === location.pathname.split("/").pop()) || PAGES[0];
 
 // What the page last said, for ⌘K.
 let last = null;
@@ -48,6 +51,12 @@ function shell() {
       </div>
       <nav aria-label="Overlook">
         <a class="nav" href="./"${HERE === PAGES[0] ? ' aria-current="page"' : ""} data-tip="${pageName(PAGES[0])}">${svg("pulse")}<span class="nm">${pageName(PAGES[0])}</span><span class="count" id="problem-count" hidden></span></a>
+        ${PAGES.filter((p) => p.page === "checks")
+          .map(
+            (p) =>
+              `<a class="nav" href="${p.href}"${HERE.page ? ' aria-current="page"' : ""} data-tip="${pageName(p)}">${svg(p.icon)}<span class="nm">${pageName(p)}</span></a>`,
+          )
+          .join("")}
         <details class="sec" open><summary>${t("side.areas")}${svg("caret", "ic caret")}</summary>${areas.join("")}</details>
         ${group("side-apps", "side.apps")}
         ${group("side-tools", "side.tools")}
@@ -110,7 +119,7 @@ function paintShell(m) {
   document.getElementById("ws-state").textContent = word(m.homelab.state);
   // The tab shows the mark in the homelab's state, and how many problems.
   document.querySelector('link[rel="icon"]').href = tabIcon(m.homelab.state);
-  document.title = tabTitle(m.problems.length, HERE.area ? pageName(HERE) : "");
+  document.title = tabTitle(m.problems.length, HERE === PAGES[0] ? "" : pageName(HERE));
   // An area that is up is only its name and its state, said aloud; one that
   // isn't shows its state icon and how many problems are in it.
   const stateOf = (area) =>
