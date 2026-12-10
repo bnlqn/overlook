@@ -208,6 +208,11 @@
   "chores.due": "기한 도래",
   "chores.week": "이번 주",
   "chores.next": "이번 주에는 할 일이 없습니다. 다음 할 일: {name}, {at:day}부터.",
+  "chores.waiting": {
+    "other": "할 일 {n}건이 기다리고 있습니다"
+  },
+  "chores.nothing": "기다리는 일이 없습니다.",
+  "chores.do_in": "{source}에서 처리",
   "setup.title": "Overlook 설정",
   "setup.intro": "Overlook에 아직 설정이 없습니다. 로그에 있는 코드를 입력하고, 홈랩에서 실행 중인 도구를 고른 뒤 하나씩 테스트하고, 이 페이지가 만들어 주는 두 파일을 저장하세요.",
   "setup.code": "로그에 있는 코드",

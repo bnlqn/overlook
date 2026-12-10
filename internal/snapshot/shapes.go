@@ -249,6 +249,9 @@ type Update struct {
 	Name string    `json:"name"`
 	URL  string    `json:"url"`
 	At   time.Time `json:"at"`
+	// Source is the name of the source it waits in, such as GitHub, which
+	// the reader fills in, as the config gives it.
+	Source string `json:"source"`
 }
 
 // Parts are what one source gives back, in Overlook's shapes.

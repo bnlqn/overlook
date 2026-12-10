@@ -143,6 +143,16 @@ func draw(out string, snap []byte) error {
 	if err := put("unwatched.html", checks); err != nil {
 		return err
 	}
+	chores, err := fs.ReadFile(web.FS, "chores.html")
+	if err != nil {
+		return err
+	}
+	if chores, err = demo(chores); err != nil {
+		return err
+	}
+	if err := put("chores.html", chores); err != nil {
+		return err
+	}
 
 	english, err := web.English()
 	if err != nil {

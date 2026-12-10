@@ -1092,6 +1092,11 @@ test("chores group by the viewer's today: due, with no day too, this week, and t
   assert.equal(by.next.name, "in a week");
   assert.equal(+by.next.from, +new Date(2026, 10, 4), "a day is midnight where the page is viewed");
   assert.equal(page(snap([]), NOW).chores.next, null);
+  assert.equal(by.waiting, 3, "what waits now: those due, and the updates, of which there are none");
+  const merge = [
+    { name: "Bump", url: "https://github.com/example/homelab/pull/1", at: "2026-10-28T06:00:00Z", source: "GitHub" },
+  ];
+  assert.equal(page({ ...snap([], { chores }), updates: merge }, NOW).chores.waiting, 4, "an update waits too");
 });
 
 // ── The demo ─────────────────────────────────────────────────────────────

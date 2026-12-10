@@ -7,6 +7,7 @@ import {
   badge,
   bars,
   by,
+  choreRow,
   figureMeter,
   fromSources,
   GREEN,
@@ -71,7 +72,7 @@ function renderStatus(homelab) {
 
 function renderActions(updates, tools) {
   const target =
-    updates.length === 1 ? `href="${esc(updates[0].url)}" target="_blank" rel="noopener"` : 'href="#chores-block"';
+    updates.length === 1 ? `href="${esc(updates[0].url)}" target="_blank" rel="noopener"` : 'href="chores"';
   const merge = updates.length
     ? `<a class="action strong" ${target}>${svg("pr")}${t("actions.merge", { n: updates.length })}</a>`
     : "";
@@ -336,27 +337,21 @@ function renderApps({ links, compact, columns }) {
 function renderChores({ updates, due, week, next }, now) {
   $("chores-block").hidden = !updates.length && !due.length && !week.length && !next;
   const merge = `<span class="tone-ink">${svg("pr")}</span>`;
-  const row = (mark, title, detail, meta, href) => {
-    const copy = `${mark}<span class="copy"><span class="title">${title}</span>${detail ? `<span class="detail">${detail}</span>` : ""}</span><span class="meta">${meta}</span>`;
-    return href
-      ? `<a href="${esc(href)}" target="_blank" rel="noopener" class="chore">${copy}</a>`
-      : `<div class="chore">${copy}</div>`;
-  };
   const groups = [
     [
       merge,
       t("chores.merge"),
-      updates.map((u) => row(merge, esc(u.name), t("chores.update"), ago(new Date(u.at), now), u.url)),
+      updates.map((u) => choreRow(merge, esc(u.name), t("chores.update"), ago(new Date(u.at), now), u.url)),
     ],
     [
       stateIcon("chore"),
       t("chores.due"),
-      due.map((c) => row(stateIcon("chore"), esc(c.name) + by(c), esc(c.note || ""), t("chores.due"), c.url)),
+      due.map((c) => choreRow(stateIcon("chore"), esc(c.name) + by(c), esc(c.note || ""), t("chores.due"), c.url)),
     ],
     [
       stateIcon("chore"),
       t("chores.week"),
-      week.map((c) => row(stateIcon("chore"), esc(c.name) + by(c), esc(c.note || ""), day(c.from), c.url)),
+      week.map((c) => choreRow(stateIcon("chore"), esc(c.name) + by(c), esc(c.note || ""), day(c.from), c.url)),
     ],
   ].filter(([, , rows]) => rows.length);
   $("chores").innerHTML =

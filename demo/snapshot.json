@@ -3397,22 +3397,26 @@
     {
       "name": "Photos: Bump ghcr.io/immich-app/immich-server from v3.3.5 to v3.4.0 in /stacks/photos",
       "url": "https://github.com/example/homelab/pull/58",
-      "at": "2026-10-28T06:18:00Z"
+      "at": "2026-10-28T06:18:00Z",
+      "source": "GitHub"
     },
     {
       "name": "chore(deps): update ghcr.io/paperless-ngx/paperless-ngx docker tag to v3.3.5",
       "url": "https://git.example.com/example/stacks/pulls/12",
-      "at": "2026-10-27T21:00:00Z"
+      "at": "2026-10-27T21:00:00Z",
+      "source": "Gitea"
     },
     {
       "name": "Status: Bump twinproduction/gatus from 5.30.0 to 5.31.1 in /stacks/status",
       "url": "https://github.com/example/homelab/pull/57",
-      "at": "2026-10-27T07:30:00Z"
+      "at": "2026-10-27T07:30:00Z",
+      "source": "GitHub"
     },
     {
       "name": "Update dependency astro to v7.2.1",
       "url": "https://github.com/example/website/pull/214",
-      "at": "2026-10-24T03:30:00Z"
+      "at": "2026-10-24T03:30:00Z",
+      "source": "GitHub"
     }
   ],
   "apps": [

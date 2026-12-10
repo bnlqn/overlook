@@ -208,6 +208,11 @@
   "chores.due": "要対応",
   "chores.week": "今週",
   "chores.next": "今週やることはありません。次は{at:day}からの{name}です。",
+  "chores.waiting": {
+    "other": "{n}件のやることが待っています"
+  },
+  "chores.nothing": "待っているものはありません。",
+  "chores.do_in": "{source}で行う",
   "setup.title": "Overlookのセットアップ",
   "setup.intro": "Overlookにはまだ設定がありません。ログに出力されたコードを入力し、ホームラボで動かしているツールを選んでそれぞれテストしてから、このページで作成される2つのファイルを保存してください。",
   "setup.code": "ログに出力されたコード",

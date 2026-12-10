@@ -200,6 +200,12 @@
   "chores.due": "Due",
   "chores.week": "This week",
   "chores.next": "Nothing to do this week. Next: {name}, from {at:day}.",
+  "chores.waiting": {
+    "one": "{n} chore waits for you",
+    "other": "{n} chores wait for you"
+  },
+  "chores.nothing": "Nothing waits on you.",
+  "chores.do_in": "Do it in {source}",
 
   "setup.title": "Set up Overlook",
   "setup.intro": "Overlook has no config yet. Give it the code from its log, pick the tools your homelab runs, try each one, then save the two files this page puts together.",

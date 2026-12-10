@@ -196,7 +196,10 @@ func (r *Reader) Snapshot() Snapshot {
 				e.Source = src.Name
 				snap.Events = append(snap.Events, e)
 			}
-			snap.Updates = append(snap.Updates, p.Updates...)
+			for _, u := range p.Updates {
+				u.Source = src.Name
+				snap.Updates = append(snap.Updates, u)
+			}
 			for _, c := range p.Chores {
 				c.Source = src.Name
 				snap.Chores = append(snap.Chores, c)

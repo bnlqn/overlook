@@ -44,6 +44,7 @@ func TestRoutes(t *testing.T) {
 		"/network":         `src="js/area.js"`,
 		"/checks":          `src="js/checks.js"`,
 		"/unwatched":       `src="js/checks.js"`,
+		"/chores":          `src="js/chores.js"`,
 		"/js/text.js":      "export function t",
 		"/custom.css":      "body{}",
 		"/tokens.css":      "--o-canvas:",

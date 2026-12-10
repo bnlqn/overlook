@@ -224,6 +224,12 @@
   "chores.due": "À faire",
   "chores.week": "Cette semaine",
   "chores.next": "Rien à faire cette semaine. Ensuite : {name}, à partir du {at:day}.",
+  "chores.waiting": {
+    "one": "{n} tâche d’entretien à faire",
+    "other": "{n} tâches d’entretien à faire"
+  },
+  "chores.nothing": "Rien à faire pour le moment.",
+  "chores.do_in": "À faire dans {source}",
   "setup.title": "Configurer Overlook",
   "setup.intro": "Overlook n’a pas encore de config. Donnez-lui le code de son journal, choisissez les outils qui tournent dans votre homelab, testez-les un par un, puis enregistrez les deux fichiers que cette page prépare.",
   "setup.code": "Le code du journal",

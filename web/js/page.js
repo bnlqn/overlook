@@ -41,7 +41,8 @@ const DAY = 864e5;
  *   tile, whether the tiles go small, and how many columns they take; tools:
  *   each link with its check and the check's state;
  * - unwatched: the apps and tools no check engine has a check for, or null;
- * - chores: those due, this week's and the next, and the updates;
+ * - chores: those due, this week's and the next, and the updates, and how
+ *   many wait now, the updates and those due;
  * - checkEngines: with no check engine in the homelab, those Overlook
  *   reads, each its name and its section of the README;
  * - version: the Overlook that read it, if it says.
@@ -71,7 +72,7 @@ export function page(read, now) {
     apps,
     tools,
     unwatched: unwatched(apps.links, tools),
-    chores: { ...choresBy(snap.chores, now), updates: snap.updates },
+    chores: chores(snap, now),
     checkEngines: engines,
     version: snap.version,
   };
@@ -708,6 +709,11 @@ function linked(link, checks) {
   const { state } = link;
   const foot = !link.check ? { key: "apps.no_check" } : !check || check.failing ? { key: `state.${state}` } : null;
   return { link, check, state, foot };
+}
+
+function chores(snap, now) {
+  const by = choresBy(snap.chores, now);
+  return { ...by, updates: snap.updates, waiting: snap.updates.length + by.due.length };
 }
 
 /**

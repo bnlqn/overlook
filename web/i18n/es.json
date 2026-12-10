@@ -224,6 +224,12 @@
   "chores.due": "Por hacer",
   "chores.week": "Esta semana",
   "chores.next": "Nada que hacer esta semana. Próxima: {name}, a partir del {at:day}.",
+  "chores.waiting": {
+    "one": "{n} tarea te espera",
+    "other": "{n} tareas te esperan"
+  },
+  "chores.nothing": "No te espera nada.",
+  "chores.do_in": "Hazlo en {source}",
   "setup.title": "Configurar Overlook",
   "setup.intro": "Overlook aún no tiene configuración. Escribe el código de su registro, elige las herramientas que usa tu homelab, pruébalas una a una y guarda los dos archivos que prepara esta página.",
   "setup.code": "El código del registro",

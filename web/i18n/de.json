@@ -224,6 +224,12 @@
   "chores.due": "Fällig",
   "chores.week": "Diese Woche",
   "chores.next": "Diese Woche ist nichts zu tun. Als Nächstes: {name}, ab {at:day}.",
+  "chores.waiting": {
+    "one": "{n} Aufgabe wartet auf dich",
+    "other": "{n} Aufgaben warten auf dich"
+  },
+  "chores.nothing": "Nichts wartet auf dich.",
+  "chores.do_in": "In {source} erledigen",
   "setup.title": "Overlook einrichten",
   "setup.intro": "Overlook hat noch keine Konfiguration. Gib den Code aus seinem Log ein, wähle die Tools, die in deinem Homelab laufen, teste jedes und speichere dann die beiden Dateien, die diese Seite zusammenstellt.",
   "setup.code": "Der Code aus dem Log",
