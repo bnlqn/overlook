@@ -4,6 +4,8 @@ import (
 	"context"
 	"testing"
 	"time"
+
+	"github.com/bnlqn/overlook/internal/memory"
 )
 
 func resolverAt(name string, tops ...Top) Source {
