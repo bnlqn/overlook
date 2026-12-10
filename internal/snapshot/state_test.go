@@ -143,3 +143,20 @@ func TestDecideLeavesSnapshot(t *testing.T) {
 		t.Errorf("Decide changed what it was given: %+v", snap)
 	}
 }
+
+// An app's chain has each tie's state decided as a link's is, and the
+// config's own chain is left as it was.
+func TestChainState(t *testing.T) {
+	t.Parallel()
+	checks := []Check{check("Router", "network", 0, false), check("Pve", "servers", 3, true)}
+	chain := []Tie{{Kind: "route", Name: "r", Check: "Router"}, {Kind: "host", Name: "pve", Check: "Pve"}, {Kind: "store", Name: "tank"}}
+	got := Decide(Snapshot{Parts: Parts{Checks: checks}, Apps: []Link{{Name: "Photos", Chain: chain}}}).Apps[0].Chain
+	for i, want := range []string{"up", "down", "unknown"} {
+		if got[i].State != want {
+			t.Errorf("tie %d is %s, want %s", i, got[i].State, want)
+		}
+	}
+	if chain[0].State != "" {
+		t.Error("the config's chain was changed")
+	}
+}

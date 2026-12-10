@@ -281,9 +281,28 @@ type Link struct {
 	// down or unknown, and unknown with none.
 	State       string `yaml:"-" json:"state"`
 	Description string `yaml:"description" json:"description,omitempty"`
+	// Chain is what the app depends on, in order, as the owner wrote it in the
+	// config (ADR 0018): nothing is matched by name or address.
+	Chain []Tie `yaml:"chain" json:"chain,omitempty"`
 	// Color is read so that an old config still loads; the page no longer draws
 	// it, since colour means a state and nothing else (ADR 0029).
 	Color string `yaml:"color" json:"color,omitempty"`
+}
+
+// TieKinds are the kinds of thing a tie in an app's chain can be, which the
+// page draws an icon for.
+var TieKinds = []string{"route", "guest", "host", "store", "backup"}
+
+// Tie is one thing an app depends on, a step of its chain, which the config
+// names. It has the state of its check, as an app does, and unknown with
+// none.
+type Tie struct {
+	Kind string `yaml:"kind" json:"kind"`
+	Name string `yaml:"name" json:"name"`
+	// Check, Engine and State are a link's own: State is the one Decide fills in.
+	Check  string `yaml:"check" json:"check,omitempty"`
+	Engine string `yaml:"-" json:"engine,omitempty"`
+	State  string `yaml:"-" json:"state"`
 }
 
 // Chore is something the owner does while nothing is broken, which is done

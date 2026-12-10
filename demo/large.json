@@ -8914,6 +8914,12 @@
       "check": "Photos",
       "engine": "Gatus",
       "state": "up",
+      "chain": [
+        { "kind": "route", "name": "photos.example.com", "check": "Reverse proxy", "engine": "Gatus", "state": "up" },
+        { "kind": "host", "name": "alder", "check": "Alder", "engine": "Gatus", "state": "up" },
+        { "kind": "store", "name": "tank/photos", "check": "NAS", "engine": "Gatus", "state": "up" },
+        { "kind": "backup", "name": "offsite copy", "check": "Offsite copy", "engine": "Gatus", "state": "down" }
+      ],
       "description": "The family's photos",
       "color": "#ED79B5"
     },
@@ -8994,6 +9000,11 @@
       "check": "Books",
       "engine": "Gatus",
       "state": "down",
+      "chain": [
+        { "kind": "route", "name": "books.example.com", "check": "Reverse proxy", "engine": "Gatus", "state": "up" },
+        { "kind": "host", "name": "damson", "check": "Damson", "engine": "Gatus", "state": "down" },
+        { "kind": "store", "name": "tank/books", "check": "NAS", "engine": "Gatus", "state": "up" }
+      ],
       "description": "The e-books",
       "color": "#C88E4E"
     },
@@ -9023,6 +9034,11 @@
       "check": "Recipes",
       "engine": "Gatus",
       "state": "failing",
+      "chain": [
+        { "kind": "route", "name": "recipes.example.com", "check": "Reverse proxy", "engine": "Gatus", "state": "up" },
+        { "kind": "guest", "name": "recipes", "state": "unknown" },
+        { "kind": "host", "name": "birch", "check": "Birch", "engine": "Gatus", "state": "up" }
+      ],
       "description": "What's for dinner",
       "color": "#E67E22"
     },
@@ -9061,6 +9077,12 @@
       "check": "Files",
       "engine": "Gatus",
       "state": "up",
+      "chain": [
+        { "kind": "route", "name": "files.example.com", "check": "Reverse proxy", "engine": "Gatus", "state": "up" },
+        { "kind": "host", "name": "cedar", "check": "Cedar", "engine": "Gatus", "state": "up" },
+        { "kind": "store", "name": "tank/files", "check": "NAS", "engine": "Gatus", "state": "up" },
+        { "kind": "backup", "name": "backup datastore", "check": "Backup datastore", "engine": "Gatus", "state": "up" }
+      ],
       "description": "Everyone's files",
       "color": "#0082C9"
     },

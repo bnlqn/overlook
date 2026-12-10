@@ -3,6 +3,8 @@
 // page() says of the area (page.js) and decides nothing.
 
 import {
+  appCloseup,
+  appsTable,
   chart,
   checkRows,
   closeup,
@@ -15,7 +17,18 @@ import {
   viewsBar,
   word,
 } from "./draw.js";
-import { hostCloseup, nextSort, parseHost, parseView, readViews, viewQuery, withoutView, withView } from "./page.js";
+import {
+  appCloseup as appOf,
+  hostCloseup,
+  nextSort,
+  parseApp,
+  parseHost,
+  parseView,
+  readViews,
+  viewQuery,
+  withoutView,
+  withView,
+} from "./page.js";
 import { HERE, start } from "./shell.js";
 import { t } from "./text.js";
 
@@ -57,14 +70,15 @@ const drawViews = () => {
 };
 
 /**
- * The hosts list. All of it, or with typing only its rows, so that the field
+ * The area's list, the Servers area's hosts or the Apps area's apps. All of it, or with typing only its rows, so that the field
  * stays under the owner's hands; said is what a screen reader is told, which
  * is only after the owner changed the list, never on every new snapshot.
  */
 function drawHosts(a, { all = true, said = false } = {}) {
-  $("hosts").hidden = !a.hosts;
-  if (!a.hosts) return;
-  const h = hostsTable(a.hosts, view);
+  const rows = a.hosts ?? a.apps;
+  $("hosts").hidden = !rows;
+  if (!rows) return;
+  const h = a.hosts ? hostsTable(rows, view) : appsTable(rows, view);
   drawViews();
   if (all) {
     document.querySelector("#hosts .lst-head").innerHTML = h.head;
@@ -96,8 +110,8 @@ function change(next, { all = true, focus = null } = {}) {
 }
 
 // ── The close-up ─────────────────────────────────────────────────────────
-// A host's, opened by its address, #host/Source/name, so that a link, the
-// back button and a reload all show it. It sits over the list, which stays
+// A host's, opened by its address, #host/Source/name, or an app's, #app/name,
+// so that a link, the back button and a reload all show it. It sits over the list, which stays
 // usable at its left, except on a phone, where it is the whole screen and the
 // page behind it is out of reach.
 
@@ -116,9 +130,12 @@ function closed() {
 
 /** Draws the close-up the address names, or closes it where it names none. */
 function drawCloseup(m) {
-  const want = parseHost(location.hash);
+  const host = parseHost(location.hash);
+  const app = parseApp(location.hash);
   const a = m.areas.find((x) => x.area === HERE.area);
-  const c = want && hostCloseup(a, want.source, want.name);
+  const c = host ? hostCloseup(a, host.source, host.name) : app !== null && appOf(a.apps, app);
+  // What the close-up shows, as the list's rows name it.
+  const id = host ? `${host.source}/${host.name}` : `app/${app}`;
   const wasHidden = panel.hidden;
   $("cu-scrim").hidden = panel.hidden = !c;
   // The page behind a modal close-up can't be reached, by key or by touch.
@@ -134,8 +151,9 @@ function drawCloseup(m) {
   const inside = panel.contains(document.activeElement);
   const at = controls().indexOf(document.activeElement);
   const scrolled = panel.scrollTop;
-  const id = `${want.source}/${want.name}`;
-  panel.innerHTML = closeup(c, m.tools.find((x) => x.link.name === want.source)?.link, m.now, range);
+  panel.innerHTML = host
+    ? closeup(c, m.tools.find((x) => x.link.name === host.source)?.link, m.now, range)
+    : appCloseup(c);
   if (id === shown) panel.scrollTop = scrolled;
   if (wasHidden || (inside && id !== shown)) panel.querySelector("#cu-name").focus();
   else if (inside) controls()[at]?.focus();

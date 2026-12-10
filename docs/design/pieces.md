@@ -613,6 +613,9 @@ source's facts.
   store › backup. A link that is down draws its line dashed in `down`, so the break is where it
   is.
 - **Phone:** top to bottom.
+- **Beside a list:** top to bottom too, since a close-up 600 px wide holds fewer steps than a
+  chain has.
+- **Reads aloud:** each step says its kind and its state in words, a failing one too.
 - **On:** an app's close-up.
 
 ### Reach

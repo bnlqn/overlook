@@ -8,6 +8,8 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
   AREAS,
+  appAddress,
+  appCloseup,
   asIfNow,
   checkList,
   hostAddress,
@@ -17,6 +19,7 @@ import {
   narrowTimeline,
   nextSort,
   page,
+  parseApp,
   parseHost,
   parseTimeline,
   parseView,
@@ -1225,6 +1228,53 @@ test("a host's close-up holds its row, the others to go to, its guests and its o
 test("a host's address round-trips, and an address that isn't one names no host", () => {
   assert.deepEqual(parseHost(hostAddress("Kids' DNS", "a/b c")), { source: "Kids' DNS", name: "a/b c" });
   for (const bad of ["", "#host/x", "#guest/a/b", "#host/a/b/c", "#host/%E0%A4/b"]) assert.equal(parseHost(bad), null);
+});
+
+// ── Apps and their chains ────────────────────────────────────────────────
+
+test("the Apps area lists its apps, and no other area lists any", () => {
+  const m = homelab("snapshot");
+  const rows = area(m, "apps").apps.rows;
+  assert.equal(rows.length, 10);
+  assert.deepEqual(
+    narrow(rows, {})
+      .slice(0, 1)
+      .map((r) => [r.name, r.state]),
+    [["Films", "failing"]],
+    "the worst first",
+  );
+  assert.equal(area(m, "servers").apps, null);
+  assert.equal(area(page(snap([]), NOW), "apps").apps, null, "no apps, no list");
+});
+
+test("an app's close-up has its chain, each step in the state of its check, and says which fail", () => {
+  const apps = area(homelab("snapshot"), "apps").apps;
+  const c = appCloseup(apps, "Films");
+  assert.equal(c.app.name, "Films");
+  assert.deepEqual(
+    c.chain.map((s) => s.kind),
+    ["route", "app", ...c.app.row.link.chain.slice(1).map((t) => t.kind)],
+    "each step as the owner wrote them, the app after the routes that lead to it",
+  );
+  assert.ok(
+    c.chain.some((s) => s.state === "failing"),
+    "the failing step is in the chain",
+  );
+  assert.deepEqual(
+    c.broken,
+    c.chain.filter((s) => s.state === "failing" || s.state === "down").map((s) => s.name),
+  );
+  assert.equal(appCloseup(apps, "Nowhere"), null);
+  // An app with no chain has only itself.
+  assert.deepEqual(
+    appCloseup(area(homelab("large"), "apps").apps, "Kids' corner").chain.map((s) => s.kind),
+    ["app"],
+  );
+});
+
+test("an app's address round-trips, and an address that isn't one names no app", () => {
+  assert.equal(parseApp(appAddress("Films 4K / more")), "Films 4K / more");
+  for (const bad of ["", "#app/", "#host/a/b", "#app/a/b", "#app/%E0%A4"]) assert.equal(parseApp(bad), null);
 });
 
 // ── Checks and Unwatched ─────────────────────────────────────────────────
