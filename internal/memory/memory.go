@@ -46,6 +46,76 @@ type Memory struct {
 	keep time.Duration
 }
 
+// Entry is one line of the record: who asked for what, in which source, for
+// which thing, when, and how it ended (ADR 0021). A sign-in is a line too,
+// with the control "signin" and no source.
+type Entry struct {
+	ID      int64
+	At      time.Time
+	Who     string
+	Source  string
+	Control string
+	Level   string
+	Thing   string
+	// Name is the thing as the page named it when it was asked.
+	Name string
+	// Outcome is asked, refused, done or failed.
+	Outcome string
+	// Said is what the source said once Overlook read it again, as the
+	// page's words in JSON: the state after.
+	Said string
+	Took time.Duration
+}
+
+// Asked writes e to the record, with the outcome it has, or asked where it has
+// none, and gives back its id for Ended. What is past its keep goes with it.
+func (m *Memory) Asked(e Entry) (int64, error) {
+	if e.Outcome == "" {
+		e.Outcome = "asked"
+	}
+	if e.Said == "" {
+		e.Said = "{}"
+	}
+	res, err := m.db.ExecContext(ctx, `INSERT INTO record (at, who, source, control, level, thing, name, outcome, said, took)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		e.At.Unix(), e.Who, e.Source, e.Control, e.Level, e.Thing, e.Name, e.Outcome, e.Said, int64(e.Took/time.Millisecond))
+	if err != nil {
+		return 0, err
+	}
+	if _, err := m.db.ExecContext(ctx, `DELETE FROM record WHERE at < ?`, e.At.Add(-m.keep).Unix()); err != nil {
+		return 0, err
+	}
+	return res.LastInsertId()
+}
+
+// Ended says how the control asked for as id ended, and what the source said.
+func (m *Memory) Ended(id int64, outcome, said string, took time.Duration) error {
+	_, err := m.db.ExecContext(ctx, `UPDATE record SET outcome = ?, said = ?, took = ? WHERE id = ?`, outcome, said, int64(took/time.Millisecond), id)
+	return err
+}
+
+// Record is the lines that began at or after since, newest first, at most
+// limit. An error is read as an empty record, since the page is drawn without
+// it.
+func (m *Memory) Record(since time.Time, limit int) []Entry {
+	rows, err := m.db.QueryContext(ctx, `SELECT id, at, who, source, control, level, thing, name, outcome, said, took
+		FROM record WHERE at >= ? ORDER BY at DESC, id DESC LIMIT ?`, since.Unix(), limit)
+	if err != nil {
+		return nil
+	}
+	defer rows.Close()
+	var out []Entry
+	for rows.Next() {
+		var e Entry
+		var at, took int64
+		if rows.Scan(&e.ID, &at, &e.Who, &e.Source, &e.Control, &e.Level, &e.Thing, &e.Name, &e.Outcome, &e.Said, &took) == nil {
+			e.At, e.Took = time.Unix(at, 0), time.Duration(took)*time.Millisecond
+			out = append(out, e)
+		}
+	}
+	return out
+}
+
 // Seen is what the memory knows of a client.
 type Seen struct {
 	First, Last time.Time
@@ -91,30 +161,41 @@ func (m *Memory) migrate() error {
 	if v > version {
 		return fmt.Errorf("%w: version %d, where this one knows %d", ErrNewer, v, version)
 	}
+	// The tables are made if they aren't there, in a file of this version
+	// too: the record came to version 1 before it shipped. Making them is
+	// also the proof that the folder can be written in, which reading is not.
+	_, err := m.db.ExecContext(ctx, schema)
+	if err != nil {
+		return fmt.Errorf("%w: %w", ErrFolder, err)
+	}
 	if v == version {
-		// Reading is no proof the folder can be written in: try.
-		_, err := m.db.ExecContext(ctx, `CREATE TABLE IF NOT EXISTS probe (x)`)
-		if err == nil {
-			_, err = m.db.ExecContext(ctx, `DROP TABLE probe`)
-		}
+		// A control still asked for when Overlook stopped never ended.
+		_, err = m.db.ExecContext(ctx, `UPDATE record SET outcome = 'failed', said = ? WHERE outcome = 'asked'`, interrupted)
 		if err != nil {
 			return fmt.Errorf("%w: %w", ErrFolder, err)
 		}
-		return nil
 	}
-	_, err := m.db.ExecContext(ctx, `
+	return nil
+}
+
+// interrupted is what the record says of a control Overlook stopped in the
+// middle of, as words of the page's.
+const interrupted = `{"key":"control.interrupted"}`
+
+// schema is every table, made only where it isn't, and the file's version.
+const schema = `
 CREATE TABLE IF NOT EXISTS clients (
 	source TEXT NOT NULL, id TEXT NOT NULL, first INTEGER NOT NULL, last INTEGER NOT NULL,
 	PRIMARY KEY (source, id)) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS presence (
 	source TEXT NOT NULL, id TEXT NOT NULL, hour INTEGER NOT NULL,
 	PRIMARY KEY (source, id, hour)) WITHOUT ROWID;
-PRAGMA user_version = 1`)
-	if err != nil {
-		return fmt.Errorf("%w: %w", ErrFolder, err)
-	}
-	return nil
-}
+CREATE TABLE IF NOT EXISTS record (
+	id INTEGER PRIMARY KEY, at INTEGER NOT NULL, who TEXT NOT NULL, source TEXT NOT NULL,
+	control TEXT NOT NULL, level TEXT NOT NULL, thing TEXT NOT NULL, name TEXT NOT NULL,
+	outcome TEXT NOT NULL, said TEXT NOT NULL, took INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS record_at ON record (at);
+PRAGMA user_version = 1`
 
 // Close closes the file.
 func (m *Memory) Close() error { return m.db.Close() }

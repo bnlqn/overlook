@@ -25,7 +25,9 @@ const set = (name, value) => ({
 /** One line of the list: its time, its mark, what happened, and where it was read. */
 function row(i, now) {
   const mark = i.mark.state ? stateIcon(i.mark.state) : `<span class="tone-${i.mark.tone}">${svg(i.mark.icon)}</span>`;
-  const from = [t(`area.${i.area}`), esc(i.by ?? i.source)].filter(Boolean).join(" · ");
+  // A control says who asked: the owner, or the name a proxy gave.
+  const who = i.who && (i.who === "owner" ? t("control.owner") : esc(i.who));
+  const from = [t(`area.${i.area}`), esc(i.by ?? i.source), who].filter(Boolean).join(" · ");
   return `<li><time class="at" datetime="${i.at.toISOString()}" title="${when(i.at, now)}">${clock(i.at)}</time><span class="mark">${mark}</span><span class="feed-text">${say(i.text)}</span><span class="from">${from}</span></li>`;
 }
 

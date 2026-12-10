@@ -306,6 +306,10 @@ type Event struct {
 	// Source is the name of the source it came from, which the reader fills
 	// in, as the config gives it.
 	Source string `json:"source"`
+	// Control says the event is a line of the record: a control asked for,
+	// refused, done or failed (ADR 0021), and Who is who asked.
+	Control bool   `json:"control,omitempty"`
+	Who     string `json:"who,omitempty"`
 }
 
 // Update is one waiting for the owner's merge.

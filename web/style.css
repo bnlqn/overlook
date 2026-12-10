@@ -376,15 +376,38 @@ span[class^="tone-"] {
 .fresh.missing {
   color: var(--o-notice-text);
 }
-/* Under the bar, only while a source didn't answer: yellow, never ember. */
+/* Under the bar, only while something is wrong with Overlook's own view or a
+   control runs. A source that didn't answer is yellow, a control running is
+   sunk; never ember. Each reason is a row of its own. */
 .band {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  padding: 0 var(--o-gutter);
-  background: var(--o-yellow-tint);
-  border-bottom: 1px solid var(--o-yellow-line);
   font: var(--o-type-small);
   color: var(--o-ink-2);
+}
+.band p {
+  padding: 0 var(--o-gutter);
+}
+.band p.silent,
+.band p.rest {
+  background: var(--o-yellow-tint);
+  border-bottom: 1px solid var(--o-yellow-line);
+}
+/* A control running: a still bar along the foot as full as the time given
+   has run, drawn again at each answer and never moving between them. */
+.band p.run {
+  position: relative;
+  background: var(--o-sunk);
+  border-bottom: 1px solid var(--o-line-1);
+  color: var(--o-ink-1);
+}
+.run-bar {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: var(--run, 0%);
+  height: 2px;
+  background: var(--o-ink-1);
 }
 .band[hidden] {
   display: none;
@@ -839,12 +862,10 @@ body.folded .nav[aria-current="page"]::before {
   .more {
     display: inline-grid;
   }
-  .band {
-    padding: 0 var(--o-space-4);
-  }
   /* One line, ending where the rest would be. */
   .band p {
     min-height: 40px;
+    padding: 0 var(--o-space-4);
   }
   .band p span {
     min-width: 0;
@@ -3890,5 +3911,209 @@ a.name:hover {
   }
   .cu-jump button[aria-current] {
     border-bottom-color: Highlight;
+  }
+}
+
+/* ── Controls (ADR 0021) ─────────────────────────────────────────────────── */
+
+/* A close-up's controls, as outlined pills under its title; one running
+   greys the rest, still focusable, with the reason in its tooltip. */
+.cu-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--o-space-2);
+  padding: 0 var(--o-space-5) var(--o-space-4);
+}
+.cu-controls .action[aria-disabled="true"] {
+  color: var(--o-ink-3);
+  cursor: default;
+}
+.cu-controls .action[aria-disabled="true"]:hover {
+  background: none;
+}
+/* The control dialog: raised, 440 px, over a scrim; on a phone a sheet from the bottom. */
+.ctl {
+  width: min(440px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  margin: auto;
+  padding: var(--o-space-6);
+  border: 1px solid var(--o-line-2);
+  border-radius: var(--o-radius-5);
+  background: var(--o-raised);
+  color: var(--o-ink-1);
+  box-shadow: var(--o-shadow-2);
+  overflow-y: auto;
+}
+.ctl[open] {
+  display: grid;
+  gap: var(--o-space-3);
+  animation: pop var(--o-time-3) var(--o-ease-out) both;
+}
+.ctl::backdrop {
+  background: var(--o-scrim);
+}
+.ctl h2 {
+  margin: 0;
+  font: var(--o-type-heading);
+  letter-spacing: var(--o-track-heading);
+}
+.ctl .body {
+  margin: 0;
+  font: var(--o-type-body);
+  color: var(--o-ink-2);
+}
+.ctl .meta {
+  margin: 0;
+  font: var(--o-type-meta);
+  color: var(--o-ink-3);
+}
+.ctl-icon {
+  display: flex;
+}
+.ctl .eyebrow {
+  margin: var(--o-space-2) 0 0;
+  font: var(--o-type-eyebrow);
+  letter-spacing: var(--o-track-eyebrow);
+  text-transform: uppercase;
+  color: var(--o-ink-3);
+}
+.reach {
+  display: grid;
+  gap: var(--o-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: var(--o-type-small);
+  color: var(--o-ink-2);
+}
+.reach li {
+  display: flex;
+  align-items: center;
+  gap: var(--o-space-2);
+  min-height: 24px;
+}
+.ctl-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--o-space-2);
+  margin-top: var(--o-space-2);
+}
+.ctl .action:disabled {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--o-line-2);
+  color: var(--o-ink-3);
+  cursor: default;
+}
+/* A toast: bottom right, over everything; across the bottom, above the bar, on a phone. */
+.toasts {
+  position: fixed;
+  right: var(--o-space-6);
+  bottom: var(--o-space-6);
+  z-index: var(--o-layer-toast);
+  display: grid;
+  gap: var(--o-space-2);
+  width: min(360px, calc(100vw - 32px));
+}
+@keyframes lift {
+  from {
+    opacity: 0;
+    transform: translateY(var(--o-travel));
+  }
+}
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--o-space-3);
+  padding: var(--o-space-4);
+  border: 1px solid var(--o-line-2);
+  border-radius: var(--o-radius-4);
+  background: var(--o-raised);
+  box-shadow: var(--o-shadow-2);
+  animation: lift var(--o-time-2) var(--o-ease-out) both;
+}
+.toast > div {
+  flex: 1;
+  min-width: 0;
+}
+.toast b {
+  font: var(--o-type-name);
+}
+.toast p {
+  margin: 0;
+  font: var(--o-type-small);
+  color: var(--o-ink-3);
+}
+/* A list's bar while rows are selected: how many, what can be done to them, Clear. */
+.sel-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--o-space-2) var(--o-space-3);
+  padding: var(--o-space-3) var(--o-space-5);
+  border-bottom: 1px solid var(--o-line-1);
+}
+.sel-bar b {
+  font: var(--o-type-name);
+}
+.c-sel {
+  width: 40px;
+  padding: 0 var(--o-space-2);
+}
+/* The checkbox: 16 px, radius-1, a line-3 edge; checked it fills with the action's colour and a tick. */
+.c-sel input {
+  appearance: none;
+  position: relative;
+  display: block;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border: 0;
+  border-radius: var(--o-radius-1);
+  box-shadow: inset 0 0 0 1px var(--o-line-3);
+  background: none;
+  cursor: pointer;
+}
+.c-sel input:checked {
+  background: var(--o-act-fill);
+  box-shadow: none;
+}
+.c-sel input:checked::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 2px;
+  width: 4px;
+  height: 8px;
+  border: solid var(--o-on-act);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.c-sel input:focus-visible {
+  outline: 2px solid var(--o-focus);
+  outline-offset: 2px;
+}
+@media (max-width: 719.98px) {
+  .ctl {
+    width: 100vw;
+    max-width: none;
+    margin: auto 0 0;
+    border-width: 1px 0 0;
+    border-radius: var(--o-radius-5) var(--o-radius-5) 0 0;
+  }
+  .ctl-foot {
+    flex-direction: column-reverse;
+  }
+  .ctl-foot .action {
+    justify-content: center;
+    width: 100%;
+  }
+  .toasts {
+    right: var(--o-space-4);
+    left: var(--o-space-4);
+    bottom: calc(60px + var(--o-space-4) + env(safe-area-inset-bottom));
+    width: auto;
+  }
+  .sel-bar {
+    padding: var(--o-space-3) var(--o-space-4);
   }
 }

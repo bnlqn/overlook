@@ -1,0 +1,179 @@
+// Controls (ADR 0021): what the page draws for them, from what the server
+// offers, and nothing it decides. The words are a control's adapter's, here
+// invented for a source called fixture.
+
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import {
+  bandRows,
+  dialog,
+  headControls,
+  offersFor,
+  problem,
+  reachRows,
+  selectionBar,
+  toast,
+  wording,
+} from "../js/controls.js";
+import { reachOf } from "../js/page.js";
+import { setWords } from "../js/text.js";
+
+setWords({
+  "fixture.control.restart.pill": "Restart",
+  "fixture.control.restart.signin": "Sign in to restart",
+  "fixture.control.restart.title": "Restart {name}?",
+  "fixture.control.restart.about": "Fixture restarts it. It is usually back in 20 seconds.",
+  "fixture.control.restart.verb": "Restart {name}",
+  "fixture.control.restart.running": "Restarting {name}…",
+  "fixture.control.stop.title": "Stop {name}?",
+  "fixture.control.stop.about": "It stays stopped until it is started.",
+  "fixture.control.stop.verb": "Stop {name}",
+  "fixture.control.restart.done": "{name} is running again",
+  "control.busy": "Something is running on this already.",
+  "control.reach_unknown": "Overlook doesn't know what else depends on this.",
+  "control.reach": "{kind}: {n}",
+  "page.guests": "Guests",
+  "control.touches": "What it will touch",
+  "control.source": "Goes through {source}.",
+  "control.type": "Type {name} to confirm.",
+  "control.cancel": "Cancel",
+  "control.undo": "Undo",
+  "control.selected": "Selected: {n}",
+  "control.error.other": "Overlook couldn't ask for that.",
+  "list.clear": "Clear",
+  "closeup.close": "Close",
+  "span.seconds": "{n} s",
+});
+
+const restart = { source: "Fixture", adapter: "fixture", id: "restart", level: "disruptive", kind: "guest" };
+const stop = { ...restart, id: "stop", level: "stopping" };
+
+test("a control's words are its adapter's, for its id", () => {
+  assert.equal(wording(restart, "pill"), "fixture.control.restart.pill");
+  assert.equal(wording({ adapter: "fixture", control: "restart" }, "verb"), "fixture.control.restart.verb");
+});
+
+test("a control is shown for the kind and source it acts on, and for none other", () => {
+  assert.deepEqual(offersFor([restart, stop], "guest", "Fixture").length, 2);
+  assert.deepEqual(offersFor([restart], "guest", "Other"), []);
+  assert.deepEqual(offersFor([restart], "host", "Fixture"), []);
+});
+
+test("nothing is offered, nothing is drawn; signed out it is a way to sign in; signed in it is a pill", () => {
+  assert.equal(headControls([], { signed: true, password: true }), "");
+  const out = headControls([restart], { signed: false, password: true });
+  assert.match(out, /<a class="action" href="[^"]*signin">Sign in to restart<\/a>/);
+  assert.doesNotMatch(out, /data-control/);
+  assert.equal(headControls([restart], { signed: false, password: false }), "", "with no way to sign in, no pill");
+  const on = headControls([restart], { signed: true, password: true });
+  assert.match(on, /<button type="button" class="action" data-control="restart" data-source="Fixture"/);
+  assert.match(on, />Restart<\/button>/);
+  assert.doesNotMatch(on, /aria-disabled/);
+});
+
+test("a control on a thing that has one running is greyed, with its reason, and still there to focus", () => {
+  const busy = headControls([restart], { signed: true, password: true }, true);
+  assert.match(busy, /aria-disabled="true" title="Something is running on this already\."/);
+});
+
+test("the reach says what it knows, and says plainly when it knows nothing", () => {
+  assert.match(reachRows([]), /Overlook doesn't know what else depends on this\./);
+  const rows = reachRows([{ kind: "guest", n: 4 }]);
+  assert.match(rows, /Guests: 4/);
+  assert.doesNotMatch(rows, /doesn't know/);
+});
+
+test("a host and a stack hold up their guests, a thing what its close-up says is held, and no ties say nothing", () => {
+  assert.deepEqual(reachOf({ host: {}, guests: [{}, {}] }), [{ kind: "guest", n: 2 }]);
+  assert.deepEqual(reachOf({ host: {}, guests: [] }), []);
+  assert.deepEqual(reachOf({ stack: { guests: [{}] } }), [{ kind: "guest", n: 1 }]);
+  assert.deepEqual(reachOf({ thing: {}, held: [{ kind: "client", rows: [1, 2, 3] }] }), [{ kind: "client", n: 3 }]);
+  assert.deepEqual(
+    reachOf({ guest: {}, host: {}, stack: { guests: [{}] } }),
+    [],
+    "a guest runs on its host and holds up nothing",
+  );
+  assert.deepEqual(reachOf({ guest: {} }), []);
+});
+
+test("the confirmation names what it will do and touch, and the source it goes through", () => {
+  const html = dialog(restart, [{ name: "jellyfin" }], [{ kind: "guest", n: 1 }]);
+  assert.match(html, /<h2 id="ctl-title">Restart jellyfin\?<\/h2>/);
+  assert.match(html, /It is usually back in 20 seconds\./);
+  assert.match(html, /What it will touch/);
+  assert.match(html, /Goes through Fixture\./);
+  assert.match(html, /data-cancel>Cancel<\/button>/);
+  assert.match(html, /data-go>Restart jellyfin<\/button>/);
+  assert.doesNotMatch(html, /data-typed/, "a disruptive control asks one confirmation");
+});
+
+test("a stopping control asks for the name typed, and its button waits for it", () => {
+  const html = dialog(stop, [{ name: "dns-standby" }], []);
+  assert.match(html, /Type dns-standby to confirm\./);
+  assert.match(html, /data-typed/);
+  assert.match(html, /data-go disabled>Stop dns-standby<\/button>/);
+});
+
+test("a name from a source is escaped wherever it is drawn", () => {
+  const html = dialog(restart, [{ name: "<img src=x onerror=alert(1)>" }], []);
+  assert.doesNotMatch(html, /<img/);
+  assert.doesNotMatch(
+    toast({
+      ...restart,
+      control: "restart",
+      done: true,
+      said: "fixture.control.restart.done",
+      name: "<b>x</b>",
+      args: {},
+      took: 1e9,
+    }),
+    /<b>x<\/b>/,
+  );
+});
+
+test("the band says what runs, with a still bar as full as the time given has run", () => {
+  const since = "2026-12-10T12:00:00Z";
+  const [row] = bandRows(
+    [{ adapter: "fixture", control: "restart", name: "jellyfin", since, timeout: 30e9 }],
+    Date.parse(since) + 15e3,
+  );
+  assert.match(row, /class="run"/);
+  assert.match(row, /Restarting jellyfin…/);
+  assert.match(row, /--run: 50%/);
+  assert.match(
+    bandRows(
+      [{ adapter: "fixture", control: "restart", name: "x", since, timeout: 30e9 }],
+      Date.parse(since) + 90e3,
+    )[0],
+    /--run: 100%/,
+  );
+});
+
+test("a toast says what was asked, what the source said and how long it took, and offers Undo only where there is one", () => {
+  const done = {
+    adapter: "fixture",
+    control: "restart",
+    done: true,
+    said: "fixture.control.restart.done",
+    name: "jellyfin",
+    args: {},
+    took: 14e9,
+  };
+  const html = toast(done, true);
+  assert.match(html, /role="status"/);
+  assert.match(html, /<b>Restart jellyfin<\/b>/);
+  assert.match(html, /jellyfin is running again · 14 s/);
+  assert.match(html, /data-undo/);
+  assert.doesNotMatch(toast(done, false), /data-undo/);
+  const failed = toast({ ...done, done: false }, true);
+  assert.match(failed, /role="alert"/);
+  assert.doesNotMatch(failed, /tone-red/, "a control that failed is not a problem, so it is not ember");
+  assert.match(problem("control.error.other"), /role="alert"/);
+});
+
+test("the selection bar counts the rows and offers each control that works on many", () => {
+  const html = selectionBar(3, [restart]);
+  assert.match(html, /Selected: 3/);
+  assert.match(html, /data-many="restart" data-source="Fixture"/);
+  assert.match(html, /data-sel-clear>Clear<\/button>/);
+});

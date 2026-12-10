@@ -151,3 +151,55 @@ func TestOpenLeavesAFileOfANewerOverlookAlone(t *testing.T) {
 		t.Errorf("a newer file: %v", err)
 	}
 }
+
+// The record says who, what, when and how it ended, newest first, and is
+// kept as long as the memory's keep says.
+func TestRecordKeepsWhoWhatWhenAndHowItEnded(t *testing.T) {
+	t.Parallel()
+	m, dir := open(t, 90*24*time.Hour)
+	id, err := m.Asked(memory.Entry{At: noon, Who: "owner", Source: "Docker", Control: "restart", Level: "disruptive", Thing: "jellyfin", Name: "jellyfin"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := m.Record(noon.Add(-time.Hour), 10); len(got) != 1 || got[0].Outcome != "asked" {
+		t.Fatalf("a control asked for starts as asked: %+v", got)
+	}
+	if err := m.Ended(id, "done", `{"key":"docker.control.restart.done"}`, 14*time.Second); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := m.Asked(memory.Entry{At: noon.Add(time.Minute), Who: "owner", Control: "signin", Outcome: "refused"}); err != nil {
+		t.Fatal(err)
+	}
+	got := m.Record(noon.Add(-time.Hour), 10)
+	if len(got) != 2 || got[0].Control != "signin" || got[0].Outcome != "refused" {
+		t.Fatalf("newest first, with an outcome given at once kept: %+v", got)
+	}
+	e := got[1]
+	if e.Who != "owner" || e.Source != "Docker" || e.Control != "restart" || e.Thing != "jellyfin" || e.Outcome != "done" || e.Took != 14*time.Second || !e.At.Equal(noon) || e.Said == "" {
+		t.Errorf("who, what, when and how it ended: %+v", e)
+	}
+	if n := len(m.Record(noon.Add(time.Minute), 10)); n != 1 {
+		t.Errorf("only what began since: %d", n)
+	}
+	// A control still asked for when Overlook stopped never ended: it is
+	// said so the next time the file is opened.
+	if _, err := m.Asked(memory.Entry{At: noon.Add(2 * time.Minute), Who: "owner", Source: "Docker", Control: "stop", Thing: "x"}); err != nil {
+		t.Fatal(err)
+	}
+	_ = m.Close()
+	again, err := memory.Open(dir, 90*24*time.Hour)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer again.Close()
+	if got := again.Record(noon.Add(2*time.Minute), 10); len(got) != 1 || got[0].Outcome != "failed" {
+		t.Errorf("an interrupted control: %+v", got)
+	}
+	// What is past its keep is forgotten as the next line is written.
+	if _, err := again.Asked(memory.Entry{At: noon.AddDate(0, 0, 100), Who: "owner", Control: "signin", Outcome: "done"}); err != nil {
+		t.Fatal(err)
+	}
+	if n := len(again.Record(noon.AddDate(-1, 0, 0), 10)); n != 1 {
+		t.Errorf("%d lines past their keep kept", n-1)
+	}
+}

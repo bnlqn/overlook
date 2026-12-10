@@ -1453,11 +1453,12 @@ function timeline(snap, checks, areas, now) {
     const at = new Date(e.at);
     if (at >= weekAgo) {
       items.push({
-        kind: "event",
+        kind: e.control ? "control" : "event",
         at,
         area: e.area,
         source: e.source,
         by: e.by,
+        who: e.who,
         mark: { icon: e.icon, tone: e.tone || "ink" },
         text: e.text,
       });
@@ -1468,6 +1469,24 @@ function timeline(snap, checks, areas, now) {
     items,
     lanes: { "24h": week(snap, checks, areas, now, true), "7d": week(snap, checks, areas, now) },
   };
+}
+
+/**
+ * What a thing holds up, from its close-up's ties: the things tied to it the
+ * other way, as [{kind, n}] (docs/screens/controls.md, What it will touch). A
+ * host holds up its guests and a stack its guests; any other thing the things
+ * its close-up says are held. It is empty where the ties say nothing, which a
+ * control's confirmation then says, rather than guess.
+ */
+export function reachOf(c) {
+  // A guest's close-up holds its host and stack, which it runs on, not holds up.
+  if (c.guest) return [];
+  const held = c.host
+    ? [{ kind: "guest", n: c.guests?.length ?? 0 }]
+    : c.stack
+      ? [{ kind: "guest", n: c.stack.guests?.length ?? 0 }]
+      : (c.held ?? []).map((x) => ({ kind: x.kind, n: x.rows.length }));
+  return held.filter((r) => r.n > 0);
 }
 
 /**

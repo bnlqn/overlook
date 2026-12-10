@@ -2,7 +2,9 @@
 // with GET requests under its address only, a login where a source offers no
 // other way in, and NUT's LIST VAR, and nothing else, so that no key Overlook
 // holds can change anything, or go anywhere but its own source, whatever an
-// adapter asks for (ADR 0001, ADR 0009, ADR 0013).
+// adapter asks for (ADR 0001, ADR 0009, ADR 0013). The one exception is a
+// control from the source's fixed list, which the owner granted and asked for
+// (ADR 0021).
 package fetch
 
 import (
@@ -24,9 +26,10 @@ import (
 // Radarr's whole library, is about a megabyte.
 const maxAnswer = 32 << 20
 
-// guard refuses every request but a GET, and a POST to login, the one URL a
-// Source logs in at, if it has one (ADR 0009). A redirect is a request of
-// its own, so a login is never sent on to another URL, nor sent twice.
+// guard refuses every request but a GET, a POST to login, the one URL a
+// Source logs in at, if it has one (ADR 0009), and the one control Do is
+// sending (ADR 0021). A redirect is a request of its own, so neither is ever
+// sent on to another URL, nor sent twice.
 type guard struct {
 	next  http.RoundTripper
 	login string
@@ -34,7 +37,10 @@ type guard struct {
 
 func (g guard) RoundTrip(r *http.Request) (*http.Response, error) {
 	login := r.Method == http.MethodPost && g.login != "" && r.URL.String() == g.login && r.Response == nil
-	if r.Method != http.MethodGet && !login {
+	// Only Do puts this in a request's context, and only for a control from
+	// the source's list, so an adapter can't forge it.
+	control := r.Response == nil && r.Context().Value(sending{}) == r.Method+" "+r.URL.String()
+	if r.Method != http.MethodGet && !login && !control {
 		if r.Body != nil {
 			_ = r.Body.Close()
 		}
@@ -61,6 +67,11 @@ func sameOrigin(req *http.Request, via []*http.Request) error {
 // do sends req with hc and reads the answer, which must be a 200, giving back
 // its header and body. Its error is short enough for the page.
 func do(hc *http.Client, req *http.Request) (http.Header, []byte, error) {
+	return doAccepting(hc, req, func(code int) bool { return code == http.StatusOK })
+}
+
+// doAccepting is do for an answer whose status accepts says is fine.
+func doAccepting(hc *http.Client, req *http.Request, accepts func(int) bool) (http.Header, []byte, error) {
 	req.Header.Set("User-Agent", "Overlook")
 	res, err := hc.Do(req) //nolint:gosec // the owner names their sources, and the guard decides what reaches them
 	if err != nil {
@@ -74,7 +85,7 @@ func do(hc *http.Client, req *http.Request) (http.Header, []byte, error) {
 		return nil, nil, err
 	}
 	defer res.Body.Close()
-	if res.StatusCode != http.StatusOK {
+	if !accepts(res.StatusCode) {
 		return nil, nil, status(res.StatusCode)
 	}
 	body, err := io.ReadAll(io.LimitReader(res.Body, maxAnswer+1))

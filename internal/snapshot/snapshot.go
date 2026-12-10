@@ -5,6 +5,7 @@ package snapshot
 
 import (
 	"context"
+	"encoding/json"
 	"log/slog"
 	"runtime/debug"
 	"slices"
@@ -12,6 +13,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/bnlqn/overlook/internal/fetch"
 	"github.com/bnlqn/overlook/internal/memory"
 )
 
@@ -116,6 +118,11 @@ type Adapter[C any] struct {
 	// Clients says it gives clients (Source.Clients).
 	Clients bool
 	Read    func(context.Context, C, time.Time) (Parts, error)
+	// Source gives the fetch.Source of a source configured as C, once
+	// checked, for an adapter that declares controls (ADR 0021): its list is
+	// in the source's Controls, the owner's grant in C's field of type
+	// control.Grant. An adapter with no controls leaves it nil.
+	Source func(C) fetch.Source
 }
 
 // ClientsEvery is how often the sources that give clients are read, whether
@@ -223,6 +230,46 @@ func (r *Reader) recall(source string, rows []Row, now time.Time) {
 func (r *Reader) Snapshot() Snapshot {
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	return r.withRecord(r.read())
+}
+
+// withRecord is snap with the record's last week among its events, as the
+// record is now, so that a control that has just ended shows without waiting
+// for the next reading.
+func (r *Reader) withRecord(snap Snapshot) Snapshot {
+	if r.mem == nil {
+		return snap
+	}
+	area := map[string]string{}
+	for _, s := range r.sources {
+		area[s.Name] = s.Area
+	}
+	events := slices.Clone(snap.Events)
+	for _, e := range r.mem.Record(snap.At.Add(-recorded), 200) {
+		// A sign-in is in the record, and not among what the homelab did.
+		if e.Source == "" {
+			continue
+		}
+		text := Text{Key: "control.asked", Args: map[string]any{"name": e.Name}}
+		if e.Outcome != "asked" {
+			var said Text
+			if json.Unmarshal([]byte(e.Said), &said) == nil && said.Key != "" {
+				text = said
+			} else {
+				text = Text{Key: "control.event." + e.Outcome, Args: map[string]any{"name": e.Name}}
+			}
+		}
+		events = append(events, Event{At: e.At, Area: area[e.Source], Icon: "bolt", Text: text, Source: e.Source, Control: true, Who: e.Who})
+	}
+	snap.Events = events
+	return snap
+}
+
+// recorded is how far back the timeline reads the record.
+const recorded = 7 * 24 * time.Hour
+
+// read is the snapshot, read again when the last is older than fresh.
+func (r *Reader) read() Snapshot {
 	now := time.Now()
 	if now.Sub(r.last.At) < fresh {
 		return r.last

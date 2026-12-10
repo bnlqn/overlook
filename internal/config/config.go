@@ -57,6 +57,7 @@ import (
 	"github.com/bnlqn/overlook/internal/adapters/traefik"
 	"github.com/bnlqn/overlook/internal/adapters/unifi"
 	"github.com/bnlqn/overlook/internal/adapters/uptimekuma"
+	"github.com/bnlqn/overlook/internal/control"
 	"github.com/bnlqn/overlook/internal/fetch"
 	"github.com/bnlqn/overlook/internal/snapshot"
 )
@@ -80,6 +81,9 @@ type Config struct {
 
 	// readers are the sources check let through, each with its read.
 	readers []snapshot.Source
+	// targets are the sources whose adapters declare controls, each with the
+	// owner's grant (ADR 0021).
+	targets []control.Target
 	// adapters are every adapter, as check met them.
 	adapters []Adapter
 }
@@ -154,6 +158,33 @@ type Sources struct {
 // them.
 func (c Config) Readers() []snapshot.Source { return c.readers }
 
+// Targets are the sources whose adapters declare controls, with what the
+// owner granted of each. A source with no grant is still one: it shows what
+// could be granted, and offers nothing.
+func (c Config) Targets() []control.Target { return c.targets }
+
+// checkAccess refuses a grant when nobody can sign in to use it. The password
+// is the one way so far (ADR 0023).
+func (c Config) checkAccess() error {
+	for _, t := range c.targets {
+		if len(t.Grant) > 0 && c.PasswordHash == "" {
+			return fmt.Errorf("sources: %s grants controls, but nobody can sign in to use them: set %s in .env, which `overlook password` prints", t.Source, PasswordHashVar)
+		}
+	}
+	return nil
+}
+
+// grantOf is the owner's grant in a source's config: its field of type
+// control.Grant, tagged yaml:"control".
+func grantOf(v reflect.Value) control.Grant {
+	for i := range v.NumField() {
+		if g, ok := v.Field(i).Interface().(control.Grant); ok {
+			return g
+		}
+	}
+	return nil
+}
+
 // add checks the sources under sources.<a.Key>, which list holds, and keeps
 // each with a's read and what a says it is. Each source's name must be its
 // own.
@@ -167,6 +198,13 @@ func add[C any, P interface {
 			return fmt.Errorf("sources.%s[%d]: %w", a.Key, i, err)
 		}
 		src, n := list[i], name(reflect.ValueOf(list[i]))
+		if a.Source != nil {
+			grant, controls := grantOf(reflect.ValueOf(src)), a.Source(src).Controls
+			if err := control.CheckGrant(grant, controls); err != nil {
+				return fmt.Errorf("sources.%s[%d]: control: %w", a.Key, i, err)
+			}
+			c.targets = append(c.targets, control.Target{Source: n, Adapter: a.Key, Src: a.Source(src), Grant: grant})
+		}
 		if slices.ContainsFunc(c.readers, func(s snapshot.Source) bool { return s.Name == n }) {
 			return fmt.Errorf("sources.%s[%d]: another source is named %s: give each a name", a.Key, i, n)
 		}
@@ -269,7 +307,7 @@ func load(path string) (Config, error) {
 		}
 		c.PasswordHash = hash
 	}
-	return c, nil
+	return c, c.checkAccess()
 }
 
 // PasswordHashVar names the line `overlook password` prints for .env.

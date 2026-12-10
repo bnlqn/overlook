@@ -14,6 +14,7 @@ import { clock, code, compact, day, esc, list, ms, number, say, sayCode, span, t
 const ICON = {
   apps: "apps",
   archive: "backup",
+  bolt: "bolt",
   box: "guest",
   caret: "down",
   check: "checks",

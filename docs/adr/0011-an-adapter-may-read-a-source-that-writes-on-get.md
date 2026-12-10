@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: accepted, amended by ADR 0021
 ---
 
 # An adapter may read a source that also changes things on GET, through a fixed list of reads
