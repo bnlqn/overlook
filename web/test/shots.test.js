@@ -44,8 +44,8 @@ const PAGES = {
 };
 const WIDTHS = { desktop: [1280, 800], phone: [390, 844] };
 const THEMES = ["light", "dark"];
-// A host's, guest's, stack's or thing's close-up, over its area's list, and the Network's other lists,
-// of the homelabs that read them: a host's, a wireless client's with its Wi-Fi
+// A host's, guest's, stack's, resolver's, route's or thing's close-up, over its area's list, and the
+// Network's other lists, of the homelabs that read them: a host's, a resolver's, a route's, a wireless client's with its Wi-Fi
 // and a wired one's with its port, a Wi-Fi network's and a segment's with the
 // clients on them, a device list. A close-up is a panel over the window, so it
 // is shot as the window shows it.
@@ -61,6 +61,10 @@ const CLOSEUPS = {
   "demo-wifi": "network#wifi/UniFi/5f00000000000000000000a1",
   "demo-segment": "network#segment/UniFi/5f0000000000000000000002",
   "demo-devices": "network?list=device",
+  "demo-resolver": "network#resolver/Primary%20DNS",
+  "large-resolver": "large/network#resolver/Primary%20DNS",
+  "demo-route": "network#route/Nginx%20Proxy%20Manager/photos.example.com",
+  "large-route": "large/network#route/Nginx%20Proxy%20Manager/books.example.com",
 };
 
 // The clock the page is drawn at, so that no shot depends on the day.
@@ -300,7 +304,8 @@ async function shoot(path, [width, height], theme, whole = true, before = "") {
     for (let i = 0; ; i++) {
       const { result } = await to("Runtime.evaluate", {
         expression: `document.fonts.ready.then(() =>
-          !document.documentElement.classList.contains("boot") && !document.body.classList.contains("loading"))`,
+          !document.documentElement.classList.contains("boot") && !document.body.classList.contains("loading") &&
+          [...document.images].every((img) => img.complete))`,
         awaitPromise: true,
       });
       if (result.value) break;

@@ -2995,6 +2995,7 @@ main > :nth-child(n + 6) {
   .tbl .c-area,
   .tbl .c-ms,
   .tbl .c-up,
+  .tbl .c-to,
   .tbl .c-disk {
     display: none;
   }
@@ -3643,6 +3644,22 @@ a.name:hover {
 }
 .facts dt {
   color: var(--o-ink-3);
+  overflow-wrap: anywhere;
+  padding-right: var(--o-space-2);
+}
+/* A value's own note, such as an upstream's "Upstream", beside it. */
+.facts dd {
+  flex-wrap: wrap;
+  column-gap: var(--o-space-2);
+}
+.facts dd .detail {
+  color: var(--o-ink-3);
+}
+/* An address a route sends to: what a machine wrote, in code. */
+.facts code,
+.tbl td code {
+  font: var(--o-type-code-small);
+  overflow-wrap: anywhere;
 }
 .facts dd {
   color: var(--o-ink-1);

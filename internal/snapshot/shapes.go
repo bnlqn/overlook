@@ -171,6 +171,9 @@ type Row struct {
 	ID    string `json:"id,omitempty"`
 	Host  string `json:"host,omitempty"`
 	Stack string `json:"stack,omitempty"`
+	// To is where a route sends what it receives, such as
+	// http://10.0.20.14:80, which its close-up says.
+	To *Text `json:"to,omitempty"`
 	// on is a store's On, kept for the reader, which leaves the row out
 	// while a source of that adapter answers.
 	on string

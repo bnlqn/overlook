@@ -320,13 +320,24 @@ function areaOf(area, snap, checks, engines) {
         c.sources.map((s) => s.name),
       ),
     })),
-    sections: snap.sections.filter(
-      (s) => s.area === area && s.title.key !== "section.hosts" && !s.rows.some((r) => r.thing),
-    ),
+    sections: snap.sections
+      .filter((s) => s.area === area && !LISTED.has(s.title.key) && !s.rows.some((r) => r.thing))
+      // A section of only routes is the routes list's.
+      .flatMap((s) => {
+        const rows = s.rows.filter((r) => !isRoute(s, r));
+        return rows.length || !s.rows.length ? [{ ...s, rows }] : [];
+      }),
     hosts: hostList(own),
     lists: thingLists(own),
     guests,
     stacks: stackList(guests),
+    resolvers: resolverList(
+      snap.sources.filter((x) => x.area === area),
+      own,
+    ),
+    routes: routeList(own),
+    // Every chart as its source gave it, before added up, for a close-up's own.
+    own: snap.charts.filter((c) => c.area === area),
     silent: silence,
   };
 }
@@ -808,8 +819,12 @@ const SORTS = [
   "clients",
   "vlan",
   "subnet",
+  // The columns of the resolvers and the routes.
+  "lookups",
+  "blocked",
+  "to",
 ];
-const HIGHEST_FIRST = new Set(["up", "running", "cpu", "ram", "disk", "ms"]);
+const HIGHEST_FIRST = new Set(["up", "running", "cpu", "ram", "disk", "ms", "lookups", "blocked"]);
 
 /** The states a row has, the worst first, which is the order a list opens in. */
 export const STATES = ["down", "failing", "unknown", "up"];
@@ -913,7 +928,7 @@ export function thingLists(sections) {
  * the things it is tied to, as its source says, and the things tied to it,
  * by kind. Null where no such thing is read, which an address can name.
  */
-export function thingCloseup(area, kind, source, id) {
+function tiedCloseup(area, kind, source, id) {
   const all = (area.lists ?? []).flatMap((l) => l.rows).filter((r) => r.source === source);
   const thing = all.find((r) => r.kind === kind && r.id === id);
   if (!thing) return null;
@@ -926,20 +941,6 @@ export function thingCloseup(area, kind, source, id) {
       rows: all.filter((r) => r.kind === k && r.ties.some((t) => t.kind === kind && t.id === id)),
     })).filter((h) => h.rows.length),
   };
-}
-
-/** A thing's address, which is where its close-up is. */
-export const thingAddress = (kind, source, id) =>
-  `#${kind}/${encodeURIComponent(source)}/${encodeURIComponent(id).replaceAll("%3A", ":")}`;
-
-/** The thing an address names, of a kind that has close-ups, or null. */
-export function parseThing(hash) {
-  const m = /^#(client|device|port|wifi|segment)\/([^/]+)\/([^/]+)$/.exec(hash);
-  try {
-    return m && { kind: m[1], source: decodeURIComponent(m[2]), id: decodeURIComponent(m[3]) };
-  } catch {
-    return null;
-  }
 }
 
 /**
@@ -1045,14 +1046,143 @@ export function stackCloseup(area, source, name) {
   return stack ? { stack } : null;
 }
 
-/** A thing's address, which is where its close-up is: its kind, its source and its name or id. */
-export const address = (kind, source, name) => `#${kind}/${encodeURIComponent(source)}/${encodeURIComponent(name)}`;
+// ── Resolvers and routes ─────────────────────────────────────────────────
 
-/** The thing an address names, or null. */
-export function parseAddress(hash) {
-  const m = /^#(host|guest|stack)\/([^/]+)\/([^/]+)$/.exec(hash);
+// The sections whose rows a list holds, so that the area's page doesn't draw
+// them twice: the hosts, and a resolver's own rows.
+const LISTED = new Set(["section.hosts", "resolver.section"]);
+// A proxy's sections of routes, and the rows of Traefik's routing section that
+// are one of its routers in trouble.
+const ROUTE_SECTIONS = new Set(["npm.domains", "npm.streams"]);
+const ROUTER_ROWS = new Set(["traefik.router_disabled", "traefik.router_warning"]);
+
+/** Whether a row of a section is a route, which the routes list holds and the section doesn't. */
+const isRoute = (s, r) =>
+  ROUTER_ROWS.has(r.value?.key) || (ROUTE_SECTIONS.has(s.title.key) && r.title.key !== "version");
+
+/**
+ * The resolvers of an area, as the rows of a list: each source of the kind
+ * resolver, with its blocking, its lookups and the share it blocked as its
+ * own section says them. One that didn't answer is unknown, with what it
+ * said; one with a notice in its rows, such as blocking off, is failing.
+ * Null where there is none.
+ */
+export function resolverList(sources, sections) {
+  const rows = sources
+    .filter((s) => s.kind === "resolver")
+    .map((s) => {
+      const own = sections.filter((x) => x.source === s.name);
+      const mine = own.find((x) => x.title.key === "resolver.section")?.rows ?? [];
+      const find = (key) => mine.find((r) => r.title.key === key);
+      const noticed = mine.some((r) => r.tone === "red" || r.tone === "orange");
+      return {
+        name: s.name,
+        source: s.name,
+        state: !s.answered ? "unknown" : noticed ? "failing" : "up",
+        icon: s.icon ?? null,
+        detail: s.answered ? null : { name: s.error ?? "" },
+        blocking: find("resolver.blocking")?.value ?? null,
+        lookups: find("resolver.lookups")?.value?.args?.n ?? null,
+        blocked: find("resolver.blocked")?.value?.args?.n ?? null,
+        facts: mine,
+        busiest: own.filter((x) => x.title.key.startsWith("resolver.top_")),
+        row: mine,
+      };
+    });
+  return rows.length ? { rows } : null;
+}
+
+/**
+ * The routes of an area, as the rows of a list: every name Nginx Proxy
+ * Manager answers to and every stream it forwards, and each of Traefik's
+ * routers it holds in trouble. A route says where it sends traffic only
+ * where its source does, which Traefik's API doesn't for a router. Null
+ * where there is none.
+ */
+export function routeList(sections) {
+  const rows = sections.flatMap((s) =>
+    s.rows
+      .filter((r) => isRoute(s, r))
+      .map((r) => ({
+        // A stream is named by its port.
+        name: r.title.name ?? String(r.title.args?.port ?? ""),
+        title: r.title,
+        source: s.source,
+        by: s.by,
+        state: STATE_OF_TONE[r.tone] ?? "up",
+        icon: s.icon ?? null,
+        detail: r.detail ?? null,
+        kind: r.value ?? null,
+        to: r.to?.name ?? null,
+        row: r,
+      })),
+  );
+  return rows.length ? { rows } : null;
+}
+
+/** What a close-up of a resolver or a route holds, as a host's does: the row, the others of its kind, and what its source says of it. */
+function rowCloseup(area, kind, source, name) {
+  const rows = area[`${kind}s`]?.rows ?? [];
+  const row = rows.find((r) => r.source === source && r.name === name);
+  if (!row) return null;
+  return {
+    [kind]: row,
+    others: rows.filter((r) => r !== row),
+    facts: row.facts ?? [],
+    busiest: row.busiest ?? [],
+    // A chart as its source gave it, which is its own whole.
+    charts:
+      kind === "resolver"
+        ? area.own
+            .filter((c) => c.source === source)
+            .map((c) => ({ ...c, sources: [{ name: source, hours: c.series[0].hours }] }))
+        : [],
+    guests: [],
+  };
+}
+
+const CLOSEUPS = {
+  host: hostCloseup,
+  guest: guestCloseup,
+  stack: stackCloseup,
+  resolver: rowCloseup,
+  route: rowCloseup,
+};
+
+/**
+ * What the close-up of a thing of any kind holds, from its area as page()
+ * says it, or null where no such thing is read, which an address can name
+ * (ADR 0018). name is what the kind is addressed by: a host's, a resolver's
+ * or a route's name, a guest's ref, a stack's name or a thing's id.
+ */
+export function thingCloseup(area, kind, source, name) {
+  if (THING_KINDS.includes(kind)) return tiedCloseup(area, kind, source, name);
+  const open = CLOSEUPS[kind];
+  return open === rowCloseup ? open(area, kind, source, name) : (open?.(area, source, name) ?? null);
+}
+
+/**
+ * A thing's address, which is where its close-up is: its kind, its source
+ * and its name or id. A resolver is its own source, so it says its name once;
+ * an id keeps its colons, as a MAC address has.
+ */
+export const thingAddress = (kind, source, name) =>
+  kind === "resolver"
+    ? `#resolver/${encodeURIComponent(name)}`
+    : `#${kind}/${encodeURIComponent(source)}/${
+        THING_KINDS.includes(kind) ? encodeURIComponent(name).replaceAll("%3A", ":") : encodeURIComponent(name)
+      }`;
+
+/** The thing an address names, { kind, source, name }, or null. */
+export function parseThing(hash) {
+  const m = /^#(?:resolver\/([^/]+)|(host|guest|stack|route|client|device|port|wifi|segment)\/([^/]+)\/([^/]+))$/.exec(
+    hash,
+  );
+  if (!m) return null;
   try {
-    return m && { kind: m[1], source: decodeURIComponent(m[2]), name: decodeURIComponent(m[3]) };
+    return m[1]
+      ? { kind: "resolver", source: decodeURIComponent(m[1]), name: decodeURIComponent(m[1]) }
+      : { kind: m[2], source: decodeURIComponent(m[3]), name: decodeURIComponent(m[4]) };
   } catch {
     return null;
   }
@@ -1122,34 +1252,38 @@ export function nextSort(view, column) {
   return { ...keep, sort: column, ...(desc ? { desc } : {}) };
 }
 
-/** A view as the address's query, "" where it is the list as it opens. */
-export function viewQuery({ q, state, source, area, kind, what, sort, desc }) {
+/**
+ * A view as the address's query, "" where it is the list as it opens. A
+ * page with several lists gives each its own prefix, as "routes.".
+ */
+export function viewQuery({ q, state, source, area, kind, what, sort, desc }, prefix = "") {
   const p = new URLSearchParams();
-  if (kind) p.set("list", kind);
-  if (q) p.set("q", q);
-  if (state) p.set("state", state);
-  if (source) p.set("source", source);
-  if (area) p.set("area", area);
-  if (what) p.set("what", what);
-  if (sort) p.set("sort", sort);
-  if (desc) p.set("desc", "1");
+  if (kind) p.set(`${prefix}list`, kind);
+  if (q) p.set(`${prefix}q`, q);
+  if (state) p.set(`${prefix}state`, state);
+  if (source) p.set(`${prefix}source`, source);
+  if (area) p.set(`${prefix}area`, area);
+  if (what) p.set(`${prefix}what`, what);
+  if (sort) p.set(`${prefix}sort`, sort);
+  if (desc) p.set(`${prefix}desc`, "1");
   const s = p.toString();
   return s ? `?${s}` : "";
 }
 
-/** The view an address's query says, leaving out what it has wrong. */
-export function parseView(query) {
+/** The view an address's query says under a prefix, leaving out what it has wrong. */
+export function parseView(query, prefix = "") {
   const p = new URLSearchParams(query);
+  const get = (k) => p.get(`${prefix}${k}`);
   const view = {};
-  if (p.get("q")) view.q = p.get("q");
-  if (STATES.includes(p.get("state"))) view.state = p.get("state");
-  if (p.get("source")) view.source = p.get("source");
-  if (AREAS.includes(p.get("area"))) view.area = p.get("area");
-  if (THING_KINDS.includes(p.get("list"))) view.kind = p.get("list");
-  if (WHATS.includes(p.get("what"))) view.what = p.get("what");
-  if (SORTS.includes(p.get("sort"))) {
-    view.sort = p.get("sort");
-    if (p.get("desc")) view.desc = true;
+  if (get("q")) view.q = get("q");
+  if (STATES.includes(get("state"))) view.state = get("state");
+  if (get("source")) view.source = get("source");
+  if (AREAS.includes(get("area"))) view.area = get("area");
+  if (THING_KINDS.includes(get("list"))) view.kind = get("list");
+  if (WHATS.includes(get("what"))) view.what = get("what");
+  if (SORTS.includes(get("sort"))) {
+    view.sort = get("sort");
+    if (get("desc")) view.desc = true;
   }
   return view;
 }

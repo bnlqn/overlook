@@ -6784,156 +6784,159 @@
         {
           "title": { "name": "audiobooks.example.com" },
           "value": { "key": "npm.proxy" },
-          "detail": { "name": "→ http://10.0.30.21:13378" }
+          "to": { "name": "http://10.0.30.21:13378" }
         },
         {
           "title": { "name": "auth.example.com" },
           "value": { "key": "npm.proxy" },
-          "detail": { "name": "→ http://10.0.30.5:9091" }
+          "to": { "name": "http://10.0.30.5:9091" }
         },
         {
           "title": { "name": "bitwarden.example.com" },
           "value": { "key": "npm.proxy" },
-          "detail": { "name": "→ http://10.0.30.6:8080" }
+          "to": { "name": "http://10.0.30.6:8080" }
         },
         {
           "title": { "name": "blog.example.com" },
           "value": { "key": "npm.redirect", "args": { "code": "301" } },
-          "detail": { "name": "→ https://www.example.com/blog" }
+          "to": { "name": "https://www.example.com/blog" }
         },
         {
           "title": { "name": "books.example.com" },
           "value": { "key": "npm.proxy" },
-          "detail": { "name": "→ http://10.0.30.22:8083" }
+          "to": { "name": "http://10.0.30.22:8083" }
         },
         {
           "title": { "name": "cloud.example.com" },
           "value": { "key": "npm.proxy" },
-          "detail": { "name": "→ http://10.0.30.14:80" }
+          "to": { "name": "http://10.0.30.14:80" }
         },
         {
           "title": { "name": "code.example.com" },
           "value": { "key": "npm.proxy" },
-          "detail": { "name": "→ https://10.0.30.30:8443" }
+          "to": { "name": "https://10.0.30.30:8443" }
         },
         {
           "title": { "name": "dash.example.com" },
           "value": { "key": "npm.proxy" },
-          "detail": { "name": "→ http://10.0.30.4:3000" }
+          "to": { "name": "http://10.0.30.4:3000" }
         },
         {
           "title": { "name": "docs.example.com" },
           "value": { "key": "npm.proxy" },
-          "detail": { "name": "→ http://10.0.30.15:8000" }
+          "to": { "name": "http://10.0.30.15:8000" }
         },
         {
           "title": { "name": "films.example.com" },
           "value": { "key": "npm.proxy" },
-          "detail": { "name": "cinema.example.com · → http://10.0.30.12:8096" }
+          "detail": { "name": "cinema.example.com" },
+          "to": { "name": "http://10.0.30.12:8096" }
         },
         {
           "title": { "name": "git.example.com" },
           "value": { "key": "npm.proxy" },
-          "detail": { "name": "→ http://10.0.30.16:3000" }
+          "to": { "name": "http://10.0.30.16:3000" }
         },
         {
           "title": { "name": "grafana.example.com" },
           "value": { "key": "npm.proxy" },
-          "detail": { "name": "→ http://10.0.30.40:3000" }
+          "to": { "name": "http://10.0.30.40:3000" }
         },
         {
           "title": { "name": "home.example.com" },
           "value": { "key": "npm.proxy" },
-          "detail": { "name": "→ http://10.0.30.13:8123" }
+          "to": { "name": "http://10.0.30.13:8123" }
         },
         {
           "title": { "name": "jellyseerr.example.com" },
           "value": { "key": "npm.refused" },
           "tone": "red",
-          "detail": { "name": "host not found in upstream \"seerr\" in /data/nginx/proxy_host/13.conf:42" }
+          "detail": { "name": "host not found in upstream \"seerr\" in /data/nginx/proxy_host/13.conf:42" },
+          "to": { "name": "http://10.0.20.18:3000" }
         },
         {
           "title": { "name": "mail.example.com" },
           "value": { "key": "npm.proxy" },
-          "detail": { "name": "→ https://10.0.30.7:443" }
+          "to": { "name": "https://10.0.30.7:443" }
         },
         {
           "title": { "name": "music.example.com" },
           "value": { "key": "npm.proxy" },
-          "detail": { "name": "→ http://10.0.30.23:4533" }
+          "to": { "name": "http://10.0.30.23:4533" }
         },
         {
           "title": { "name": "notes.example.com" },
           "value": { "key": "npm.proxy" },
-          "detail": { "name": "→ http://10.0.30.24:3010" }
+          "to": { "name": "http://10.0.30.24:3010" }
         },
         { "title": { "name": "old.example.com" }, "value": { "key": "npm.dead" } },
         {
           "title": { "name": "photos.example.com" },
           "value": { "key": "npm.proxy" },
-          "detail": { "name": "→ http://10.0.30.11:2283" }
+          "to": { "name": "http://10.0.30.11:2283" }
         },
         {
           "title": { "name": "plex.example.com" },
           "value": { "key": "npm.proxy" },
-          "detail": { "name": "→ http://10.0.30.19:32400" }
+          "to": { "name": "http://10.0.30.19:32400" }
         },
         {
           "title": { "name": "prowlarr.example.com" },
           "value": { "key": "npm.proxy" },
-          "detail": { "name": "→ http://10.0.30.31:9696" }
+          "to": { "name": "http://10.0.30.31:9696" }
         },
         {
           "title": { "name": "radarr.example.com" },
           "value": { "key": "npm.proxy" },
-          "detail": { "name": "→ http://10.0.30.32:7878" }
+          "to": { "name": "http://10.0.30.32:7878" }
         },
         {
           "title": { "name": "recipes.example.com" },
           "value": { "key": "npm.proxy" },
-          "detail": { "name": "→ http://10.0.30.25:9000" }
+          "to": { "name": "http://10.0.30.25:9000" }
         },
         {
           "title": { "name": "rss.example.com" },
           "value": { "key": "npm.refused" },
           "tone": "red",
-          "detail": { "name": "\"proxy_pass\" directive is duplicate in /data/nginx/proxy_host/22.conf:58" }
+          "detail": { "name": "\"proxy_pass\" directive is duplicate in /data/nginx/proxy_host/22.conf:58" },
+          "to": { "name": "http://10.0.20.18:3000" }
         },
         {
           "title": { "name": "sonarr.example.com" },
           "value": { "key": "npm.proxy" },
-          "detail": { "name": "→ http://10.0.30.33:8989" }
+          "to": { "name": "http://10.0.30.33:8989" }
         },
         {
           "title": { "name": "status.example.com" },
           "value": { "key": "npm.proxy" },
-          "detail": { "name": "→ http://10.0.30.41:8080" }
+          "to": { "name": "http://10.0.30.41:8080" }
         },
         {
           "title": { "name": "torrent.example.com" },
           "value": { "key": "npm.proxy" },
-          "detail": { "name": "→ http://10.0.30.34:8080" }
+          "to": { "name": "http://10.0.30.34:8080" }
         },
         {
           "title": { "name": "vault.example.com" },
           "value": { "key": "npm.proxy" },
-          "detail": { "name": "→ https://10.0.30.8:8200" }
+          "to": { "name": "https://10.0.30.8:8200" }
         },
         {
           "title": { "name": "wiki.example.com" },
           "value": { "key": "npm.proxy" },
-          "detail": { "name": "→ http://10.0.30.27:3000" }
+          "to": { "name": "http://10.0.30.27:3000" }
         },
         {
           "title": { "name": "www.example.com" },
           "value": { "key": "npm.redirect", "args": { "code": "302" } },
-          "detail": { "name": "→ https://example.com" }
+          "to": { "name": "https://example.com" }
         },
         {
           "title": { "name": "zigbee.example.com" },
           "value": { "key": "npm.disabled" },
           "tone": "gray",
-          "detail": { "name": "→ http://10.0.30.50:8080" }
+          "to": { "name": "http://10.0.30.50:8080" }
         },
         {
           "title": { "key": "version" },
@@ -6951,17 +6954,17 @@
         {
           "title": { "key": "npm.port", "args": { "port": "2222" } },
           "value": { "key": "npm.tcp" },
-          "detail": { "name": "→ 10.0.30.16:22" }
+          "to": { "name": "10.0.30.16:22" }
         },
         {
           "title": { "key": "npm.port", "args": { "port": "25565" } },
           "value": { "key": "npm.tcp" },
-          "detail": { "name": "→ 10.0.30.60:25565" }
+          "to": { "name": "10.0.30.60:25565" }
         },
         {
           "title": { "key": "npm.port", "args": { "port": "51820" } },
           "value": { "key": "npm.udp" },
-          "detail": { "name": "→ 10.0.10.1:51820" }
+          "to": { "name": "10.0.10.1:51820" }
         }
       ]
     },
