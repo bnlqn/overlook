@@ -3,6 +3,7 @@
   "loading": "Chargement…",
   "updated": "Mis à jour à {at:clock}",
   "overlook.no_answer": "Overlook ne répond pas",
+  "overlook.undrawn": "Dernier relevé non affichable",
   "menu": "Menu",
   "refresh": "Actualiser",
   "search": "Rechercher",

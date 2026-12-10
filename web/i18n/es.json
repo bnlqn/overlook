@@ -3,6 +3,7 @@
   "loading": "Cargando…",
   "updated": "Actualizado a las {at:clock}",
   "overlook.no_answer": "Overlook no respondió",
+  "overlook.undrawn": "No se pudo mostrar la última lectura",
   "menu": "Menú",
   "refresh": "Actualizar",
   "search": "Buscar",

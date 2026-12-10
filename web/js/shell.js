@@ -393,11 +393,20 @@ export async function start(draw) {
       const m = read && page(DEMO ? asIfNow(read, now) : read, now);
       document.getElementById("refreshed").innerHTML = m ? t("updated", { at: now }) : t("overlook.no_answer");
       if (!m) return;
-      last = m;
       const place = whereFocused();
       paintShell(m);
       draw(m);
       place?.();
+      last = m;
+    } catch (e) {
+      // The server sent the snapshot, so its log has nothing to say: the
+      // page says it couldn't draw it, keeps what it drew before, and leaves
+      // the error in the console for whoever looks.
+      // ponytail: a draw that fails partway leaves the parts it reached
+      // drawn from the new snapshot; keep a copy of the panel to put back if
+      // that ever misleads.
+      console.error(e);
+      document.getElementById("refreshed").innerHTML = t("overlook.undrawn");
     } finally {
       document.body.classList.remove("loading");
       const ring = document.querySelector(".ring circle:last-child");
