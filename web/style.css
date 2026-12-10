@@ -1110,6 +1110,18 @@ main {
   vector-effect: non-scaling-stroke;
   stroke-linejoin: round;
 }
+.spark .line.down {
+  stroke: var(--o-down);
+}
+/* The last point: a zero-length stroke with a round cap, a dot 4 px across
+   however the line is stretched. */
+.spark .dot {
+  fill: none;
+  stroke: var(--o-ink-1);
+  stroke-width: 4;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
 .hit {
   fill: transparent;
   transition: fill 0.1s;
@@ -1290,6 +1302,40 @@ main {
 }
 /* Bars: each hour's whole, each part within it from its foot. The one under
    the pointer stands out. */
+.hour-chart .hour .top {
+  position: absolute;
+  right: 0;
+  margin-bottom: 4px;
+  font: var(--o-type-meta);
+  color: var(--o-ink-1);
+  font-variant-numeric: var(--o-figures);
+}
+/* A line's end: a 6 px dot in ink ringed by the surface, its value beside
+   it in the margin, clear of the line. */
+.hour-chart .end {
+  position: absolute;
+  left: var(--x);
+  width: 0;
+  height: 0;
+}
+.hour-chart .end i {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: var(--o-ink-1);
+  box-shadow: 0 0 0 2px var(--o-section);
+}
+.hour-chart .end b {
+  position: absolute;
+  left: 12px;
+  transform: translateY(-50%);
+  font: var(--o-type-meta);
+  color: var(--o-ink-1);
+  font-variant-numeric: var(--o-figures);
+  white-space: nowrap;
+}
 .hour-chart .cols {
   position: absolute;
   inset: 0;
@@ -1323,7 +1369,7 @@ main {
 .hour-chart .cols .hour:hover {
   opacity: 1;
 }
-/* Areas: every other day shaded, each series filled and lined, and a line
+/* Lines: every other day shaded, each series a thin line, and a line
    across the hour under the pointer. */
 .hour-chart svg {
   position: absolute;
@@ -1506,14 +1552,14 @@ main {
   display: flex;
   gap: 2px;
   align-items: center;
-  height: 18px;
+  height: 20px;
   min-width: 0;
 }
 .strip i {
   flex: 1;
   max-width: 5px;
   min-width: 2px;
-  height: 14px;
+  height: 16px;
   border-radius: var(--o-radius-1);
   background: var(--o-line-1);
   transition: transform var(--o-time-1) var(--o-ease-out);
@@ -1523,12 +1569,22 @@ main {
 }
 .strip i.bad {
   background: var(--o-down);
-  height: 18px;
+  height: 20px;
 }
 /* An area's moment when only some of its checks failed: red as tall as
    their share, and never so little that it can't be seen. */
 .strip i.part {
-  background: linear-gradient(to top, var(--passed) calc(100% - max(4px, var(--bad) * 100%)), var(--o-down) 0);
+  position: relative;
+  height: 20px;
+  background: var(--passed);
+}
+.strip i.part::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: max(4px, var(--bad) * 100%);
+  border-radius: var(--o-radius-1);
+  background: var(--o-down);
 }
 .strip i:last-child.ok {
   background: var(--o-ink-3);
@@ -1676,7 +1732,7 @@ main {
 }
 /* A problem still open runs to the edge of now, striped, and keeps still. */
 .tl-out.now {
-  background: repeating-linear-gradient(-45deg, var(--o-down) 0 4px, var(--o-down-line) 4px 8px);
+  box-shadow: inset 0 0 0 1px var(--o-down-line);
 }
 .tl-ms {
   position: absolute;
@@ -2139,7 +2195,7 @@ main > :nth-child(n + 6) {
   animation: widen 0.8s var(--o-ease-out) both;
   animation-delay: calc(var(--i) * 70ms + 250ms);
 }
-.boot .spark .line {
+.boot .spark .line:not(.down) {
   animation: draw 1.1s var(--o-ease-out) both 0.3s;
 }
 /* In forced colours the page's colours give way to the few the owner picked,
@@ -2167,7 +2223,10 @@ main > :nth-child(n + 6) {
   }
   .strip i.bad,
   .strip i.part {
-    height: 18px;
+    height: 20px;
+    background: Highlight;
+  }
+  .strip i.part::after {
     background: Highlight;
   }
   .meter {
