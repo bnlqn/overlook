@@ -101,6 +101,16 @@
   "list.empty": "Nic nie pasuje.",
   "list.more": "jeszcze {n}",
   "list.show_all": "Pokaż wszystkie",
+
+  "closeup.facts": "Fakty",
+  "closeup.details": "Szczegóły",
+  "closeup.ties": "Powiązania",
+  "closeup.charts": "Wykresy",
+  "closeup.guests": "Goście",
+  "closeup.others": "Inne hosty",
+  "closeup.close": "Zamknij",
+  "closeup.open": "Otwórz w {source}",
+  "closeup.jump": "Części tego widoku szczegółowego",
   "result.passed": "OK",
   "result.failed": "Błąd",
   "results.all": {

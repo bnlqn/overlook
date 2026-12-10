@@ -93,6 +93,16 @@
   "list.empty": "Nada coincide.",
   "list.more": "{n} más",
   "list.show_all": "Mostrar todo",
+
+  "closeup.facts": "Datos",
+  "closeup.details": "Detalles",
+  "closeup.ties": "Vínculos",
+  "closeup.charts": "Gráficos",
+  "closeup.guests": "Invitados",
+  "closeup.others": "Otros hosts",
+  "closeup.close": "Cerrar",
+  "closeup.open": "Abrir en {source}",
+  "closeup.jump": "Partes de esta vista detallada",
   "result.passed": "Correcto",
   "result.failed": "Fallido",
   "results.all": {

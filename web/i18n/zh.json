@@ -89,6 +89,16 @@
   "list.empty": "没有匹配项。",
   "list.more": "另有{n}项",
   "list.show_all": "显示全部",
+
+  "closeup.facts": "事实",
+  "closeup.details": "详情",
+  "closeup.ties": "关联",
+  "closeup.charts": "图表",
+  "closeup.guests": "客户机",
+  "closeup.others": "其他主机",
+  "closeup.close": "关闭",
+  "closeup.open": "在 {source} 中打开",
+  "closeup.jump": "此详情页的各部分",
   "result.passed": "通过",
   "result.failed": "失败",
   "results.all": {

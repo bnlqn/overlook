@@ -6,7 +6,19 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { AREAS, asIfNow, hostList, narrow, nextSort, page, parseView, viewQuery } from "../js/page.js";
+import {
+  AREAS,
+  asIfNow,
+  hostAddress,
+  hostCloseup,
+  hostList,
+  narrow,
+  nextSort,
+  page,
+  parseHost,
+  parseView,
+  viewQuery,
+} from "../js/page.js";
 import { setWords } from "../js/text.js";
 
 // A demo homelab as page() says it, at the moment it was read.
@@ -1184,4 +1196,21 @@ test("a view round-trips through the address, and a head sorts then reverses", (
   assert.deepEqual(nextSort({ sort: "cpu", desc: true }, "cpu"), { sort: "cpu" });
   assert.deepEqual(nextSort({}, "name"), { sort: "name" });
   assert.deepEqual(nextSort({ sort: "name" }, "name"), { sort: "name", desc: true });
+});
+
+test("a host's close-up holds its row, the others to go to, its guests and its own lines", () => {
+  const area = homelab("snapshot").areas.find((a) => a.area === "servers");
+  const c = hostCloseup(area, "Proxmox", "pve");
+  assert.equal(c.host.name, "pve");
+  assert.ok(c.others.length >= 3 && !c.others.includes(c.host));
+  assert.equal(c.guests.length, 8);
+  assert.ok(c.charts.length && c.charts.every((x) => x.series.length === 1 && x.series[0].label.name === "pve"));
+  // Beszel reads three hosts, so what it gives isn't tied to one by a guess.
+  assert.deepEqual(hostCloseup(area, "Beszel", "nas").guests, []);
+  assert.equal(hostCloseup(area, "Proxmox", "nowhere"), null);
+});
+
+test("a host's address round-trips, and an address that isn't one names no host", () => {
+  assert.deepEqual(parseHost(hostAddress("Kids' DNS", "a/b c")), { source: "Kids' DNS", name: "a/b c" });
+  for (const bad of ["", "#host/x", "#guest/a/b", "#host/a/b/c", "#host/%E0%A4/b"]) assert.equal(parseHost(bad), null);
 });
