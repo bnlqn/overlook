@@ -24,8 +24,8 @@ import {
   strip,
   summary,
   svg,
-  TINT,
   TONE,
+  TONE_COLOUR,
   tip,
   word,
 } from "./draw.js";
@@ -73,7 +73,7 @@ function renderActions(updates, tools) {
   const target =
     updates.length === 1 ? `href="${esc(updates[0].url)}" target="_blank" rel="noopener"` : 'href="#chores-block"';
   const merge = updates.length
-    ? `<a class="action strong" ${target}><span class="tone-green">${svg("pr")}</span>${t("actions.merge", { n: updates.length })}</a>`
+    ? `<a class="action strong" ${target}>${svg("pr")}${t("actions.merge", { n: updates.length })}</a>`
     : "";
   const links = tools
     .slice(0, 5)
@@ -89,6 +89,7 @@ function renderActions(updates, tools) {
 
 function renderProblems(problems, now) {
   $("problems").hidden = !problems.length;
+  $("status").classList.toggle("problem", problems.length > 0);
   $("problem-n").textContent = number(problems.length);
   $("problem-list").innerHTML = problems
     .map((c) => {
@@ -183,7 +184,7 @@ function renderAreas(areas) {
       const ring = `<svg class="pie" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5"/><circle cx="7" cy="7" r="5.5" pathLength="1" style="stroke-dasharray:${(a.up / a.checks.length).toFixed(3)} 1"/></svg>`;
       const count = tip(
         t("areas.checks_of", { area: a.area }),
-        a.counts.map(({ state, n }) => [`var(--m-${TONE[state]})`, word(state), number(n)]),
+        a.counts.map(({ state, n }) => [TONE_COLOUR[TONE[state]], word(state), number(n)]),
         a.problems.length ? esc(list(a.problems.map((c) => c.name))) : "",
       );
       const kids = a.checks.map(
@@ -195,7 +196,7 @@ function renderAreas(areas) {
       );
       return `<details class="area" data-area="${a.area}" style="--i:${i}"${unfolded.has(a.area) ? " open" : ""}>
       <summary class="trow">
-        <span class="tname">${svg("chevron", "ic twist")}<span class="badge" style="--tint:${TINT[a.area]}">${svg(p.icon)}</span><a href="${p.href}">${pageName(p)}</a></span>
+        <span class="tname">${svg("chevron", "ic twist")}<span class="badge">${svg(p.icon)}</span><a href="${p.href}">${pageName(p)}</a></span>
         <span class="health tone-${TONE[a.state]}">${stateIcon(a.state, false, 12)}${word(a.state)}</span>
         <span class="tcount" data-tip="${count}">${ring}<span aria-hidden="true">${number(a.up)} / ${number(a.checks.length)}</span><span class="spoken">${t("area.checks_up_of", { up: a.up, n: a.checks.length })}</span></span>
         <span class="tms">${ms(a.ms)}</span>
@@ -247,7 +248,7 @@ function renderWeek({ days, rows }, now) {
       return `<span class="tl-out${o.to ? "" : " now"}" style="left:${at(o.left)};width:${at(o.width)}" data-tip="${tip(esc(o.check.name), tips)}"></span>`;
     });
     const diamonds = row.events.map(({ events, left, bad }) => {
-      const colour = (e) => (e.tone === "red" ? RED : "var(--m-blue)");
+      const colour = (e) => (e.tone === "red" ? RED : "var(--o-ink-3)");
       const tp =
         events.length === 1
           ? tip(say(events[0].text) + by(events[0]), [[colour(events[0]), when(events[0].at, now), ""]])
@@ -266,7 +267,7 @@ function renderWeek({ days, rows }, now) {
         : t("week.no_problems"),
       ...(events ? [t("week.events", { n: events })] : []),
     ];
-    return `<div class="tl-row" style="--i:${i};--tint:${TINT[row.area]}">
+    return `<div class="tl-row" style="--i:${i}">
       <span class="tl-label">${svg(page(row.area).icon)}${t(`area.${row.area}`)}</span>
       <span class="tl-track"><span class="spoken">${said.join(" · ")}</span><span class="tl-bar" data-tip="${summary}"></span>${outages.join("")}${diamonds.join("")}</span></div>`;
   });
@@ -291,7 +292,7 @@ function renderApps({ links, compact, columns }) {
   $("apps").style.setProperty("--cols", columns);
   $("apps").innerHTML = links
     .map(({ link: s, check: c, state, foot }, i) => {
-      const tint = esc(s.color || "var(--m-accent-2)");
+      const tint = "var(--o-series-line)";
       const tips = c
         ? c.recent.map((r) =>
             tip(
@@ -302,7 +303,7 @@ function renderApps({ links, compact, columns }) {
           )
         : [];
       const about = compact && s.description ? ` data-tip="${tip(esc(s.name), [], esc(s.description))}"` : "";
-      return `<a class="app" href="${esc(s.url)}" target="_blank" rel="noopener" style="--tint:${tint};--i:${i}"${about}>
+      return `<a class="app" href="${esc(s.url)}" target="_blank" rel="noopener" style="--i:${i}"${about}>
       <span class="app-top">${badge(s, "lg")}${stateIcon(state, true, 12)}</span>
       <span class="title">${esc(s.name)}</span><span class="${compact ? "spoken" : "detail"}">${esc(s.description || "")}</span>
       <span class="app-foot"><span>${foot ? say(foot) : ms(c.ms)}</span>${
@@ -324,7 +325,7 @@ function renderApps({ links, compact, columns }) {
 
 function renderChores({ updates, due, week, next }, now) {
   $("chores-block").hidden = !updates.length && !due.length && !week.length && !next;
-  const merge = `<span class="tone-green">${svg("pr")}</span>`;
+  const merge = `<span class="tone-ink">${svg("pr")}</span>`;
   const row = (mark, title, detail, meta, href) => {
     const copy = `${mark}<span class="copy"><span class="title">${title}</span>${detail ? `<span class="detail">${detail}</span>` : ""}</span><span class="meta">${meta}</span>`;
     return href

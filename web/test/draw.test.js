@@ -185,14 +185,14 @@ test("a day as bars: each hour's whole with its part inside, every sixth hour na
   const html = bars([lookups(24, 24), blocked(24)], seriesColours(2), now);
   assert.equal(html.match(/class="hour"/g).length, 24);
   assert.equal(
-    html.match(/<i style="height:[\d.]+%;--c:var\(--m-orange\)">/g).length,
+    html.match(/<i style="height:[\d.]+%;--c:var\(--o-series-part\)">/g).length,
     24,
     "each hour's part, inside it",
   );
   assert.equal(axis(html), 4, "00:00, 06:00, 12:00 and 18:00");
   assert.match(html, /class="scale" style="bottom:100.00%">25</, "the scale rounds up the busiest hour");
   assert.doesNotMatch(html, /<b>Blocked/, "a label is escaped in its tooltip");
-  assert.match(html, /class="whole" style="height:[\d.]+%;--c:var\(--m-accent-2\)"/, "the whole in the accent");
+  assert.match(html, /class="whole" style="height:[\d.]+%;--c:var\(--o-series-whole\)"/, "the whole in the quiet grey");
   assert.equal(bars([lookups(1)], seriesColours(1), now), "");
 });
 
@@ -257,9 +257,9 @@ test("shares are as wide as their values, in their tone or the next colour, thei
       },
     ],
   });
-  assert.match(html, /^<span class="shares"><i class="" style="flex:1;--c:var\(--m-series-1\)"/);
-  assert.match(html, /<i class="" style="flex:3;--c:var\(--m-series-2\)"/);
-  assert.match(html, /<i class="tone-gray" style="flex:1;--c:var\(--m-gray\)"/);
+  assert.match(html, /^<span class="shares"><i class="" style="flex:1;--c:var\(--o-seq-6\)"/);
+  assert.match(html, /<i class="" style="flex:3;--c:var\(--o-seq-4\)"/);
+  assert.match(html, /<i class="tone-gray" style="flex:1;--c:var\(--o-unknown\)"/);
   assert.match(html, /60%/, "Noor's share of all five, with no rows of her own");
   assert.match(html, /a while ago/, "rows stand for the value and share");
   assert.doesNotMatch(html, /<i>Kim/);
@@ -278,23 +278,23 @@ test("a tile's shares may start further on in the colours, and go round", () => 
       { label: { name: "Shows" }, value: 1 },
     ],
   };
-  assert.match(shares(two, 2), /--c:var\(--m-series-3\).*--c:var\(--m-series-4\)/);
-  assert.match(shares(two, 7), /--c:var\(--m-series-8\).*--c:var\(--m-series-1\)/, "after the eighth, the first");
+  assert.match(shares(two, 2), /--c:var\(--o-seq-2\).*--c:var\(--o-series-other\)/);
+  assert.match(shares(two, 7), /--c:var\(--o-series-other\).*--c:var\(--o-series-other\)/, "after the third, grey");
 });
 
-test("levels are lines from 0 to 100%, past eight the highest coloured and the rest grey", () => {
+test("levels are lines from 0 to 100%, past three the highest coloured and the rest grey", () => {
   const line = (name, v) => ({ label: { name }, hours: [v, v, v] });
   const two = [line("alder", 18), line("<b>birch</b>", 27)];
   const html = lines(two, lineColours(two), new Date(2026, 9, 28, 12));
-  assert.match(html, /class="stroke" d="M0\.5,82\.00L1\.5,82\.00L2\.5,82\.00" style="stroke:var\(--m-series-1\)"/);
-  assert.match(html, /style="stroke:var\(--m-series-2\)"/);
+  assert.match(html, /class="stroke" d="M0\.5,82\.00L1\.5,82\.00L2\.5,82\.00" style="stroke:var\(--o-series-1\)"/);
+  assert.match(html, /style="stroke:var\(--o-series-2\)"/);
   assert.doesNotMatch(html, /<b>birch/, "names are escaped");
   assert.match(html, /<span class="scale" style="bottom:100%">100%<\/span>/);
   const ten = Array.from({ length: 10 }, (_, k) => line(`h${k}`, k));
   const colours = lineColours(ten);
-  assert.equal(colours.filter((c) => c === "var(--m-label-3)").length, 3, "three give way");
-  assert.equal(colours[9], "var(--m-series-7)", "the highest keeps a colour, the seventh of them");
-  assert.equal(colours[0], "var(--m-label-3)", "the lowest is grey");
+  assert.equal(colours.filter((c) => c === "var(--o-ink-ash)").length, 7, "seven give way");
+  assert.equal(colours[9], "var(--o-series-3)", "the highest keeps a colour, the third of them");
+  assert.equal(colours[0], "var(--o-ink-ash)", "the lowest is grey");
 });
 
 test("a chart's legend is in the colours it's drawn in, over the hours picked", () => {
@@ -341,14 +341,14 @@ test("a wide tile names each figure under its bar, in its part's colour", () => 
         { label: { name: "Shows" }, value: 1, slot: 1 },
       ],
     },
-    2,
+    1,
   );
   assert.deepEqual(
     [...html.matchAll(/<span><i style="--c:([^"]+)"><\/i>([^<]*)/g)].map((m) => [m[1], m[2]]),
     [
-      ["var(--m-orange)", "412 films"],
-      ["var(--m-series-4)", "38 shows"],
-      ["var(--m-gray)", "7 albums"],
+      ["var(--o-between)", "412 films"],
+      ["var(--o-seq-2)", "38 shows"],
+      ["var(--o-series-other)", "7 albums"],
     ],
     "a part's tone, its slot's colour from where the tile starts, or grey with no part",
   );

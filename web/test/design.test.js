@@ -40,10 +40,14 @@ test("the stylesheet uses only properties the tokens or the page define", () => 
   assert.deepEqual([...new Set(unknown)], []);
 });
 
-// Switched off until the ticket that finishes it (#174): the old --m-
-// properties go when every rule has moved to the tokens.
-test.skip("no --m- property is left in the stylesheet", () => {
-  assert.deepEqual([...new Set(code(stylesheet).match(/--m-[\w-]+/g) ?? [])], []);
+test("no --m- property is left in the stylesheet or the scripts", () => {
+  const scripts = readdirSync(new URL("../js/", import.meta.url)).map((name) => read(`../js/${name}`));
+  for (const source of [code(stylesheet), ...scripts])
+    assert.deepEqual([...new Set(source.match(/--m-[\w-]+/g) ?? [])], []);
+});
+
+test("no area has a colour of its own", () => {
+  assert.equal(/--(tint|servers|network|storage|apps)\b/.test(code(stylesheet)), false);
 });
 
 test("no state or arrow is typed in the page's code or words", () => {

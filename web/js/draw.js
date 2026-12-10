@@ -124,39 +124,51 @@ export const stateIcon = (state, spoken = false, size = 16) =>
 export const word = (state) => t(`state.${state}`);
 
 /**
- * The colours of a result that passed and one that failed, from style.css,
+ * The colours of a result that passed and one that failed, from the tokens,
  * so that they change with the page's light or dark look, as every colour
  * here does.
  */
-export const GREEN = "var(--m-green)";
-export const RED = "var(--m-red)";
+export const GREEN = "var(--o-up)";
+export const RED = "var(--o-down)";
 
-/** Each area's colour, for its tile and its row in the week. */
-export const TINT = {
-  servers: "var(--m-servers)",
-  network: "var(--m-network)",
-  storage: "var(--m-storage)",
-  apps: "var(--m-apps)",
+/**
+ * What a figure or a chart counts by the hour is a quiet grey, the part
+ * within it, such as the blocked lookups, a brighter one (the design's one
+ * series). Colour means a state, never an area.
+ */
+export const HOURS = "var(--o-series-whole)";
+const PART = "var(--o-series-part)";
+
+/** The colours that tell apart the parts of one thing, in order; past them, grey. */
+export const SERIES = ["var(--o-series-1)", "var(--o-series-2)", "var(--o-series-3)"];
+
+/**
+ * What a bar of shares is told apart by: greys, from the most to the least
+ * ink, so that a well homelab shows almost no colour. A share with a tone
+ * takes the tone's colour instead.
+ */
+const SHARES = ["var(--o-seq-6)", "var(--o-seq-4)", "var(--o-seq-2)"];
+
+/** A tone's colour, for what a tooltip or a share says about a state. */
+export const TONE_COLOUR = {
+  green: "var(--o-up)",
+  orange: "var(--o-between)",
+  red: "var(--o-down)",
+  gray: "var(--o-unknown)",
+  blue: "var(--o-new)",
 };
 
 /**
- * The colour of what a figure or a chart counts by the hour: the page's
- * accent, which custom.css may change. The part within it, such as the
- * blocked lookups, is orange.
- */
-export const HOURS = "var(--m-accent-2)";
-const PART = "var(--m-orange)";
-
-/** The eight colours that tell apart the parts of one thing, in order. */
-export const SERIES = Array.from({ length: 8 }, (_, i) => `var(--m-series-${i + 1})`);
-
-/**
  * A share's colour: its tone, which means something, or else its slot's,
- * from where its figure starts in the colours. The parts folded into
- * "others" are gray.
+ * from where its figure starts in the greys. The parts folded into
+ * "others", and any past the three, are the last grey.
  */
 export const shareColour = (s, i, start = 0) =>
-  s.tone ? `var(--m-${s.tone})` : s.others ? "var(--m-gray)" : SERIES[((s.slot ?? i) + start) % SERIES.length];
+  s.tone
+    ? TONE_COLOUR[s.tone]
+    : s.others
+      ? "var(--o-series-other)"
+      : (SHARES[(s.slot ?? i) + start] ?? "var(--o-series-other)");
 
 /** An icon's address: a URL as given, or a file the server has in icons/. */
 const iconSrc = (icon) => (/^(https?:)?\/\//.test(icon) ? icon : `icons/${icon}`);
@@ -292,9 +304,8 @@ export const fromSources = (p) =>
 /** A summary's parts: each part's texts one after the other, the parts apart. */
 export const summary = (parts) => parts.map((part) => part.map(say).join(" ")).join(" · ");
 
-let uid = 0;
 /**
- * A line over its area, fading down: values left to right, from zero. Each
+ * A thin line: values left to right, from zero. Each
  * point's column brings its tooltip, from tips.
  */
 export function sparkline(values, color, tips = []) {
@@ -302,7 +313,6 @@ export function sparkline(values, color, tips = []) {
   const n = v.length;
   if (n < 2) return "";
   const max = Math.max(...v) || 1;
-  const id = `sp${++uid}`;
   const step = 100 / (n - 1);
   const pts = v.map((y, i) => `${(step * i).toFixed(1)} ${(27 - (24 * y) / max).toFixed(1)}`);
   const hits = tips
@@ -312,10 +322,7 @@ export function sparkline(values, color, tips = []) {
       return `<rect class="hit" x="${x0.toFixed(2)}" y="0" width="${(x1 - x0).toFixed(2)}" height="28" data-tip="${tp}"/>`;
     })
     .join("");
-  return `<svg class="spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true">
-    <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:${color};stop-opacity:.32"/><stop offset="1" style="stop-color:${color};stop-opacity:0"/></linearGradient></defs>
-    <path d="M${pts.join(" L")} L100 28 L0 28Z" fill="url(#${id})"/>
-    <path class="line" d="M${pts.join(" L")}" pathLength="1" style="stroke:${color}"/>${hits}</svg>`;
+  return `<svg class="spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><path class="line" d="M${pts.join(" L")}" pathLength="1" style="stroke:${color}"/>${hits}</svg>`;
 }
 
 /** The start of each of the last n hours, the last one this hour. */
@@ -395,7 +402,6 @@ export function bars(series, colours, now) {
   return `<div class="hour-chart" aria-hidden="true"><div class="plot">${grid.join("")}<div class="cols">${cols.join("")}</div></div><div class="axis">${marks.join("")}</div></div>`;
 }
 
-let charts = 0;
 /**
  * Many hours as areas, oldest first, ending with this hour, in the colours
  * its legend has: the whole, and each part within it from the foot, each
@@ -408,19 +414,12 @@ let charts = 0;
 export function areas(series, colours, sources, now) {
   const n = series[0].hours.length;
   if (n < 2) return "";
-  const id = `ch${++charts}`;
   const { long, at, bands, marks } = hourAxis(n, now);
   const max = niceMax(Math.max(...series[0].hours));
   const y = (v) => (100 - (100 * v) / max).toFixed(2);
   const line = (h) => h.map((v, i) => `${i ? "L" : "M"}${i + 0.5},${y(v)}`).join("");
-  const defs = colours
-    .map(
-      (c, k) =>
-        `<linearGradient id="${id}-${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:${c};stop-opacity:.38"/><stop offset="1" style="stop-color:${c};stop-opacity:.03"/></linearGradient>`,
-    )
-    .join("");
   const fills = series
-    .map((s, k) => `<path d="${line(s.hours)}L${n - 0.5},100L0.5,100Z" fill="url(#${id}-${k})"/>`)
+    .map((s, k) => `<path d="${line(s.hours)}L${n - 0.5},100L0.5,100Z" style="fill:${colours[k]};fill-opacity:.1"/>`)
     .join("");
   const lines = series
     .map((s, k) => `<path class="stroke" d="${line(s.hours)}" style="stroke:${colours[k]}"/>`)
@@ -440,7 +439,7 @@ export function areas(series, colours, sources, now) {
       `<i class="line" style="bottom:${((100 * v) / max).toFixed(2)}%"></i><span class="scale" style="bottom:${((100 * v) / max).toFixed(2)}%">${scaleNumber(v)}</span>`,
   );
   return `<div class="hour-chart areas${long ? " long" : ""}" aria-hidden="true"><div class="plot">${grid.join("")}
-    <svg viewBox="0 0 ${n} 100" preserveAspectRatio="none" aria-hidden="true"><defs>${defs}</defs>${bands}<g class="series">${fills}${lines}</g>${cols}</svg>
+    <svg viewBox="0 0 ${n} 100" preserveAspectRatio="none" aria-hidden="true">${bands}<g class="series">${fills}${lines}</g>${cols}</svg>
   </div><div class="axis">${marks.join("")}</div></div>`;
 }
 
@@ -490,14 +489,14 @@ export function busiest(series, most) {
 }
 
 /** A line among many that isn't one of the highest: thin and grey. */
-const QUIET = "var(--m-label-3)";
+const QUIET = "var(--o-ink-ash)";
 
 /**
- * Each level's colour: its slot's, or past eight, the seven highest over the
- * hours theirs and the rest grey, each keeping its place among them.
+ * Each level's colour: its slot's, or past three, the highest
+ * over the hours theirs and the rest grey, each keeping its place among them.
  */
 export function lineColours(series) {
-  const kept = new Set(busiest(series, SERIES.length));
+  const kept = new Set(busiest(series, SERIES.length + 1));
   let slot = 0;
   return series.map((_, k) => (kept.has(k) ? SERIES[slot++] : QUIET));
 }
@@ -636,7 +635,7 @@ export function shares(f, start = 0) {
     ? `<span class="parts">${[f, ...f.also]
         .map((g, slot) => {
           const k = all.findIndex((s) => s.slot === slot);
-          return `<span><i style="--c:${k < 0 ? "var(--m-gray)" : colours[k]}"></i>${also(g)}</span>`;
+          return `<span><i style="--c:${k < 0 ? "var(--o-series-other)" : colours[k]}"></i>${also(g)}</span>`;
         })
         .join("")}</span>`
     : "";
