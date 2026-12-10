@@ -517,7 +517,7 @@ const LISTED = {
   guest: ["servers", "page.guests", "box", "servers"],
   stack: ["servers", "page.stacks", "stack", "servers"],
   resolver: ["network", "section.resolvers", "network", "network"],
-  route: ["network", "section.routes", "plug", "network"],
+  route: ["security", "section.routes", "plug", "security"],
 };
 
 /** The address of a thing from any page: the page that lists it, then its own address. */
@@ -734,6 +734,8 @@ export function presence(hours, now) {
 
 // Storage's kinds of thing, and the icon each leads with.
 const STORAGE_KINDS = { store: "storage", backup: "archive", backuprun: "archive", folder: "refresh" };
+// Security's kinds of thing, by the icon each is drawn with.
+const SECURITY_KINDS = { certificate: "shield" };
 
 /** How many of the things tied to a thing its close-up names before "N more". */
 const HELD = 12;
@@ -780,7 +782,10 @@ export function thingView(c, tool, now = Date.now()) {
     // Storage's things say how they are in their value and their detail.
     fact(
       t("closeup.details"),
-      [own && h.value && say(h.value), h.detail && sayCode(h.detail)].filter(Boolean).join(" · "),
+      // A certificate's issuer is a fact of its own, so its detail says nothing more.
+      [own && h.value && say(h.value), h.kind !== "certificate" && h.detail && sayCode(h.detail)]
+        .filter(Boolean)
+        .join(" · "),
     ),
   ].join("");
   // A store's room is its one meter, which its row draws with no label.
@@ -819,8 +824,15 @@ export function thingView(c, tool, now = Date.now()) {
     ]);
   const logo = h.icon
     ? `<img src="${esc(iconSrc(h.icon))}" alt="" decoding="async">`
-    : svg(STORAGE_KINDS[h.kind] ?? "network");
-  return frame({ area: own ? "storage" : "network", list: `things.${h.kind}`, h, logo, tool, sections });
+    : svg(STORAGE_KINDS[h.kind] ?? SECURITY_KINDS[h.kind] ?? "network");
+  return frame({
+    area: own ? "storage" : h.kind in SECURITY_KINDS ? "security" : "network",
+    list: `things.${h.kind}`,
+    h,
+    logo,
+    tool,
+    sections,
+  });
 }
 
 /**
@@ -1069,10 +1081,15 @@ export function thingsTable(of, view) {
   ].filter(Boolean);
   // A view that needs what a row has only where Overlook has a memory is left out without one.
   const fixed = (VIEWS[kind] ?? []).filter((v) => !v.needs || all.some((r) => r[v.needs]));
-  const rows = narrow(all, view, fixed);
+  // A list of certificates opens with the one that ends first.
+  const sorted = kind === "certificate" && !view.sort ? { ...view, sort: "until" } : view;
+  const rows = narrow(all, sorted, fixed);
   // A store that isn't well says why first, as its source words it.
   const said = (r) =>
-    [kind === "store" && r.tone === "red" && r.value && say(r.value), r.detail && sayCode(r.detail)]
+    [
+      kind === "store" && r.tone === "red" && r.value && say(r.value),
+      kind !== "certificate" && r.detail && sayCode(r.detail),
+    ]
       .filter(Boolean)
       .join(" · ");
   const percent = (f) => (f === null ? "" : t("percent", { n: Math.round(100 * f) }));
@@ -1083,7 +1100,9 @@ export function thingsTable(of, view) {
     up: r.up === null ? "" : span(r.up),
     cpu: percent(r.cpu),
     ram: percent(r.ram),
-    value: [r.value && say(r.value), kind !== "store" && r.detail && sayCode(r.detail)].filter(Boolean).join(" · "),
+    value: [r.value && say(r.value), kind !== "store" && kind !== "certificate" && r.detail && sayCode(r.detail)]
+      .filter(Boolean)
+      .join(" · "),
     ...Object.fromEntries(r.facts.map((f) => [factColumn(f.label), say(f.value)])),
   }));
   const states = counts(all, "state");
@@ -1101,7 +1120,7 @@ export function thingsTable(of, view) {
   ].filter(Boolean);
   return listOf({
     id: "hosts",
-    icon: STORAGE_KINDS[kind] ?? "network",
+    icon: STORAGE_KINDS[kind] ?? SECURITY_KINDS[kind] ?? "network",
     title: t(`things.${kind}`),
     sub: esc(list(sources)),
     columns,
@@ -1109,7 +1128,7 @@ export function thingsTable(of, view) {
     rows,
     cells,
     chips,
-    view,
+    view: sorted,
     views: viewsBar({ views: fixed, rows: all, view }),
   });
 }

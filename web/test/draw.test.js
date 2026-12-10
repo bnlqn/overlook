@@ -766,7 +766,7 @@ test("a route's close-up says where it sends traffic, and a resolver's list link
   assert.match(html, /<dt>Sends to<\/dt><dd><code>http:\/\/10.0.20.11:2283<\/code><\/dd>/);
   assert.match(
     html,
-    /href="network#route\/Nginx%20Proxy%20Manager\/old.example.com"/,
+    /href="security#route\/Nginx%20Proxy%20Manager\/old.example.com"/,
     "the other routes are close-ups too",
   );
   const lone = closeup("route", { route: row("x", null), others: [], charts: [], guests: [] }, null, 0, 24);

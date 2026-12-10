@@ -63,10 +63,11 @@ func TestAreaSources(t *testing.T) {
 		{Name: "TrueNAS", Adapter: "truenas", Area: "storage", Answered: true},
 	}})
 	want := map[string][]string{
-		"servers": {"Gatus", "PVE"},
-		"network": {"Gatus", "AdGuard"},
-		"storage": {"Gatus", "PVE", "TrueNAS"},
-		"apps":    {"Gatus"},
+		"servers":  {"Gatus", "PVE"},
+		"network":  {"Gatus", "AdGuard"},
+		"storage":  {"Gatus", "PVE", "TrueNAS"},
+		"apps":     {"Gatus"},
+		"security": {"Gatus"},
 	}
 	for _, a := range snap.Areas {
 		if !slices.Equal(a.Sources, want[a.Area]) {

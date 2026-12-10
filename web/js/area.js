@@ -81,7 +81,8 @@ const listIn = (a, view) => a.lists.find((l) => l.kind === view.kind) ?? a.lists
 function drawList(l, a, { all = true, said = false } = {}) {
   const h = l.table(a, l.view);
   $(l.id).hidden = !h;
-  if (l.id === "hosts") $("hosts-kinds").hidden = !a.lists || KIND !== "host";
+  // With one kind only, as Security's certificates are, there is no tab to go to.
+  if (l.id === "hosts") $("hosts-kinds").hidden = !(a.lists?.length > 1) || KIND !== "host";
   if (!h) return;
   if (l.id === "hosts" && !$("hosts-kinds").hidden)
     $("hosts-kinds").innerHTML = kindTabs(a.lists, listIn(a, l.view).kind);

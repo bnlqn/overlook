@@ -1,0 +1,9 @@
+{
+  "certificate.expires": "Expires in {ms:span}",
+  "certificate.expired": "Expired {ms:span} ago",
+  "certificate.until": "{at:day}",
+  "certificate.fact.issuer": "Issuer",
+  "certificate.fact.names": "Names",
+  "certificate.fact.left": "Time left",
+  "certificate.fact.until": "Ends"
+}

@@ -128,11 +128,11 @@
     {
       "name": "Nginx Proxy Manager",
       "adapter": "npm",
-      "area": "network",
+      "area": "security",
       "icon": "nginx-proxy-manager.svg",
       "answered": true
     },
-    { "name": "Traefik", "adapter": "traefik", "area": "network", "icon": "traefik-proxy.svg", "answered": true },
+    { "name": "Traefik", "adapter": "traefik", "area": "security", "icon": "traefik-proxy.svg", "answered": true },
     { "name": "Chores", "adapter": "ical", "kind": "todolist", "answered": true },
     { "name": "Rack", "adapter": "ical", "kind": "todolist", "answered": true }
   ],
@@ -6962,7 +6962,7 @@
       ]
     },
     {
-      "area": "network",
+      "area": "security",
       "source": "Nginx Proxy Manager",
       "title": { "key": "npm.domains" },
       "rows": [
@@ -7132,7 +7132,7 @@
       ]
     },
     {
-      "area": "network",
+      "area": "security",
       "source": "Nginx Proxy Manager",
       "title": { "key": "npm.streams" },
       "rows": [
@@ -7154,36 +7154,228 @@
       ]
     },
     {
-      "area": "network",
+      "area": "security",
       "source": "Nginx Proxy Manager",
       "title": { "key": "section.certificates" },
       "rows": [
         {
-          "title": { "name": "Old VPN" },
-          "value": { "key": "npm.expired", "args": { "ms": 1036800000 } },
+          "title": {
+            "name": "Old VPN"
+          },
+          "value": {
+            "key": "certificate.expired",
+            "args": {
+              "ms": 1036800000
+            }
+          },
           "tone": "red",
-          "detail": { "key": "npm.custom", "args": { "domains": "vpn.example.com" } }
+          "detail": {
+            "key": "npm.custom",
+            "args": {
+              "domains": "vpn.example.com"
+            }
+          },
+          "thing": {
+            "kind": "certificate",
+            "id": "Old VPN",
+            "facts": [
+              {
+                "label": {
+                  "key": "certificate.fact.issuer"
+                },
+                "value": {
+                  "key": "npm.custom",
+                  "args": {
+                    "domains": "vpn.example.com"
+                  }
+                }
+              },
+              {
+                "label": {
+                  "key": "certificate.fact.left"
+                },
+                "value": {
+                  "key": "certificate.expired",
+                  "args": {
+                    "ms": 1036800000
+                  }
+                }
+              },
+              {
+                "label": {
+                  "key": "certificate.fact.until"
+                },
+                "value": {
+                  "key": "certificate.until",
+                  "args": {
+                    "at": "2026-10-16T09:30:00Z"
+                  }
+                }
+              }
+            ]
+          }
         },
         {
-          "title": { "name": "Printer" },
-          "value": { "key": "npm.expires", "args": { "ms": 518400000 } },
+          "title": {
+            "name": "Printer"
+          },
+          "value": {
+            "key": "certificate.expires",
+            "args": {
+              "ms": 518400000
+            }
+          },
           "tone": "orange",
-          "detail": { "key": "npm.custom", "args": { "domains": "printer.example.com" } }
+          "detail": {
+            "key": "npm.custom",
+            "args": {
+              "domains": "printer.example.com"
+            }
+          },
+          "thing": {
+            "kind": "certificate",
+            "id": "Printer",
+            "facts": [
+              {
+                "label": {
+                  "key": "certificate.fact.issuer"
+                },
+                "value": {
+                  "key": "npm.custom",
+                  "args": {
+                    "domains": "printer.example.com"
+                  }
+                }
+              },
+              {
+                "label": {
+                  "key": "certificate.fact.left"
+                },
+                "value": {
+                  "key": "span.days",
+                  "args": {
+                    "n": 6
+                  }
+                }
+              },
+              {
+                "label": {
+                  "key": "certificate.fact.until"
+                },
+                "value": {
+                  "key": "certificate.until",
+                  "args": {
+                    "at": "2026-11-03T09:30:00Z"
+                  }
+                }
+              }
+            ]
+          }
         },
         {
-          "title": { "name": "*.example.com, example.com" },
-          "value": { "key": "npm.expires", "args": { "ms": 5529600000 } },
-          "detail": { "key": "npm.letsencrypt" }
+          "title": {
+            "name": "*.example.com, example.com"
+          },
+          "value": {
+            "key": "certificate.expires",
+            "args": {
+              "ms": 5529600000
+            }
+          },
+          "detail": {
+            "key": "npm.letsencrypt"
+          },
+          "thing": {
+            "kind": "certificate",
+            "id": "*.example.com, example.com",
+            "facts": [
+              {
+                "label": {
+                  "key": "certificate.fact.issuer"
+                },
+                "value": {
+                  "key": "npm.letsencrypt"
+                }
+              },
+              {
+                "label": {
+                  "key": "certificate.fact.left"
+                },
+                "value": {
+                  "key": "span.days",
+                  "args": {
+                    "n": 64
+                  }
+                }
+              },
+              {
+                "label": {
+                  "key": "certificate.fact.until"
+                },
+                "value": {
+                  "key": "certificate.until",
+                  "args": {
+                    "at": "2026-12-31T09:30:00Z"
+                  }
+                }
+              }
+            ]
+          }
         },
         {
-          "title": { "name": "*.home.example.com" },
-          "value": { "key": "npm.expires", "args": { "ms": 6480000000 } },
-          "detail": { "key": "npm.letsencrypt" }
+          "title": {
+            "name": "*.home.example.com"
+          },
+          "value": {
+            "key": "certificate.expires",
+            "args": {
+              "ms": 6480000000
+            }
+          },
+          "detail": {
+            "key": "npm.letsencrypt"
+          },
+          "thing": {
+            "kind": "certificate",
+            "id": "*.home.example.com",
+            "facts": [
+              {
+                "label": {
+                  "key": "certificate.fact.issuer"
+                },
+                "value": {
+                  "key": "npm.letsencrypt"
+                }
+              },
+              {
+                "label": {
+                  "key": "certificate.fact.left"
+                },
+                "value": {
+                  "key": "span.days",
+                  "args": {
+                    "n": 75
+                  }
+                }
+              },
+              {
+                "label": {
+                  "key": "certificate.fact.until"
+                },
+                "value": {
+                  "key": "certificate.until",
+                  "args": {
+                    "at": "2027-01-11T09:30:00Z"
+                  }
+                }
+              }
+            ]
+          }
         }
       ]
     },
     {
-      "area": "network",
+      "area": "security",
       "source": "Traefik",
       "title": { "key": "traefik.routing" },
       "rows": [
@@ -7240,51 +7432,411 @@
       ]
     },
     {
-      "area": "network",
+      "area": "security",
       "source": "Traefik",
       "title": { "key": "section.certificates" },
       "rows": [
         {
-          "title": { "name": "printer.example.com" },
-          "value": { "key": "traefik.expired", "args": { "ms": 172800000 } },
-          "detail": { "key": "traefik.issued_by", "args": { "issuer": "printer.example.com" } },
-          "tone": "red"
+          "title": {
+            "name": "printer.example.com"
+          },
+          "value": {
+            "key": "certificate.expired",
+            "args": {
+              "ms": 172800000
+            }
+          },
+          "detail": {
+            "name": "printer.example.com"
+          },
+          "tone": "red",
+          "thing": {
+            "kind": "certificate",
+            "id": "printer.example.com",
+            "facts": [
+              {
+                "label": {
+                  "key": "certificate.fact.issuer"
+                },
+                "value": {
+                  "name": "printer.example.com"
+                }
+              },
+              {
+                "label": {
+                  "key": "certificate.fact.left"
+                },
+                "value": {
+                  "key": "certificate.expired",
+                  "args": {
+                    "ms": 172800000
+                  }
+                }
+              },
+              {
+                "label": {
+                  "key": "certificate.fact.until"
+                },
+                "value": {
+                  "key": "certificate.until",
+                  "args": {
+                    "at": "2026-10-26T09:30:00Z"
+                  }
+                }
+              }
+            ]
+          }
         },
         {
-          "title": { "name": "*.home.example.com" },
-          "value": { "key": "traefik.expires", "args": { "ms": 1036800000 } },
-          "detail": { "key": "traefik.issued_by", "args": { "issuer": "R11" } },
-          "tone": "orange"
+          "title": {
+            "name": "*.home.example.com"
+          },
+          "value": {
+            "key": "certificate.expires",
+            "args": {
+              "ms": 1036800000
+            }
+          },
+          "detail": {
+            "name": "R11"
+          },
+          "tone": "orange",
+          "thing": {
+            "kind": "certificate",
+            "id": "*.home.example.com",
+            "facts": [
+              {
+                "label": {
+                  "key": "certificate.fact.issuer"
+                },
+                "value": {
+                  "name": "R11"
+                }
+              },
+              {
+                "label": {
+                  "key": "certificate.fact.left"
+                },
+                "value": {
+                  "key": "span.days",
+                  "args": {
+                    "n": 12
+                  }
+                }
+              },
+              {
+                "label": {
+                  "key": "certificate.fact.until"
+                },
+                "value": {
+                  "key": "certificate.until",
+                  "args": {
+                    "at": "2026-11-09T09:30:00Z"
+                  }
+                }
+              }
+            ]
+          }
         },
         {
-          "title": { "name": "auth.example.com" },
-          "value": { "key": "traefik.expires", "args": { "ms": 3542400000 } },
-          "detail": { "key": "traefik.issued_by", "args": { "issuer": "R10" } }
+          "title": {
+            "name": "auth.example.com"
+          },
+          "value": {
+            "key": "certificate.expires",
+            "args": {
+              "ms": 3542400000
+            }
+          },
+          "detail": {
+            "name": "R10"
+          },
+          "thing": {
+            "kind": "certificate",
+            "id": "auth.example.com",
+            "facts": [
+              {
+                "label": {
+                  "key": "certificate.fact.issuer"
+                },
+                "value": {
+                  "name": "R10"
+                }
+              },
+              {
+                "label": {
+                  "key": "certificate.fact.left"
+                },
+                "value": {
+                  "key": "span.days",
+                  "args": {
+                    "n": 41
+                  }
+                }
+              },
+              {
+                "label": {
+                  "key": "certificate.fact.until"
+                },
+                "value": {
+                  "key": "certificate.until",
+                  "args": {
+                    "at": "2026-12-08T09:30:00Z"
+                  }
+                }
+              }
+            ]
+          }
         },
         {
-          "title": { "name": "*.example.com" },
-          "value": { "key": "traefik.expires", "args": { "ms": 5011200000 } },
-          "detail": { "key": "traefik.issued_by", "args": { "issuer": "E6" } }
+          "title": {
+            "name": "*.example.com"
+          },
+          "value": {
+            "key": "certificate.expires",
+            "args": {
+              "ms": 5011200000
+            }
+          },
+          "detail": {
+            "name": "E6"
+          },
+          "thing": {
+            "kind": "certificate",
+            "id": "*.example.com",
+            "facts": [
+              {
+                "label": {
+                  "key": "certificate.fact.issuer"
+                },
+                "value": {
+                  "name": "E6"
+                }
+              },
+              {
+                "label": {
+                  "key": "certificate.fact.left"
+                },
+                "value": {
+                  "key": "span.days",
+                  "args": {
+                    "n": 58
+                  }
+                }
+              },
+              {
+                "label": {
+                  "key": "certificate.fact.until"
+                },
+                "value": {
+                  "key": "certificate.until",
+                  "args": {
+                    "at": "2026-12-25T09:30:00Z"
+                  }
+                }
+              }
+            ]
+          }
         },
         {
-          "title": { "name": "git.example.com" },
-          "value": { "key": "traefik.expires", "args": { "ms": 5443200000 } },
-          "detail": { "key": "traefik.issued_by", "args": { "issuer": "E5" } }
+          "title": {
+            "name": "git.example.com"
+          },
+          "value": {
+            "key": "certificate.expires",
+            "args": {
+              "ms": 5443200000
+            }
+          },
+          "detail": {
+            "name": "E5"
+          },
+          "thing": {
+            "kind": "certificate",
+            "id": "git.example.com",
+            "facts": [
+              {
+                "label": {
+                  "key": "certificate.fact.issuer"
+                },
+                "value": {
+                  "name": "E5"
+                }
+              },
+              {
+                "label": {
+                  "key": "certificate.fact.left"
+                },
+                "value": {
+                  "key": "span.days",
+                  "args": {
+                    "n": 63
+                  }
+                }
+              },
+              {
+                "label": {
+                  "key": "certificate.fact.until"
+                },
+                "value": {
+                  "key": "certificate.until",
+                  "args": {
+                    "at": "2026-12-30T09:30:00Z"
+                  }
+                }
+              }
+            ]
+          }
         },
         {
-          "title": { "name": "status.example.com" },
-          "value": { "key": "traefik.expires", "args": { "ms": 6652800000 } },
-          "detail": { "key": "traefik.issued_by", "args": { "issuer": "R10" } }
+          "title": {
+            "name": "status.example.com"
+          },
+          "value": {
+            "key": "certificate.expires",
+            "args": {
+              "ms": 6652800000
+            }
+          },
+          "detail": {
+            "name": "R10"
+          },
+          "thing": {
+            "kind": "certificate",
+            "id": "status.example.com",
+            "facts": [
+              {
+                "label": {
+                  "key": "certificate.fact.issuer"
+                },
+                "value": {
+                  "name": "R10"
+                }
+              },
+              {
+                "label": {
+                  "key": "certificate.fact.left"
+                },
+                "value": {
+                  "key": "span.days",
+                  "args": {
+                    "n": 77
+                  }
+                }
+              },
+              {
+                "label": {
+                  "key": "certificate.fact.until"
+                },
+                "value": {
+                  "key": "certificate.until",
+                  "args": {
+                    "at": "2027-01-13T09:30:00Z"
+                  }
+                }
+              }
+            ]
+          }
         },
         {
-          "title": { "name": "nas.example.com" },
-          "value": { "key": "traefik.expires", "args": { "ms": 18316800000 } },
-          "detail": { "key": "traefik.issued_by", "args": { "issuer": "nas.example.com" } }
+          "title": {
+            "name": "nas.example.com"
+          },
+          "value": {
+            "key": "certificate.expires",
+            "args": {
+              "ms": 18316800000
+            }
+          },
+          "detail": {
+            "name": "nas.example.com"
+          },
+          "thing": {
+            "kind": "certificate",
+            "id": "nas.example.com",
+            "facts": [
+              {
+                "label": {
+                  "key": "certificate.fact.issuer"
+                },
+                "value": {
+                  "name": "nas.example.com"
+                }
+              },
+              {
+                "label": {
+                  "key": "certificate.fact.left"
+                },
+                "value": {
+                  "key": "span.days",
+                  "args": {
+                    "n": 212
+                  }
+                }
+              },
+              {
+                "label": {
+                  "key": "certificate.fact.until"
+                },
+                "value": {
+                  "key": "certificate.until",
+                  "args": {
+                    "at": "2027-05-28T09:30:00Z"
+                  }
+                }
+              }
+            ]
+          }
         },
         {
-          "title": { "name": "ups.example.com" },
-          "value": { "key": "traefik.expires", "args": { "ms": 94608000000 } },
-          "detail": { "key": "traefik.issued_by", "args": { "issuer": "ups.example.com" } }
+          "title": {
+            "name": "ups.example.com"
+          },
+          "value": {
+            "key": "certificate.expires",
+            "args": {
+              "ms": 94608000000
+            }
+          },
+          "detail": {
+            "name": "ups.example.com"
+          },
+          "thing": {
+            "kind": "certificate",
+            "id": "ups.example.com",
+            "facts": [
+              {
+                "label": {
+                  "key": "certificate.fact.issuer"
+                },
+                "value": {
+                  "name": "ups.example.com"
+                }
+              },
+              {
+                "label": {
+                  "key": "certificate.fact.left"
+                },
+                "value": {
+                  "key": "span.days",
+                  "args": {
+                    "n": 1095
+                  }
+                }
+              },
+              {
+                "label": {
+                  "key": "certificate.fact.until"
+                },
+                "value": {
+                  "key": "certificate.until",
+                  "args": {
+                    "at": "2029-10-27T09:30:00Z"
+                  }
+                }
+              }
+            ]
+          }
         }
       ]
     }
@@ -9715,8 +10267,6 @@
         "Primary DNS",
         "Secondary DNS",
         "IoT DNS",
-        "Nginx Proxy Manager",
-        "Traefik",
         "Chores",
         "Rack"
       ]
@@ -9760,6 +10310,21 @@
         "Paperless-ngx",
         "Nextcloud",
         "Forgejo",
+        "Chores",
+        "Rack"
+      ]
+    },
+    {
+      "area": "security",
+      "state": "unknown",
+      "sources": [
+        "Gatus",
+        "Uptime Kuma",
+        "Grafana",
+        "Prometheus",
+        "GitHub",
+        "Nginx Proxy Manager",
+        "Traefik",
         "Chores",
         "Rack"
       ]

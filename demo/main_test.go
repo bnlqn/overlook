@@ -150,7 +150,7 @@ func TestWrite(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, page := range []string{
-		"index.html", "timeline.html", "servers.html", "network.html", "storage.html", "apps.html",
+		"index.html", "timeline.html", "servers.html", "network.html", "storage.html", "apps.html", "security.html",
 		"checks.html", "unwatched.html", "guests.html", "stacks.html",
 		"small/index.html", "large/index.html", "large/servers.html",
 	} {

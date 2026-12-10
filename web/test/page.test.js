@@ -110,6 +110,7 @@ test("the demo: one resolver down makes the network degraded, and it's named as 
       ["network", true, "degraded"],
       ["storage", true, "up"],
       ["apps", true, "up"],
+      ["security", true, "unknown"],
     ],
   );
   assert.deepEqual(area(m, "network").silent, ["Standby DNS"]);
@@ -216,7 +217,7 @@ test("the large homelab: a problem in every area makes every area degraded", () 
   const kids = m.apps.links.find((a) => a.link.name === "Kids' corner");
   assert.deepEqual([kids.check, kids.state], [undefined, "unknown"], "an app with no check");
   assert.equal(m.chores.next.name, "Check the rack's fans");
-  assert.equal(m.week.rows.length, 4);
+  assert.equal(m.week.rows.length, 5);
 });
 
 test("the demo's snapshots are left as they were read", () => {
@@ -242,7 +243,7 @@ test("each check, area and the homelab is in the state the snapshot carries", ()
   );
   assert.deepEqual(
     m.areas.map((a) => a.state),
-    ["unknown", "degraded", "down", "unknown"],
+    ["unknown", "degraded", "down", "unknown", "unknown"],
   );
   assert.equal(m.homelab.state, "down");
   assert.deepEqual(names(area(m, "network").problems), ["dns2"]);
@@ -1438,9 +1439,12 @@ test("guests narrow by what they are, and the address keeps it", () => {
   assert.deepEqual(nextSort({ what: "vm", q: "x" }, "name"), { what: "vm", q: "x", sort: "name" });
 });
 
-test("an area lists its resolvers, each unknown without a check, and its routes, where each sends traffic", () => {
-  const net = homelab("snapshot").areas.find((a) => a.area === "network");
-  const resolvers = net.resolvers.rows;
+test("an area lists its resolvers, each unknown without a check, and Security its routes, where each sends traffic", () => {
+  const lab = homelab("snapshot").areas.find((a) => a.area === "network");
+  const net = homelab("snapshot").areas.find((a) => a.area === "security");
+  assert.equal(lab.routes, null, "the ways in moved to Security (ADR 0024)");
+  assert.equal(net.resolvers, null);
+  const resolvers = lab.resolvers.rows;
   assert.deepEqual(
     resolvers.map((r) => [r.name, r.state, r.tone]),
     [
@@ -1464,14 +1468,15 @@ test("an area lists its resolvers, each unknown without a check, and its routes,
   assert.equal(routes.find((r) => r.name === "notes@docker").tone, "red", "Traefik's router in error");
   assert.equal(routes.find((r) => r.name === "notes@docker").to, null);
   // What the lists hold is not drawn twice as sections.
-  const titles = net.sections.map((s) => s.title.key);
+  const titles = [...lab.sections, ...net.sections].map((s) => s.title.key);
   assert.ok(!titles.includes("resolver.section") && !titles.includes("npm.streams"));
   assert.ok(!net.sections.some((s) => s.rows.some((r) => r.title.name === "notes@docker")));
 });
 
 test("a resolver's and a route's close-ups hold their facts, their ties and where they send", () => {
-  const net = homelab("snapshot").areas.find((a) => a.area === "network");
-  const r = thingCloseup(net, "resolver", "Primary DNS", "Primary DNS");
+  const lab = homelab("snapshot").areas.find((a) => a.area === "network");
+  const net = homelab("snapshot").areas.find((a) => a.area === "security");
+  const r = thingCloseup(lab, "resolver", "Primary DNS", "Primary DNS");
   assert.equal(r.resolver.name, "Primary DNS");
   assert.ok(r.facts.length >= 5 && r.busiest.length === 3 && r.others.length === 2);
   assert.ok(r.charts.length && r.charts.every((c) => c.source === "Primary DNS" && c.sources.length === 1));
@@ -1481,6 +1486,48 @@ test("a resolver's and a route's close-ups hold their facts, their ties and wher
   assert.equal(thingCloseup(net, "route", "Traefik", "photos.example.com"), null);
 });
 
+test("Security lists its certificates, every proxy's in one, with their facts", () => {
+  const sec = homelab("snapshot").areas.find((a) => a.area === "security");
+  assert.deepEqual(
+    sec.lists.map((l) => l.kind),
+    ["certificate"],
+  );
+  assert.deepEqual(
+    sec.lists[0].rows.map((r) => [r.name, r.source, r.tone]).sort((a, b) => a[0].localeCompare(b[0])),
+    [
+      ["*.example.com", "Traefik", null],
+      ["*.example.com, example.com", "Nginx Proxy Manager", "orange"],
+      ["Films", "Nginx Proxy Manager", null],
+      ["nas.example.com", "Traefik", "orange"],
+      ["printer.example.com", "Traefik", null],
+    ],
+  );
+  assert.ok(
+    sec.lists[0].rows.every((r) => r.up === null),
+    "a certificate has no uptime",
+  );
+  const c = thingCloseup(sec, "certificate", "Traefik", "nas.example.com");
+  assert.deepEqual(
+    c.thing.facts.map((f) => f.label.key),
+    ["certificate.fact.issuer", "certificate.fact.left", "certificate.fact.until"],
+  );
+  assert.equal(
+    homelab("snapshot")
+      .areas.find((a) => a.area === "network")
+      .lists?.some((l) => l.kind === "certificate") ?? false,
+    false,
+  );
+});
+
+test("an area with nothing in it isn't shown: a homelab with no proxy sees four", () => {
+  const shown = (name) =>
+    homelab(name)
+      .areas.filter((a) => a.shown)
+      .map((a) => a.area);
+  assert.ok(!shown("small").includes("security"));
+  assert.ok(shown("snapshot").includes("security"));
+});
+
 test("a close-up's address round-trips for each kind, and one that isn't names nothing", () => {
   for (const [kind, source, name] of [
     ["host", "Proxmox", "pve"],
@@ -1488,6 +1535,7 @@ test("a close-up's address round-trips for each kind, and one that isn't names n
     ["stack", "Docker", "media"],
     ["client", "UniFi", "00:00:5e:00:53:41"],
     ["route", "Nginx Proxy Manager", "a/b c"],
+    ["certificate", "Traefik", "*.example.com"],
     ["resolver", "Kids' DNS", "Kids' DNS"],
   ])
     assert.deepEqual(parseThing(thingAddress(kind, source, name)), { kind, source, name });

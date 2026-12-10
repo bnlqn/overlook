@@ -12,8 +12,6 @@
   "npm.disabled": "Disabled",
   "npm.refused": "Refused by nginx",
 
-  "npm.expires": "Expires in {ms:span}",
-  "npm.expired": "Expired {ms:span} ago",
   "npm.letsencrypt": "Let's Encrypt",
   "npm.custom": "{domains} · Custom"
 }

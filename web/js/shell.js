@@ -17,6 +17,7 @@ export const PAGES = [
   { href: "network", area: "network", icon: "network", key: "n" },
   { href: "storage", area: "storage", icon: "storage", key: "d" },
   { href: "apps", area: "apps", icon: "apps", key: "a" },
+  { href: "security", area: "security", icon: "shield", key: "w" },
   // The checks, and what no check watches: pages of their own, not areas.
   // What no check watches is a screen of Checks, reached from its tabs.
   { href: "checks", page: "checks", icon: "check", key: "k" },

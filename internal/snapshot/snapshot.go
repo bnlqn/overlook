@@ -43,7 +43,7 @@ type Snapshot struct {
 	Parts
 	Apps  []Link `json:"apps"`
 	Tools []Link `json:"tools"`
-	// Areas are the four, in the page's order.
+	// Areas are the five, in the page's order.
 	Areas   []Area  `json:"areas"`
 	Homelab Homelab `json:"homelab"`
 	// Version is the Overlook that read it, which the page names at its foot.
