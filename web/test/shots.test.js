@@ -43,8 +43,8 @@ const THEMES = ["light", "dark"];
 // A host's, guest's, stack's, resolver's, route's or thing's close-up, over its area's list, and the
 // Network's other lists, of the homelabs that read them: a host's, a resolver's, a route's, a wireless client's with its Wi-Fi
 // and a wired one's with its port, a Wi-Fi network's and a segment's with the
-// clients on them, a device list. A close-up is a panel over the window, so it
-// is shot as the window shows it.
+// clients on them, a device list, and an app's, of two with a failing one. A
+// close-up is a panel over the window, so it is shot as the window shows it.
 const CLOSEUPS = {
   "demo-host": "servers#host/Proxmox/pve",
   "large-host": "large/servers#host/Cluster/alder",
@@ -67,6 +67,8 @@ const CLOSEUPS = {
   "demo-backup": "storage#backup/Backup%20Server/vm%2F100",
   "demo-run": "storage#run/Backup%20Server/last",
   "demo-folder": "storage#folder/Syncthing/Documents",
+  "demo-app": "apps#app/Films",
+  "large-app": "large/apps#app/Books",
 };
 
 // The clock the page is drawn at, so that no shot depends on the day.
@@ -486,6 +488,29 @@ test("a host's close-up opens with Return, follows j and k, and closes with Esca
     await press("Escape");
     assert.equal(await open(), "");
     assert.equal(await run(`document.getElementById("closeup").hidden`), true);
+  } finally {
+    await cdp.send("Target.closeTarget", { targetId });
+  }
+});
+
+test("an app's close-up opens from its row and says its state", { skip }, async () => {
+  const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank" });
+  const { sessionId } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });
+  const to = (method, params) => cdp.send(method, params, sessionId);
+  const run = async (expression) => (await to("Runtime.evaluate", { expression, awaitPromise: true })).result.value;
+  try {
+    await to("Page.enable");
+    await to("Page.navigate", { url: `http://127.0.0.1:${server.address().port}/apps` });
+    await cdp.event("Page.loadEventFired", sessionId);
+    for (let i = 0; !(await run(`!!document.querySelector("#hosts tbody tr")`)); i++) {
+      assert.ok(i < 200, "the apps never drew");
+      await new Promise((r) => setTimeout(r, 50));
+    }
+    // The worst app comes first, and its row opens its close-up.
+    await run(`document.querySelector("#hosts tbody tr a.name").click()`);
+    assert.match(await run(`location.hash`), /^#app\//);
+    assert.equal(await run(`document.getElementById("closeup").hidden`), false);
+    assert.match(await run(`document.querySelector("#closeup .facts").textContent`), /Failing/);
   } finally {
     await cdp.send("Target.closeTarget", { targetId });
   }

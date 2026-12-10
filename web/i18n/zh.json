@@ -153,6 +153,7 @@
   "closeup.close": "关闭",
   "closeup.open": "在 {source} 中打开",
   "closeup.jump": "此详情页的各部分",
+  "closeup.address": "地址",
   "result.passed": "通过",
   "result.failed": "失败",
   "results.all": {
@@ -260,6 +261,7 @@
   "pin.unpin": "取消固定{name}",
   "pin.full": "最多固定 {n} 个应用。取消固定一个，才能固定另一个。",
   "apps.no_check": "无检查",
+  "apps.list_hint": "每个应用及其是否响应",
   "apps.answered": "响应用时",
   "apps.failed_after": "失败用时",
   "chores.title": "待办",

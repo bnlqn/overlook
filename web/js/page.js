@@ -328,6 +328,7 @@ function areaOf(area, snap, checks, engines) {
         return rows.length || !s.rows.length ? [{ ...s, rows }] : [];
       }),
     hosts: hostList(own),
+    apps: area === "apps" ? appList(snap.apps, checks) : null,
     lists: thingLists(own),
     guests,
     stacks: stackList(guests),
@@ -1145,7 +1146,33 @@ function rowCloseup(area, kind, source, name) {
   };
 }
 
+/**
+ * The apps as rows of the Apps area's list, each with the state of its check
+ * and how fast it answered, so that the same narrowing sorts and filters
+ * them. Null where the config has no app.
+ */
+function appList(apps, checks) {
+  const rows = apps.map((link) => {
+    const row = linked(link, checks);
+    return {
+      name: link.name,
+      state: row.state,
+      source: "app",
+      ms: row.check?.failing ? null : (row.check?.ms ?? null),
+      row,
+    };
+  });
+  return rows.length ? { rows } : null;
+}
+
+/** What an app's close-up holds: its row. Null where no such app is listed; an app is its own source, as a resolver is. */
+function appCloseup(area, _source, name) {
+  const app = area.apps?.rows.find((r) => r.name === name);
+  return app ? { app } : null;
+}
+
 const CLOSEUPS = {
+  app: appCloseup,
   host: hostCloseup,
   guest: guestCloseup,
   stack: stackCloseup,
@@ -1171,23 +1198,23 @@ export function thingCloseup(area, kind, source, name) {
  * an id keeps its colons, as a MAC address has.
  */
 export const thingAddress = (kind, source, name) =>
-  kind === "resolver"
-    ? `#resolver/${encodeURIComponent(name)}`
+  kind === "resolver" || kind === "app"
+    ? `#${kind}/${encodeURIComponent(name)}`
     : `#${kind}/${encodeURIComponent(source)}/${
         THING_KINDS.includes(kind) ? encodeURIComponent(name).replaceAll("%3A", ":") : encodeURIComponent(name)
       }`;
 
-/** The thing an address names, { kind, source, name }, or null. */
+/** The thing an address names, an app or a resolver being its own source, { kind, source, name }, or null. */
 export function parseThing(hash) {
   const m =
-    /^#(?:resolver\/([^/]+)|(host|guest|stack|route|client|device|port|wifi|segment|store|backup|run|folder)\/([^/]+)\/([^/]+))$/.exec(
+    /^#(?:(resolver|app)\/([^/]+)|(host|guest|stack|route|client|device|port|wifi|segment|store|backup|run|folder)\/([^/]+)\/([^/]+))$/.exec(
       hash,
     );
   if (!m) return null;
   try {
     return m[1]
-      ? { kind: "resolver", source: decodeURIComponent(m[1]), name: decodeURIComponent(m[1]) }
-      : { kind: m[2], source: decodeURIComponent(m[3]), name: decodeURIComponent(m[4]) };
+      ? { kind: m[1], source: decodeURIComponent(m[2]), name: decodeURIComponent(m[2]) }
+      : { kind: m[3], source: decodeURIComponent(m[4]), name: decodeURIComponent(m[5]) };
   } catch {
     return null;
   }

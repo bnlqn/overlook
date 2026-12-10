@@ -643,7 +643,7 @@ export function closeup(kind, c, tool, now, range) {
  * each [id, html]. h is the thing's row, as the lists have it; a thing that is
  * its own source, as a resolver is, says it once, lone.
  */
-function frame({ area, list, h, logo, tool, sections, lone = false }) {
+function frame({ area = null, list, h, logo, tool, sections, lone = false }) {
   const jump = sections
     .map(
       ([id], i) =>
@@ -651,11 +651,42 @@ function frame({ area, list, h, logo, tool, sections, lone = false }) {
     )
     .join("");
   return `<header class="cu-head">
-    <div class="cu-top"><p class="trail"><span>${t(`area.${area}`)}</span>${svg("chevron")}<a href="#" data-close>${t(list)}</a></p><button type="button" class="cu-close" data-close aria-label="${esc(t("closeup.close"))}">${svg("close")}</button></div>
-    <div class="cu-title"><span class="cu-logo">${logo}</span><div><h2 id="cu-name" tabindex="-1">${esc(h.name)}</h2><span class="state pill tone-${TONE[h.state]}">${stateIcon(h.state, false, 12)}${word(h.state)}${lone ? "" : ` · ${esc(h.source)}`}</span></div>${tool ? `<a class="action cu-out" href="${esc(tool.url)}" target="_blank" rel="noopener">${t("closeup.open", { source: esc(h.source) })}${svg("out")}</a>` : ""}</div>
+    <div class="cu-top"><p class="trail">${area ? `<span>${t(`area.${area}`)}</span>${svg("chevron")}` : ""}<a href="#" data-close>${t(list)}</a></p><button type="button" class="cu-close" data-close aria-label="${esc(t("closeup.close"))}">${svg("close")}</button></div>
+    <div class="cu-title"><span class="cu-logo">${logo}</span><div><h2 id="cu-name" tabindex="-1">${esc(h.name)}</h2><span class="state pill tone-${TONE[h.state]}">${stateIcon(h.state, false, 12)}${word(h.state)}${lone ? "" : ` · ${esc(h.source)}`}</span></div>${tool ? `<a class="action cu-out" href="${esc(tool.url)}" target="_blank" rel="noopener">${t("closeup.open", { source: h.source })}${svg("out")}</a>` : ""}</div>
   </header>
   <nav class="cu-jump" aria-label="${esc(t("closeup.jump"))}">${jump}</nav>
   <div class="cu-body">${sections.map(([, html]) => html).join("")}</div>`;
+}
+
+/**
+ * An app's close-up, in the design's order: its head, its jump row and its
+ * facts. c is what thingCloseup() says. Its way out is the app itself, so that
+ * a close-up is never a dead end; an app is its own source, so it says so once.
+ */
+export function appCloseup(c) {
+  const { app } = c;
+  const { link, check } = app.row;
+  const fact = (name, value) => (value ? `<dt>${name}</dt><dd>${value}</dd>` : "");
+  const facts = [
+    fact(t("col.state"), stateCell(app.state)),
+    fact(t("col.check"), check ? `${esc(check.name)}${by(check)}` : t("apps.no_check")),
+    fact(t("col.response"), app.ms === null ? "" : ms(app.ms)),
+    fact(t("closeup.details"), link.description ? esc(link.description) : ""),
+    fact(t("closeup.address"), `<span class="mono">${esc(link.url)}</span>`),
+  ].join("");
+  return frame({
+    list: "side.apps",
+    h: { name: link.name, state: app.state, source: link.name },
+    logo: link.icon ? `<img src="${esc(iconSrc(link.icon))}" alt="" decoding="async">` : svg("apps"),
+    tool: { url: link.url },
+    lone: true,
+    sections: [
+      [
+        "facts",
+        `<section aria-labelledby="cu-facts"><h3 class="eyebrow" id="cu-facts">${t("closeup.facts")}</h3><dl class="facts">${facts}</dl></section>`,
+      ],
+    ],
+  });
 }
 
 // Storage's kinds of thing, and the icon each leads with.
@@ -837,6 +868,45 @@ export function checksTable(all, view) {
     icon: "check",
     title: t("page.checks"),
     sub: esc(list(engines)),
+    columns,
+    all: all.rows.length,
+    rows,
+    cells,
+    chips,
+    view,
+  });
+}
+
+/**
+ * The Apps area's list: each app, its state and how fast its check answered,
+ * its name opening its close-up. Where an app is down, nothing else on the
+ * row says why: its close-up has its check.
+ */
+export function appsTable(all, view) {
+  const columns = [
+    { id: "state", label: "col.state" },
+    { id: "name", label: "col.name" },
+    all.rows.some((r) => r.ms !== null) && { id: "ms", label: "col.response", num: true },
+  ].filter(Boolean);
+  const rows = narrow(all.rows, view);
+  const cells = rows.map((r) => ({
+    state: stateCell(r.state),
+    name: `<a class="name" href="${thingAddress("app", r.source, r.name)}">${esc(r.name)}</a>${r.row.link.description ? `<span class="detail">${esc(r.row.link.description)}</span>` : ""}${r.ms === null ? "" : `<span class="detail also">${ms(r.ms)}</span>`}`,
+    ms: ms(r.ms),
+  }));
+  const states = counts(all.rows, "state");
+  const chips = [
+    {
+      id: "state",
+      label: "col.state",
+      options: STATES.filter((s) => states.has(s)).map((s) => [s, word(s), states.get(s)]),
+    },
+  ];
+  return listOf({
+    id: "hosts",
+    icon: "apps",
+    title: t("side.apps"),
+    sub: t("apps.list_hint"),
     columns,
     all: all.rows.length,
     rows,

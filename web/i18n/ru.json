@@ -165,6 +165,7 @@
   "closeup.close": "Закрыть",
   "closeup.open": "Открыть в {source}",
   "closeup.jump": "Части этой подробной карточки",
+  "closeup.address": "Адрес",
   "result.passed": "Успешно",
   "result.failed": "Сбой",
   "results.all": {
@@ -313,6 +314,7 @@
   "pin.unpin": "Открепить {name}",
   "pin.full": "Закреплено {n} приложений. Открепите одно, чтобы закрепить другое.",
   "apps.no_check": "Нет проверки",
+  "apps.list_hint": "Каждое приложение и отвечает ли оно",
   "apps.answered": "Ответ за",
   "apps.failed_after": "Сбой через",
   "chores.title": "Дела",

@@ -4,6 +4,8 @@
 // what page() says of the area (page.js) and decides nothing.
 
 import {
+  appCloseup,
+  appsTable,
   chart,
   checkRows,
   closeup,
@@ -55,7 +57,12 @@ const LISTS = [
     prefix: "",
     table: (a, view) =>
       ({
-        host: () => (a.lists ? thingsTable(listIn(a, view), view) : a.hosts && hostsTable(a.hosts, view)),
+        host: () =>
+          a.lists
+            ? thingsTable(listIn(a, view), view)
+            : a.hosts
+              ? hostsTable(a.hosts, view)
+              : a.apps && appsTable(a.apps, view),
         guest: () => a.guests && guestsTable(a.guests, view, a.hosts?.rows),
         stack: () => a.stacks && stacksTable(a.stacks, view),
       })[KIND](),
@@ -143,8 +150,8 @@ function change(l, next, { all = true, focus = null } = {}) {
 }
 
 // ── The close-up ─────────────────────────────────────────────────────────
-// One thing's, opened by its address, #host/Source/name, #resolver/Name or
-// #route/Source/name, so that a link, the back button and a reload all show
+// One thing's, opened by its address, #host/Source/name, #resolver/Name,
+// #app/Name or #route/Source/name, so that a link, the back button and a reload all show
 // it. It sits over the lists, which stay usable at its left, except on a
 // phone, where it is the whole screen and the page behind is out of reach.
 
@@ -188,8 +195,8 @@ function drawCloseup(m) {
   const at = controls().indexOf(document.activeElement);
   const scrolled = panel.scrollTop;
   const id = `${want.source}/${want.name}`;
-  const tool = m.tools.find((x) => x.link.name === want.source)?.link;
-  panel.innerHTML = c.thing ? thingView(c, tool) : closeup(want.kind, c, tool, m.now, range);
+  const tool = want.kind !== "app" && m.tools.find((x) => x.link.name === want.source)?.link;
+  panel.innerHTML = c.app ? appCloseup(c) : c.thing ? thingView(c, tool) : closeup(want.kind, c, tool, m.now, range);
   if (id === shown) panel.scrollTop = scrolled;
   if (wasHidden || (inside && id !== shown)) panel.querySelector("#cu-name").focus();
   else if (inside) controls()[at]?.focus();

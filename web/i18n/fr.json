@@ -157,6 +157,7 @@
   "closeup.close": "Fermer",
   "closeup.open": "Ouvrir dans {source}",
   "closeup.jump": "Parties de cette vue détaillée",
+  "closeup.address": "Adresse",
   "result.passed": "Réussi",
   "result.failed": "Échoué",
   "results.all": {
@@ -276,6 +277,7 @@
   "pin.unpin": "Désépingler {name}",
   "pin.full": "{n} applis sont épinglées. Désépinglez-en une pour en épingler une autre.",
   "apps.no_check": "Aucun contrôle",
+  "apps.list_hint": "Chaque appli, et si elle répond",
   "apps.answered": "Réponse en",
   "apps.failed_after": "Échec après",
   "chores.title": "Entretien",

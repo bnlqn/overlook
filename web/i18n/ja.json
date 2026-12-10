@@ -153,6 +153,7 @@
   "closeup.close": "閉じる",
   "closeup.open": "{source}で開く",
   "closeup.jump": "この詳細表示の各部",
+  "closeup.address": "アドレス",
   "result.passed": "成功",
   "result.failed": "失敗",
   "results.all": {
@@ -260,6 +261,7 @@
   "pin.unpin": "{name}の固定を外す",
   "pin.full": "固定できるアプリは{n}つまでです。ほかを固定するには、どれかの固定を外してください。",
   "apps.no_check": "チェックなし",
+  "apps.list_hint": "各アプリと、応答しているかどうか",
   "apps.answered": "応答時間",
   "apps.failed_after": "失敗までの時間",
   "chores.title": "やること",

@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
+  appCloseup,
+  appsTable,
   areas,
   badge,
   bars,
@@ -718,4 +720,44 @@ test("a route's close-up says where it sends traffic, and a resolver's list link
   );
   assert.match(list.body, /href="#resolver\/Primary%20DNS"/);
   assert.match(list.body, /31.4%/);
+});
+
+// Last, since it sets the words it needs as the one before it does.
+test("an app's close-up draws its facts and a way out, escaped, and its list a row for each", () => {
+  setWords(
+    {
+      "state.up": "Up",
+      "state.failing": "Failing",
+      "col.state": "State",
+      "col.check": "Check",
+      "col.response": "Response",
+      "col.name": "Name",
+      "closeup.facts": "Facts",
+      "closeup.details": "Details",
+      "closeup.address": "Address",
+      "closeup.close": "Close",
+      "closeup.open": "Open in {source}",
+      "closeup.jump": "Parts of this close-up",
+      "side.apps": "Apps",
+      "apps.no_check": "No check",
+      "apps.list_hint": "Each app",
+      "list.count": "{shown} of {total}",
+      ms: "{n} ms",
+    },
+    {},
+    "en-GB",
+  );
+  const link = { name: "Photos <b>", url: "https://photos.example.com", description: "Our photos" };
+  const row = { name: link.name, state: "failing", source: "app", ms: 40, row: { link, state: "failing" } };
+  const html = appCloseup(thingCloseup({ apps: { rows: [row] } }, "app", link.name, link.name));
+  assert.match(html, /Failing/);
+  assert.match(html, /No check/);
+  assert.match(html, /<span class="mono">https:\/\/photos.example.com<\/span>/);
+  assert.doesNotMatch(html, /<b>/, "a name is escaped");
+  assert.match(html, /Open in Photos &lt;b&gt;/);
+  assert.doesNotMatch(html, /class="trail"><span>/, "the trail is only the list, which is the area's name");
+  assert.equal(thingCloseup({ apps: { rows: [row] } }, "app", "x", "Nowhere"), null);
+  const list = appsTable({ rows: [row] }, {});
+  assert.match(list.body, /href="#app\/Photos%20%3Cb%3E"/);
+  assert.match(list.body, />40 ms</);
 });

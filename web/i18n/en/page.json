@@ -149,6 +149,7 @@
   "closeup.busiest": "Busiest",
   "closeup.others_resolvers": "Other resolvers",
   "closeup.others_routes": "Other routes",
+  "closeup.address": "Address",
   "closeup.close": "Close",
   "closeup.open": "Open in {source}",
   "closeup.jump": "Parts of this close-up",
@@ -267,6 +268,7 @@
   "pin.full": "{n} apps are pinned. Unpin one to pin another.",
 
   "apps.no_check": "No check",
+  "apps.list_hint": "Each app, and whether it answers",
   "apps.answered": "Answered in",
   "apps.failed_after": "Failed after",
 

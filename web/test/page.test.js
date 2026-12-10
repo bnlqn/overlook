@@ -1460,6 +1460,38 @@ test("a close-up's address round-trips for each kind, and one that isn't names n
     assert.equal(parseThing(bad), null);
 });
 
+// ── Apps ───────────────────────────────────────────────────────────────
+
+test("the Apps area lists its apps, and no other area lists any", () => {
+  const m = homelab("snapshot");
+  const rows = area(m, "apps").apps.rows;
+  assert.equal(rows.length, 10);
+  assert.deepEqual(
+    narrow(rows, {})
+      .slice(0, 1)
+      .map((r) => [r.name, r.state]),
+    [["Films", "failing"]],
+    "the worst first",
+  );
+  assert.equal(area(m, "servers").apps, null);
+  assert.equal(area(page(snap([]), NOW), "apps").apps, null, "no apps, no list");
+});
+
+test("an app's close-up holds its row, and none is held for an app that isn't listed", () => {
+  const apps = area(homelab("snapshot"), "apps").apps;
+  const c = thingCloseup({ apps }, "app", "Films", "Films");
+  assert.equal(c.app.name, "Films");
+  assert.equal(c.app.state, "failing");
+  assert.equal(thingCloseup({ apps }, "app", "Nowhere", "Nowhere"), null);
+  assert.equal(thingCloseup({ apps: null }, "app", "Films", "Films"), null);
+});
+
+test("an app's address round-trips as its own source, and an address that isn't one names no app", () => {
+  const name = "Films 4K / more";
+  assert.deepEqual(parseThing(thingAddress("app", "app", name)), { kind: "app", source: name, name });
+  for (const bad of ["#app/", "#app/a/b", "#app/%E0%A4"]) assert.equal(parseThing(bad), null);
+});
+
 // ── Checks and Unwatched ─────────────────────────────────────────────────
 
 test("the checks list has every check, its results as a share, and filters by area", () => {

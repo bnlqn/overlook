@@ -157,6 +157,7 @@
   "closeup.close": "Schließen",
   "closeup.open": "In {source} öffnen",
   "closeup.jump": "Teile dieser Detailansicht",
+  "closeup.address": "Adresse",
   "result.passed": "Erfolgreich",
   "result.failed": "Fehlgeschlagen",
   "results.all": {
@@ -276,6 +277,7 @@
   "pin.unpin": "{name} lösen",
   "pin.full": "{n} Apps sind angeheftet. Löse eine, um eine andere anzuheften.",
   "apps.no_check": "Kein Check",
+  "apps.list_hint": "Jede App und ob sie antwortet",
   "apps.answered": "Antwort in",
   "apps.failed_after": "Fehler nach",
   "chores.title": "Aufgaben",

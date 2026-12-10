@@ -3712,6 +3712,9 @@ a.name:hover {
 .cu-body .card.chart {
   margin-top: var(--o-space-3);
 }
+.facts .mono {
+  font: var(--o-type-code-small);
+}
 @media (max-width: 720px) {
   /* A phone: the whole screen, with no corners, over everything. */
   .closeup {

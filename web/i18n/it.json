@@ -160,6 +160,7 @@
   "closeup.close": "Chiudi",
   "closeup.open": "Apri in {source}",
   "closeup.jump": "Parti di questa vista dettagliata",
+  "closeup.address": "Indirizzo",
   "result.passed": "Riuscito",
   "result.failed": "Fallito",
   "results.all": {
@@ -279,6 +280,7 @@
   "pin.unpin": "Rimuovi {name} dalle fissate",
   "pin.full": "Ci sono {n} app fissate. Rimuovine una per fissarne un’altra.",
   "apps.no_check": "Nessun controllo",
+  "apps.list_hint": "Ogni app e se risponde",
   "apps.answered": "Risposta in",
   "apps.failed_after": "Errore dopo",
   "chores.title": "Faccende",

@@ -157,6 +157,7 @@
   "closeup.close": "Fechar",
   "closeup.open": "Abrir no {source}",
   "closeup.jump": "Partes desta vista detalhada",
+  "closeup.address": "Endereço",
   "result.passed": "Passou",
   "result.failed": "Falhou",
   "results.all": {
@@ -276,6 +277,7 @@
   "pin.unpin": "Desafixar {name}",
   "pin.full": "Já há {n} apps fixados. Desafixe um para fixar outro.",
   "apps.no_check": "Sem verificação",
+  "apps.list_hint": "Cada app e se responde",
   "apps.answered": "Respondeu em",
   "apps.failed_after": "Falhou após",
   "chores.title": "Afazeres",
