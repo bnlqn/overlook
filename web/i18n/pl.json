@@ -83,7 +83,6 @@
   "figure.gave_none": "Odpowiedź bez tych danych",
   "more.show": "Pokaż jeszcze {n}",
   "more.fewer": "Pokaż mniej",
-
   "col.state": "Stan",
   "col.host": "Host",
   "col.source": "Źródło",
@@ -1054,5 +1053,20 @@
   "unifi.getting_ready": "Przygotowuje się",
   "unifi.adopting": "Adoptowanie",
   "unifi.pending": "Czeka na adopcję",
-  "unifi.deleting": "Usuwanie"
+  "unifi.deleting": "Usuwanie",
+  "page.timeline": "Oś czasu",
+  "timeline.summary_24h": "Problemy i zdarzenia z ostatnich 24 godzin, tak jak zapamiętały je źródła.",
+  "timeline.summary_7d": "Problemy i zdarzenia z ostatnich 7 dni, tak jak zapamiętały je źródła.",
+  "timeline.range_24h": "24 godz.",
+  "timeline.range_7d": "7 dni",
+  "timeline.kind": "Rodzaj",
+  "timeline.kind_problem": "Problemy",
+  "timeline.kind_event": "Zdarzenia",
+  "timeline.area": "Obszar",
+  "timeline.source": "Źródło",
+  "timeline.list": "oś czasu",
+  "timeline.list_title": "Wszystko, co pamiętają źródła",
+  "timeline.hint": "Kliknij ścieżkę, aby zobaczyć dziesięć minut przed i po wybranej chwili.",
+  "timeline.around": "Około {at:clock}",
+  "timeline.quiet": "W tym zakresie nic nie ma, o ile źródła pamiętają."
 }

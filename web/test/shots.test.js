@@ -28,8 +28,15 @@ const ACTUAL = join(ROOT, "_shots");
 const RECORD = process.env.RECORD_SHOTS === "1";
 
 const HOMELABS = { demo: "/", small: "/small/", large: "/large/" };
-// The overview, then each area's page, which every homelab has.
-const PAGES = { "": "", servers: "servers", network: "network", storage: "storage", apps: "apps" };
+// The overview, then each area's page and the timeline, which every homelab has.
+const PAGES = {
+  "": "",
+  servers: "servers",
+  network: "network",
+  storage: "storage",
+  apps: "apps",
+  timeline: "timeline",
+};
 const WIDTHS = { desktop: [1280, 800], phone: [390, 844] };
 const THEMES = ["light", "dark"];
 

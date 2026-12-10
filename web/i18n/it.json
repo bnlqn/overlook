@@ -78,7 +78,6 @@
   "figure.gave_none": "Ha risposto, ma senza questi dati",
   "more.show": "Mostra {n} in più",
   "more.fewer": "Mostra meno",
-
   "col.state": "Stato",
   "col.host": "Host",
   "col.source": "Origine",
@@ -897,5 +896,20 @@
   "unifi.getting_ready": "In preparazione",
   "unifi.adopting": "Adozione in corso",
   "unifi.pending": "In attesa di adozione",
-  "unifi.deleting": "In rimozione"
+  "unifi.deleting": "In rimozione",
+  "page.timeline": "Cronologia",
+  "timeline.summary_24h": "Problemi ed eventi delle ultime 24 ore, come li ricordano le fonti.",
+  "timeline.summary_7d": "Problemi ed eventi degli ultimi 7 giorni, come li ricordano le fonti.",
+  "timeline.range_24h": "24 h",
+  "timeline.range_7d": "7 g",
+  "timeline.kind": "Tipo",
+  "timeline.kind_problem": "Problemi",
+  "timeline.kind_event": "Eventi",
+  "timeline.area": "Area",
+  "timeline.source": "Fonte",
+  "timeline.list": "cronologia",
+  "timeline.list_title": "Tutto ciò che le fonti ricordano",
+  "timeline.hint": "Fai clic su una corsia per vedere i dieci minuti prima e dopo un momento.",
+  "timeline.around": "Intorno alle {at:clock}",
+  "timeline.quiet": "Niente in questo intervallo, per quanto ricordano le fonti."
 }

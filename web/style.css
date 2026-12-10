@@ -3160,3 +3160,63 @@ body.setup .foot {
   font: var(--o-type-code-small);
   color: var(--o-ink-2);
 }
+
+/* ── The timeline: the lanes, the moment looked around, and the list by day ── */
+
+.screen-head .pills {
+  margin-left: auto;
+}
+.screen-head .pills button {
+  white-space: nowrap;
+}
+/* On a phone the switch wraps under the line. */
+@media (max-width: 600px) {
+  .screen-head {
+    flex-wrap: wrap;
+  }
+  .screen-head .pills {
+    margin-left: 0;
+  }
+}
+#lanes {
+  margin-top: var(--o-space-6);
+}
+#lanes .tl-track {
+  cursor: crosshair;
+}
+/* Ten minutes each side of the moment picked, over every lane. */
+.tl-band {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  min-width: 2px;
+  border-radius: var(--o-radius-1);
+  background: var(--o-chosen);
+  box-shadow: inset 0 0 0 1px var(--o-chosen-line);
+  pointer-events: none;
+}
+.lanes-hint {
+  margin: var(--o-space-2) 0 0;
+  font: var(--o-type-small);
+  color: var(--o-ink-3);
+}
+#record {
+  margin-top: var(--o-space-6);
+}
+#record .eyebrow {
+  margin: 0;
+  padding: var(--o-space-4) var(--o-space-5) var(--o-space-1);
+  font: var(--o-type-eyebrow);
+  letter-spacing: var(--o-track-eyebrow);
+  text-transform: uppercase;
+  color: var(--o-ink-3);
+}
+#record .feed {
+  padding: 0 var(--o-space-5);
+}
+.list-empty {
+  margin: 0;
+  padding: var(--o-space-5);
+  font: var(--o-type-small);
+  color: var(--o-ink-3);
+}

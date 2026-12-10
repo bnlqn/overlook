@@ -13,12 +13,13 @@ export const PAGES = [
   { href: "./", icon: "pulse", key: "o" },
   { href: "servers", area: "servers", icon: "server", key: "s" },
   { href: "network", area: "network", icon: "network", key: "n" },
-  { href: "storage", area: "storage", icon: "storage", key: "t" },
+  { href: "storage", area: "storage", icon: "storage", key: "d" },
   { href: "apps", area: "apps", icon: "apps", key: "a" },
+  { href: "timeline", icon: "clock", key: "t", name: "page.timeline" },
 ];
 
 /** A page's name. */
-export const pageName = (p) => t(p.area ? `area.${p.area}` : "page.overview");
+export const pageName = (p) => t(p.area ? `area.${p.area}` : (p.name ?? "page.overview"));
 
 /**
  * The demo, which has no server, marks its pages (demo/main.go): it reads an
@@ -26,8 +27,10 @@ export const pageName = (p) => t(p.area ? `area.${p.area}` : "page.overview");
  */
 const DEMO = document.documentElement.hasAttribute("data-demo");
 
+const TIMELINE = PAGES.find((p) => p.href === "timeline");
+
 /** The page showing. */
-export const HERE = PAGES.find((p) => p.area && p.area === location.pathname.split("/").pop()) || PAGES[0];
+export const HERE = PAGES.find((p) => p.href !== "./" && p.href === location.pathname.split("/").pop()) || PAGES[0];
 
 // What the page last said, for ⌘K.
 let last = null;
@@ -48,6 +51,7 @@ function shell() {
       </div>
       <nav aria-label="Overlook">
         <a class="nav" href="./"${HERE === PAGES[0] ? ' aria-current="page"' : ""} data-tip="${pageName(PAGES[0])}">${svg("pulse")}<span class="nm">${pageName(PAGES[0])}</span><span class="count" id="problem-count" hidden></span></a>
+        <a class="nav" href="timeline"${HERE.href === "timeline" ? ' aria-current="page"' : ""} data-tip="${pageName(TIMELINE)}">${svg("clock")}<span class="nm">${pageName(TIMELINE)}</span></a>
         <details class="sec" open><summary>${t("side.areas")}${svg("caret", "ic caret")}</summary>${areas.join("")}</details>
         ${group("side-apps", "side.apps")}
         ${group("side-tools", "side.tools")}
@@ -60,6 +64,7 @@ function shell() {
     <nav class="bbar" aria-label="Overlook">
       <a class="bb" href="./"${HERE === PAGES[0] ? ' aria-current="page"' : ""}>${svg("pulse")}${pageName(PAGES[0])}<span class="count" id="bar-count" hidden></span></a>
       <button class="bb" type="button" data-areas aria-expanded="false" aria-controls="areas-sheet"${HERE.area ? ' aria-current="page"' : ""}>${svg("apps")}${t("side.areas")}</button>
+      <a class="bb" href="timeline"${HERE === TIMELINE ? ' aria-current="page"' : ""}>${svg("clock")}${pageName(TIMELINE)}</a>
       <button class="bb" type="button" data-palette>${svg("search")}${t("search")}</button>
     </nav>
     <div class="sheet" id="areas-sheet" role="group" aria-label="${t("side.areas")}"></div>
@@ -110,7 +115,7 @@ function paintShell(m) {
   document.getElementById("ws-state").textContent = word(m.homelab.state);
   // The tab shows the mark in the homelab's state, and how many problems.
   document.querySelector('link[rel="icon"]').href = tabIcon(m.homelab.state);
-  document.title = tabTitle(m.problems.length, HERE.area ? pageName(HERE) : "");
+  document.title = tabTitle(m.problems.length, HERE === PAGES[0] ? "" : pageName(HERE));
   // An area that is up is only its name and its state, said aloud; one that
   // isn't shows its state icon and how many problems are in it.
   const stateOf = (area) =>

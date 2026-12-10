@@ -71,7 +71,6 @@
   "figure.gave_none": "응답했지만 이 항목은 제공하지 않음",
   "more.show": "{n}개 더 보기",
   "more.fewer": "접기",
-
   "col.state": "상태",
   "col.host": "호스트",
   "col.source": "소스",
@@ -810,5 +809,20 @@
   "unifi.getting_ready": "준비 중",
   "unifi.adopting": "채택 중",
   "unifi.pending": "채택 대기 중",
-  "unifi.deleting": "제거 중"
+  "unifi.deleting": "제거 중",
+  "page.timeline": "타임라인",
+  "timeline.summary_24h": "지난 24시간의 문제와 이벤트입니다. 각 소스가 기억하는 것만 보여 줍니다.",
+  "timeline.summary_7d": "지난 7일간의 문제와 이벤트입니다. 각 소스가 기억하는 것만 보여 줍니다.",
+  "timeline.range_24h": "24시간",
+  "timeline.range_7d": "7일",
+  "timeline.kind": "종류",
+  "timeline.kind_problem": "문제",
+  "timeline.kind_event": "이벤트",
+  "timeline.area": "영역",
+  "timeline.source": "소스",
+  "timeline.list": "타임라인",
+  "timeline.list_title": "소스가 기억하는 모든 것",
+  "timeline.hint": "레인을 클릭하면 그 시각 전후 10분을 볼 수 있습니다.",
+  "timeline.around": "{at:clock} 전후",
+  "timeline.quiet": "이 기간에는 소스가 기억하는 것이 없습니다."
 }

@@ -71,7 +71,6 @@
   "figure.gave_none": "已响应，但未提供此项",
   "more.show": "再显示{n}项",
   "more.fewer": "收起",
-
   "col.state": "状态",
   "col.host": "主机",
   "col.source": "来源",
@@ -810,5 +809,20 @@
   "unifi.getting_ready": "准备中",
   "unifi.adopting": "采用中",
   "unifi.pending": "等待采用",
-  "unifi.deleting": "移除中"
+  "unifi.deleting": "移除中",
+  "page.timeline": "时间线",
+  "timeline.summary_24h": "过去 24 小时的问题和事件，以各来源所记录的为准。",
+  "timeline.summary_7d": "过去 7 天的问题和事件，以各来源所记录的为准。",
+  "timeline.range_24h": "24 小时",
+  "timeline.range_7d": "7 天",
+  "timeline.kind": "类型",
+  "timeline.kind_problem": "问题",
+  "timeline.kind_event": "事件",
+  "timeline.area": "区域",
+  "timeline.source": "来源",
+  "timeline.list": "时间线",
+  "timeline.list_title": "各来源记录的全部内容",
+  "timeline.hint": "点击一条泳道，查看某一时刻前后各十分钟。",
+  "timeline.around": "{at:clock}前后",
+  "timeline.quiet": "此时间范围内没有内容，以各来源所记录的为准。"
 }

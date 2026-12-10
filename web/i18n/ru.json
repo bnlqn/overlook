@@ -83,7 +83,6 @@
   "figure.gave_none": "Ответ есть, но без этих данных",
   "more.show": "Показать ещё {n}",
   "more.fewer": "Свернуть",
-
   "col.state": "Состояние",
   "col.host": "Хост",
   "col.source": "Источник",
@@ -1049,5 +1048,20 @@
   "unifi.getting_ready": "Подготовка",
   "unifi.adopting": "Принятие",
   "unifi.pending": "Ждёт принятия",
-  "unifi.deleting": "Удаляется"
+  "unifi.deleting": "Удаляется",
+  "page.timeline": "Хронология",
+  "timeline.summary_24h": "Проблемы и события за последние 24 часа так, как их помнят источники.",
+  "timeline.summary_7d": "Проблемы и события за последние 7 дней так, как их помнят источники.",
+  "timeline.range_24h": "24 ч",
+  "timeline.range_7d": "7 дн.",
+  "timeline.kind": "Тип",
+  "timeline.kind_problem": "Проблемы",
+  "timeline.kind_event": "События",
+  "timeline.area": "Область",
+  "timeline.source": "Источник",
+  "timeline.list": "хронология",
+  "timeline.list_title": "Всё, что помнят источники",
+  "timeline.hint": "Нажмите на дорожку, чтобы увидеть десять минут до и после выбранного момента.",
+  "timeline.around": "Около {at:clock}",
+  "timeline.quiet": "За этот период ничего нет, насколько помнят источники."
 }
