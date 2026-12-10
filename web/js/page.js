@@ -282,6 +282,8 @@ function quietSince(checks) {
  * answer.
  */
 function areaOf(area, snap, checks, engines) {
+  const own = snap.sections.filter((s) => s.area === area);
+  const guests = guestList(own);
   const decided = snap.areas.find((a) => a.area === area);
   const mine = checks.filter((c) => c.area === area);
   const problems = mine.filter((c) => c.problem);
@@ -321,8 +323,10 @@ function areaOf(area, snap, checks, engines) {
     sections: snap.sections.filter(
       (s) => s.area === area && s.title.key !== "section.hosts" && !s.rows.some((r) => r.thing),
     ),
-    hosts: hostList(snap.sections.filter((s) => s.area === area)),
-    lists: thingLists(snap.sections.filter((s) => s.area === area)),
+    hosts: hostList(own),
+    lists: thingLists(own),
+    guests,
+    stacks: stackList(guests),
     silent: silence,
   };
 }
@@ -791,6 +795,10 @@ const SORTS = [
   "cpu",
   "ram",
   "disk",
+  // The columns the guests and stacks make.
+  "what",
+  "host",
+  "running",
   // The columns the facts of things make, by the last part of their label's key.
   "address",
   "joins",
@@ -803,7 +811,7 @@ const SORTS = [
   "room",
   "size",
 ];
-const HIGHEST_FIRST = new Set(["up", "cpu", "ram", "disk", "ms", "room", "size"]);
+const HIGHEST_FIRST = new Set(["up", "running", "cpu", "ram", "disk", "ms", "room", "size"]);
 
 /** The states a row has, the worst first, which is the order a list opens in. */
 export const STATES = ["down", "failing", "unknown", "up"];
@@ -930,7 +938,7 @@ export const thingAddress = (kind, source, id) =>
 
 /** The thing an address names, of a kind that has close-ups, or null. */
 export function parseThing(hash) {
-  const m = /^#(host|client|device|port|wifi|segment|store|backup|run|folder)\/([^/]+)\/([^/]+)$/.exec(hash);
+  const m = /^#(client|device|port|wifi|segment|store|backup|run|folder)\/([^/]+)\/([^/]+)$/.exec(hash);
   try {
     return m && { kind: m[1], source: decodeURIComponent(m[2]), id: decodeURIComponent(m[3]) };
   } catch {
@@ -938,16 +946,11 @@ export function parseThing(hash) {
   }
 }
 
-// The sections whose rows are guests of the hosts of their source.
-const GUESTS = new Set(["proxmox.guests"]);
-
 /**
  * What a host's close-up holds, from its area as page() says it: the host's
  * row, its charts (the lines of its own, one chart each), the other hosts of
- * its area to go to next, and the guests it runs. A guest is tied to a host
- * only where its source reads one host, since a cluster's guests don't say
- * which node they are on here. Null where no such host is read, which an
- * address can name (ADR 0018).
+ * its area to go to next, and the guests that say they run on it. Null where
+ * no such host is read, which an address can name (ADR 0018).
  *
  * ponytail: the host's lines are found by its name, so two sources' hosts of
  * one name share them; `same:` and the source in each series say which.
@@ -956,14 +959,10 @@ export function hostCloseup(area, source, name) {
   const rows = area.hosts?.rows ?? [];
   const host = rows.find((r) => r.source === source && r.name === name);
   if (!host) return null;
-  const own = rows.filter((r) => r.source === source);
   return {
     host,
     others: rows.filter((r) => r !== host),
-    guests:
-      own.length === 1
-        ? area.sections.filter((s) => s.source === source && GUESTS.has(s.title.key)).flatMap((s) => s.rows)
-        : [],
+    guests: (area.guests?.rows ?? []).filter((g) => g.source === source && g.host === name),
     charts: area.charts
       .filter((c) => c.measures && c.sources.some((x) => x.name === source))
       .map((c) => ({ ...c, series: c.series.filter((x) => x.label.name === name) }))
@@ -971,8 +970,97 @@ export function hostCloseup(area, source, name) {
   };
 }
 
-/** A host's address, which is where its close-up is. */
-export const hostAddress = (source, name) => `#host/${encodeURIComponent(source)}/${encodeURIComponent(name)}`;
+// The kinds of guest, which a list is filtered by.
+export const WHATS = ["vm", "lxc", "docker"];
+
+// The sections whose rows are guests: a Proxmox VE's VMs and LXC containers
+// and a Docker engine's containers.
+const GUEST_SECTIONS = new Set(["proxmox.guests", "docker.containers"]);
+
+/**
+ * The guests of every source that reads them, one list: what each is, the
+ * host it runs on and the stack it was started with where its source says
+ * (ADR 0024). Null where no source gives guests. Its ref is the id its source
+ * knows it by, which a Proxmox VE's guest has and a container hasn't, a
+ * container's name being its own.
+ */
+export function guestList(sections) {
+  const rows = sections
+    .filter((s) => GUEST_SECTIONS.has(s.title.key))
+    .flatMap((s) =>
+      s.rows.map((r) => {
+        const name = r.title.args?.name ?? r.title.name ?? "";
+        return {
+          name,
+          ref: r.id ?? name,
+          source: s.source,
+          by: s.by,
+          icon: s.icon ?? null,
+          state: STATE_OF_TONE[r.tone] ?? "up",
+          what: s.title.key === "docker.containers" ? "docker" : r.detail?.key === "proxmox.container" ? "lxc" : "vm",
+          host: r.host ?? null,
+          stack: r.stack ?? null,
+          says: r.value ?? null,
+          detail: r.detail ?? null,
+          up: r.value?.args?.ms ?? null,
+          row: r,
+        };
+      }),
+    );
+  return rows.length ? { rows } : null;
+}
+
+/**
+ * The stacks the guests say they were started with, one for each name of
+ * each source: how many of its guests are up, and the worst state of them.
+ * Null where none is in one.
+ */
+export function stackList(guests) {
+  const by = new Map();
+  for (const g of guests?.rows ?? []) {
+    if (!g.stack) continue;
+    const id = `${g.source}/${g.stack}`;
+    if (!by.has(id)) by.set(id, { name: g.stack, ref: g.stack, source: g.source, by: g.by, icon: g.icon, guests: [] });
+    by.get(id).guests.push(g);
+  }
+  const rows = [...by.values()].map((s) => ({
+    ...s,
+    state: STATES.find((x) => s.guests.some((g) => g.state === x)),
+    total: s.guests.length,
+    running: s.guests.filter((g) => g.state === "up").length,
+  }));
+  return rows.length ? { rows } : null;
+}
+
+/** What a guest's close-up holds: the guest, and its host and stack where they are listed, so that each is a link. */
+export function guestCloseup(area, source, ref) {
+  const guest = area.guests?.rows.find((g) => g.source === source && g.ref === ref);
+  if (!guest) return null;
+  return {
+    guest,
+    host: area.hosts?.rows.find((h) => h.source === source && h.name === guest.host) ?? null,
+    stack: area.stacks?.rows.find((s) => s.source === source && s.name === guest.stack) ?? null,
+  };
+}
+
+/** What a stack's close-up holds: the stack, with its guests. */
+export function stackCloseup(area, source, name) {
+  const stack = area.stacks?.rows.find((s) => s.source === source && s.name === name);
+  return stack ? { stack } : null;
+}
+
+/** A thing's address, which is where its close-up is: its kind, its source and its name or id. */
+export const address = (kind, source, name) => `#${kind}/${encodeURIComponent(source)}/${encodeURIComponent(name)}`;
+
+/** The thing an address names, or null. */
+export function parseAddress(hash) {
+  const m = /^#(host|guest|stack)\/([^/]+)\/([^/]+)$/.exec(hash);
+  try {
+    return m && { kind: m[1], source: decodeURIComponent(m[2]), name: decodeURIComponent(m[3]) };
+  } catch {
+    return null;
+  }
+}
 
 /**
  * Every check as a row of the checks list: its results as the share that
@@ -1010,13 +1098,14 @@ const plain = (s) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
  * sorted: by state, worst first, then name, unless a column is chosen. A row
  * with no reading in a column is last whichever way it sorts.
  */
-export function narrow(rows, { q = "", state, source, area, sort = "state", desc = false } = {}) {
+export function narrow(rows, { q = "", state, source, area, what, sort = "state", desc = false } = {}) {
   const want = plain(q.trim());
   const kept = rows.filter(
     (r) =>
       (!state || r.state === state) &&
       (!source || r.source === source) &&
       (!area || r.area === area) &&
+      (!what || r.what === what) &&
       plain(r.name).includes(want),
   );
   const rank = (r) => (sort === "state" ? STATES.indexOf(r.state) : r[sort]);
@@ -1031,20 +1120,21 @@ export function narrow(rows, { q = "", state, source, area, sort = "state", desc
 
 /** The view a click on a column's head makes: sorted by it, or the same reversed. */
 export function nextSort(view, column) {
-  const { q, state, source, area, kind } = view;
-  const keep = Object.fromEntries(Object.entries({ q, state, source, area, kind }).filter(([, v]) => v));
+  const { q, state, source, area, kind, what } = view;
+  const keep = Object.fromEntries(Object.entries({ q, state, source, area, kind, what }).filter(([, v]) => v));
   const desc = view.sort === column ? !view.desc : HIGHEST_FIRST.has(column);
   return { ...keep, sort: column, ...(desc ? { desc } : {}) };
 }
 
 /** A view as the address's query, "" where it is the list as it opens. */
-export function viewQuery({ q, state, source, area, kind, sort, desc }) {
+export function viewQuery({ q, state, source, area, kind, what, sort, desc }) {
   const p = new URLSearchParams();
   if (kind) p.set("list", kind);
   if (q) p.set("q", q);
   if (state) p.set("state", state);
   if (source) p.set("source", source);
   if (area) p.set("area", area);
+  if (what) p.set("what", what);
   if (sort) p.set("sort", sort);
   if (desc) p.set("desc", "1");
   const s = p.toString();
@@ -1060,6 +1150,7 @@ export function parseView(query) {
   if (p.get("source")) view.source = p.get("source");
   if (AREAS.includes(p.get("area"))) view.area = p.get("area");
   if (THING_KINDS.includes(p.get("list"))) view.kind = p.get("list");
+  if (WHATS.includes(p.get("what"))) view.what = p.get("what");
   if (SORTS.includes(p.get("sort"))) {
     view.sort = p.get("sort");
     if (p.get("desc")) view.desc = true;

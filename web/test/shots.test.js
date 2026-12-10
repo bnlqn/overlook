@@ -38,11 +38,13 @@ const PAGES = {
   apps: "apps",
   checks: "checks",
   unwatched: "unwatched",
+  guests: "guests",
+  stacks: "stacks",
   timeline: "timeline",
 };
 const WIDTHS = { desktop: [1280, 800], phone: [390, 844] };
 const THEMES = ["light", "dark"];
-// A thing's close-up, over its area's list, and the Network's other lists,
+// A host's, guest's, stack's or thing's close-up, over its area's list, and the Network's other lists,
 // of the homelabs that read them: a host's, a wireless client's with its Wi-Fi
 // and a wired one's with its port, a Wi-Fi network's and a segment's with the
 // clients on them, a device list. A close-up is a panel over the window, so it
@@ -50,6 +52,10 @@ const THEMES = ["light", "dark"];
 const CLOSEUPS = {
   "demo-host": "servers#host/Proxmox/pve",
   "large-host": "large/servers#host/Cluster/alder",
+  "demo-guest": "guests#guest/Docker/bazarr",
+  "large-guest": "large/guests#guest/Cluster/101",
+  "demo-stack": "stacks#stack/Docker/media",
+  "large-stack": "large/stacks#stack/Docker/tools",
   "demo-client": "network#client/UniFi/00:00:5e:00:53:52",
   "demo-wired": "network#client/UniFi/00:00:5e:00:53:43",
   "demo-wifi": "network#wifi/UniFi/5f00000000000000000000a1",

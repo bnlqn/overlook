@@ -20,6 +20,9 @@ export const PAGES = [
   { href: "checks", page: "checks", icon: "check", key: "k" },
   { href: "unwatched", page: "unwatched", icon: "eye", key: "u" },
   { href: "timeline", page: "timeline", icon: "clock", key: "t" },
+  // The Servers area's other lists: pages of their own, in the area they are of.
+  { href: "guests", page: "guests", of: "servers", icon: "box" },
+  { href: "stacks", page: "stacks", of: "servers", icon: "stack" },
 ];
 
 /** A page's name. */
@@ -36,6 +39,9 @@ const TIMELINE = PAGES.find((p) => p.href === "timeline");
 /** The page showing. */
 export const HERE = PAGES.find((p) => p.href !== "./" && p.href === location.pathname.split("/").pop()) || PAGES[0];
 
+/** The area the page showing is in, which the sidebar marks. */
+const inArea = HERE.area ?? HERE.of;
+
 // What the page last said, for ⌘K.
 let last = null;
 
@@ -44,7 +50,7 @@ function shell() {
     `<details class="sec" id="${id}" open hidden><summary>${t(name)}${svg("caret", "ic caret")}</summary><div></div></details>`;
   const areas = PAGES.filter((p) => p.area).map(
     (p) =>
-      `<a class="nav" href="${p.href}"${p === HERE ? ' aria-current="page"' : ""} data-area="${p.area}" data-tip="${pageName(p)}" hidden>${svg(p.icon)}<span class="nm">${pageName(p)}</span><i class="slot"></i><span class="count" hidden></span></a>`,
+      `<a class="nav" href="${p.href}"${p.area === inArea ? ' aria-current="page"' : ""} data-area="${p.area}" data-tip="${pageName(p)}" hidden>${svg(p.icon)}<span class="nm">${pageName(p)}</span><i class="slot"></i><span class="count" hidden></span></a>`,
   );
   document.documentElement.classList.add("boot");
   document.body.insertAdjacentHTML(
@@ -155,7 +161,7 @@ function paintShell(m) {
     .filter(([, area]) => area.shown)
     .map(
       ([p, area]) =>
-        `<a href="${p.href}"${p === HERE ? ' aria-current="page"' : ""}>${svg(p.icon)}<span class="nm">${pageName(p)}</span>${area.state === "up" ? "" : problems(area) ? `<span>${problems(area)}</span>` : ""}${stateOf(area)}</a>`,
+        `<a href="${p.href}"${p.area === inArea ? ' aria-current="page"' : ""}>${svg(p.icon)}<span class="nm">${pageName(p)}</span>${area.state === "up" ? "" : problems(area) ? `<span>${problems(area)}</span>` : ""}${stateOf(area)}</a>`,
     )
     .join(
       "",
@@ -204,7 +210,8 @@ function palette() {
   document.body.append(box);
   const input = box.querySelector("input");
   const results = box.querySelector(".pal-list");
-  const pages = () => PAGES.filter((p) => !p.area || last?.areas.find((a) => a.area === p.area).shown);
+  const pages = () =>
+    PAGES.filter((p) => !(p.area ?? p.of) || last?.areas.find((a) => a.area === (p.area ?? p.of)).shown);
   // Each entry as HTML, and the words it's found by, as written.
   const link =
     (group) =>
@@ -224,7 +231,7 @@ function palette() {
       words: [pageName(p)],
       glyph: svg(p.icon),
       href: p.href,
-      hint: `<kbd>G</kbd><kbd>${p.key.toUpperCase()}</kbd>`,
+      hint: p.key ? `<kbd>G</kbd><kbd>${p.key.toUpperCase()}</kbd>` : "",
     })),
     ...(last ? last.apps.links : []).map(link(t("side.apps"))),
     ...(last ? last.tools : []).map(link(t("side.tools"))),

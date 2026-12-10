@@ -1632,43 +1632,59 @@
         {
           "title": { "name": "home" },
           "value": { "key": "proxmox.up_for", "args": { "ms": 1054740000.0 } },
-          "detail": { "key": "proxmox.vm", "args": { "id": 100, "n": 2, "gb": 4 } }
+          "detail": { "key": "proxmox.vm", "args": { "id": 100, "n": 2, "gb": 4 } },
+          "id": "100",
+          "host": "pve"
         },
         {
           "title": { "name": "media" },
           "value": { "key": "proxmox.up_for", "args": { "ms": 266400000.0 } },
-          "detail": { "key": "proxmox.vm", "args": { "id": 110, "n": 4, "gb": 6 } }
+          "detail": { "key": "proxmox.vm", "args": { "id": 110, "n": 4, "gb": 6 } },
+          "id": "110",
+          "host": "pve"
         },
         {
           "title": { "name": "photos" },
           "value": { "key": "proxmox.up_for", "args": { "ms": 1054740000.0 } },
-          "detail": { "key": "proxmox.vm", "args": { "id": 120, "n": 4, "gb": 8 } }
+          "detail": { "key": "proxmox.vm", "args": { "id": 120, "n": 4, "gb": 8 } },
+          "id": "120",
+          "host": "pve"
         },
         {
           "title": { "name": "files" },
           "value": { "key": "proxmox.up_for", "args": { "ms": 1054740000.0 } },
-          "detail": { "key": "proxmox.vm", "args": { "id": 130, "n": 2, "gb": 4 } }
+          "detail": { "key": "proxmox.vm", "args": { "id": 130, "n": 2, "gb": 4 } },
+          "id": "130",
+          "host": "pve"
         },
         {
           "title": { "name": "dns-primary" },
           "value": { "key": "proxmox.up_for", "args": { "ms": 1054680000.0 } },
-          "detail": { "key": "proxmox.container", "args": { "id": 140, "n": 1, "gb": 1 } }
+          "detail": { "key": "proxmox.container", "args": { "id": 140, "n": 1, "gb": 1 } },
+          "id": "140",
+          "host": "pve"
         },
         {
           "title": { "name": "dns-standby" },
           "value": { "key": "proxmox.stopped" },
           "detail": { "key": "proxmox.container", "args": { "id": 141, "n": 1, "gb": 1 } },
-          "tone": "gray"
+          "tone": "gray",
+          "id": "141",
+          "host": "pve"
         },
         {
           "title": { "name": "status" },
           "value": { "key": "proxmox.up_for", "args": { "ms": 1054680000.0 } },
-          "detail": { "key": "proxmox.container", "args": { "id": 150, "n": 1, "gb": 1 } }
+          "detail": { "key": "proxmox.container", "args": { "id": 150, "n": 1, "gb": 1 } },
+          "id": "150",
+          "host": "pve"
         },
         {
           "title": { "name": "backup" },
           "value": { "key": "proxmox.up_for", "args": { "ms": 1054620000.0 } },
-          "detail": { "key": "proxmox.vm", "args": { "id": 160, "n": 2, "gb": 4 } }
+          "detail": { "key": "proxmox.vm", "args": { "id": 160, "n": 2, "gb": 4 } },
+          "id": "160",
+          "host": "pve"
         }
       ]
     },
@@ -1806,38 +1822,45 @@
           "title": { "name": "bazarr" },
           "value": { "key": "docker.exited", "args": { "code": 1 } },
           "detail": { "name": "lscr.io/linuxserver/bazarr:1.5.3" },
-          "tone": "red"
+          "tone": "red",
+          "stack": "media"
         },
         {
           "title": { "name": "gluetun" },
           "value": { "key": "docker.healthy" },
-          "detail": { "name": "qmcgaw/gluetun:v3.41.3" }
+          "detail": { "name": "qmcgaw/gluetun:v3.41.3" },
+          "stack": "media"
         },
         {
           "title": { "name": "jellyfin" },
           "value": { "key": "docker.healthy" },
-          "detail": { "name": "jellyfin/jellyfin:10.11.2" }
+          "detail": { "name": "jellyfin/jellyfin:10.11.2" },
+          "stack": "media"
         },
         {
           "title": { "name": "prowlarr" },
           "value": { "key": "docker.running" },
-          "detail": { "name": "lscr.io/linuxserver/prowlarr:2.7.0" }
+          "detail": { "name": "lscr.io/linuxserver/prowlarr:2.7.0" },
+          "stack": "media"
         },
         {
           "title": { "name": "qbittorrent" },
           "value": { "key": "docker.running" },
-          "detail": { "name": "lscr.io/linuxserver/qbittorrent:5.2.4" }
+          "detail": { "name": "lscr.io/linuxserver/qbittorrent:5.2.4" },
+          "stack": "media"
         },
         {
           "title": { "name": "radarr" },
           "value": { "key": "docker.running" },
-          "detail": { "name": "lscr.io/linuxserver/radarr:6.4.4" }
+          "detail": { "name": "lscr.io/linuxserver/radarr:6.4.4" },
+          "stack": "media"
         },
         {
           "title": { "name": "recyclarr" },
           "value": { "key": "docker.exited", "args": { "code": 0 } },
           "detail": { "name": "ghcr.io/recyclarr/recyclarr:8.4.0" },
-          "tone": "gray"
+          "tone": "gray",
+          "stack": "media"
         },
         {
           "title": { "name": "socket-proxy" },
@@ -1847,7 +1870,8 @@
         {
           "title": { "name": "sonarr" },
           "value": { "key": "docker.running" },
-          "detail": { "name": "lscr.io/linuxserver/sonarr:4.0.20" }
+          "detail": { "name": "lscr.io/linuxserver/sonarr:4.0.20" },
+          "stack": "media"
         }
       ]
     },
@@ -1996,10 +2020,7 @@
           "value": { "key": "qbittorrent.torrents_n", "args": { "n": 146 } },
           "detail": { "key": "qbittorrent.speed", "args": { "n": 655360 } }
         },
-        {
-          "title": { "key": "qbittorrent.free" },
-          "value": { "key": "bytes", "args": { "n": 1843200000000 } }
-        },
+        { "title": { "key": "qbittorrent.free" }, "value": { "key": "bytes", "args": { "n": 1843200000000 } } },
         { "title": { "key": "qbittorrent.connection" }, "value": { "key": "qbittorrent.connected" } },
         {
           "title": { "name": "The Cabinet of Dr. Caligari (1920) 1080p" },
@@ -2024,10 +2045,7 @@
           "value": { "key": "qbittorrent.torrents_n", "args": { "n": 388 } },
           "detail": { "key": "qbittorrent.speed", "args": { "n": 5242880 } }
         },
-        {
-          "title": { "key": "qbittorrent.free" },
-          "value": { "key": "bytes", "args": { "n": 3221225472000 } }
-        },
+        { "title": { "key": "qbittorrent.free" }, "value": { "key": "bytes", "args": { "n": 3221225472000 } } },
         { "title": { "key": "qbittorrent.connection" }, "value": { "key": "qbittorrent.connected" } }
       ]
     },
@@ -2058,10 +2076,7 @@
         {
           "title": { "name": "Metropolis.1927.1080p.BluRay.x264.mkv" },
           "value": { "key": "percent", "args": { "n": 42 } },
-          "detail": {
-            "key": "tdarr.transcoding_full",
-            "args": { "node": "transcode-1", "fps": 187, "eta": 728000 }
-          },
+          "detail": { "key": "tdarr.transcoding_full", "args": { "node": "transcode-1", "fps": 187, "eta": 728000 } },
           "meter": { "used": 42, "total": 100, "tone": "blue" }
         },
         {
@@ -6811,10 +6826,7 @@
         "label": { "key": "radarr.films" },
         "value": 3186865348608,
         "rows": [
-          {
-            "title": { "key": "servarr.on_disk" },
-            "value": { "key": "bytes", "args": { "n": 3186865348608 } }
-          },
+          { "title": { "key": "servarr.on_disk" }, "value": { "key": "bytes", "args": { "n": 3186865348608 } } },
           { "title": { "key": "servarr.in_library" }, "value": { "key": "radarr.films_n", "args": { "n": 412 } } },
           { "title": { "key": "servarr.week" }, "value": { "key": "servarr.plus", "args": { "n": 3 } } }
         ]
@@ -6833,10 +6845,7 @@
         "label": { "key": "sonarr.shows" },
         "value": 2418925862912,
         "rows": [
-          {
-            "title": { "key": "servarr.on_disk" },
-            "value": { "key": "bytes", "args": { "n": 2418925862912 } }
-          },
+          { "title": { "key": "servarr.on_disk" }, "value": { "key": "bytes", "args": { "n": 2418925862912 } } },
           { "title": { "key": "servarr.in_library" }, "value": { "key": "sonarr.shows_n", "args": { "n": 38 } } },
           { "title": { "key": "sonarr.episodes" }, "value": { "key": "number", "args": { "n": 1904 } } },
           { "title": { "key": "servarr.week" }, "value": { "key": "servarr.plus", "args": { "n": 9 } } }
@@ -7435,11 +7444,7 @@
       "from": "2026-10-31",
       "note": "The one at the office comes home."
     },
-    {
-      "name": "Label the cables in the rack",
-      "source": "Chores",
-      "note": "No day set: due whenever there's an hour."
-    }
+    { "name": "Label the cables in the rack", "source": "Chores", "note": "No day set: due whenever there's an hour." }
   ],
   "areas": [
     {

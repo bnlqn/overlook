@@ -55,6 +55,10 @@ func TestRead(t *testing.T) {
 		t.Errorf("the image, without its digest: %q", d)
 	}
 
+	if rows[0].Stack != "media" {
+		t.Errorf("bazarr's Compose project is its stack: %q", rows[0].Stack)
+	}
+
 	f := p.Figures[0]
 	if f.Value != 7 || f.Unit.Args["n"] != 9 || f.Detail.Args["n"] != 1 || f.Tone != "orange" || !f.Adds {
 		t.Errorf("7 of 9 running, 1 unhealthy, adding up with another engine's: %+v", f)

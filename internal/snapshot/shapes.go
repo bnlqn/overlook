@@ -164,6 +164,13 @@ type Row struct {
 	Meters []Meter `json:"meters,omitempty"`
 	// Thing says the row is a thing that opens on its own, in a close-up.
 	Thing *Thing `json:"thing,omitempty"`
+	// ID, Host and Stack tie a guest: the id its source knows it by, such as
+	// a VMID, which the page addresses it with where its name may not be
+	// its own; the host it runs on, by the name of that host's row; and the
+	// stack it was started with. Each is empty where the source doesn't say.
+	ID    string `json:"id,omitempty"`
+	Host  string `json:"host,omitempty"`
+	Stack string `json:"stack,omitempty"`
 	// on is a store's On, kept for the reader, which leaves the row out
 	// while a source of that adapter answers.
 	on string
