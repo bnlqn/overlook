@@ -43,6 +43,8 @@ const DAY = 864e5;
  *   tile, whether the tiles go small, and how many columns they take; tools:
  *   each link with its check and the check's state;
  * - unwatched: the apps and tools no check engine has a check for, or null;
+ * - findings: what Overlook finds that no check engine sees, as rows of a
+ *   list, or null;
  * - chores: those due, this week's and the next, and the updates, and how
  *   many wait now, the updates and those due;
  * - checkEngines: with no check engine in the homelab, those Overlook
@@ -79,6 +81,7 @@ export function page(read, now) {
     apps,
     tools,
     unwatched: unwatched(apps.links, tools),
+    findings: findingList(snap.findings ?? []),
     chores: chores(snap, now),
     checkEngines: engines,
     version: snap.version,
@@ -1296,6 +1299,21 @@ function unwatched(apps, tools) {
   const rows = [...apps.map((l) => ["app", l]), ...tools.map((l) => ["tool", l])]
     .filter(([, l]) => !l.check)
     .map(([kind, l]) => ({ name: l.link.name, state: "unknown", source: kind, row: l.link }));
+  return rows.length ? { rows } : null;
+}
+
+/**
+ * The findings as rows of a list, each in the state it answers with: up
+ * while its address answers 200, a notice while it answers 503, and unknown
+ * where it can't say, such as with no memory. The address is its name.
+ */
+function findingList(findings) {
+  const rows = findings.map((f) => ({
+    name: f.address,
+    state: f.unavailable ? "unknown" : f.fails ? "notice" : "up",
+    source: f.kind,
+    row: f,
+  }));
   return rows.length ? { rows } : null;
 }
 

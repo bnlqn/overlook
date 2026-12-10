@@ -51,6 +51,9 @@ type Snapshot struct {
 	Version string `json:"version,omitempty"`
 	// Memory says whether Overlook has a memory, and why not if it hasn't.
 	Memory Memory `json:"memory"`
+	// Findings are what Overlook finds that no check engine sees, each as
+	// its address answers now (ADR 0027).
+	Findings []Finding `json:"findings"`
 }
 
 // Memory says whether Overlook keeps a memory of its own (ADR 0022). Why is
@@ -341,6 +344,7 @@ func (r *Reader) Snapshot() Snapshot {
 	// as GitHub or Gitea.
 	slices.SortStableFunc(snap.Updates, func(a, b Update) int { return b.At.Compare(a.At) })
 	snap = Decide(snap)
+	snap.Findings = Findings(snap)
 	r.warn(snap)
 	r.last = snap
 	return snap

@@ -47,6 +47,7 @@ const PAGES = {
   "security-certificates": "security/certificates",
   "security-ways-in": "security/ways-in",
   "checks-unwatched": "checks/unwatched",
+  "checks-findings": "checks/findings",
 };
 const WIDTHS = { desktop: [1280, 800], phone: [390, 844] };
 const THEMES = ["light", "dark"];

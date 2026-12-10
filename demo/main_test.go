@@ -60,6 +60,11 @@ func TestSnapshot(t *testing.T) {
 					t.Errorf("%s is %q in %q, but Go decides %q in %q", l.Name, l.State, l.Engine, d.State, d.Engine)
 				}
 			}
+			have, _ := json.Marshal(s.Findings)
+			want, _ := json.Marshal(snapshot.Findings(s))
+			if !bytes.Equal(have, want) {
+				t.Errorf("findings %s, but Go decides %s", have, want)
+			}
 			if !reflect.DeepEqual(s.Areas, decided.Areas) || s.Homelab != decided.Homelab {
 				t.Errorf("areas %+v and homelab %+v, but Go decides %+v and %+v", s.Areas, s.Homelab, decided.Areas, decided.Homelab)
 			}
@@ -151,7 +156,7 @@ func TestWrite(t *testing.T) {
 	}
 	for _, page := range []string{
 		"index.html", "timeline.html", "servers.html", "network.html", "storage.html", "apps.html", "security.html",
-		"checks.html", "checks/unwatched.html", "servers/guests.html", "servers/stacks.html", "network/clients.html",
+		"checks.html", "checks/unwatched.html", "checks/findings.html", "servers/guests.html", "servers/stacks.html", "network/clients.html",
 		"small/index.html", "large/index.html", "large/servers.html", "large/servers/guests.html",
 	} {
 		html, err := os.ReadFile(filepath.Join(out, page))

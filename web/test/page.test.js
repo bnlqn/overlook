@@ -1640,6 +1640,26 @@ test("the unwatched are the apps and tools no check engine has a check for", () 
   assert.equal(page(snap([]), NOW).unwatched, null);
 });
 
+test("the findings are rows with the state each answers with: up while it passes, a notice while it fails, unknown when it can't say", () => {
+  const says = (key) => ({ key, args: {} });
+  const read = snap([]);
+  read.findings = [
+    { kind: "sources", address: "checks/sources", fails: false, says: says("finding.sources.ok") },
+    { kind: "new-clients", address: "checks/new-clients", fails: true, says: says("finding.new_clients.fails") },
+    { kind: "room", address: "checks/room?days=14", fails: true, unavailable: true, says: says("finding.nomemory") },
+  ];
+  const { findings } = page(read, NOW);
+  assert.deepEqual(
+    findings.rows.map((r) => [r.name, r.state]),
+    [
+      ["checks/sources", "up"],
+      ["checks/new-clients", "notice"],
+      ["checks/room?days=14", "unknown"],
+    ],
+  );
+  assert.equal(page(snap([]), NOW).findings, null);
+});
+
 // ── Saved views ──────────────────────────────────────────────────────────
 
 const guestRow = (name, says) => ({

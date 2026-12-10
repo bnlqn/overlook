@@ -36,11 +36,17 @@
   "side.watching": "Surveillance",
   "side.pinned": "Épinglées",
   "side.fold": "Replier la barre latérale",
-  "side.checks_wrong": { "one": "{n} contrôle n’est pas bon", "other": "{n} contrôles ne sont pas bons" },
+  "side.checks_wrong": {
+    "one": "{n} contrôle n’est pas bon",
+    "other": "{n} contrôles ne sont pas bons"
+  },
   "bar.where": "Où vous êtes",
   "bar.more": "Plus",
   "fresh.read": "Lu il y a {ms:age}",
-  "fresh.missing": { "one": "{n} source manquante", "other": "{n} sources manquantes" },
+  "fresh.missing": {
+    "one": "{n} source manquante",
+    "other": "{n} sources manquantes"
+  },
   "band.silent": "<b>{name}</b> n’a pas répondu à {at:clock}.",
   "band.silent_area": "<b>{name}</b> n’a pas répondu à {at:clock}. Il manque à la zone {area:area} ce que cette source fournit.",
   "band.more": "et {n} autres",
@@ -125,7 +131,7 @@
   "what.lxc": "LXC",
   "what.docker": "Docker",
   "stack.running": "{running} sur {n} en marche",
-  "checks.tabs": "Contrôles et éléments non surveillés",
+  "checks.tabs": "Contrôles, éléments non surveillés et constats",
   "unwatched.hint": "apps et outils qu'aucun contrôle ne surveille",
   "unwatched.summary": "Surveillés par aucun contrôle : {n}",
   "unwatched.none": "Chaque app et chaque outil a un contrôle",
@@ -158,7 +164,6 @@
   "views.new": "Nouveaux cette semaine",
   "views.unknown": "Inconnus",
   "views.soon": "Sous 30 jours",
-
   "closeup.now": "Maintenant",
   "closeup.details": "Autres",
   "closeup.ties": "Liens",
@@ -1055,5 +1060,30 @@
   "timeline.list_title": "Tout ce dont les sources se souviennent",
   "timeline.hint": "Cliquez sur une piste pour voir les dix minutes avant et après un moment.",
   "timeline.around": "Autour de {at:clock}",
-  "timeline.quiet": "Rien sur cette période, d’après ce dont les sources se souviennent."
+  "timeline.quiet": "Rien sur cette période, d’après ce dont les sources se souviennent.",
+  "page.findings": "Constats",
+  "col.address": "Adresse",
+  "col.fails_while": "Échoue quand",
+  "col.found": "Dit maintenant",
+  "col.copy": "Contrôle à copier",
+  "findings.hint": "ce qu'Overlook trouve et qu'aucun moteur de contrôles ne voit",
+  "findings.summary": "Adresses qu'un moteur de contrôles peut exécuter : {n}",
+  "finding.while.sources": "une source ne répond pas",
+  "finding.while.new_clients": "un client est nouveau",
+  "finding.while.notices": "une source dit que quelque chose ne va pas dans un domaine",
+  "finding.while.room": {
+    "one": "un espace de stockage sera plein d'ici {n} jour",
+    "other": "un espace de stockage sera plein d'ici {n} jours"
+  },
+  "finding.copy": "Copier l'adresse du contrôle",
+  "finding.copied": "Copiée",
+  "finding.selected": "Sélectionnée",
+  "finding.sources.ok": "Toutes les sources répondent.",
+  "finding.sources.fails": "Ne répondent pas : {names}.",
+  "finding.new_clients.ok": "Aucun nouveau client.",
+  "finding.new_clients.fails": "Nouveaux clients ({n}) : {names}.",
+  "finding.notices.ok": "Aucune source ne dit que quelque chose ne va pas dans {area:area}.",
+  "finding.notices.fails": "Quelque chose ne va pas dans {area:area} ({n}) : {names}.",
+  "finding.nomemory": "Overlook n'a pas de mémoire, et ce constat en a besoin.",
+  "finding.room.noreadings": "Overlook ne garde pas encore de relevés du remplissage d'un espace de stockage, il ne peut donc pas le dire."
 }

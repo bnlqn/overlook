@@ -3142,7 +3142,9 @@ a.chore:hover {
   .tbl .c-ms,
   .tbl .c-up,
   .tbl .c-to,
-  .tbl .c-disk {
+  .tbl .c-disk,
+  .tbl .c-fails,
+  .tbl .c-says {
     display: none;
   }
   .tbl td .also {
@@ -3934,5 +3936,24 @@ a.name:hover {
   }
   .cu-jump button[aria-current] {
     border-bottom-color: Highlight;
+  }
+}
+
+/* A pill in a table's row, such as Findings' copy, stays on one line. */
+.tbl .action {
+  white-space: nowrap;
+}
+/* On a phone the pill is its icon alone, so that the address keeps its room;
+   its words stay for a screen reader. */
+@media (max-width: 600px) {
+  .tbl .action {
+    padding: 0 var(--o-space-2);
+  }
+  .tbl .action span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }

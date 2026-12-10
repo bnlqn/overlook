@@ -2,7 +2,7 @@
 // engines give and of the apps and tools none of them watches. It writes what
 // page() says (page.js) and decides nothing.
 
-import { checksTable, listTabs, summary, unwatchedTable } from "./draw.js";
+import { checksTable, findingsTable, listTabs, summary, unwatchedTable } from "./draw.js";
 import { checkList, nextSort, parseView, viewQuery } from "./page.js";
 import { HERE } from "./pages.js";
 import { start } from "./shell.js";
@@ -15,13 +15,14 @@ let last = null;
 
 const $ = (id) => document.getElementById(id);
 const unwatched = HERE.page === "unwatched";
+const findings = HERE.page === "findings";
 
 /** The list, with typing only its rows, so that the field stays under the owner's hands. */
 function drawList({ all = true, said = false } = {}) {
-  const rows = unwatched ? last.unwatched : checkList(last.checks);
+  const rows = findings ? last.findings : unwatched ? last.unwatched : checkList(last.checks);
   $("list").hidden = !rows;
   if (!rows) return;
-  const h = (unwatched ? unwatchedTable : checksTable)(rows, view);
+  const h = (findings ? findingsTable : unwatched ? unwatchedTable : checksTable)(rows, view);
   if (all) {
     document.querySelector("#list .lst-head").innerHTML = h.head;
     $("list-bar").innerHTML = h.bar;
@@ -49,21 +50,24 @@ function change(next, { all = true, focus = null } = {}) {
 
 function draw(m) {
   last = m;
-  // The list of what no check watches is a screen of Checks, so Checks is its eyebrow.
-  $("eyebrow").hidden = !unwatched;
-  $("eyebrow").textContent = unwatched ? t("page.checks") : "";
+  // The lists of what no check watches and what Overlook finds are screens of
+  // Checks, so Checks is their eyebrow.
+  $("eyebrow").hidden = !(unwatched || findings);
+  $("eyebrow").textContent = unwatched || findings ? t("page.checks") : "";
   $("title").textContent = t(`page.${HERE.page}`);
   const n = m.unwatched?.rows.length ?? 0;
-  $("tabs").innerHTML = listTabs(HERE.href, n);
+  $("tabs").innerHTML = listTabs(HERE.href, n, m.findings?.rows.length ?? 0);
   $("summary").innerHTML = summary(
-    unwatched
-      ? [[n ? { key: "unwatched.summary", args: { n } } : { key: "unwatched.none" }]]
-      : m.checks.length
-        ? [
-            [{ key: "status.checks", args: { n: m.checks.length } }],
-            ...(m.problems.length ? [[{ key: "status.problems", args: { n: m.problems.length } }]] : []),
-          ]
-        : [[{ key: "area.no_checks" }]],
+    findings
+      ? [[{ key: "findings.summary", args: { n: m.findings?.rows.length ?? 0 } }]]
+      : unwatched
+        ? [[n ? { key: "unwatched.summary", args: { n } } : { key: "unwatched.none" }]]
+        : m.checks.length
+          ? [
+              [{ key: "status.checks", args: { n: m.checks.length } }],
+              ...(m.problems.length ? [[{ key: "status.problems", args: { n: m.problems.length } }]] : []),
+            ]
+          : [[{ key: "area.no_checks" }]],
   );
   drawList();
 }
@@ -75,6 +79,27 @@ const set = (key, value) => ({
 });
 
 const list = $("list");
+
+// Copies a finding's address, which an engine is given to run, or, where the
+// browser won't let a page copy, as on an address without HTTPS, selects it
+// for the owner to copy.
+list.addEventListener("click", async (e) => {
+  const button = e.target.closest("[data-copy]");
+  if (!button) return;
+  const label = button.querySelector("span");
+  const address = new URL(button.dataset.copy, location.href).href;
+  try {
+    await navigator.clipboard.writeText(address);
+    label.innerHTML = t("finding.copied");
+  } catch {
+    getSelection().selectAllChildren(button.closest("tr").querySelector("code"));
+    label.innerHTML = t("finding.selected");
+  }
+  $("list-status").textContent = label.textContent;
+  setTimeout(() => {
+    label.innerHTML = t("finding.copy");
+  }, 2000);
+});
 
 list.addEventListener("input", (e) => {
   if (!e.target.matches("[data-search]")) return;

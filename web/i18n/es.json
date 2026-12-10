@@ -36,11 +36,17 @@
   "side.watching": "Vigilancia",
   "side.pinned": "Fijadas",
   "side.fold": "Contraer la barra lateral",
-  "side.checks_wrong": { "one": "{n} comprobación no está bien", "other": "{n} comprobaciones no están bien" },
+  "side.checks_wrong": {
+    "one": "{n} comprobación no está bien",
+    "other": "{n} comprobaciones no están bien"
+  },
   "bar.where": "Dónde estás",
   "bar.more": "Más",
   "fresh.read": "Leído hace {ms:age}",
-  "fresh.missing": { "one": "Falta {n} origen", "other": "Faltan {n} orígenes" },
+  "fresh.missing": {
+    "one": "Falta {n} origen",
+    "other": "Faltan {n} orígenes"
+  },
   "band.silent": "<b>{name}</b> no respondió a las {at:clock}.",
   "band.silent_area": "<b>{name}</b> no respondió a las {at:clock}. En {area:area} falta lo que aporta este origen.",
   "band.more": "y {n} más",
@@ -125,7 +131,7 @@
   "what.lxc": "LXC",
   "what.docker": "Docker",
   "stack.running": "{running} de {n} en ejecución",
-  "checks.tabs": "Comprobaciones y elementos sin vigilar",
+  "checks.tabs": "Comprobaciones, elementos sin vigilar y hallazgos",
   "unwatched.hint": "apps y herramientas que ninguna comprobación vigila",
   "unwatched.summary": "Sin ninguna comprobación que los vigile: {n}",
   "unwatched.none": "Cada app y cada herramienta tiene una comprobación",
@@ -158,7 +164,6 @@
   "views.new": "Nuevos esta semana",
   "views.unknown": "Desconocidos",
   "views.soon": "En 30 días",
-
   "closeup.now": "Ahora",
   "closeup.details": "Más",
   "closeup.ties": "Vínculos",
@@ -1055,5 +1060,30 @@
   "timeline.list_title": "Todo lo que recuerdan las fuentes",
   "timeline.hint": "Haz clic en un carril para ver los diez minutos anteriores y posteriores a un momento.",
   "timeline.around": "Hacia las {at:clock}",
-  "timeline.quiet": "No hay nada en este intervalo, por lo que recuerdan las fuentes."
+  "timeline.quiet": "No hay nada en este intervalo, por lo que recuerdan las fuentes.",
+  "page.findings": "Hallazgos",
+  "col.address": "Dirección",
+  "col.fails_while": "Falla si",
+  "col.found": "Dice ahora",
+  "col.copy": "Comprobación para copiar",
+  "findings.hint": "lo que Overlook encuentra y ningún motor de comprobaciones ve",
+  "findings.summary": "Direcciones que un motor de comprobaciones puede ejecutar: {n}",
+  "finding.while.sources": "un origen no responde",
+  "finding.while.new_clients": "un cliente es nuevo",
+  "finding.while.notices": "un origen dice que algo va mal en un área",
+  "finding.while.room": {
+    "one": "un almacén se va a llenar en {n} día",
+    "other": "un almacén se va a llenar en {n} días"
+  },
+  "finding.copy": "Copiar dirección de la comprobación",
+  "finding.copied": "Copiada",
+  "finding.selected": "Seleccionada",
+  "finding.sources.ok": "Todos los orígenes responden.",
+  "finding.sources.fails": "No responden: {names}.",
+  "finding.new_clients.ok": "Ningún cliente nuevo.",
+  "finding.new_clients.fails": "Clientes nuevos ({n}): {names}.",
+  "finding.notices.ok": "Ningún origen dice que algo vaya mal en {area:area}.",
+  "finding.notices.fails": "Algo va mal en {area:area} ({n}): {names}.",
+  "finding.nomemory": "Overlook no tiene memoria, y este hallazgo la necesita.",
+  "finding.room.noreadings": "Overlook aún no guarda lecturas de lo lleno que está un almacén, así que no puede decirlo."
 }

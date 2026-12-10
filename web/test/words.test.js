@@ -65,7 +65,20 @@ test("every message the page names is in the English table", () => {
     // The messages the page names by a variable's value.
     ...AREAS.map((a) => `area.${a}`),
     ...["up", "degraded", "failing", "down", "unknown"].map((s) => `state.${s}`),
-    ...["checks", "unwatched", "guests", "stacks"].map((p) => `page.${p}`),
+    ...["checks", "unwatched", "findings", "guests", "stacks"].map((p) => `page.${p}`),
+    ...["address", "fails_while", "found", "copy"].map((c) => `col.${c}`),
+    // What Overlook's findings say, in Go, and what each fails while.
+    ...["sources", "new_clients", "notices", "room"].map((k) => `finding.while.${k}`),
+    ...[
+      "sources.ok",
+      "sources.fails",
+      "new_clients.ok",
+      "new_clients.fails",
+      "notices.ok",
+      "notices.fails",
+      "nomemory",
+      "room.noreadings",
+    ].map((k) => `finding.${k}`),
     ...["vm", "lxc", "docker"].map((w) => `what.${w}`),
     ...["what", "stack", "says", "running"].map((c) => `col.${c}`),
     "servers.tabs",

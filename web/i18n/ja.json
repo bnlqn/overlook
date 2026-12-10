@@ -34,11 +34,15 @@
   "side.watching": "監視",
   "side.pinned": "ピン留め",
   "side.fold": "サイドバーを折りたたむ",
-  "side.checks_wrong": { "other": "うまくいっていないチェック{n}件" },
+  "side.checks_wrong": {
+    "other": "うまくいっていないチェック{n}件"
+  },
   "bar.where": "現在地",
   "bar.more": "その他",
   "fresh.read": "{ms:age}前に取得",
-  "fresh.missing": { "other": "ソース{n}件が欠けています" },
+  "fresh.missing": {
+    "other": "ソース{n}件が欠けています"
+  },
   "band.silent": "<b>{name}</b>は{at:clock}に応答しませんでした。",
   "band.silent_area": "<b>{name}</b>は{at:clock}に応答しませんでした。{area:area}には、このソースの情報が欠けています。",
   "band.more": "ほか{n}件",
@@ -121,7 +125,7 @@
   "what.lxc": "LXC",
   "what.docker": "Docker",
   "stack.running": "{n}件中{running}件が実行中",
-  "checks.tabs": "チェックと未監視",
+  "checks.tabs": "チェック、未監視、検出",
   "unwatched.hint": "どのチェックも監視していないアプリとツール",
   "unwatched.summary": "どのチェックにも監視されていないもの：{n}",
   "unwatched.none": "すべてのアプリとツールにチェックがあります",
@@ -154,7 +158,6 @@
   "views.new": "今週の新規",
   "views.unknown": "不明",
   "views.soon": "30日以内",
-
   "closeup.now": "現在",
   "closeup.details": "その他",
   "closeup.ties": "つながり",
@@ -966,5 +969,29 @@
   "timeline.list_title": "ソースが記憶しているすべて",
   "timeline.hint": "レーンをクリックすると、その時刻の前後10分を表示します。",
   "timeline.around": "{at:clock}前後",
-  "timeline.quiet": "この期間には、ソースが記憶しているものはありません。"
+  "timeline.quiet": "この期間には、ソースが記憶しているものはありません。",
+  "page.findings": "検出",
+  "col.address": "アドレス",
+  "col.fails_while": "失敗する条件",
+  "col.found": "現在の内容",
+  "col.copy": "コピーするチェック",
+  "findings.hint": "どのチェックエンジンにも見えない、Overlookが見つけたこと",
+  "findings.summary": "チェックエンジンが実行できるアドレス：{n}",
+  "finding.while.sources": "応答しないソースがあるとき",
+  "finding.while.new_clients": "新しいクライアントがあるとき",
+  "finding.while.notices": "ソースがエリア内の異常を伝えているとき",
+  "finding.while.room": {
+    "other": "{n}日以内に保存先が満杯になる見込みのとき"
+  },
+  "finding.copy": "チェックのアドレスをコピー",
+  "finding.copied": "コピーしました",
+  "finding.selected": "選択しました",
+  "finding.sources.ok": "すべてのソースが応答しています。",
+  "finding.sources.fails": "応答なし：{names}。",
+  "finding.new_clients.ok": "新しいクライアントはありません。",
+  "finding.new_clients.fails": "新しいクライアント（{n}）：{names}。",
+  "finding.notices.ok": "{area:area}の異常を伝えているソースはありません。",
+  "finding.notices.fails": "{area:area}に異常（{n}）：{names}。",
+  "finding.nomemory": "この検出に必要な記録を、Overlookは持っていません。",
+  "finding.room.noreadings": "Overlookはまだ保存先の使用量の測定値を記録していないため、答えられません。"
 }

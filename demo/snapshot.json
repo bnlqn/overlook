@@ -15030,5 +15030,53 @@
   "memory": {
     "kept": true
   },
+  "findings": [
+    {
+      "kind": "sources",
+      "address": "checks/sources",
+      "fails": true,
+      "says": {
+        "key": "finding.sources.fails",
+        "args": {
+          "n": 1,
+          "names": "Standby DNS"
+        }
+      }
+    },
+    {
+      "kind": "new-clients",
+      "address": "checks/new-clients",
+      "fails": true,
+      "says": {
+        "key": "finding.new_clients.fails",
+        "args": {
+          "n": 3,
+          "names": "bulb-loft, laptop-sam, study-pc"
+        }
+      }
+    },
+    {
+      "kind": "notices",
+      "address": "checks/notices/servers",
+      "fails": true,
+      "says": {
+        "key": "finding.notices.fails",
+        "args": {
+          "area": "servers",
+          "n": 3,
+          "names": "bazarr, garage-pi, nas"
+        }
+      }
+    },
+    {
+      "kind": "room",
+      "address": "checks/room?days=14",
+      "fails": true,
+      "unavailable": true,
+      "says": {
+        "key": "finding.room.noreadings"
+      }
+    }
+  ],
   "homelab": { "state": "degraded" }
 }

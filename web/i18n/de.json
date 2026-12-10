@@ -36,11 +36,17 @@
   "side.watching": "Überwachung",
   "side.pinned": "Angeheftet",
   "side.fold": "Seitenleiste einklappen",
-  "side.checks_wrong": { "one": "{n} Check ist nicht in Ordnung", "other": "{n} Checks sind nicht in Ordnung" },
+  "side.checks_wrong": {
+    "one": "{n} Check ist nicht in Ordnung",
+    "other": "{n} Checks sind nicht in Ordnung"
+  },
   "bar.where": "Wo du bist",
   "bar.more": "Mehr",
   "fresh.read": "Vor {ms:age} gelesen",
-  "fresh.missing": { "one": "{n} Quelle fehlt", "other": "{n} Quellen fehlen" },
+  "fresh.missing": {
+    "one": "{n} Quelle fehlt",
+    "other": "{n} Quellen fehlen"
+  },
   "band.silent": "<b>{name}</b> hat um {at:clock} nicht geantwortet.",
   "band.silent_area": "<b>{name}</b> hat um {at:clock} nicht geantwortet. Bereich {area:area}: Die Angaben dieser Quelle fehlen.",
   "band.more": "und {n} weitere",
@@ -125,7 +131,7 @@
   "what.lxc": "LXC",
   "what.docker": "Docker",
   "stack.running": "{running} von {n} laufen",
-  "checks.tabs": "Checks und Unbeobachtetes",
+  "checks.tabs": "Checks, Unbeobachtetes und Funde",
   "unwatched.hint": "Apps und Tools ohne Check",
   "unwatched.summary": "Von keinem Check beobachtet: {n}",
   "unwatched.none": "Jede App und jedes Tool hat einen Check",
@@ -158,7 +164,6 @@
   "views.new": "Neu diese Woche",
   "views.unknown": "Unbekannt",
   "views.soon": "Innerhalb von 30 Tagen",
-
   "closeup.now": "Jetzt",
   "closeup.details": "Mehr",
   "closeup.ties": "Verbindungen",
@@ -1052,5 +1057,30 @@
   "timeline.list_title": "Alles, woran sich die Quellen erinnern",
   "timeline.hint": "Klicke auf eine Spur, um die zehn Minuten vor und nach einem Zeitpunkt zu sehen.",
   "timeline.around": "Um {at:clock}",
-  "timeline.quiet": "Nichts in diesem Zeitraum, soweit sich die Quellen erinnern."
+  "timeline.quiet": "Nichts in diesem Zeitraum, soweit sich die Quellen erinnern.",
+  "page.findings": "Funde",
+  "col.address": "Adresse",
+  "col.fails_while": "Schlägt fehl, solange",
+  "col.found": "Sagt jetzt",
+  "col.copy": "Check zum Kopieren",
+  "findings.hint": "was Overlook findet und keine Check-Engine sieht",
+  "findings.summary": "Adressen, die eine Check-Engine ausführen kann: {n}",
+  "finding.while.sources": "eine Quelle nicht antwortet",
+  "finding.while.new_clients": "ein Client neu ist",
+  "finding.while.notices": "eine Quelle meldet, dass in einem Bereich etwas nicht stimmt",
+  "finding.while.room": {
+    "one": "ein Datenspeicher binnen {n} Tag voll sein wird",
+    "other": "ein Datenspeicher binnen {n} Tagen voll sein wird"
+  },
+  "finding.copy": "Check-Adresse kopieren",
+  "finding.copied": "Kopiert",
+  "finding.selected": "Markiert",
+  "finding.sources.ok": "Jede Quelle antwortet.",
+  "finding.sources.fails": "Antwortet nicht: {names}.",
+  "finding.new_clients.ok": "Kein neuer Client.",
+  "finding.new_clients.fails": "Neue Clients ({n}): {names}.",
+  "finding.notices.ok": "Keine Quelle meldet, dass in {area:area} etwas nicht stimmt.",
+  "finding.notices.fails": "Etwas stimmt nicht in {area:area} ({n}): {names}.",
+  "finding.nomemory": "Overlook hat kein Gedächtnis, das dieser Fund braucht.",
+  "finding.room.noreadings": "Overlook speichert noch keine Messwerte dazu, wie voll ein Datenspeicher ist, und kann es daher nicht sagen."
 }

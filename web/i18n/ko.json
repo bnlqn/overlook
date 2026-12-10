@@ -34,11 +34,15 @@
   "side.watching": "감시",
   "side.pinned": "고정됨",
   "side.fold": "사이드바 접기",
-  "side.checks_wrong": { "other": "상태가 좋지 않은 검사 {n}개" },
+  "side.checks_wrong": {
+    "other": "상태가 좋지 않은 검사 {n}개"
+  },
   "bar.where": "현재 위치",
   "bar.more": "더 보기",
   "fresh.read": "{ms:age} 전에 읽음",
-  "fresh.missing": { "other": "소스 {n}개 없음" },
+  "fresh.missing": {
+    "other": "소스 {n}개 없음"
+  },
   "band.silent": "<b>{name}</b>이(가) {at:clock}에 응답하지 않았습니다.",
   "band.silent_area": "<b>{name}</b>이(가) {at:clock}에 응답하지 않았습니다. {area:area}에서 이 소스가 주는 정보가 빠져 있습니다.",
   "band.more": "외 {n}개",
@@ -121,7 +125,7 @@
   "what.lxc": "LXC",
   "what.docker": "Docker",
   "stack.running": "{n}개 중 {running}개 실행 중",
-  "checks.tabs": "검사와 감시 안 됨",
+  "checks.tabs": "검사, 감시 안 됨, 발견",
   "unwatched.hint": "어떤 검사도 감시하지 않는 앱과 도구",
   "unwatched.summary": "어떤 검사도 감시하지 않음: {n}",
   "unwatched.none": "모든 앱과 도구에 검사가 있습니다",
@@ -154,7 +158,6 @@
   "views.new": "이번 주 신규",
   "views.unknown": "알 수 없음",
   "views.soon": "30일 이내",
-
   "closeup.now": "지금",
   "closeup.details": "기타",
   "closeup.ties": "연결",
@@ -966,5 +969,29 @@
   "timeline.list_title": "소스가 기억하는 모든 것",
   "timeline.hint": "레인을 클릭하면 그 시각 전후 10분을 볼 수 있습니다.",
   "timeline.around": "{at:clock} 전후",
-  "timeline.quiet": "이 기간에는 소스가 기억하는 것이 없습니다."
+  "timeline.quiet": "이 기간에는 소스가 기억하는 것이 없습니다.",
+  "page.findings": "발견",
+  "col.address": "주소",
+  "col.fails_while": "실패하는 조건",
+  "col.found": "현재 내용",
+  "col.copy": "복사할 검사",
+  "findings.hint": "어떤 검사 엔진도 보지 못하는, Overlook이 찾아낸 것",
+  "findings.summary": "검사 엔진이 실행할 수 있는 주소: {n}",
+  "finding.while.sources": "응답하지 않는 소스가 있을 때",
+  "finding.while.new_clients": "새 클라이언트가 있을 때",
+  "finding.while.notices": "소스가 영역에 이상이 있다고 알릴 때",
+  "finding.while.room": {
+    "other": "{n}일 안에 저장소가 가득 찰 때"
+  },
+  "finding.copy": "검사 주소 복사",
+  "finding.copied": "복사됨",
+  "finding.selected": "선택됨",
+  "finding.sources.ok": "모든 소스가 응답합니다.",
+  "finding.sources.fails": "응답 없음: {names}.",
+  "finding.new_clients.ok": "새 클라이언트가 없습니다.",
+  "finding.new_clients.fails": "새 클라이언트 ({n}): {names}.",
+  "finding.notices.ok": "{area:area}에 이상이 있다고 알리는 소스가 없습니다.",
+  "finding.notices.fails": "{area:area}에 이상 ({n}): {names}.",
+  "finding.nomemory": "이 발견에 필요한 기록을 Overlook이 갖고 있지 않습니다.",
+  "finding.room.noreadings": "Overlook이 아직 저장소가 얼마나 찼는지 측정값을 기록하지 않아서 알려 줄 수 없습니다."
 }
