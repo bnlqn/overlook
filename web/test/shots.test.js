@@ -42,9 +42,20 @@ const PAGES = {
 };
 const WIDTHS = { desktop: [1280, 800], phone: [390, 844] };
 const THEMES = ["light", "dark"];
-// A host's close-up, over its area's list, of the homelabs that read hosts.
-// It is a panel over the window, so it is shot as the window shows it.
-const CLOSEUPS = { demo: "servers#host/Proxmox/pve", large: "large/servers#host/Cluster/alder" };
+// A thing's close-up, over its area's list, and the Network's other lists,
+// of the homelabs that read them: a host's, a wireless client's with its Wi-Fi
+// and a wired one's with its port, a Wi-Fi network's and a segment's with the
+// clients on them, a device list. A close-up is a panel over the window, so it
+// is shot as the window shows it.
+const CLOSEUPS = {
+  "demo-host": "servers#host/Proxmox/pve",
+  "large-host": "large/servers#host/Cluster/alder",
+  "demo-client": "network#client/UniFi/00:00:5e:00:53:52",
+  "demo-wired": "network#client/UniFi/00:00:5e:00:53:43",
+  "demo-wifi": "network#wifi/UniFi/5f00000000000000000000a1",
+  "demo-segment": "network#segment/UniFi/5f0000000000000000000002",
+  "demo-devices": "network?list=device",
+};
 
 // The clock the page is drawn at, so that no shot depends on the day.
 const NOW = Date.parse("2026-10-28T10:00:00Z");
@@ -466,9 +477,49 @@ test("a host's close-up opens with Return, follows j and k, and closes with Esca
   }
 });
 
-for (const [lab, path] of Object.entries(CLOSEUPS)) {
+test("the Network's tabs show a list each, and a client's close-up opens with Return and closes with Escape", {
+  skip,
+}, async () => {
+  const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank" });
+  const { sessionId } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });
+  const to = (method, params) => cdp.send(method, params, sessionId);
+  const run = async (expression) => (await to("Runtime.evaluate", { expression, awaitPromise: true })).result.value;
+  const press = async (key) => {
+    const code = { key, windowsVirtualKeyCode: { Enter: 13, Escape: 27 }[key] };
+    await to("Input.dispatchKeyEvent", { type: "rawKeyDown", ...code });
+    await to("Input.dispatchKeyEvent", { type: "keyUp", key });
+    await new Promise((r) => setTimeout(r, 150));
+  };
+  const rows = () => run(`document.querySelectorAll("#hosts tbody tr").length`);
+  try {
+    await to("Page.enable");
+    await to("Page.navigate", { url: `http://127.0.0.1:${server.address().port}/network` });
+    await cdp.event("Page.loadEventFired", sessionId);
+    for (let i = 0; !(await rows()); i++) {
+      assert.ok(i < 200, "the list never drew");
+      await new Promise((r) => setTimeout(r, 50));
+    }
+    assert.equal(await rows(), 40, "the clients first");
+    await run(`document.querySelector('[data-kind="segment"]').click()`);
+    assert.equal(await rows(), 3);
+    assert.equal(await run(`location.search`), "?list=segment");
+    await run(`document.querySelector('[data-kind="client"]').click()`);
+    await run(`document.querySelector("#hosts tbody tr").focus()`);
+    await press("Enter");
+    assert.match(await run(`location.hash`), /^#client\/UniFi\//);
+    assert.equal(await run(`document.getElementById("closeup").hidden`), false);
+    assert.match(await run(`document.querySelector("#closeup .tied").textContent`), /Wi-Fi|Port/);
+    await press("Escape");
+    assert.equal(await run(`location.hash`), "");
+    assert.equal(await run(`document.getElementById("closeup").hidden`), true);
+  } finally {
+    await cdp.send("Target.closeTarget", { targetId });
+  }
+});
+
+for (const [name, path] of Object.entries(CLOSEUPS)) {
   for (const [width, size] of Object.entries(WIDTHS)) {
-    for (const theme of THEMES) looksAsRecorded(`${lab}-host-${width}-${theme}`, `/${path}`, size, theme, false);
+    for (const theme of THEMES) looksAsRecorded(`${name}-${width}-${theme}`, `/${path}`, size, theme, false);
   }
 }
 

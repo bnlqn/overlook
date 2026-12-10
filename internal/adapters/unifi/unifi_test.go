@@ -15,7 +15,9 @@ import (
 // Cloud Gateway Fiber, on UniFi OS 5.1.34 with Network 10.6.109, on 30
 // October 2026 at 09:44:57 UTC, with every ID, device name and MAC address
 // made up: one site, seven devices all online, 27 clients, nothing waiting,
-// a WAN up for 31 hours and a second one with nothing plugged in.
+// a WAN up for 31 hours and a second one with nothing plugged in. The older
+// API's clients, ports, Wi-Fi networks and segments are invented in the shapes
+// record.sh gives them: ten clients on three Wi-Fi networks and segments.
 var recorded = time.Date(2026, 10, 30, 9, 44, 57, 0, time.UTC)
 
 // replay reads the recorded console, with edits made to its answers, and
@@ -44,8 +46,12 @@ func TestRead(t *testing.T) {
 	t.Parallel()
 	p := replay(t)
 
-	if len(p.Sections) != 2 || p.Sections[0].Title.Key != "unifi.internet" || p.Sections[1].Title.Key != "unifi.devices" {
-		t.Fatalf("the internet, then the devices: %+v", p.Sections)
+	var titles []string
+	for _, s := range p.Sections {
+		titles = append(titles, s.Title.Key)
+	}
+	if strings.Join(titles, " ") != "unifi.internet unifi.devices unifi.clients unifi.ports unifi.wifi unifi.segments" {
+		t.Fatalf("the internet, the devices, then the clients, ports, Wi-Fi networks and segments: %v", titles)
 	}
 	wans := p.Sections[0].Rows
 	if len(wans) != 2 {
@@ -86,6 +92,88 @@ func TestRead(t *testing.T) {
 	}
 	if len(p.Chores) != 0 {
 		t.Errorf("nothing waiting: %+v", p.Chores)
+	}
+}
+
+// thing finds the row of a thing in the sections of p.
+func thing(t *testing.T, p snapshot.Parts, kind, id string) snapshot.Row {
+	t.Helper()
+	for _, s := range p.Sections {
+		for _, r := range s.Rows {
+			if r.Thing != nil && r.Thing.Kind == kind && r.Thing.ID == id {
+				return r
+			}
+		}
+	}
+	t.Fatalf("no %s %s", kind, id)
+	return snapshot.Row{}
+}
+
+// ties says which things a thing is tied to, as kind:id and its role.
+func ties(r snapshot.Row) string {
+	var out []string
+	for _, x := range r.Thing.Ties {
+		out = append(out, x.Kind+":"+x.ID+" "+x.Role.Key)
+	}
+	return strings.Join(out, ", ")
+}
+
+// A client is tied to its port, its Wi-Fi network and its segment where the
+// site says so, and a Wi-Fi network and a port to what they are on.
+func TestReadThings(t *testing.T) {
+	t.Parallel()
+	p := replay(t)
+	counts := map[string]int{}
+	for _, s := range p.Sections {
+		for _, r := range s.Rows {
+			if r.Thing != nil {
+				counts[r.Thing.Kind]++
+			}
+		}
+	}
+	want := map[string]int{"device": 7, "client": 10, "port": 9, "wifi": 3, "segment": 3}
+	for k, n := range want {
+		if counts[k] != n {
+			t.Errorf("%d %ss, got %d", n, k, counts[k])
+		}
+	}
+
+	wired := thing(t, p, "client", "00:00:5e:00:53:41")
+	if wired.Title.Name != "desk-pc" || wired.Detail.Name != "00:00:5e:00:53:41" ||
+		ties(wired) != "port:00:00:5e:00:53:20/2 unifi.tie.port, segment:5f0000000000000000000001 unifi.tie.segment" {
+		t.Errorf("a wired client, on port 2 of switch-hall in the default segment: %+v, %s", wired, ties(wired))
+	}
+	if f := wired.Thing.Facts[1]; f.Label.Key != "unifi.fact.joins" || f.Value.Args["device"] != "switch-hall" || f.Value.Args["port"] != 2 {
+		t.Errorf("it joins through switch-hall's port 2: %+v", f)
+	}
+	radio := thing(t, p, "client", "00:00:5e:00:53:44")
+	if radio.Title.Name != "Espressif ·53:44" ||
+		ties(radio) != "device:00:00:5e:00:53:23 unifi.tie.access_point, wifi:5f00000000000000000000a2 unifi.tie.wifi, segment:5f0000000000000000000002 unifi.tie.segment" {
+		t.Errorf("a nameless wireless client, named by its maker, on ap-garden's IoT Wi-Fi: %+v, %s", radio, ties(radio))
+	}
+	if r := thing(t, p, "port", "00:00:5e:00:53:20/3"); r.Title.Name != "switch-hall · Port 3" ||
+		r.Thing.Facts[0].Value.Args["n"] != 100 || ties(r) != "device:00:00:5e:00:53:20 unifi.tie.device" {
+		t.Errorf("switch-hall's port 3, at 100 Mbit/s: %+v", r)
+	}
+	if r := thing(t, p, "wifi", "5f00000000000000000000a1"); r.Title.Name != "Home" ||
+		r.Thing.Facts[0].Value.Name != "2.4 GHz, 5 GHz" || r.Thing.Facts[1].Value.Args["n"] != 3 {
+		t.Errorf("Home, on two bands, with 3 clients: %+v %+v", r, r.Thing.Facts)
+	}
+	if r := thing(t, p, "segment", "5f0000000000000000000002"); r.Title.Name != "IoT" || r.Thing.Facts[0].Value.Name != "20" || r.Thing.Facts[2].Value.Args["n"] != 4 {
+		t.Errorf("IoT, VLAN 20, with 4 clients: %+v %+v", r, r.Thing.Facts)
+	}
+}
+
+// A segment the site gives in a shape that can't be read costs its row and
+// the ties to it, never the rest.
+func TestReadThingsSegmentUnreadable(t *testing.T) {
+	t.Parallel()
+	p := replay(t, "\"ip_subnet\": \"192.0.2.1/24\"", "\"ip_subnet\": 5")
+	if r := thing(t, p, "client", "00:00:5e:00:53:41"); ties(r) != "port:00:00:5e:00:53:20/2 unifi.tie.port" {
+		t.Errorf("a client left with its port only: %s", ties(r))
+	}
+	if r := thing(t, p, "wifi", "5f00000000000000000000a1"); len(r.Thing.Ties) != 0 {
+		t.Errorf("Home, tied to no segment: %+v", r.Thing.Ties)
 	}
 }
 
@@ -144,7 +232,7 @@ func TestReadOlderAPIGone(t *testing.T) {
 		"\"subsystem\": \"wan\"", "\"subsystem\": \"wan\"}",
 		"\"update_available\": false", "\"update_available\": \"no\"",
 	)
-	if len(p.Sections) != 1 || p.Sections[0].Title.Key != "unifi.devices" || len(p.Sections[0].Rows) != 7 {
+	if len(p.Sections) != 5 || p.Sections[0].Title.Key != "unifi.devices" || len(p.Sections[0].Rows) != 7 {
 		t.Errorf("the devices, without the internet: %+v", p.Sections)
 	}
 	if len(p.Figures) != 1 || p.Figures[0].Value != 27 || len(p.Chores) != 0 {

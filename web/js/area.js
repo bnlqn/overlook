@@ -7,15 +7,28 @@ import {
   checkRows,
   closeup,
   hostsTable,
+  kindTabs,
   section,
   stateIcon,
   summary,
   svg,
   TONE,
+  thingsTable,
+  thingView,
   viewsBar,
   word,
 } from "./draw.js";
-import { hostCloseup, nextSort, parseHost, parseView, readViews, viewQuery, withoutView, withView } from "./page.js";
+import {
+  hostCloseup,
+  nextSort,
+  parseThing,
+  parseView,
+  readViews,
+  thingCloseup,
+  viewQuery,
+  withoutView,
+  withView,
+} from "./page.js";
 import { HERE, start } from "./shell.js";
 import { t } from "./text.js";
 
@@ -56,15 +69,24 @@ const drawViews = () => {
   $("hosts-views").innerHTML = viewsBar({ saved: stored(), view, ask });
 };
 
+/** The list the area shows: the kind of thing the view names, or the first, or its hosts. */
+function inView(a) {
+  if (!a.lists) return a.hosts && { hosts: a.hosts };
+  return { things: a.lists.find((l) => l.kind === view.kind) ?? a.lists[0], lists: a.lists };
+}
+
 /**
- * The hosts list. All of it, or with typing only its rows, so that the field
+ * The area's list, its hosts or the kind of thing in view. All of it, or with typing only its rows, so that the field
  * stays under the owner's hands; said is what a screen reader is told, which
  * is only after the owner changed the list, never on every new snapshot.
  */
 function drawHosts(a, { all = true, said = false } = {}) {
-  $("hosts").hidden = !a.hosts;
-  if (!a.hosts) return;
-  const h = hostsTable(a.hosts, view);
+  const of = inView(a);
+  $("hosts").hidden = !of;
+  $("hosts-kinds").hidden = !of?.lists;
+  if (!of) return;
+  const h = of.things ? thingsTable(of.things, view) : hostsTable(of.hosts, view);
+  if (of.lists) $("hosts-kinds").innerHTML = kindTabs(of.lists, of.things.kind);
   drawViews();
   if (all) {
     document.querySelector("#hosts .lst-head").innerHTML = h.head;
@@ -116,9 +138,11 @@ function closed() {
 
 /** Draws the close-up the address names, or closes it where it names none. */
 function drawCloseup(m) {
-  const want = parseHost(location.hash);
+  const want = parseThing(location.hash);
   const a = m.areas.find((x) => x.area === HERE.area);
-  const c = want && hostCloseup(a, want.source, want.name);
+  const c =
+    want &&
+    (want.kind === "host" ? hostCloseup(a, want.source, want.id) : thingCloseup(a, want.kind, want.source, want.id));
   const wasHidden = panel.hidden;
   $("cu-scrim").hidden = panel.hidden = !c;
   // The page behind a modal close-up can't be reached, by key or by touch.
@@ -134,8 +158,9 @@ function drawCloseup(m) {
   const inside = panel.contains(document.activeElement);
   const at = controls().indexOf(document.activeElement);
   const scrolled = panel.scrollTop;
-  const id = `${want.source}/${want.name}`;
-  panel.innerHTML = closeup(c, m.tools.find((x) => x.link.name === want.source)?.link, m.now, range);
+  const id = `${want.source}/${want.id}`;
+  const tool = m.tools.find((x) => x.link.name === want.source)?.link;
+  panel.innerHTML = c.thing ? thingView(c, tool) : closeup(c, tool, m.now, range);
   if (id === shown) panel.scrollTop = scrolled;
   if (wasHidden || (inside && id !== shown)) panel.querySelector("#cu-name").focus();
   else if (inside) controls()[at]?.focus();
@@ -171,6 +196,14 @@ document.addEventListener("click", (e) => {
 });
 
 const list = $("hosts");
+
+// A tab shows the list of its kind, with nothing set but the kind.
+$("hosts-kinds").addEventListener("click", (e) => {
+  const tab = e.target.closest("[data-kind]");
+  if (!tab) return;
+  e.preventDefault();
+  change({ kind: tab.dataset.kind }, { focus: `[data-kind="${tab.dataset.kind}"]` });
+});
 
 addEventListener("hashchange", () => last && drawCloseup(last));
 
@@ -222,7 +255,11 @@ list.addEventListener("click", (e) => {
   if (sort) return change(nextSort(view, sort.dataset.sort), { focus: `[data-sort="${sort.dataset.sort}"]` });
   if (e.target.closest("[data-clear]"))
     return change(
-      { ...(view.sort ? { sort: view.sort } : {}), ...(view.desc ? { desc: true } : {}) },
+      {
+        ...(view.kind ? { kind: view.kind } : {}),
+        ...(view.sort ? { sort: view.sort } : {}),
+        ...(view.desc ? { desc: true } : {}),
+      },
       { focus: "[data-search]" },
     );
   if (e.target.closest("[data-all]")) return change({ ...view, all: true }, { focus: "[data-all]" });

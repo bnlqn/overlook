@@ -318,8 +318,11 @@ function areaOf(area, snap, checks, engines) {
         c.sources.map((s) => s.name),
       ),
     })),
-    sections: snap.sections.filter((s) => s.area === area && s.title.key !== "section.hosts"),
+    sections: snap.sections.filter(
+      (s) => s.area === area && s.title.key !== "section.hosts" && !s.rows.some((r) => r.thing),
+    ),
     hosts: hostList(snap.sections.filter((s) => s.area === area)),
+    lists: thingLists(snap.sections.filter((s) => s.area === area)),
     silent: silence,
   };
 }
@@ -777,7 +780,27 @@ export function asIfNow(snap, now) {
 // look like once narrowed by a view, which the address keeps.
 
 /** The columns a list can be sorted by, and the ones a list sorts highest first. */
-const SORTS = ["state", "name", "source", "area", "recent", "ms", "up", "cpu", "ram", "disk"];
+const SORTS = [
+  "state",
+  "name",
+  "source",
+  "area",
+  "recent",
+  "ms",
+  "up",
+  "cpu",
+  "ram",
+  "disk",
+  // The columns the facts of things make, by the last part of their label's key.
+  "address",
+  "joins",
+  "segment",
+  "speed",
+  "bands",
+  "clients",
+  "vlan",
+  "subnet",
+];
 const HIGHEST_FIRST = new Set(["up", "cpu", "ram", "disk", "ms"]);
 
 /** The states a row has, the worst first, which is the order a list opens in. */
@@ -823,6 +846,94 @@ export function hostList(sections) {
   return rows.length ? { rows } : null;
 }
 
+// ── Things ───────────────────────────────────────────────────────────────
+
+/** The kinds of thing a list holds, in the order their lists are tabbed. */
+export const THING_KINDS = ["client", "device", "port", "wifi", "segment"];
+
+/** A fact's column, by the last part of its label's key, such as address. */
+export const factColumn = (label) => label.key.split(".").pop();
+
+/** What a fact sorts by: its name, its number, or the values its message has. */
+const sortValue = (v) => v.name ?? v.args?.n ?? Object.values(v.args ?? {}).join(" ");
+
+/**
+ * The things of an area, in lists by kind. A row is a thing where its source
+ * says it is (ADR 0018); its facts are columns, sorted by their values. Null
+ * where no source gives things.
+ *
+ * ponytail: a fact sorts by its value as the source gives it, so speeds sort
+ * by their number but "2.4 GHz, 5 GHz" as text. A fact of another kind of
+ * value will need the source to say how it sorts.
+ */
+export function thingLists(sections) {
+  const by = new Map(THING_KINDS.map((k) => [k, []]));
+  for (const s of sections) {
+    for (const r of s.rows) {
+      if (!r.thing || !by.has(r.thing.kind)) continue;
+      const row = {
+        kind: r.thing.kind,
+        id: r.thing.id,
+        name: r.title.name ?? "",
+        source: s.source,
+        by: s.by,
+        state: STATE_OF_TONE[r.tone] ?? "up",
+        icon: s.icon ?? null,
+        detail: r.detail ?? null,
+        up: r.value?.args?.ms ?? null,
+        cpu: null,
+        ram: null,
+        disk: null,
+        facts: r.thing.facts ?? [],
+        ties: r.thing.ties ?? [],
+        row: r,
+      };
+      for (const m of r.meters ?? []) {
+        const c = METER_COLUMN[m.label?.key?.split(".").pop()];
+        if (c && m.total > 0) row[c] = m.used / m.total;
+      }
+      for (const f of row.facts) row[factColumn(f.label)] = sortValue(f.value);
+      by.get(row.kind).push(row);
+    }
+  }
+  const lists = THING_KINDS.filter((k) => by.get(k).length).map((kind) => ({ kind, rows: by.get(kind) }));
+  return lists.length ? lists : null;
+}
+
+/**
+ * What a thing's close-up holds, from its area as page() says it: its row,
+ * the things it is tied to, as its source says, and the things tied to it,
+ * by kind. Null where no such thing is read, which an address can name.
+ */
+export function thingCloseup(area, kind, source, id) {
+  const all = (area.lists ?? []).flatMap((l) => l.rows).filter((r) => r.source === source);
+  const thing = all.find((r) => r.kind === kind && r.id === id);
+  if (!thing) return null;
+  const at = (k, i) => all.find((r) => r.kind === k && r.id === i);
+  return {
+    thing,
+    ties: thing.ties.map((t) => ({ role: t.role, row: at(t.kind, t.id) })).filter((t) => t.row),
+    held: THING_KINDS.map((k) => ({
+      kind: k,
+      rows: all.filter((r) => r.kind === k && r.ties.some((t) => t.kind === kind && t.id === id)),
+    })).filter((h) => h.rows.length),
+  };
+}
+
+/** A thing's address, which is where its close-up is. */
+export const thingAddress = (kind, source, id) =>
+  `#${kind}/${encodeURIComponent(source)}/${encodeURIComponent(id).replaceAll("%3A", ":")}`;
+
+/** The thing an address names, of a kind that has close-ups, or null. */
+export function parseThing(hash) {
+  const m = /^#(host|client|device|port|wifi|segment)\/([^/]+)\/([^/]+)$/.exec(hash);
+  try {
+    return m && { kind: m[1], source: decodeURIComponent(m[2]), id: decodeURIComponent(m[3]) };
+  } catch {
+    return null;
+  }
+}
+
 // The sections whose rows are guests of the hosts of their source.
 const GUESTS = new Set(["proxmox.guests"]);
 
@@ -858,16 +969,6 @@ export function hostCloseup(area, source, name) {
 
 /** A host's address, which is where its close-up is. */
 export const hostAddress = (source, name) => `#host/${encodeURIComponent(source)}/${encodeURIComponent(name)}`;
-
-/** The host an address names, or null. */
-export function parseHost(hash) {
-  const m = /^#host\/([^/]+)\/([^/]+)$/.exec(hash);
-  try {
-    return m && { source: decodeURIComponent(m[1]), name: decodeURIComponent(m[2]) };
-  } catch {
-    return null;
-  }
-}
 
 /**
  * Every check as a row of the checks list: its results as the share that
@@ -926,15 +1027,16 @@ export function narrow(rows, { q = "", state, source, area, sort = "state", desc
 
 /** The view a click on a column's head makes: sorted by it, or the same reversed. */
 export function nextSort(view, column) {
-  const { q, state, source, area } = view;
-  const keep = Object.fromEntries(Object.entries({ q, state, source, area }).filter(([, v]) => v));
+  const { q, state, source, area, kind } = view;
+  const keep = Object.fromEntries(Object.entries({ q, state, source, area, kind }).filter(([, v]) => v));
   const desc = view.sort === column ? !view.desc : HIGHEST_FIRST.has(column);
   return { ...keep, sort: column, ...(desc ? { desc } : {}) };
 }
 
 /** A view as the address's query, "" where it is the list as it opens. */
-export function viewQuery({ q, state, source, area, sort, desc }) {
+export function viewQuery({ q, state, source, area, kind, sort, desc }) {
   const p = new URLSearchParams();
+  if (kind) p.set("list", kind);
   if (q) p.set("q", q);
   if (state) p.set("state", state);
   if (source) p.set("source", source);
@@ -953,6 +1055,7 @@ export function parseView(query) {
   if (STATES.includes(p.get("state"))) view.state = p.get("state");
   if (p.get("source")) view.source = p.get("source");
   if (AREAS.includes(p.get("area"))) view.area = p.get("area");
+  if (THING_KINDS.includes(p.get("list"))) view.kind = p.get("list");
   if (SORTS.includes(p.get("sort"))) {
     view.sort = p.get("sort");
     if (p.get("desc")) view.desc = true;

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
   areas,
@@ -10,6 +11,7 @@ import {
   checksTable,
   figureMeter,
   fold,
+  kindTabs,
   lineColours,
   lines,
   listBar,
@@ -24,12 +26,14 @@ import {
   strip,
   tabIcon,
   table,
+  thingsTable,
+  thingView,
   tip,
   unwatchedTable,
   viewsBar,
   word,
 } from "../js/draw.js";
-import { RECENT } from "../js/page.js";
+import { page, RECENT, thingCloseup } from "../js/page.js";
 import { setWords } from "../js/text.js";
 
 setWords(
@@ -583,4 +587,38 @@ test("the checks list says each check's results in words beside its ticks, and t
   const lone = unwatchedTable({ rows: [{ name: "Wiki", state: "unknown", source: "tool", row: wiki }] }, {});
   assert.match(lone.body, />Tool</);
   assert.doesNotMatch(lone.bar, /data-filter/, "one kind has nothing to filter");
+});
+
+test("the Network's lists are tabbed by kind, and each client opens a close-up with its port, Wi-Fi and segment", () => {
+  const dir = new URL("../i18n/en/", import.meta.url);
+  const english = Object.assign({}, ...readdirSync(dir).map((f) => JSON.parse(readFileSync(new URL(f, dir), "utf8"))));
+  setWords(english, {}, "en-GB");
+  const read = JSON.parse(readFileSync(new URL("../../demo/snapshot.json", import.meta.url), "utf8"));
+  const network = page(read, Date.parse(read.at)).areas.find((a) => a.area === "network");
+
+  const tabs = kindTabs(network.lists, "device");
+  assert.match(tabs, /href="\?list=client" data-kind="client">Clients<span class="count">40<\/span>/);
+  assert.match(tabs, /data-kind="device" aria-current="page">Devices/);
+
+  const clients = thingsTable(network.lists[0], {});
+  for (const head of ["Address", "Joins through", "Segment", "Up for"]) assert.match(clients.body, new RegExp(head));
+  assert.match(clients.body, /href="#client\/UniFi\/00:00:5e:00:53:52"[^>]*>phone-kim/);
+  assert.match(clients.head, /Clients/);
+  assert.doesNotMatch(clients.body, /c-cpu/, "a client has no processor to show");
+  assert.match(thingsTable(network.lists[1], {}).body, /c-cpu/, "a device does");
+  assert.equal(thingsTable(network.lists[0], { q: "nas" }).body.match(/<tr tabindex/g).length, 1);
+
+  const one = (kind, name) => network.lists.find((l) => l.kind === kind).rows.find((r) => r.name === name);
+  const view = thingView(thingCloseup(network, "client", "UniFi", one("client", "phone-kim").id));
+  assert.match(view, /<h2 id="cu-name" tabindex="-1">phone-kim/);
+  assert.match(view, /<dt>Address<\/dt><dd>[\d.]+<\/dd>/);
+  for (const [role, name] of [
+    ["Access point", "ap-hall"],
+    ["Wi-Fi", "Home"],
+    ["Segment", "LAN"],
+  ])
+    assert.match(view, new RegExp(`class="title" href="#[a-z]+/UniFi/[^"]+">${name}</a><span class="detail">${role}<`));
+  const guest = thingView(thingCloseup(network, "segment", "UniFi", one("segment", "Guest").id));
+  assert.match(guest, /<h4 class="eyebrow">Clients<\/h4>/);
+  assert.match(guest, /<h4 class="eyebrow">Wi-Fi<\/h4>/);
 });

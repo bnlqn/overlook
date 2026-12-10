@@ -30,5 +30,25 @@
   "unifi.getting_ready": "Getting ready",
   "unifi.adopting": "Adopting",
   "unifi.pending": "Waiting to be adopted",
-  "unifi.deleting": "Being removed"
+  "unifi.deleting": "Being removed",
+
+  "unifi.ports": "Ports",
+  "unifi.wifi": "Wi-Fi",
+  "unifi.segments": "Segments",
+  "unifi.speed_mbit": "{n} Mbit/s",
+  "unifi.joins_port": "{device}, port {port}",
+  "unifi.joins_wifi": "{device} · {wifi}",
+  "unifi.fact.address": "Address",
+  "unifi.fact.joins": "Joins through",
+  "unifi.fact.segment": "Segment",
+  "unifi.fact.speed": "Speed",
+  "unifi.fact.bands": "Bands",
+  "unifi.fact.clients": "Clients",
+  "unifi.fact.vlan": "VLAN",
+  "unifi.fact.subnet": "Subnet",
+  "unifi.tie.port": "Port",
+  "unifi.tie.access_point": "Access point",
+  "unifi.tie.wifi": "Wi-Fi",
+  "unifi.tie.segment": "Segment",
+  "unifi.tie.device": "Device"
 }

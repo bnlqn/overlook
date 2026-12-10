@@ -17,10 +17,12 @@ import {
   narrowTimeline,
   nextSort,
   page,
-  parseHost,
+  parseThing,
   parseTimeline,
   parseView,
   readViews,
+  thingAddress,
+  thingCloseup,
   timelineQuery,
   viewQuery,
   withoutView,
@@ -1223,8 +1225,77 @@ test("a host's close-up holds its row, the others to go to, its guests and its o
 });
 
 test("a host's address round-trips, and an address that isn't one names no host", () => {
-  assert.deepEqual(parseHost(hostAddress("Kids' DNS", "a/b c")), { source: "Kids' DNS", name: "a/b c" });
-  for (const bad of ["", "#host/x", "#guest/a/b", "#host/a/b/c", "#host/%E0%A4/b"]) assert.equal(parseHost(bad), null);
+  assert.deepEqual(parseThing(hostAddress("Kids' DNS", "a/b c")), { kind: "host", source: "Kids' DNS", id: "a/b c" });
+  for (const bad of ["", "#host/x", "#guest/a/b", "#host/a/b/c", "#host/%E0%A4/b"]) assert.equal(parseThing(bad), null);
+});
+
+test("the network's things are lists by kind, and leave the sections", () => {
+  const network = area(homelab("snapshot"), "network");
+  assert.deepEqual(
+    network.lists.map((l) => [l.kind, l.rows.length]),
+    [
+      ["client", 40],
+      ["device", 6],
+      ["port", 23],
+      ["wifi", 3],
+      ["segment", 3],
+    ],
+  );
+  assert.ok(
+    network.sections.every((s) => !s.rows.some((r) => r.thing)),
+    "a section of things is a list, not a section",
+  );
+  const devices = network.lists[1].rows;
+  assert.deepEqual(devices.find((d) => d.name === "ap-garden").state, "failing");
+  assert.ok(devices.find((d) => d.name === "gateway").cpu > 0, "a device keeps its meters as columns");
+  assert.equal(area(homelab("large"), "network").lists, null);
+});
+
+test("a client's close-up holds its port, its Wi-Fi and its segment, and a segment's what is on it", () => {
+  const network = area(homelab("snapshot"), "network");
+  const client = network.lists[0].rows.find((r) => r.name === "phone-kim");
+  const c = thingCloseup(network, "client", "UniFi", client.id);
+  assert.deepEqual(
+    c.ties.map((t) => [t.row.kind, t.row.name]),
+    [
+      ["device", "ap-hall"],
+      ["wifi", "Home"],
+      ["segment", "LAN"],
+    ],
+  );
+  const wired = network.lists[0].rows.find((r) => r.name === "desk-pc");
+  assert.deepEqual(
+    thingCloseup(network, "client", "UniFi", wired.id).ties.map((t) => [t.row.kind, t.row.name]),
+    [
+      ["port", "switch-rack · Port 3"],
+      ["segment", "LAN"],
+    ],
+  );
+  const segment = network.lists[4].rows.find((r) => r.name === "Guest");
+  const held = thingCloseup(network, "segment", "UniFi", segment.id).held;
+  assert.deepEqual(
+    held.map((h) => [h.kind, h.rows.length]),
+    [
+      ["client", 4],
+      ["wifi", 1],
+    ],
+  );
+  assert.equal(thingCloseup(network, "client", "UniFi", "nowhere"), null);
+  assert.equal(thingCloseup(network, "client", "Omada", client.id), null);
+});
+
+test("a thing's address keeps its colons, round-trips, and a view names its list", () => {
+  const address = thingAddress("client", "UniFi", "00:00:5e:00:53:41");
+  assert.equal(address, "#client/UniFi/00:00:5e:00:53:41");
+  assert.deepEqual(parseThing(address), { kind: "client", source: "UniFi", id: "00:00:5e:00:53:41" });
+  assert.deepEqual(parseThing(thingAddress("port", "UniFi", "00:00:5e:00:53:20/3")), {
+    kind: "port",
+    source: "UniFi",
+    id: "00:00:5e:00:53:20/3",
+  });
+  for (const bad of ["", "#thing/a/b", "#client/a", "#client/a/b/c"]) assert.equal(parseThing(bad), null);
+  assert.deepEqual(parseView(viewQuery({ kind: "wifi", sort: "bands" })), { kind: "wifi", sort: "bands" });
+  assert.deepEqual(parseView("?list=host"), {});
 });
 
 // ── Checks and Unwatched ─────────────────────────────────────────────────
