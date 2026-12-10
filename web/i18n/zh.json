@@ -20,6 +20,7 @@
   "area.network": "网络",
   "area.storage": "存储",
   "area.apps": "应用",
+  "area.security": "安全",
   "area.no_checks": "没有检查",
   "area.empty": "这里还没有内容",
   "area.checks_up": {
@@ -140,12 +141,14 @@
   "things.backup": "备份",
   "things.backuprun": "备份任务",
   "things.folder": "同步文件夹",
+  "things.certificate": "证书",
   "views.label": "已保存的视图",
   "views.all": "全部",
   "views.not_running": "未运行",
   "views.unhealthy": "异常",
   "views.restarting": "重启中",
   "views.unknown": "未知",
+  "views.soon": "30天内",
 
   "closeup.now": "现在",
   "closeup.details": "其他",
@@ -567,8 +570,13 @@
   "npm.tcp_udp": "TCP和UDP",
   "npm.disabled": "已禁用",
   "npm.refused": "被nginx拒绝",
-  "npm.expires": "{ms:span}后过期",
-  "npm.expired": "已过期{ms:span}",
+  "certificate.expires": "{ms:span}后过期",
+  "certificate.expired": "已过期{ms:span}",
+  "certificate.until": "{at:day}",
+  "certificate.fact.issuer": "颁发者",
+  "certificate.fact.names": "域名",
+  "certificate.fact.left": "剩余时间",
+  "certificate.fact.until": "到期",
   "npm.letsencrypt": "Let's Encrypt",
   "npm.custom": "{domains} · 自定义",
   "nut.ups": "UPS",
@@ -866,9 +874,6 @@
   "traefik.servers_down": {
     "other": "{n}台服务器中{down}台故障"
   },
-  "traefik.expires": "{ms:span}后过期",
-  "traefik.expired": "已过期{ms:span}",
-  "traefik.issued_by": "由{issuer}签发",
   "unifi.clients": "客户端",
   "unifi.devices_online": {
     "other": "{online}/{n}台设备在线"

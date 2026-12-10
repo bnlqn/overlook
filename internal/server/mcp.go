@@ -98,7 +98,7 @@ var tools = []tool{
 		InputSchema: map[string]any{
 			"type": "object",
 			"properties": map[string]any{
-				"area": map[string]any{"type": "string", "enum": snapshot.Areas, "description": "The area: servers, network, storage or apps."},
+				"area": map[string]any{"type": "string", "enum": snapshot.Areas, "description": "The area: servers, network, storage, apps or security."},
 			},
 			"required":             []string{"area"},
 			"additionalProperties": false,
@@ -107,7 +107,7 @@ var tools = []tool{
 		read: func(s snapshot.Snapshot, args map[string]any) (any, error) {
 			area, _ := args["area"].(string)
 			if !slices.Contains(snapshot.Areas, area) {
-				return nil, errors.New("area is one of servers, network, storage and apps")
+				return nil, errors.New("area is one of servers, network, storage, apps and security")
 			}
 			decided := s.Areas[slices.Index(snapshot.Areas, area)]
 			return map[string]any{

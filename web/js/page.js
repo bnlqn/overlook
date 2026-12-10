@@ -7,7 +7,7 @@
 import { anchor, readme } from "./config.js";
 import { english, t } from "./text.js";
 
-export const AREAS = ["servers", "network", "storage", "apps"];
+export const AREAS = ["servers", "network", "storage", "apps", "security"];
 
 /**
  * The check engines Overlook reads, by their adapters' keys, in the order
@@ -29,7 +29,7 @@ const DAY = 864e5;
  * - failing: the checks failing that aren't yet problems, the early warning;
  * - checks: every check, each with its state, what its state doesn't say,
  *   and what its strip says in words;
- * - areas: the four, in the page's order, each with whether it's shown and
+ * - areas: the five, in the page's order, each with whether it's shown and
  *   whether its checks judge it, its state, its checks and problems, how many
  *   are up and how many are in each state, its summary, its middle response
  *   time, its strip and what it says in words, its charts, its sections and
@@ -830,6 +830,8 @@ const SORTS = [
   "to",
   "room",
   "size",
+  // A certificate's end.
+  "until",
 ];
 const HIGHEST_FIRST = new Set(["up", "running", "cpu", "ram", "disk", "ms", "lookups", "blocked", "room", "size"]);
 
@@ -889,7 +891,18 @@ export function hostList(sections) {
 // ── Things ───────────────────────────────────────────────────────────────
 
 /** The kinds of thing a list holds, in the order their lists are tabbed. */
-export const THING_KINDS = ["client", "device", "port", "wifi", "segment", "store", "backup", "backuprun", "folder"];
+export const THING_KINDS = [
+  "client",
+  "device",
+  "port",
+  "wifi",
+  "segment",
+  "store",
+  "backup",
+  "backuprun",
+  "folder",
+  "certificate",
+];
 
 /** A fact's column, by the last part of its label's key, such as address. */
 export const factColumn = (label) => label.key.split(".").pop();
@@ -923,7 +936,7 @@ export function thingLists(sections) {
         icon: s.icon ?? null,
         value: r.value ?? null,
         detail: r.detail ?? null,
-        up: r.value?.args?.ms ?? null,
+        up: r.thing.kind === "certificate" ? null : (r.value?.args?.ms ?? null),
         cpu: null,
         ram: null,
         disk: null,
@@ -1229,7 +1242,7 @@ export const thingAddress = (kind, source, name) =>
 /** The thing an address names, an app or a resolver being its own source, { kind, source, name }, or null. */
 export function parseThing(hash) {
   const m =
-    /^#(?:(resolver|app)\/([^/]+)|(host|guest|stack|route|client|device|port|wifi|segment|store|backup|backuprun|folder)\/([^/]+)\/([^/]+))$/.exec(
+    /^#(?:(resolver|app)\/([^/]+)|(host|guest|stack|route|client|device|port|wifi|segment|store|backup|backuprun|folder|certificate)\/([^/]+)\/([^/]+))$/.exec(
       hash,
     );
   if (!m) return null;
@@ -1374,6 +1387,10 @@ export const VIEWS = {
   // A client with no name from its source is shown by its address, which
   // is all a client's detail adds (UniFi's adapter).
   client: [{ id: "unknown", words: "views.unknown", is: (r) => !r.detail }],
+  // ponytail: "within 30 days" is its source's own warning, which is 30 days
+  // for both proxies Overlook reads; a source that warns sooner or later will
+  // need the certificate to say how many days it is within.
+  certificate: [{ id: "soon", words: "views.soon", is: (r) => r.tone === "orange" || r.tone === "red" }],
 };
 
 // ── The timeline ─────────────────────────────────────────────────────────

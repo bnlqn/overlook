@@ -20,6 +20,7 @@
   "area.network": "네트워크",
   "area.storage": "스토리지",
   "area.apps": "앱",
+  "area.security": "보안",
   "area.no_checks": "검사 없음",
   "area.empty": "아직 비어 있음",
   "area.checks_up": {
@@ -140,12 +141,14 @@
   "things.backup": "백업",
   "things.backuprun": "백업 실행",
   "things.folder": "동기화 폴더",
+  "things.certificate": "인증서",
   "views.label": "저장된 보기",
   "views.all": "전체",
   "views.not_running": "실행 중 아님",
   "views.unhealthy": "비정상",
   "views.restarting": "재시작 중",
   "views.unknown": "알 수 없음",
+  "views.soon": "30일 이내",
 
   "closeup.now": "지금",
   "closeup.details": "기타",
@@ -567,8 +570,13 @@
   "npm.tcp_udp": "TCP 및 UDP",
   "npm.disabled": "비활성화됨",
   "npm.refused": "nginx에서 거부함",
-  "npm.expires": "{ms:span} 후 만료",
-  "npm.expired": "{ms:span} 전 만료됨",
+  "certificate.expires": "{ms:span} 후 만료",
+  "certificate.expired": "{ms:span} 전 만료됨",
+  "certificate.until": "{at:day}",
+  "certificate.fact.issuer": "발급자",
+  "certificate.fact.names": "도메인 이름",
+  "certificate.fact.left": "남은 시간",
+  "certificate.fact.until": "만료일",
   "npm.letsencrypt": "Let's Encrypt",
   "npm.custom": "{domains} · 사용자 지정",
   "nut.ups": "UPS",
@@ -866,9 +874,6 @@
   "traefik.servers_down": {
     "other": "서버 {n}개 중 {down}개 다운"
   },
-  "traefik.expires": "{ms:span} 후 만료",
-  "traefik.expired": "{ms:span} 전 만료됨",
-  "traefik.issued_by": "{issuer} 발급",
   "unifi.clients": "클라이언트",
   "unifi.devices_online": {
     "other": "기기 {n}대 중 {online}대 온라인"

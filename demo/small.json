@@ -124,7 +124,8 @@
     { "area": "servers", "state": "unknown", "sources": ["Gatus"] },
     { "area": "network", "state": "unknown", "sources": ["Gatus"] },
     { "area": "storage", "state": "unknown", "sources": ["Gatus"] },
-    { "area": "apps", "state": "up", "sources": ["Gatus"] }
+    { "area": "apps", "state": "up", "sources": ["Gatus"] },
+    { "area": "security", "state": "unknown", "sources": ["Gatus"] }
   ],
   "homelab": { "state": "up" }
 }

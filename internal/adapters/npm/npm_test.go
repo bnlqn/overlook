@@ -111,7 +111,7 @@ func TestRead(t *testing.T) {
 		t.Fatalf("two certificates, Wildcard once though two hosts serve it: %+v", certs)
 	}
 	films, wildcard := certs[0], certs[1]
-	if films.Title.Name != "Films" || films.Tone != "orange" || films.Value.Key != "npm.expires" ||
+	if films.Title.Name != "Films" || films.Tone != "orange" || films.Value.Key != "certificate.expires" ||
 		films.Value.Args["ms"] != (12*24*time.Hour-2*time.Second).Milliseconds() ||
 		films.Detail.Key != "npm.custom" || films.Detail.Args["domains"] != "films.example.com" {
 		t.Errorf("Films, uploaded, ends in 12 days, in orange: %+v", films)
@@ -167,7 +167,7 @@ func TestParts(t *testing.T) {
 		t.Errorf("a stream of both TCP and UDP on port 53: %+v", r)
 	}
 	c := p.Sections[2].Rows[0]
-	if c.Title.Name != "git.example.com" || c.Tone != "red" || c.Value.Key != "npm.expired" ||
+	if c.Title.Name != "git.example.com" || c.Tone != "red" || c.Value.Key != "certificate.expired" ||
 		c.Value.Args["ms"] != (3*24*time.Hour).Milliseconds() || c.Detail.Key != "npm.letsencrypt" {
 		t.Errorf("ended three days ago, named after its domain, from Let's Encrypt: %+v", c)
 	}

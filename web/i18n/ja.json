@@ -20,6 +20,7 @@
   "area.network": "ネットワーク",
   "area.storage": "ストレージ",
   "area.apps": "アプリ",
+  "area.security": "セキュリティ",
   "area.no_checks": "チェックなし",
   "area.empty": "まだ何もありません",
   "area.checks_up": {
@@ -140,12 +141,14 @@
   "things.backup": "バックアップ",
   "things.backuprun": "バックアップ実行",
   "things.folder": "同期フォルダー",
+  "things.certificate": "証明書",
   "views.label": "保存したビュー",
   "views.all": "すべて",
   "views.not_running": "停止中",
   "views.unhealthy": "異常",
   "views.restarting": "再起動中",
   "views.unknown": "不明",
+  "views.soon": "30日以内",
 
   "closeup.now": "現在",
   "closeup.details": "その他",
@@ -567,8 +570,13 @@
   "npm.tcp_udp": "TCPとUDP",
   "npm.disabled": "無効",
   "npm.refused": "nginxが拒否",
-  "npm.expires": "あと{ms:span}で期限切れ",
-  "npm.expired": "{ms:span}前に期限切れ",
+  "certificate.expires": "あと{ms:span}で期限切れ",
+  "certificate.expired": "{ms:span}前に期限切れ",
+  "certificate.until": "{at:day}",
+  "certificate.fact.issuer": "発行元",
+  "certificate.fact.names": "ドメイン名",
+  "certificate.fact.left": "残り時間",
+  "certificate.fact.until": "期限",
   "npm.letsencrypt": "Let's Encrypt",
   "npm.custom": "{domains} · カスタム",
   "nut.ups": "UPS",
@@ -866,9 +874,6 @@
   "traefik.servers_down": {
     "other": "サーバー{n}台中{down}台がダウン"
   },
-  "traefik.expires": "あと{ms:span}で期限切れ",
-  "traefik.expired": "{ms:span}前に期限切れ",
-  "traefik.issued_by": "発行元：{issuer}",
   "unifi.clients": "クライアント",
   "unifi.devices_online": {
     "other": "{n}台中{online}台がオンライン"

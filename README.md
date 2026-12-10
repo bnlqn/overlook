@@ -45,7 +45,7 @@ What it can't read, and why, is under [Can't be read](#cant-be-read).
 - **What's wrong**: the problems, which are the checks your check engine
   alerts on, for as long as they fail. Overlook runs no check and sends no
   alert, so the page and your alerts always agree.
-- **How each area is**: Servers, Network, Storage and Apps, each up,
+- **How each area is**: Servers, Network, Storage, Apps and Security, each up,
   degraded (a problem, but it still works, such as DNS with one of two
   resolvers down) or down, with its checks' last 30 results and a page of
   its own with what its sources add, such as a host's guests or a
@@ -239,8 +239,8 @@ adds up, such as two Proxmox hosts' guests, split by source.
 What each adapter reads, its config and the least key it needs are under
 [Adapters](#adapters) below.
 
-**Areas.** The page has four, always the same: Servers, Network, Storage
-and Apps, and an area with nothing in it isn't shown. Each adapter puts
+**Areas.** The page has five, always the same: Servers, Network, Storage,
+Apps and Security, and an area with nothing in it isn't shown. Each adapter puts
 its parts in its own area, such as Proxmox VE in Servers and AdGuard Home
 in Network, but stores and backup runs go in Storage whichever adapter
 reads them, such as Proxmox VE's ZFS pools and its nights' backups, each
@@ -903,7 +903,7 @@ file and the scripts that fill and record it are in the adapter's
 
 ### Nginx Proxy Manager
 
-One Nginx Proxy Manager, in Network: each proxy host, redirection, 404 host
+One Nginx Proxy Manager, in Security: each proxy host, redirection, 404 host
 and stream, with where it sends what it receives, grey while it's disabled,
 and in red when nginx refused its config, with what nginx said, since
 Nginx Proxy Manager then serves nothing for it; and its version and whether
@@ -948,7 +948,7 @@ in the adapter's [`testdata`](internal/adapters/npm/testdata).
 
 ### Traefik
 
-One Traefik, in Network, read from its API. First how many HTTP routers,
+One Traefik, in Security, read from its API. First how many HTTP routers,
 services and middlewares it has, each count in red while one of them is in
 error and in orange while Traefik warns about one; then each it holds in
 error or warns about, with what Traefik says of it, such as a middleware

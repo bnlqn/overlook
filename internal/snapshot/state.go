@@ -2,7 +2,7 @@ package snapshot
 
 import "slices"
 
-// Area is one of the four areas as the snapshot carries it: its state and
+// Area is one of the five areas as the snapshot carries it: its state and
 // the names of the sources it names, those that answered too.
 type Area struct {
 	Area  string `json:"area"`

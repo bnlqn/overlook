@@ -19,7 +19,7 @@ import (
 )
 
 // Area is the adapter's home area.
-const Area = "network"
+const Area = "security"
 
 // Adapter says what this adapter is, for the config and its test.
 var Adapter = snapshot.Adapter[Config]{Key: "traefik", Area: Area, Read: Read}
@@ -206,37 +206,20 @@ func parts(r read, link string, now time.Time) snapshot.Parts {
 		rows = append(rows, row)
 	}
 
-	// Each certificate, by when it expires, sooner first: in orange within
-	// 30 days, then a chore from the day it came within them, and in red
-	// once it has expired.
+	// Each certificate, a chore from the day it came within 30 days of
+	// expiring.
 	certs := slices.DeleteFunc(slices.Clone(r.certificates), func(c certificate) bool { return c.name() == "" || c.NotAfter.IsZero() })
-	slices.SortFunc(certs, func(a, b certificate) int {
-		return cmp.Or(a.NotAfter.Compare(b.NotAfter), cmp.Compare(a.name(), b.name()))
-	})
-	crows := []snapshot.Row{}
+	var served snapshot.Certificates
 	chores := []snapshot.Chore{}
 	day := func(t time.Time) string { return t.In(now.Location()).Format(time.DateOnly) }
 	for _, c := range certs {
-		left := c.NotAfter.Sub(now)
-		row := snapshot.Row{Title: snapshot.Text{Name: c.name()}, Value: snapshot.Msg("traefik.expires", map[string]any{"ms": left.Milliseconds()})}
-		switch {
-		case left <= 0:
-			row.Value, row.Tone = snapshot.Msg("traefik.expired", map[string]any{"ms": -left.Milliseconds()}), "red"
-		case left < renew:
-			row.Tone = "orange"
-		}
-		if c.Issuer != "" {
-			row.Detail = snapshot.Msg("traefik.issued_by", map[string]any{"issuer": c.Issuer})
-		}
-		crows = append(crows, row)
-		if left < renew {
+		served = append(served, snapshot.Certificate{Name: c.name(), Names: c.SANs, Issuer: snapshot.Text{Name: c.Issuer}, Until: c.NotAfter})
+		if c.NotAfter.Sub(now) < renew {
 			chores = append(chores, snapshot.Chore{Name: c.name(), From: day(c.NotAfter.Add(-renew)), Note: day(c.NotAfter), URL: link})
 		}
 	}
 
-	sections := []snapshot.Section{{Area: Area, Title: snapshot.Text{Key: "traefik.routing"}, Rows: rows}}
-	if len(crows) > 0 {
-		sections = append(sections, snapshot.Section{Area: Area, Title: snapshot.CertificatesSection, Rows: crows})
-	}
-	return snapshot.Parts{Sections: sections, Chores: chores}
+	routing := snapshot.Section{Area: Area, Title: snapshot.Text{Key: "traefik.routing"}, Rows: rows}
+	certificates := served.Parts(now, renew)
+	return snapshot.Parts{Sections: append([]snapshot.Section{routing}, certificates.Sections...), Chores: chores}
 }

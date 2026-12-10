@@ -32,6 +32,7 @@ const PAGES = {
   network: "network",
   storage: "storage",
   apps: "apps",
+  security: "security",
   checks: "checks",
   unwatched: "unwatched",
   guests: "guests",
@@ -59,9 +60,12 @@ const CLOSEUPS = {
   "demo-devices": "network?list=device",
   "demo-resolver": "network#resolver/Primary%20DNS",
   "large-resolver": "large/network#resolver/Primary%20DNS",
-  "demo-route": "network#route/Nginx%20Proxy%20Manager/photos.example.com",
-  "large-route": "large/network#route/Nginx%20Proxy%20Manager/books.example.com",
+  "demo-route": "security#route/Nginx%20Proxy%20Manager/photos.example.com",
+  "large-route": "large/security#route/Nginx%20Proxy%20Manager/books.example.com",
   // Storage's: a store, the unwell one of the large homelab, a backup, a backup run and a sync folder.
+  // Security's: a certificate, and the large homelab's expired one.
+  "demo-certificate": "security#certificate/Traefik/nas.example.com",
+  "large-certificate": "large/security#certificate/Nginx%20Proxy%20Manager/Old%20VPN",
   "demo-store": "storage#store/Proxmox/tank",
   "large-store": "large/storage#store/Vault/tank",
   "demo-backup": "storage#backup/Backup%20Server/vm%2F100",

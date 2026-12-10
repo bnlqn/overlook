@@ -22,7 +22,7 @@ import (
 )
 
 // Area is the adapter's home area.
-const Area = "network"
+const Area = "security"
 
 // Adapter says what this adapter is, for the config and its test.
 var Adapter = snapshot.Adapter[Config]{Key: "npm", Area: Area, Read: Read}
@@ -212,30 +212,22 @@ func parts(r read, link string, now time.Time) snapshot.Parts {
 		streams = append(streams, row(h, snapshot.Text{Key: "npm.port", Args: map[string]any{"port": port}},
 			snapshot.Msg(key, nil), h.ForwardingHost+":"+strconv.Itoa(h.ForwardingPort)))
 	}
-	// The certificates the items serve, each once, the one that ends first
-	// first, in orange within 30 days, as a chore too, and in red once it
-	// has ended.
-	type served struct {
-		certificate
-		ends time.Time
-	}
-	var certs []served
+	// The certificates the items serve, each once, a chore too within 30
+	// days of ending.
+	var certs snapshot.Certificates
+	seen := map[int]bool{}
+	chores := []snapshot.Chore{}
+	day := func(t time.Time) string { return t.In(now.Location()).Format(time.DateOnly) }
 	for _, h := range slices.Concat(r.proxies, r.redirections, r.deads, r.streams) {
 		c := h.Certificate
-		if c == nil || c.ID == 0 || slices.ContainsFunc(certs, func(s served) bool { return s.ID == c.ID }) {
+		if c == nil || c.ID == 0 || seen[c.ID] {
 			continue
 		}
 		ends, err := time.Parse(time.DateTime, c.ExpiresOn)
 		if err != nil {
 			continue
 		}
-		certs = append(certs, served{*c, ends})
-	}
-	slices.SortFunc(certs, func(a, b served) int { return cmp.Or(a.ends.Compare(b.ends), cmp.Compare(a.ID, b.ID)) })
-	var crows []snapshot.Row
-	chores := []snapshot.Chore{}
-	day := func(t time.Time) string { return t.In(now.Location()).Format(time.DateOnly) }
-	for _, c := range certs {
+		seen[c.ID] = true
 		name := c.NiceName
 		if name == "" && len(c.DomainNames) > 0 {
 			name = c.DomainNames[0]
@@ -243,32 +235,20 @@ func parts(r read, link string, now time.Time) snapshot.Parts {
 		names := strings.Join(c.DomainNames, ", ")
 		// One from Let's Encrypt is named after its domains, and one
 		// uploaded as its owner named it.
-		detail := snapshot.Msg("npm.custom", map[string]any{"domains": names})
+		issuer := snapshot.Msg("npm.custom", map[string]any{"domains": names})
 		if c.Provider == "letsencrypt" {
-			detail = snapshot.Msg("npm.letsencrypt", nil)
+			issuer = snapshot.Msg("npm.letsencrypt", nil)
 		}
-		left := c.ends.Sub(now)
-		cr := snapshot.Row{
-			Title:  snapshot.Text{Name: name},
-			Value:  snapshot.Msg("npm.expires", map[string]any{"ms": left.Milliseconds()}),
-			Detail: detail,
-		}
-		switch {
-		case left <= 0:
-			cr.Value, cr.Tone = snapshot.Msg("npm.expired", map[string]any{"ms": -left.Milliseconds()}), "red"
-		case left <= soon:
-			cr.Tone = "orange"
-		}
-		crows = append(crows, cr)
-		if left <= soon {
+		certs = append(certs, snapshot.Certificate{Name: name, Names: c.DomainNames, Issuer: *issuer, Until: ends})
+		if ends.Sub(now) <= soon {
 			// Its note is the day it ends, after its domains when its name
 			// isn't them.
-			note := day(c.ends)
+			note := day(ends)
 			if names != name {
 				note = names + " · " + note
 			}
 			chores = append(chores, snapshot.Chore{
-				Name: name, Note: note, From: day(c.ends.Add(-soon)),
+				Name: name, Note: note, From: day(ends.Add(-soon)),
 				URL: strings.TrimSuffix(link, "/") + "/certificates",
 			})
 		}
@@ -278,9 +258,7 @@ func parts(r read, link string, now time.Time) snapshot.Parts {
 	if len(streams) > 0 {
 		sections = append(sections, snapshot.Section{Area: Area, Title: snapshot.Text{Key: "npm.streams"}, Rows: streams})
 	}
-	if len(crows) > 0 {
-		sections = append(sections, snapshot.Section{Area: Area, Title: snapshot.CertificatesSection, Rows: crows})
-	}
+	sections = append(sections, certs.Parts(now, soon).Sections...)
 	return snapshot.Parts{Sections: sections, Chores: chores}
 }
 

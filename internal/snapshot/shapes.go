@@ -2,8 +2,9 @@ package snapshot
 
 import "time"
 
-// Areas are the four fixed parts of a homelab, in the page's order (ADR 0001).
-var Areas = []string{"servers", "network", "storage", "apps"}
+// Areas are the five fixed parts of a homelab, in the page's order (ADR 0001,
+// ADR 0024).
+var Areas = []string{"servers", "network", "storage", "apps", "security"}
 
 // Tones are the colours a value may ask for; empty is the page's own.
 var Tones = []string{"", "green", "orange", "red", "blue", "gray"}
@@ -174,7 +175,7 @@ type Row struct {
 
 // ThingKinds are the kinds of thing a row may be, in the order the page lists
 // them: the Network area's, then Storage's, then Servers' hosts and guests.
-var ThingKinds = []string{"client", "device", "port", "wifi", "segment", "store", "backup", "backuprun", "folder", "host", "guest"}
+var ThingKinds = []string{"client", "device", "port", "wifi", "segment", "store", "backup", "backuprun", "folder", "host", "guest", "certificate"}
 
 // Thing is what a row says of the thing it is: the identifier its source
 // gives it, which survives a restart and is its address with its source's name

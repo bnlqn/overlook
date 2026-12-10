@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: accepted, amended by ADR 0024
 ---
 
 # Stores and backup runs go in Storage, whichever adapter reads them
