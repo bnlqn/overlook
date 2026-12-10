@@ -1,0 +1,455 @@
+/* Overlook's design tokens: every colour, size, font and timing the page is
+   drawn with, and nothing else. docs/design/README.md says why each one is
+   what it is; docs/design/pieces.md says where each is used.
+
+   The look is carbon and ember: a carbon canvas that keeps the homelab in
+   focus, paper-white type for reading, quiet ash for detail, and a single
+   ember saved for the one thing that matters next. On Overlook that one thing
+   is what needs the owner, so ember marks a problem and nothing else. Yellow
+   is failing, degraded or a notice, green, kept small, is up, and blue is new.
+   Doing is ink: the one button to press is paper on carbon, or carbon on
+   paper. Areas have no colour of their own.
+
+   Each colour is written once, as light-dark(light, dark). The page sets
+   data-theme to light or dark (js/theme.js), which sets color-scheme, which
+   picks the half. Without data-theme the system's look is followed.
+
+   The colours were built in OKLCH, then written as sRGB hex. Text clears 4.5:1
+   against every surface it sits on, the hover and press colours included;
+   marks and control borders clear 3:1 (WCAG 1.4.3 and 1.4.11). The chart
+   colours pass the categorical checks in both looks (README.md, Charts). */
+
+@font-face {
+  font-family: "Geist";
+  src: url("fonts/geist-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Geist";
+  src: url("fonts/geist-latin-ext-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Geist";
+  src: url("fonts/geist-cyrillic-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("fonts/geist-mono-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("fonts/geist-mono-latin-ext-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("fonts/geist-mono-cyrillic-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+:root {
+  color-scheme: light dark;
+
+  /* The four brand colours, by name. The page uses them through the tokens
+     below; these are for the mark, the tab's icon and the specimen. */
+  --o-carbon: #161616;
+  --o-ember: #fa681d;
+  --o-paper: #f9fbff;
+  --o-ash: #7f7f7f;
+
+  /* Ember, from the brand's #fa681d at OKLCH .69 .195 43, stepped in
+     lightness with chroma falling towards the ends. */
+  --o-ember-50: #fff5ee;
+  --o-ember-100: #ffe9dc;
+  --o-ember-200: #fed0b6;
+  --o-ember-300: #feaf87;
+  --o-ember-400: #ff8950;
+  --o-ember-500: #fa681d;
+  --o-ember-600: #dc5408;
+  --o-ember-700: #bd4609;
+  --o-ember-800: #8b320b;
+  --o-ember-900: #451a0b;
+
+  /* Surfaces. The dark look is carbon, without a tint: a section is a step
+     lighter and edged with a line, and what opens over the page another step
+     lighter still. The light look is paper (cool, almost white) with white
+     sections edged by a line. Nothing casts a shadow but what opens over the
+     page. */
+  --o-canvas: light-dark(#f9fbff, #161616); /* the page behind everything */
+  --o-sunk: light-dark(#f1f3f6, #111111); /* wells, fields, code */
+  --o-section: light-dark(#ffffff, #1c1c1c); /* a section, a tile, a list, a chart */
+  --o-raised: light-dark(#ffffff, #222222); /* a close-up, a peek, a menu, a dialog, the palette */
+  --o-hover: light-dark(#f2f4f7, #232323); /* a row or an entry under the pointer */
+  --o-press: light-dark(#e9ecf0, #2b2b2b); /* a row being pressed, a chosen segment, the screen the owner is on */
+
+  /* Lines. line-1 edges sections and separates rows, line-2 edges chips,
+     pills and what opens over the page, line-3 edges anything the owner can
+     type in (3:1, WCAG 1.4.11). */
+  --o-line-1: light-dark(#e6e8ec, #2a2a2a);
+  --o-line-2: light-dark(#d4d7dc, #383838);
+  --o-line-3: light-dark(#80848b, #747474);
+
+  /* Inks. ink-1 for names and figures, ink-2 for the words around them, ink-3
+     for what is read rarely: times, sources, axis labels. Each clears 4.5:1
+     on every surface, hover and press included. ash is for detail that isn't
+     read: icons, the unknown state's icon, ticks; it clears 3:1. */
+  --o-ink-1: light-dark(#161616, #f9fbff);
+  --o-ink-2: light-dark(#4b4d52, #b4b4b4);
+  --o-ink-3: light-dark(#65686e, #979797);
+  --o-ink-ash: light-dark(#7f7f7f, #7f7f7f);
+
+  /* Ember: a problem. mark for the icon, a lane's hour and a row's edge (3:1
+     on every surface); text for the word down (4.5:1); tint for the wash
+     behind the headline and the problem row; line for that wash's edge. In
+     the dark look the brand's own ember clears 4.5:1 as text, so mark and
+     text are the same. */
+  --o-ember-mark: light-dark(#dc5408, #fa681d);
+  --o-ember-text: light-dark(#b03e00, #fa681d);
+  --o-ember-tint: light-dark(#fff5ee, #3b1d12);
+  --o-ember-line: light-dark(#fed0b6, #6a2d14);
+  --o-ember-glow: light-dark(rgb(250 104 29 / 0.1), rgb(250 104 29 / 0.16)); /* the light in the headline's corner */
+
+  /* Yellow: failing, degraded, a notice. Hue 88, well clear of ember's 43,
+     and lighter, so the two differ in lightness too. */
+  --o-yellow-mark: light-dark(#a87800, #f2c03c);
+  --o-yellow-text: light-dark(#8a5d00, #f5cb5c);
+  --o-yellow-tint: light-dark(#fff7dd, #312810);
+  --o-yellow-line: light-dark(#f0d98a, #5a4818);
+
+  /* Green: up. Small, always: an icon, or a pill where a state is the
+     subject (a source reading, a close-up's head). */
+  --o-green-mark: light-dark(#1b9150, #3ccb7f);
+  --o-green-text: light-dark(#137440, #55d68f);
+  --o-green-tint: light-dark(#e5faea, #142d1b);
+  --o-green-line: light-dark(#b6e3c4, #24553a);
+
+  /* Blue: new. A client first seen this week, a finding not yet seen. */
+  --o-blue-mark: light-dark(#2f6fe0, #6ea8fe);
+  --o-blue-text: light-dark(#2563d0, #8ab8ff);
+  --o-blue-tint: light-dark(#edf4ff, #1b2c44);
+  --o-blue-line: light-dark(#bcd3fb, #2e4d7a);
+
+  /* The states, by Overlook's words. A state is always drawn as its icon,
+     its colour and its word together (pieces.md, State), never colour alone. */
+  --o-up: var(--o-green-mark);
+  --o-up-text: var(--o-green-text);
+  --o-up-tint: var(--o-green-tint);
+  --o-up-line: var(--o-green-line);
+  --o-between: var(--o-yellow-mark); /* failing for a check, degraded for an area or the homelab */
+  --o-between-text: var(--o-yellow-text);
+  --o-between-tint: var(--o-yellow-tint);
+  --o-between-line: var(--o-yellow-line);
+  --o-down: var(--o-ember-mark);
+  --o-down-text: var(--o-ember-text);
+  --o-down-tint: var(--o-ember-tint);
+  --o-down-line: var(--o-ember-line);
+  --o-unknown: var(--o-ink-ash);
+  --o-unknown-text: var(--o-ink-3);
+  --o-notice: var(--o-yellow-mark);
+  --o-notice-text: var(--o-yellow-text);
+  --o-chore: var(--o-ink-2); /* a chore is something to do, and doing is ink */
+  --o-new: var(--o-blue-mark);
+  --o-new-text: var(--o-blue-text);
+  --o-new-tint: var(--o-blue-tint);
+  --o-new-line: var(--o-blue-line);
+
+  /* Doing is ink. The one button to press is ink-1 with the canvas's colour
+     on it: paper on carbon in the dark look, carbon on paper in the light. A
+     link is ink-1, underlined. The focus ring is ink-1 too, outside the edge. */
+  --o-act: var(--o-ink-1);
+  --o-act-fill: var(--o-ink-1);
+  --o-act-fill-hover: light-dark(#3a3a3a, #d9dbe0);
+  --o-on-act: light-dark(#ffffff, #161616);
+  --o-chosen: var(--o-press); /* a chosen segment, chip or row */
+  --o-chosen-line: var(--o-ink-3);
+  --o-focus: var(--o-ink-1);
+
+  /* Chart colours, for telling series apart and nothing else: azure, rose and
+     periwinkle, all three clear of ember, yellow and green. Every pair of the
+     three passes the colour-blind checks in both looks, so a chart of up to
+     three series may be any form. A fourth and more fold into Other, or the
+     chart becomes small multiples. */
+  --o-series-1: light-dark(#0a7ca4, #22a9dc);
+  --o-series-2: light-dark(#9c2a47, #ce677a);
+  --o-series-3: light-dark(#9095fd, #5c5db1);
+  --o-series-other: var(--o-ink-ash);
+
+  /* One series is grey, the way the brand draws its charts: bars in a quiet
+     grey, the part that matters brighter, and the newest step brightest. */
+  --o-series-whole: light-dark(#d5d6d9, #444444); /* all lookups, behind */
+  --o-series-part: light-dark(#6f7074, #a3a3a3); /* the blocked ones, in front */
+  --o-series-now-whole: light-dark(#a9aaae, #6a6a6a); /* the newest hour, behind */
+  --o-series-now: var(--o-ink-1); /* the newest hour's part */
+  --o-series-line: var(--o-ink-2); /* a single measure's line */
+
+  /* How much, in greys: more is always further from the surface. A heatmap's
+     cells and a port's speed use all six; an order starts at step 3. */
+  --o-seq-1: light-dark(#eceef1, #262626);
+  --o-seq-2: light-dark(#d6d9de, #363636);
+  --o-seq-3: light-dark(#b4b8bf, #4d4d4d);
+  --o-seq-4: light-dark(#8a8f97, #6e6e6e);
+  --o-seq-5: light-dark(#5b5f66, #a0a0a0);
+  --o-seq-6: light-dark(#2a2d31, #e6e6e6);
+
+  --o-grid: var(--o-line-1); /* gridlines, drawn dotted */
+  --o-axis: var(--o-line-2);
+
+  /* Shadows, only on what opens over the page. In the dark look a raised
+     surface is told by its lighter step and its line; the shadow only sets
+     it off the page. */
+  --o-shadow-color: light-dark(rgb(22 22 22 / 0.08), rgb(0 0 0 / 0.5));
+  --o-shadow-1: 0 1px 2px var(--o-shadow-color), 0 8px 24px var(--o-shadow-color); /* a peek, a menu, a moment */
+  --o-shadow-2: 0 2px 6px var(--o-shadow-color), 0 24px 64px var(--o-shadow-color); /* a close-up, a dialog, the palette */
+  --o-scrim: light-dark(rgb(22 22 22 / 0.24), rgb(0 0 0 / 0.6));
+
+  /* Type. Geist for every word and every number: its tabular figures line
+     up a column of times or sizes, so numbers need no other face. Geist Mono
+     only for what a machine wrote and a person copies exactly: addresses,
+     MACs, identifiers, paths, config and logs. Both are served from fonts/
+     under the OFL. Japanese, Korean and Chinese fall back to the system's own
+     sans, below. */
+  --o-font-sans: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --o-font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* The scale, from a 15 px body. Headlines and figures are Regular with
+     tight tracking, names and titles Medium, nothing bolder than 600. Line
+     heights sit on the 4 px grid. Tracking goes with its size: the font
+     shorthand can't carry it, so each large size has its own. */
+  --o-type-display: 400 64px / 64px var(--o-font-sans); /* the sign-in and setup pages' one line */
+  --o-type-headline: 400 40px / 44px var(--o-font-sans); /* the overview's sentence */
+  --o-type-heading: 500 24px / 32px var(--o-font-sans); /* a screen's or a close-up's title */
+  --o-type-figure: 400 32px / 36px var(--o-font-sans); /* a figure on its own */
+  --o-type-figure-small: 500 20px / 24px var(--o-font-sans); /* a figure in a strip or a row */
+  --o-type-title: 500 15px / 20px var(--o-font-sans); /* a section's or a tile's title */
+  --o-type-body: 400 15px / 22px var(--o-font-sans); /* sentences: a dialog, an empty screen, help */
+  --o-type-name: 500 14px / 20px var(--o-font-sans); /* a thing's name in a row, a nav entry, a button */
+  --o-type-cell: 400 14px / 20px var(--o-font-sans); /* a table's cells */
+  --o-type-small: 400 13px / 18px var(--o-font-sans); /* a row's second line, a tile's subtitle */
+  --o-type-label: 500 13px / 16px var(--o-font-sans); /* a chip, a field's label, a small button */
+  --o-type-meta: 400 12px / 16px var(--o-font-sans); /* times, counts, sizes beside a name */
+  --o-type-micro: 400 11px / 14px var(--o-font-sans); /* axis labels, key hints */
+  --o-type-eyebrow: 500 11px / 14px var(--o-font-sans); /* a group's label, a table's head, set in capitals */
+  --o-type-code: 400 13px / 20px var(--o-font-mono); /* addresses, MACs, identifiers, YAML, logs */
+  --o-type-code-small: 400 12px / 16px var(--o-font-mono);
+  --o-track-display: -0.045em; /* display and figure */
+  --o-track-headline: -0.04em;
+  --o-track-heading: -0.02em; /* heading and figure-small */
+  --o-track-title: -0.01em;
+  --o-track-eyebrow: 0.06em;
+  --o-figures: tabular-nums lining-nums;
+
+  /* Space, on a 4 px grid. */
+  --o-space-0: 2px;
+  --o-space-1: 4px;
+  --o-space-2: 8px;
+  --o-space-3: 12px;
+  --o-space-4: 16px;
+  --o-space-5: 20px;
+  --o-space-6: 24px;
+  --o-space-8: 32px;
+  --o-space-10: 40px;
+  --o-space-12: 48px;
+  --o-space-16: 64px;
+
+  /* Corners. Buttons, chips and pills are round; boxes are 12. */
+  --o-radius-1: 4px; /* a cell, a swatch, a lane's hour */
+  --o-radius-2: 6px; /* a count, a key hint */
+  --o-radius-3: 8px; /* a field, an icon box, a nav entry, a menu's row */
+  --o-radius-4: 12px; /* a section, a tile, a peek, a menu, a toast */
+  --o-radius-5: 16px; /* a close-up, a dialog, the palette */
+  --o-radius-round: 999px; /* a button, a chip, a pill, a toggle, a segmented switch */
+
+  /* Rows and targets. A table's row is 48 px and a row with a second line
+     60 px; 40 and 52 in the compact density the owner may choose; never
+     under 52 where the pointer is a finger. Any target is at least 24 px
+     (WCAG 2.5.8), 44 on touch. */
+  --o-row: 48px;
+  --o-row-two: 60px;
+  --o-target: 24px;
+  --o-control: 32px; /* a button's height */
+  --o-field: 36px; /* a field's height */
+
+  /* Layout. */
+  --o-sidebar: 248px;
+  --o-rail: 64px;
+  --o-topbar: 56px;
+  --o-bottombar: 60px;
+  --o-content-max: 1200px;
+  --o-closeup: min(600px, 100vw); /* the close-up's width beside a list */
+  --o-gutter: var(--o-space-8);
+  --o-gap: var(--o-space-4); /* between sections and tiles */
+
+  /* Motion. Feedback within 100 ms, a change of state in 150 to 250, a large
+     surface in no more than 320. Things arrive decelerating and leave
+     accelerating. Nothing loops, and nothing flashes. */
+  --o-ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --o-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --o-ease-move: cubic-bezier(0.3, 0, 0, 1);
+  --o-time-1: 90ms; /* a hover, a press */
+  --o-time-2: 150ms; /* a toggle, a peek appearing, a chip */
+  --o-time-3: 220ms; /* a close-up, the palette, a dialog */
+  --o-time-4: 320ms; /* a screen-wide change */
+  --o-time-arrival: 1600ms; /* how long a row that just changed state keeps its wash */
+  --o-delay-peek: 400ms; /* hover intent before a peek opens */
+  --o-travel: 8px; /* how far something slides as it arrives */
+
+  /* Layers, lowest first. */
+  --o-layer-sticky: 10;
+  --o-layer-bars: 20;
+  --o-layer-closeup: 30;
+  --o-layer-peek: 40;
+  --o-layer-palette: 50;
+  --o-layer-dialog: 60;
+  --o-layer-toast: 70;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* The compact density the owner may choose in Settings. */
+:root[data-density="compact"] {
+  --o-row: 40px;
+  --o-row-two: 52px;
+  --o-gap: var(--o-space-3);
+  --o-gutter: var(--o-space-6);
+}
+/* A finger needs a bigger target than a pointer, whatever the density. */
+@media (pointer: coarse) {
+  :root {
+    --o-row: 52px;
+    --o-row-two: 64px;
+    --o-control: 44px;
+    --o-field: 44px;
+    --o-target: 44px;
+  }
+}
+@media (max-width: 720px) {
+  :root {
+    --o-type-headline: 400 30px / 34px var(--o-font-sans);
+    --o-type-heading: 500 20px / 28px var(--o-font-sans);
+    --o-type-figure: 400 26px / 32px var(--o-font-sans);
+    --o-gutter: var(--o-space-4);
+  }
+}
+
+/* Japanese, Korean and Chinese: Geist has none of their characters, so each
+   takes its system's own sans after Geist (Latin words keep Geist), with
+   taller lines, since their characters fill the whole em. Capitals don't
+   exist in them, so the eyebrow's capitals simply don't apply. */
+:root:lang(ja) {
+  --o-font-sans: "Geist", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, "Noto Sans JP", sans-serif;
+}
+:root:lang(ko) {
+  --o-font-sans: "Geist", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+}
+:root:lang(zh) {
+  --o-font-sans: "Geist", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+}
+:root:is(:lang(ja), :lang(ko), :lang(zh)) {
+  --o-type-small: 400 13px / 20px var(--o-font-sans);
+  --o-type-body: 400 15px / 24px var(--o-font-sans);
+  --o-type-name: 500 14px / 22px var(--o-font-sans);
+  --o-type-cell: 400 14px / 22px var(--o-font-sans);
+  --o-track-headline: -0.01em;
+  --o-track-display: -0.01em;
+  --o-track-eyebrow: 0.02em;
+}
+
+/* Less motion: nothing slides or grows. A colour may still change, briefly,
+   since that is not movement. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --o-time-3: 0ms;
+    --o-time-4: 0ms;
+    --o-time-arrival: 0ms;
+    --o-travel: 0px;
+  }
+}
+
+/* More contrast: the faint ink and the lines step up, and ash becomes ink. */
+@media (prefers-contrast: more) {
+  :root {
+    --o-ink-3: var(--o-ink-2);
+    --o-ink-ash: var(--o-ink-2);
+    --o-line-1: var(--o-line-2);
+    --o-line-2: var(--o-line-3);
+  }
+}
+
+/* Forced colours: the system's palette replaces ours, so every state leans
+   on its icon and its word, which is why they never go without them. Ink's
+   meaning, that the owner can act, goes to the system's button and highlight
+   colours. */
+@media (forced-colors: active) {
+  :root {
+    --o-canvas: Canvas;
+    --o-sunk: Canvas;
+    --o-section: Canvas;
+    --o-raised: Canvas;
+    --o-hover: Canvas;
+    --o-press: Canvas;
+    --o-line-1: GrayText;
+    --o-line-2: CanvasText;
+    --o-line-3: CanvasText;
+    --o-ink-1: CanvasText;
+    --o-ink-2: CanvasText;
+    --o-ink-3: CanvasText;
+    --o-ink-ash: GrayText;
+    --o-ember-mark: CanvasText;
+    --o-ember-text: CanvasText;
+    --o-ember-tint: Canvas;
+    --o-ember-line: CanvasText;
+    --o-ember-glow: transparent;
+    --o-yellow-mark: CanvasText;
+    --o-yellow-text: CanvasText;
+    --o-yellow-tint: Canvas;
+    --o-yellow-line: CanvasText;
+    --o-green-mark: CanvasText;
+    --o-green-text: CanvasText;
+    --o-green-tint: Canvas;
+    --o-green-line: CanvasText;
+    --o-blue-mark: CanvasText;
+    --o-blue-text: CanvasText;
+    --o-blue-tint: Canvas;
+    --o-blue-line: CanvasText;
+    --o-act-fill: ButtonText;
+    --o-act-fill-hover: Highlight;
+    --o-on-act: ButtonFace;
+    --o-chosen: Highlight;
+    --o-chosen-line: Highlight;
+    --o-focus: Highlight;
+    --o-series-1: CanvasText;
+    --o-series-2: CanvasText;
+    --o-series-3: CanvasText;
+    --o-series-other: GrayText;
+    --o-series-whole: GrayText;
+    --o-series-part: CanvasText;
+    --o-series-now-whole: GrayText;
+    --o-series-now: Highlight;
+    --o-shadow-color: transparent;
+    --o-scrim: transparent;
+  }
+}
