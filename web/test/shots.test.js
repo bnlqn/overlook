@@ -204,7 +204,8 @@ before(async () => {
   }
 
   // The demo's own server is for looking; this one is on a port of its own,
-  // and serves /servers as servers.html, as GitHub Pages does.
+  // and serves the pages as a static host such as Pages does: /servers is the
+  // folder servers/, and /checks/unwatched is checks/unwatched.html.
   const types = {
     ".html": "text/html",
     ".js": "text/javascript",
@@ -217,6 +218,12 @@ before(async () => {
   server = createServer((req, res) => {
     asked.push(`${req.method} ${req.url}`);
     let path = new URL(req.url, "http://x").pathname;
+    // A folder's address with no slash is sent to the one with, as Pages does,
+    // and takes the name before a .html of it does.
+    if (!path.endsWith("/") && !extname(path) && existsSync(join(site, path, "index.html"))) {
+      res.writeHead(301, { location: `${path}/` }).end();
+      return;
+    }
     if (path.endsWith("/")) path += "index.html";
     for (const file of [path, `${path}.html`]) {
       const full = join(site, file);
