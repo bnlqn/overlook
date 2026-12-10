@@ -36,7 +36,7 @@ func TestSignin(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	h, err := New(config.Config{PasswordHash: hash}, t.TempDir())
+	h, err := New(t.Context(), config.Config{PasswordHash: hash}, t.TempDir())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -84,7 +84,7 @@ func TestSigninRight(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	h, err := New(config.Config{PasswordHash: hash}, t.TempDir())
+	h, err := New(t.Context(), config.Config{PasswordHash: hash}, t.TempDir())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -105,7 +105,7 @@ func TestSigninCookieIsSecureOverHTTPS(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	h, err := New(config.Config{PasswordHash: hash}, t.TempDir())
+	h, err := New(t.Context(), config.Config{PasswordHash: hash}, t.TempDir())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -125,7 +125,7 @@ func TestSigninCookieIsSecureOverHTTPS(t *testing.T) {
 // With no password set there is no sign-in at all.
 func TestNoSigninWithoutAPassword(t *testing.T) {
 	t.Parallel()
-	h, err := New(config.Config{}, t.TempDir())
+	h, err := New(t.Context(), config.Config{}, t.TempDir())
 	if err != nil {
 		t.Fatal(err)
 	}
