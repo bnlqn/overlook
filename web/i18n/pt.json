@@ -1112,5 +1112,13 @@
   "finding.notices.ok": "Nenhuma origem diz que algo está errado em {area:area}.",
   "finding.notices.fails": "Algo está errado em {area:area} ({n}): {names}.",
   "finding.nomemory": "O Overlook não tem memória, e este achado precisa dela.",
-  "finding.room.noreadings": "O Overlook ainda não guarda leituras de quão cheio está um armazenamento, por isso não consegue dizer."
+  "finding.room.noreadings": "O Overlook ainda não guarda leituras de quão cheio está um armazenamento, por isso não consegue dizer.",
+  "docker.control.restart.pill": "Reiniciar",
+  "docker.control.restart.signin": "Entre para reiniciar",
+  "docker.control.restart.title": "Reiniciar {name}?",
+  "docker.control.restart.about": "O Docker reinicia o contêiner. Geralmente ele volta em menos de 20 segundos.",
+  "docker.control.restart.verb": "Reiniciar {name}",
+  "docker.control.restart.running": "Reiniciando {name}",
+  "docker.control.restart.done": "{name} está em execução de novo",
+  "docker.control.restart.exited": "{name} terminou de novo ({code})"
 }

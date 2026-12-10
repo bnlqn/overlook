@@ -1276,5 +1276,13 @@
   "finding.notices.ok": "Ни один источник не сообщает, что в области «{area:area}» что-то не так.",
   "finding.notices.fails": "В области «{area:area}» что-то не так ({n}): {names}.",
   "finding.nomemory": "У Overlook нет памяти, которая нужна этой находке.",
-  "finding.room.noreadings": "Overlook пока не хранит замеры заполненности хранилищ, поэтому не может ответить."
+  "finding.room.noreadings": "Overlook пока не хранит замеры заполненности хранилищ, поэтому не может ответить.",
+  "docker.control.restart.pill": "Перезапустить",
+  "docker.control.restart.signin": "Войдите, чтобы перезапустить",
+  "docker.control.restart.title": "Перезапустить {name}?",
+  "docker.control.restart.about": "Docker перезапускает контейнер. Обычно он возвращается меньше чем за 20 секунд.",
+  "docker.control.restart.verb": "Перезапустить {name}",
+  "docker.control.restart.running": "Перезапуск {name}",
+  "docker.control.restart.done": "{name} снова работает",
+  "docker.control.restart.exited": "{name} снова завершился ({code})"
 }

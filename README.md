@@ -1110,6 +1110,7 @@ sources:
   docker:
     - url: http://socket-proxy:2375 # Docker's API, through a socket proxy
       name: Media                   # if you run more than one engine, tell them apart
+      # control: [restart]          # off until granted; see Restarting a container
 ```
 
 **Key:** none, as Docker's API has no login and no read-only access:
@@ -1134,6 +1135,21 @@ services:
 
 Overlook reads only the list of containers, never a container's own
 details, which hold its environment and so its keys.
+
+**Restarting a container** is Docker's one control (ADR 0021), and is off
+until you grant it: `control: [restart]`, or `control: [disruptive]`, on the
+source, and you signed in with a password (`overlook password`). It is
+asked for from a container's close-up, or from several rows selected in the
+list, after a confirmation that names what it touches. It sends one
+`POST /containers/<name>/restart` and then reads the list of containers
+again, to say whether the container is running again, or exited again, and
+with which code. For it the proxy must let restarts through: with
+linuxserver's, add `ALLOW_RESTARTS: "1"`, which its docs say works even
+with `POST` at 0 (Tecnativa's README lists `POST` and `ALLOW_RESTARTS` as
+separate switches, so check there which your image needs). Docker has no key,
+so the proxy's setting, the grant and the list are the only fence. With
+restarts allowed, anyone who reaches the proxy can restart a container, so
+keep its port from anyone else.
 
 ### Portainer
 

@@ -157,17 +157,11 @@ async function connect(url) {
 }
 
 // ── The controls' frame ─────────────────────────────────────────────────
-// No adapter declares a control yet, so the page is shown what the server
-// would say of a Docker source that did, and the words that adapter would
-// bring, which belong to this test and to no real source.
+// The demo has no server, so the page is shown what the server would say of a
+// Docker source that grants restart, which has its real words. Stop and pause
+// are not Docker's: they stand in to show a stopping and a gentle control, and
+// their words belong to this test and to no real source.
 const CONTROL_WORDS = {
-  "docker.control.restart.pill": "Restart",
-  "docker.control.restart.signin": "Sign in to restart",
-  "docker.control.restart.title": "Restart {name}?",
-  "docker.control.restart.about": "Docker restarts the container. It is usually back in under 20 seconds.",
-  "docker.control.restart.verb": "Restart {name}",
-  "docker.control.restart.running": "Restarting {name}…",
-  "docker.control.restart.done": "{name} is running again",
   "docker.control.stop.pill": "Stop",
   "docker.control.stop.signin": "Sign in to stop",
   "docker.control.stop.title": "Stop {name}?",
@@ -572,6 +566,32 @@ for (const [width, size] of Object.entries(WIDTHS)) {
         `for (const box of [...document.querySelectorAll("[data-select]")].slice(0, 3)) box.click();`,
       ),
     ]);
+    // A restart that failed is said plainly, and several containers are confirmed together.
+    list.push([
+      at("failed"),
+      "/servers/guests",
+      size,
+      theme,
+      false,
+      "",
+      controlsAct(
+        SIGNED,
+        `controls.show({ adapter: "docker", control: "restart", source: "Docker", thing: "bazarr", done: false, said: "docker.control.restart.exited", name: "bazarr", args: { code: 1 }, took: 30e9 })`,
+      ),
+    ]);
+    list.push([
+      at("confirm-many"),
+      "/servers/guests",
+      size,
+      theme,
+      false,
+      "",
+      controlsAct(
+        SIGNED,
+        `for (const box of [...document.querySelectorAll("[data-select]")].slice(0, 3)) box.click();
+         document.querySelector('[data-many="restart"]').click();`,
+      ),
+    ]);
     list.push([at("timeline"), "/controls/timeline", size, theme, true]);
   }
 }
@@ -829,7 +849,7 @@ test("controls: none shown until offered; then pills, a band while one runs, a t
     assert.equal(await run(`document.querySelectorAll(".cu-controls button").length`), 0);
     // A control running is in the band, above the source that didn't answer, and greys the thing's own controls.
     await run(controlsAct(RUNNING));
-    assert.match(await run(`document.querySelector("#band .run").textContent`), /Restarting bazarr…/);
+    assert.match(await run(`document.querySelector("#band .run").textContent`), /Restarting bazarr/);
     assert.match(await run(`document.querySelector("#band .silent").textContent`), /didn't answer/);
     assert.equal(
       await run(`document.querySelectorAll(".cu-controls [aria-disabled]").length`),

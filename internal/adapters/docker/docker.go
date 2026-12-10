@@ -6,12 +6,14 @@ package docker
 import (
 	"cmp"
 	"context"
+	"net/http"
 	"regexp"
 	"slices"
 	"strconv"
 	"strings"
 	"time"
 
+	"github.com/bnlqn/overlook/internal/control"
 	"github.com/bnlqn/overlook/internal/fetch"
 	"github.com/bnlqn/overlook/internal/snapshot"
 )
@@ -20,7 +22,7 @@ import (
 const Area = "servers"
 
 // Adapter says what this adapter is, for the config and its test.
-var Adapter = snapshot.Adapter[Config]{Key: "docker", Area: Area, Read: Read}
+var Adapter = snapshot.Adapter[Config]{Key: "docker", Area: Area, Read: Read, Source: func(c Config) fetch.Source { return c.source }}
 
 // api is the version of Docker's API read, which Docker 25 and later speak:
 // asking for it keeps the answer's shape whatever the engine's version.
@@ -33,13 +35,22 @@ type Config struct {
 	// through only the containers' reads, such as http://socket-proxy:2375.
 	// Overlook reads over HTTP only, never from the socket itself.
 	URL string `yaml:"url" setup:"text" example:"http://socket-proxy.example.com:2375"`
+	// Control is the owner's grant (ADR 0021): restart, or disruptive.
+	// Docker's one control only works if the proxy lets restarts through.
+	Control control.Grant `yaml:"control"`
 
 	source fetch.Source
 }
 
 // Check fills c's defaults and refuses what can't work.
 func (c *Config) Check() error {
-	c.source = fetch.Source{URL: c.URL}
+	// Docker's API has no key, so the socket proxy's own settings are the
+	// fence a restart passes, beside the grant and the list. CanWrite wants
+	// a header, so Write holds the Accept every read sends too: it is not a
+	// key, and nothing secret goes with a restart.
+	// ponytail: a proxy that wants a key for writes has no field for it yet;
+	// the first one that does gives Docker a second key beside the read.
+	c.source = fetch.Source{URL: c.URL, Write: http.Header{"Accept": {"application/json"}}, Controls: []fetch.Control{restart}}
 	if err := c.source.Check(); err != nil {
 		return err
 	}
@@ -155,3 +166,38 @@ func Containers(running, all, unhealthy int, wrong bool) snapshot.Figure {
 	}
 	return f
 }
+
+// restart is Docker's one control: POST /containers/{name}/restart, which
+// stops the container and starts it again, and answers only once it has. A
+// container's name is its identifier here, as in its row.
+var restart = fetch.Control{
+	ID: "restart", Level: fetch.Disruptive, Method: http.MethodPost, Path: api + "/containers/{thing}/restart", Kind: "guest",
+	Check: func(ctx context.Context, s fetch.Source, thing string) fetch.Outcome {
+		var all []container
+		if err := s.JSON(ctx, api+"/containers/json?all=1", &all); err != nil {
+			return fetch.Outcome{}
+		}
+		for _, c := range all {
+			if len(c.Names) == 0 || strings.TrimPrefix(c.Names[0], "/") != thing {
+				continue
+			}
+			if m := exited.FindStringSubmatch(c.Status); c.State == "exited" && m != nil {
+				code, _ := strconv.Atoi(m[1])
+				return fetch.Outcome{Said: "docker.control.restart.exited", Args: map[string]any{"code": code}}
+			}
+			// ponytail: the list gives no start time and a container's own
+			// answer holds its environment, so "up for under a minute" is
+			// the proof; one that was already that young passes as soon as
+			// the request is taken. Better: its StartedAt, if Overlook ever
+			// reads a container's own answer with its environment cut.
+			if c.State == "running" && recently.MatchString(c.Status) {
+				return fetch.Outcome{Done: true, Said: "docker.control.restart.done"}
+			}
+		}
+		return fetch.Outcome{}
+	},
+}
+
+// recently matches Docker's "Up Less than a second" and "Up 4 seconds", its
+// words for a container up under a minute.
+var recently = regexp.MustCompile(`^Up (Less than a second|\d+ seconds?)`)
