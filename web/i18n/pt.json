@@ -1155,6 +1155,8 @@
   "yours.error.config": "A configuração diz outra coisa, e a configuração vale mais.",
   "yours.error.other": "O Overlook não conseguiu guardar isso.",
   "yours.error.empty": "Digite um nome primeiro.",
+  "yours.error.password": "O Overlook não guarda nenhum dado enquanto não houver uma senha definida.",
+  "yours.password": "Sem senha, o Overlook não guarda aqui nenhum dado que você indicar, pois um site poderia definir um pelo seu navegador. Defina uma senha ou copie o YAML de Configurações › Vínculos para a chave things da configuração.",
   "people.things": {
     "one": "{n} elemento",
     "many": "{n} de elementos",

@@ -191,6 +191,7 @@ const OFFERS = [
   { source: "Docker", adapter: "docker", id: "pause", level: "gentle", kind: "guest" },
 ];
 const SIGNED = { password: true, signed: true, token: "t", offers: OFFERS };
+const NOPASSWORD = { ...SIGNED, password: false, signed: false, token: "" };
 const RUNNING = {
   ...SIGNED,
   running: [
@@ -612,6 +613,9 @@ for (const [width, size] of Object.entries(WIDTHS)) {
     yours("same", "/servers#guest/Proxmox/120", SIGNED, click('[data-yours="same"]'));
     yours("people", "/people", SIGNED);
     yours("ties", "/settings/ties", SIGNED);
+    // With no password nothing is kept: the line that says why, and the YAML to put in the config.
+    yours("nopassword", "/network#client/UniFi/00:00:5e:00:53:55", NOPASSWORD);
+    yours("ties-nopassword", "/settings/ties", NOPASSWORD);
   }
 }
 for (const [name, path] of Object.entries(CLOSEUPS)) {
@@ -845,8 +849,11 @@ test("controls: none shown until offered; then pills, a band while one runs, a t
     await to("Page.navigate", { url: `http://127.0.0.1:${server.address().port}${GUEST}` });
     await cdp.event("Page.loadEventFired", sessionId);
     await wait(`!!document.querySelector("#closeup .cu-title")`, "the close-up never drew");
-    // Nothing offered, so nothing: no pill, no checkbox, and no request for them.
-    assert.equal(await run(`document.querySelector(".cu-controls, [data-select], .sel-bar") === null`), true);
+    // Nothing offered, so nothing: no pill, no checkbox, and no request for them; only why no fact can be set.
+    assert.equal(
+      await run(`document.querySelector(".cu-controls button, .cu-controls a, [data-select], .sel-bar") === null`),
+      true,
+    );
     await run(controlsAct(SIGNED));
     // Each control as a pill in the head, the stopping one asking for the name typed.
     assert.deepEqual(
@@ -874,6 +881,10 @@ test("controls: none shown until offered; then pills, a band while one runs, a t
     // What the owner may say of it asks for the sign-in too, once.
     assert.equal(await run(`document.querySelectorAll(".cu-yours a[href$='signin']").length`), 1);
     assert.equal(await run(`document.querySelectorAll(".cu-controls button").length`), 0);
+    // With no password it says why nothing can be set, and offers no button.
+    await run(controlsAct(NOPASSWORD));
+    assert.match(await run(`document.querySelector(".cu-yours .detail").textContent`), /Without a password/);
+    assert.equal(await run(`document.querySelectorAll(".cu-yours button, .cu-yours a").length`), 0);
     // A control running is in the band, above the source that didn't answer, and greys the thing's own controls.
     await run(controlsAct(RUNNING));
     assert.match(await run(`document.querySelector("#band .run").textContent`), /Restarting bazarr/);

@@ -338,7 +338,10 @@ two hours of readings.
 **What you say of things** is kept in the memory too: a client's name, that it
 is known (a named client is), the person it belongs to, the check that
 watches a thing, and the thing it is the same machine as. You set them from a
-thing's close-up, once you are signed in where you can sign in, and Settings
+thing's close-up, once you have set a password and signed in (with no
+password Overlook keeps none, since a website could otherwise set one through
+your browser, and the page gives you the YAML to write in the config
+instead), and Settings
 › Ties suggests pairs that look like one machine (the same name in two
 sources) and draws one as a tie only once you confirm it. `/things.yaml`
 hands them back as the config's `things:`, to keep in git; put it back and it

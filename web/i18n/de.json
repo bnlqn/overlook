@@ -1154,6 +1154,8 @@
   "yours.error.config": "Die Konfiguration sagt etwas anderes, und sie hat Vorrang.",
   "yours.error.other": "Overlook konnte das nicht speichern.",
   "yours.error.empty": "Gib zuerst einen Namen ein.",
+  "yours.error.password": "Overlook speichert keine Fakten, solange kein Passwort gesetzt ist.",
+  "yours.password": "Ohne Passwort speichert Overlook hier keine Fakten, denn eine Website könnte über deinen Browser einen setzen. Lege ein Passwort fest oder kopiere das YAML aus Einstellungen › Verbindungen in things in der Konfiguration.",
   "people.things": {
     "one": "{n} Objekt",
     "other": "{n} Objekte"

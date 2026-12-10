@@ -135,7 +135,7 @@ func New(ctx context.Context, c config.Config, dir string) (http.Handler, error)
 		}
 	}
 	controls(mux, guard, control.New(ctx, c.Targets(), m))
-	facts(mux, guard, reader, m)
+	facts(mux, guard, reader, m, english)
 	return secure(mux), nil
 }
 

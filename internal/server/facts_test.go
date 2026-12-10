@@ -15,6 +15,7 @@ import (
 	"github.com/bnlqn/overlook/internal/config"
 	"github.com/bnlqn/overlook/internal/memory"
 	"github.com/bnlqn/overlook/internal/snapshot"
+	"github.com/bnlqn/overlook/web"
 )
 
 // owner is Overlook with a memory, and the config saying one thing, asked as
@@ -49,7 +50,11 @@ func newOwner(t *testing.T, signIn bool) *owner {
 			t.Fatal(err)
 		}
 	}
-	facts(mux, g, reader, m)
+	english, err := web.English()
+	if err != nil {
+		t.Fatal(err)
+	}
+	facts(mux, g, reader, m, english)
 	if signIn {
 		page := httptest.NewRecorder()
 		mux.ServeHTTP(page, httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/signin", nil))
@@ -62,6 +67,18 @@ func newOwner(t *testing.T, signIn bool) *owner {
 
 func (o *owner) say(t *testing.T, body map[string]string, mod func(*http.Request)) *httptest.ResponseRecorder {
 	t.Helper()
+	// An owner who signed in speaks as the page does: with the cookie and
+	// the token, unless the test sets its own.
+	if _, own := body["token"]; !own && o.cookie != nil {
+		body["token"] = o.token
+		inner := mod
+		mod = func(r *http.Request) {
+			r.AddCookie(o.cookie)
+			if inner != nil {
+				inner(r)
+			}
+		}
+	}
 	raw, _ := json.Marshal(body)
 	r := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/facts", strings.NewReader(string(raw)))
 	r.Host = "overlook.example.com"
@@ -94,9 +111,9 @@ func TestFactsAreSetByTheOwnerSignedInWhereTheyCanSignIn(t *testing.T) {
 	}
 }
 
-func TestFactsWhereNobodyCanSignInStillNeedOverlooksOwnPage(t *testing.T) {
+func TestFactsNeedOverlooksOwnPage(t *testing.T) {
 	t.Parallel()
-	o := newOwner(t, false)
+	o := newOwner(t, true)
 	body := map[string]string{"op": "say", "thing": "person/Noor", "fact": "name", "value": "Noor"}
 	if rec := o.say(t, body, nil); rec.Code != http.StatusNoContent {
 		t.Fatalf("%d %s", rec.Code, rec.Body)
@@ -108,7 +125,7 @@ func TestFactsWhereNobodyCanSignInStillNeedOverlooksOwnPage(t *testing.T) {
 
 func TestFactsRefuseWhatTheConfigSaysAndWhatIsNotAFact(t *testing.T) {
 	t.Parallel()
-	o := newOwner(t, false)
+	o := newOwner(t, true)
 	for name, c := range map[string]struct {
 		body map[string]string
 		code int
@@ -131,7 +148,7 @@ func TestFactsRefuseWhatTheConfigSaysAndWhatIsNotAFact(t *testing.T) {
 // What the page hands back is what the config takes, and means the same.
 func TestTheHandBackCanBePutBackInTheConfig(t *testing.T) {
 	t.Parallel()
-	o := newOwner(t, false)
+	o := newOwner(t, true)
 	for _, b := range []map[string]string{
 		{"op": "say", "thing": "client/UniFi/00:00:5e:00:53:01", "fact": "name", "value": "Noor's tablet: the 'good' one"},
 		{"op": "say", "thing": "client/UniFi/00:00:5e:00:53:01", "fact": "known", "value": "1"},
@@ -158,5 +175,28 @@ func TestTheHandBackCanBePutBackInTheConfig(t *testing.T) {
 	}
 	if want := snapshot.Hand(o.mem.Facts()); !slices.Equal(c.Things, want) {
 		t.Errorf("put back\n%+v\nwant\n%+v", c.Things, want)
+	}
+}
+
+// Without a password, a website that rebinds its name to Overlook's address
+// passes the Origin check, so no fact is kept, and the answer says why in the
+// language asked for. Reading and the hand-back stay.
+func TestFactsWithNoPasswordAreRefusedAndNothingIsKept(t *testing.T) {
+	t.Parallel()
+	o := newOwner(t, false)
+	body := map[string]string{"op": "say", "thing": "person/Noor", "fact": "name", "value": "Noor"}
+	rec := o.say(t, body, nil)
+	if rec.Code != http.StatusForbidden || !strings.Contains(rec.Body.String(), "password") {
+		t.Errorf("%d %q", rec.Code, rec.Body)
+	}
+	de := o.say(t, body, func(r *http.Request) { r.Header.Set("Accept-Language", "de") })
+	if de.Code != http.StatusForbidden || strings.Contains(de.Body.String(), "password") || de.Body.String() == "" {
+		t.Errorf("in German: %d %q", de.Code, de.Body)
+	}
+	if got := o.mem.Facts(); len(got) != 0 {
+		t.Errorf("kept %v", got)
+	}
+	if rec := get(t, o.h, "/things.yaml"); rec.Code != http.StatusOK {
+		t.Errorf("the hand-back: %d", rec.Code)
 	}
 }

@@ -1157,6 +1157,8 @@
   "yours.error.config": "La configuration dit autre chose, et c'est elle qui l'emporte.",
   "yours.error.other": "Overlook n'a pas pu enregistrer cela.",
   "yours.error.empty": "Donnez d'abord un nom.",
+  "yours.error.password": "Overlook ne retient aucun fait tant qu'aucun mot de passe n'est défini.",
+  "yours.password": "Sans mot de passe, Overlook ne retient ici aucun fait que vous indiquez, car un site web pourrait en définir un via votre navigateur. Définissez un mot de passe, ou copiez le YAML de Réglages › Liens dans la clé things de la configuration.",
   "people.things": {
     "one": "{n} élément",
     "other": "{n} éléments"

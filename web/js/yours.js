@@ -2,7 +2,7 @@
 // marking a client known, giving it to a person, saying it is the same
 // machine as another and which check watches it. Each is kept in Overlook's
 // memory by a POST to /facts, which the server refuses where the config
-// says the same fact, and where the owner must sign in and hasn't. This file
+// says the same fact, and where the owner hasn't signed in or can't. This file
 // draws the buttons and the question each asks, and sends the answer; it
 // decides nothing, and the snapshot it comes back in carries the result.
 
@@ -11,17 +11,22 @@ import { svg } from "./draw.js";
 import { to } from "./pages.js";
 import { esc, t } from "./text.js";
 
-/** The demo has no server to keep a fact in, so it offers none (demo/main.go marks its pages). */
-const DEMO = globalThis.document?.documentElement.hasAttribute("data-demo") ?? false;
-
 /** The kinds of thing that can be the same machine as another. */
 const MACHINES = new Set(["host", "guest", "client"]);
 
 /**
  * Whether the owner can set a fact now: Overlook has a memory to keep it in,
- * and, where the owner can sign in, they have. m is what page() says.
+ * a password is set, and they have signed in. m is what page() says.
  */
-export const can = (m) => !!m.memory?.kept && (current().password ? current().signed : !DEMO);
+export const can = (m) => !!m.memory?.kept && current().password && current().signed;
+
+/**
+ * Whether no fact can be set because no password is. Without one the server
+ * refuses every fact (ADR 0028), as a website could otherwise set one
+ * through the owner's browser, so the page says so and gives the YAML. The
+ * demo, which has no password either, says the same, and it is true there.
+ */
+export const needsPassword = (m) => !!m.memory?.kept && !current().password;
 
 /** Whether the only thing missing is the owner's sign-in. */
 export const needsSignin = (m) => !!m.memory?.kept && current().password && !current().signed;
@@ -63,13 +68,13 @@ export const keyOf = (x) => `${x.kind}/${x.source}/${x.id}`;
  * The buttons of a thing's close-up that say something of it, in the place
  * the controls sit. thing is its row, with its kind, source, id, name, called
  * and told. Nothing where the owner can't set a fact; a link to sign in where
- * that is all that is missing.
+ * that is all that is missing, and the reason where no password is set.
  */
 export function decorate(panel, thing, m) {
   panel.querySelector(".cu-yours")?.remove();
   if (!can(m)) {
-    if (!needsSignin(m)) return;
-    place(panel, `<a class="action" href="${to("signin")}">${t("yours.signin")}</a>`);
+    if (needsSignin(m)) place(panel, `<a class="action" href="${to("signin")}">${t("yours.signin")}</a>`);
+    else if (needsPassword(m)) place(panel, `<span class="detail">${t("yours.password")}</span>`);
     return;
   }
   const buttons = [];

@@ -21,16 +21,14 @@ import (
 // changed here, since the config wins.
 //
 // Setting a fact changes only the memory, never a source, so it is not a
-// control (ADR 0021). Where the owner can sign in, it still asks for them, as
-// a control does, with the page's token; where nobody can, it asks only that
-// the page is Overlook's own (the Origin check), as the setup page's try does.
-//
-// ponytail: with no sign-in, a website the owner visits through a name that
-// points at Overlook's address (DNS rebinding) could set a name or mark a
-// client known; the setup code is what stops that for the setup page, and
-// there is no such code here. Set a password, which makes this need the owner
-// signed in, to close it.
-func facts(mux *http.ServeMux, g *access.Guard, reader *snapshot.Reader, m *memory.Memory) {
+// control (ADR 0021), but it asks as one does: the owner signed in and the
+// page's token. With no password nobody can sign in, and the Origin check
+// alone does not stop a website that points its own name at Overlook's
+// address (DNS rebinding: Origin and Host are then both the attacker's), so
+// Overlook keeps no fact until a password is set. The page gives the YAML
+// for the config's `things:` instead, which an owner writes by hand.
+func facts(mux *http.ServeMux, g *access.Guard, reader *snapshot.Reader, m *memory.Memory, english map[string]any) {
+	speak := translations(english)
 	mux.HandleFunc("GET /things.yaml", func(w http.ResponseWriter, _ *http.Request) {
 		var held []memory.Fact
 		if m != nil {
@@ -47,6 +45,12 @@ func facts(mux *http.ServeMux, g *access.Guard, reader *snapshot.Reader, m *memo
 		_, _ = w.Write(out)
 	})
 	mux.HandleFunc("POST /facts", func(w http.ResponseWriter, r *http.Request) {
+		if g == nil {
+			words, language := speak(r.Header.Get("Accept-Language"))
+			w.Header().Set("Content-Language", language)
+			http.Error(w, say(words, snapshot.Text{Key: "yours.error.password"}), http.StatusForbidden)
+			return
+		}
 		if origin, err := url.Parse(r.Header.Get("Origin")); err != nil || origin.Host != r.Host {
 			http.Error(w, "only Overlook's own page may set a fact", http.StatusForbidden)
 			return
@@ -62,15 +66,13 @@ func facts(mux *http.ServeMux, g *access.Guard, reader *snapshot.Reader, m *memo
 			http.Error(w, "that isn't a fact", http.StatusBadRequest)
 			return
 		}
-		if g != nil {
-			if !g.Signed(r) {
-				http.Error(w, "sign in first", http.StatusUnauthorized)
-				return
-			}
-			if !g.CheckCSRF(r, body.Token) {
-				http.Error(w, "that page has expired", http.StatusForbidden)
-				return
-			}
+		if !g.Signed(r) {
+			http.Error(w, "sign in first", http.StatusUnauthorized)
+			return
+		}
+		if !g.CheckCSRF(r, body.Token) {
+			http.Error(w, "that page has expired", http.StatusForbidden)
+			return
 		}
 		if m == nil {
 			http.Error(w, "Overlook has no memory to keep it in", http.StatusServiceUnavailable)

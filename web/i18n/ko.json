@@ -1065,6 +1065,8 @@
   "yours.error.config": "설정 파일에 그렇게 되어 있고, 설정 파일이 우선합니다.",
   "yours.error.other": "Overlook이 저장하지 못했습니다.",
   "yours.error.empty": "먼저 이름을 입력하세요.",
+  "yours.error.password": "비밀번호를 설정하기 전에는 Overlook이 어떤 정보도 저장하지 않습니다.",
+  "yours.password": "비밀번호가 없으면 웹사이트가 브라우저를 통해 정보를 설정할 수 있으므로, Overlook은 여기서 지정한 정보를 저장하지 않습니다. 비밀번호를 설정하거나 '설정 › 연결'의 YAML을 설정 파일의 things에 복사하세요.",
   "people.things": {
     "other": "{n}개"
   },

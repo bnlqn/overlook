@@ -1065,6 +1065,8 @@
   "yours.error.config": "配置里是这么写的，以配置为准。",
   "yours.error.other": "Overlook 无法保存。",
   "yours.error.empty": "请先输入名称。",
+  "yours.error.password": "在设置密码之前，Overlook 不会保存任何信息。",
+  "yours.password": "没有密码时，网站可能通过你的浏览器设置信息，因此 Overlook 不会保存你在此处设置的信息。请设置密码，或把“设置 › 关联”中的 YAML 复制到配置的 things 中。",
   "people.things": {
     "other": "{n}个对象"
   },

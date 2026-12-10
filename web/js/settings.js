@@ -10,7 +10,7 @@ import { keptIn, kindWords, link, stateIcon, svg, TONE } from "./draw.js";
 import { to } from "./pages.js";
 import { start } from "./shell.js";
 import { code, esc, t } from "./text.js";
-import { can, keyOf, report, say } from "./yours.js";
+import { can, keyOf, needsPassword, report, say } from "./yours.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -78,7 +78,9 @@ async function draw(m) {
   const signin =
     m.memory?.kept && current().password && !current().signed
       ? `<p class="detail pad"><a href="${to("signin")}">${t("yours.signin")}</a></p>`
-      : "";
+      : needsPassword(m)
+        ? `<p class="detail pad">${t("yours.password")}</p>`
+        : "";
   $("kept-body").innerHTML =
     why +
     signin +

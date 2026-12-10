@@ -1065,6 +1065,8 @@
   "yours.error.config": "それは設定で決まっていて、設定が優先されます。",
   "yours.error.other": "Overlookは保存できませんでした。",
   "yours.error.empty": "先に名前を入力してください。",
+  "yours.error.password": "パスワードを設定するまで、Overlookは情報を保存しません。",
+  "yours.password": "パスワードがないと、ウェブサイトがあなたのブラウザー経由で情報を設定できてしまうため、Overlookはここで指定した情報を保存しません。パスワードを設定するか、「設定 › つながり」のYAMLを設定のthingsにコピーしてください。",
   "people.things": {
     "other": "{n}件"
   },
