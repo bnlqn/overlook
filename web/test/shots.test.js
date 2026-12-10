@@ -65,6 +65,12 @@ const CLOSEUPS = {
   "large-resolver": "large/network#resolver/Primary%20DNS",
   "demo-route": "network#route/Nginx%20Proxy%20Manager/photos.example.com",
   "large-route": "large/network#route/Nginx%20Proxy%20Manager/books.example.com",
+  // Storage's: a store, the unwell one of the large homelab, a backup, a backup run and a sync folder.
+  "demo-store": "storage#store/Proxmox/tank",
+  "large-store": "large/storage#store/Vault/tank",
+  "demo-backup": "storage#backup/Backup%20Server/vm%2F100",
+  "demo-run": "storage#run/Backup%20Server/last",
+  "demo-folder": "storage#folder/Syncthing/Documents",
 };
 
 // The clock the page is drawn at, so that no shot depends on the day.

@@ -380,6 +380,7 @@ export function table(columns, rows, view, caption) {
   const head = columns
     .map((c) => {
       const on = c.id === sort;
+      if (c.plain) return `<th scope="col" class="c-${c.id}">${t(c.label)}</th>`;
       return `<th scope="col" class="c-${c.id}${c.num ? " num" : ""}"${on ? ` aria-sort="${view.desc ? "descending" : "ascending"}"` : ""}><button type="button" data-sort="${c.id}">${t(c.label)}${on ? svg(view.desc ? "down" : "up", "ic arrow") : ""}</button></th>`;
     })
     .join("");
@@ -431,7 +432,7 @@ export function viewsBar({ saved, view, ask = null }) {
     end = `<form class="view-ask" data-view-form><label>${t("views.name")} <input type="text" data-view-name required maxlength="40" autocomplete="off"></label><button type="submit" class="action strong">${t("views.save_do")}</button><button type="button" class="action" data-view-cancel>${t("views.cancel")}</button></form>`;
   else if (ask?.drop !== undefined)
     end = `<span class="view-ask" role="group">${t("views.delete_ask", { name: ask.drop })}<button type="button" class="action strong" data-view-drop-do="${esc(ask.drop)}">${t("views.delete_do")}</button><button type="button" class="action" data-view-keep>${t("views.keep")}</button></span>`;
-  else if (now && !saved.some((v) => v.query === now))
+  else if (now && !saved.some((v) => v.query === now) && Object.keys(view).some((k) => k !== "kind"))
     end = `<button type="button" class="link" data-view-save>${t("views.save")}</button>`;
   return saved.length || end
     ? `<div class="views" role="group" aria-label="${esc(t("views.label"))}">${saved.map(chip).join("")}${end}</div>`
@@ -657,6 +658,9 @@ function frame({ area, list, h, logo, tool, sections, lone = false }) {
   <div class="cu-body">${sections.map(([, html]) => html).join("")}</div>`;
 }
 
+// Storage's kinds of thing, and the icon each leads with.
+const STORAGE_KINDS = { store: "storage", backup: "archive", run: "archive", folder: "refresh" };
+
 /** How many of the things tied to a thing its close-up names before "N more". */
 const HELD = 12;
 
@@ -668,6 +672,7 @@ const HELD = 12;
  */
 export function thingView(c, tool) {
   const { thing: h } = c;
+  const own = h.kind in STORAGE_KINDS;
   const eyebrow = (id, key) => `<h3 class="eyebrow" id="cu-${id}">${t(key)}</h3>`;
   const fact = (name, value) => (value ? `<dt>${name}</dt><dd>${value}</dd>` : "");
   const facts = [
@@ -675,9 +680,12 @@ export function thingView(c, tool) {
     fact(t("col.source"), esc(h.source)),
     fact(t("col.up"), h.up === null ? "" : span(h.up)),
     ...h.facts.map((f) => fact(t(f.label.key), say(f.value))),
-    fact(t("closeup.details"), h.detail ? say(h.detail) : ""),
+    // Storage's things say how they are in their value and their detail.
+    fact(t("closeup.details"), [own && h.value, h.detail].filter(Boolean).map(say).join(" · ")),
   ].join("");
-  const meters = h.row.meters?.length ? `<div class="meters">${h.row.meters.map(figureMeter).join("")}</div>` : "";
+  // A store's room is its one meter, which its row draws with no label.
+  const bars = h.kind === "store" ? (h.row.meter ? [h.row.meter] : []) : (h.row.meters ?? []);
+  const meters = bars.length ? `<div class="meters">${bars.map(figureMeter).join("")}</div>` : "";
   const sections = [
     [
       "facts",
@@ -703,8 +711,10 @@ export function thingView(c, tool) {
       "ties",
       `<section aria-labelledby="cu-ties">${eyebrow("ties", "closeup.ties")}${ties.join("")}</section>`,
     ]);
-  const logo = h.icon ? `<img src="${esc(iconSrc(h.icon))}" alt="" decoding="async">` : svg("network");
-  return frame({ area: "network", list: `things.${h.kind}`, h, logo, tool, sections });
+  const logo = h.icon
+    ? `<img src="${esc(iconSrc(h.icon))}" alt="" decoding="async">`
+    : svg(STORAGE_KINDS[h.kind] ?? "network");
+  return frame({ area: own ? "storage" : "network", list: `things.${h.kind}`, h, logo, tool, sections });
 }
 
 /**
@@ -901,16 +911,22 @@ export function thingsTable(of, view) {
     has("cpu") && { id: "cpu", label: "col.cpu", num: true },
     has("ram") && { id: "ram", label: "col.ram", num: true },
     ...facts.map((key) => ({ id: factColumn({ key }), label: key })),
+    // What a source says of its backups, runs and folders, in its words.
+    kind in STORAGE_KINDS && kind !== "store" && { id: "value", label: "closeup.details", plain: true },
   ].filter(Boolean);
   const rows = narrow(all, view);
+  // A store that isn't well says why first, as its source words it.
+  const said = (r) =>
+    [kind === "store" && r.state === "down" && r.value, r.detail].filter(Boolean).map(say).join(" · ");
   const percent = (f) => (f === null ? "" : t("percent", { n: Math.round(100 * f) }));
   const cells = rows.map((r) => ({
     state: stateCell(r.state),
-    name: `<a class="name" href="${thingAddress(r.kind, r.source, r.id)}">${esc(r.name)}</a>${r.detail ? `<span class="detail">${say(r.detail)}</span>` : ""}`,
+    name: `<a class="name keep" href="${thingAddress(r.kind, r.source, r.id)}">${esc(r.name)}</a>${said(r) ? `<span class="detail">${said(r)}</span>` : ""}`,
     source: esc(r.source),
     up: r.up === null ? "" : span(r.up),
     cpu: percent(r.cpu),
     ram: percent(r.ram),
+    value: [r.value, kind !== "store" && r.detail].filter(Boolean).map(say).join(" · "),
     ...Object.fromEntries(r.facts.map((f) => [factColumn(f.label), say(f.value)])),
   }));
   const states = counts(all, "state");
@@ -928,7 +944,7 @@ export function thingsTable(of, view) {
   ].filter(Boolean);
   return listOf({
     id: "hosts",
-    icon: "network",
+    icon: STORAGE_KINDS[kind] ?? "network",
     title: t(`things.${kind}`),
     sub: esc(list(sources)),
     columns,

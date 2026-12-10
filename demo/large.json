@@ -4354,6 +4354,14 @@
       "rows": [
         {
           "title": { "name": "backups" },
+          "thing": {
+            "kind": "store",
+            "id": "backups",
+            "facts": [
+              { "label": { "key": "store.fact.room" }, "value": { "key": "percent", "args": { "n": 63 } } },
+              { "label": { "key": "store.fact.size" }, "value": { "key": "bytes", "args": { "n": 15942918602752 } } }
+            ]
+          },
           "value": { "key": "store.room", "args": { "used": 10115506975539, "size": 15942918602752 } },
           "meter": { "used": 10115506975539, "total": 15942918602752 }
         }
@@ -4366,6 +4374,7 @@
       "rows": [
         {
           "title": { "key": "backuprun.last" },
+          "thing": { "kind": "run", "id": "last" },
           "value": { "key": "backuprun.backups", "args": { "at": "2026-10-28T00:31:01Z", "n": 46 } },
           "detail": { "key": "backuprun.at", "args": { "at": "2026-10-28T00:31:01Z" } },
           "tone": "green"
@@ -4379,6 +4388,7 @@
       "rows": [
         {
           "title": { "name": "dns-primary" },
+          "thing": { "kind": "backup", "id": "ct/101" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T00:31:01Z", "group": "ct/101", "size": 3923463106 }
@@ -4390,6 +4400,7 @@
         },
         {
           "title": { "name": "dns-iot" },
+          "thing": { "kind": "backup", "id": "ct/102" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T00:31:54Z", "group": "ct/102", "size": 1093683386 }
@@ -4401,6 +4412,7 @@
         },
         {
           "title": { "name": "status" },
+          "thing": { "kind": "backup", "id": "ct/103" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T00:33:04Z", "group": "ct/103", "size": 3801130594 }
@@ -4412,6 +4424,7 @@
         },
         {
           "title": { "name": "logs" },
+          "thing": { "kind": "backup", "id": "ct/104" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T00:35:04Z", "group": "ct/104", "size": 3722914967 }
@@ -4423,6 +4436,7 @@
         },
         {
           "title": { "name": "docker" },
+          "thing": { "kind": "backup", "id": "vm/105" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T00:44:25Z", "group": "vm/105", "size": 76173545191 }
@@ -4434,6 +4448,7 @@
         },
         {
           "title": { "name": "reverse-proxy" },
+          "thing": { "kind": "backup", "id": "ct/106" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T00:45:58Z", "group": "ct/106", "size": 4330566488 }
@@ -4445,6 +4460,7 @@
         },
         {
           "title": { "name": "media" },
+          "thing": { "kind": "backup", "id": "vm/110" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T00:48:54Z", "group": "vm/110", "size": 51566943751 }
@@ -4456,6 +4472,7 @@
         },
         {
           "title": { "name": "radarr" },
+          "thing": { "kind": "backup", "id": "ct/111" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T00:50:33Z", "group": "ct/111", "size": 2675096206 }
@@ -4467,6 +4484,7 @@
         },
         {
           "title": { "name": "radarr-4k" },
+          "thing": { "kind": "backup", "id": "ct/112" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T00:52:56Z", "group": "ct/112", "size": 3470848426 }
@@ -4478,6 +4496,7 @@
         },
         {
           "title": { "name": "sonarr" },
+          "thing": { "kind": "backup", "id": "ct/113" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T00:54:08Z", "group": "ct/113", "size": 1240446800 }
@@ -4489,6 +4508,7 @@
         },
         {
           "title": { "name": "sonarr-anime" },
+          "thing": { "kind": "backup", "id": "ct/114" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T00:56:15Z", "group": "ct/114", "size": 3686747702 }
@@ -4500,6 +4520,7 @@
         },
         {
           "title": { "name": "prowlarr" },
+          "thing": { "kind": "backup", "id": "ct/115" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T00:58:18Z", "group": "ct/115", "size": 3113725341 }
@@ -4511,6 +4532,7 @@
         },
         {
           "title": { "name": "downloads" },
+          "thing": { "kind": "backup", "id": "ct/116" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T00:59:08Z", "group": "ct/116", "size": 3972765248 }
@@ -4522,6 +4544,7 @@
         },
         {
           "title": { "name": "requests" },
+          "thing": { "kind": "backup", "id": "ct/117" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T01:01:18Z", "group": "ct/117", "size": 3832198674 }
@@ -4533,6 +4556,7 @@
         },
         {
           "title": { "name": "music" },
+          "thing": { "kind": "backup", "id": "ct/118" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T01:03:33Z", "group": "ct/118", "size": 2956502471 }
@@ -4544,6 +4568,7 @@
         },
         {
           "title": { "name": "books" },
+          "thing": { "kind": "backup", "id": "ct/119" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T01:05:51Z", "group": "ct/119", "size": 1732705495 }
@@ -4555,6 +4580,7 @@
         },
         {
           "title": { "name": "photos" },
+          "thing": { "kind": "backup", "id": "vm/120" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T01:11:15Z", "group": "vm/120", "size": 196614604522 }
@@ -4566,6 +4592,7 @@
         },
         {
           "title": { "name": "audiobooks" },
+          "thing": { "kind": "backup", "id": "ct/121" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T01:12:20Z", "group": "ct/121", "size": 3239393291 }
@@ -4577,6 +4604,7 @@
         },
         {
           "title": { "name": "podcasts" },
+          "thing": { "kind": "backup", "id": "ct/122" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T01:13:03Z", "group": "ct/122", "size": 1940797699 }
@@ -4588,6 +4616,7 @@
         },
         {
           "title": { "name": "home-assistant" },
+          "thing": { "kind": "backup", "id": "vm/130" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T01:22:58Z", "group": "vm/130", "size": 19437165809 }
@@ -4599,6 +4628,7 @@
         },
         {
           "title": { "name": "zigbee" },
+          "thing": { "kind": "backup", "id": "ct/131" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T01:23:26Z", "group": "ct/131", "size": 3882065499 }
@@ -4610,6 +4640,7 @@
         },
         {
           "title": { "name": "documents" },
+          "thing": { "kind": "backup", "id": "ct/140" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T01:28:57Z", "group": "ct/140", "size": 23520980822 }
@@ -4621,6 +4652,7 @@
         },
         {
           "title": { "name": "notes" },
+          "thing": { "kind": "backup", "id": "ct/141" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T01:29:47Z", "group": "ct/141", "size": 1879439423 }
@@ -4632,6 +4664,7 @@
         },
         {
           "title": { "name": "passwords" },
+          "thing": { "kind": "backup", "id": "ct/142" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T01:31:08Z", "group": "ct/142", "size": 3165187409 }
@@ -4643,6 +4676,7 @@
         },
         {
           "title": { "name": "files" },
+          "thing": { "kind": "backup", "id": "vm/143" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T01:38:21Z", "group": "vm/143", "size": 104334073211 }
@@ -4654,6 +4688,7 @@
         },
         {
           "title": { "name": "wiki" },
+          "thing": { "kind": "backup", "id": "ct/144" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T01:39:32Z", "group": "ct/144", "size": 3679157456 }
@@ -4665,6 +4700,7 @@
         },
         {
           "title": { "name": "git" },
+          "thing": { "kind": "backup", "id": "ct/145" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T01:43:10Z", "group": "ct/145", "size": 15179530313 }
@@ -4676,6 +4712,7 @@
         },
         {
           "title": { "name": "chat" },
+          "thing": { "kind": "backup", "id": "ct/146" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T01:44:26Z", "group": "ct/146", "size": 2401051403 }
@@ -4687,6 +4724,7 @@
         },
         {
           "title": { "name": "calendar" },
+          "thing": { "kind": "backup", "id": "ct/147" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T01:46:43Z", "group": "ct/147", "size": 4539509122 }
@@ -4698,6 +4736,7 @@
         },
         {
           "title": { "name": "budget" },
+          "thing": { "kind": "backup", "id": "ct/148" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T01:48:26Z", "group": "ct/148", "size": 2432868632 }
@@ -4709,6 +4748,7 @@
         },
         {
           "title": { "name": "bookmarks" },
+          "thing": { "kind": "backup", "id": "ct/149" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T01:50:01Z", "group": "ct/149", "size": 2064901028 }
@@ -4720,6 +4760,7 @@
         },
         {
           "title": { "name": "login" },
+          "thing": { "kind": "backup", "id": "ct/150" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T01:51:00Z", "group": "ct/150", "size": 4052618228 }
@@ -4731,6 +4772,7 @@
         },
         {
           "title": { "name": "sandbox" },
+          "thing": { "kind": "backup", "id": "vm/170" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T01:54:26Z", "group": "vm/170", "size": 32532126715 }
@@ -4742,6 +4784,7 @@
         },
         {
           "title": { "name": "lab-k3s" },
+          "thing": { "kind": "backup", "id": "vm/171" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T02:03:07Z", "group": "vm/171", "size": 55184832582 }
@@ -4753,6 +4796,7 @@
         },
         {
           "title": { "name": "win11" },
+          "thing": { "kind": "backup", "id": "vm/172" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-19T17:42:00Z", "group": "vm/172", "size": 68719476736 }
@@ -4764,6 +4808,7 @@
         },
         {
           "title": { "name": "nas" },
+          "thing": { "kind": "backup", "id": "vm/200" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T02:09:50Z", "group": "vm/200", "size": 69362832180 }
@@ -4775,6 +4820,7 @@
         },
         {
           "title": { "name": "object-store" },
+          "thing": { "kind": "backup", "id": "ct/201" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T02:19:30Z", "group": "ct/201", "size": 28138430908 }
@@ -4786,6 +4832,7 @@
         },
         {
           "title": { "name": "postgres" },
+          "thing": { "kind": "backup", "id": "ct/202" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T02:23:26Z", "group": "ct/202", "size": 41256443486 }
@@ -4797,6 +4844,7 @@
         },
         {
           "title": { "name": "sync" },
+          "thing": { "kind": "backup", "id": "ct/203" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T02:24:15Z", "group": "ct/203", "size": 3901055787 }
@@ -4808,6 +4856,7 @@
         },
         {
           "title": { "name": "restic" },
+          "thing": { "kind": "backup", "id": "ct/204" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T02:26:05Z", "group": "ct/204", "size": 1180930475 }
@@ -4819,6 +4868,7 @@
         },
         {
           "title": { "name": "iscsi" },
+          "thing": { "kind": "backup", "id": "ct/206" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T02:27:48Z", "group": "ct/206", "size": 3738932299 }
@@ -4830,6 +4880,7 @@
         },
         {
           "title": { "name": "offsite-sync" },
+          "thing": { "kind": "backup", "id": "ct/207" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T02:29:08Z", "group": "ct/207", "size": 754511295 }
@@ -4841,6 +4892,7 @@
         },
         {
           "title": { "name": "proxy" },
+          "thing": { "kind": "backup", "id": "ct/300" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T02:30:49Z", "group": "ct/300", "size": 3014065694 }
@@ -4852,6 +4904,7 @@
         },
         {
           "title": { "name": "vpn" },
+          "thing": { "kind": "backup", "id": "ct/301" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T02:33:08Z", "group": "ct/301", "size": 3267167897 }
@@ -4863,6 +4916,7 @@
         },
         {
           "title": { "name": "dns-secondary" },
+          "thing": { "kind": "backup", "id": "ct/302" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T02:35:41Z", "group": "ct/302", "size": 3290517949 }
@@ -4874,6 +4928,7 @@
         },
         {
           "title": { "name": "tunnel" },
+          "thing": { "kind": "backup", "id": "ct/303" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T02:36:37Z", "group": "ct/303", "size": 1795156194 }
@@ -4885,6 +4940,7 @@
         },
         {
           "title": { "name": "ntp" },
+          "thing": { "kind": "backup", "id": "ct/304" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T02:39:17Z", "group": "ct/304", "size": 3407815240 }
@@ -4903,6 +4959,14 @@
       "rows": [
         {
           "title": { "name": "offsite" },
+          "thing": {
+            "kind": "store",
+            "id": "offsite",
+            "facts": [
+              { "label": { "key": "store.fact.room" }, "value": { "key": "percent", "args": { "n": 58 } } },
+              { "label": { "key": "store.fact.size" }, "value": { "key": "bytes", "args": { "n": 8001563222016 } } }
+            ]
+          },
           "value": { "key": "store.room", "args": { "used": 4617089843200, "size": 8001563222016 } },
           "meter": { "used": 4617089843200, "total": 8001563222016 }
         }
@@ -4915,6 +4979,7 @@
       "rows": [
         {
           "title": { "key": "backuprun.last" },
+          "thing": { "kind": "run", "id": "last" },
           "value": { "key": "backuprun.backups", "args": { "at": "2026-10-28T03:01:07Z", "n": 10 } },
           "detail": { "key": "backuprun.at", "args": { "at": "2026-10-28T03:01:07Z" } },
           "tone": "green"
@@ -4928,6 +4993,7 @@
       "rows": [
         {
           "title": { "name": "dns-primary" },
+          "thing": { "kind": "backup", "id": "ct/101" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T03:01:07Z", "group": "ct/101", "size": 3955112652 }
@@ -4939,6 +5005,7 @@
         },
         {
           "title": { "name": "photos" },
+          "thing": { "kind": "backup", "id": "vm/120" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T03:10:53Z", "group": "vm/120", "size": 195167891515 }
@@ -4950,6 +5017,7 @@
         },
         {
           "title": { "name": "home-assistant" },
+          "thing": { "kind": "backup", "id": "vm/130" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T03:13:24Z", "group": "vm/130", "size": 19270634353 }
@@ -4961,6 +5029,7 @@
         },
         {
           "title": { "name": "documents" },
+          "thing": { "kind": "backup", "id": "ct/140" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T03:21:25Z", "group": "ct/140", "size": 24003454638 }
@@ -4972,6 +5041,7 @@
         },
         {
           "title": { "name": "passwords" },
+          "thing": { "kind": "backup", "id": "ct/142" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T03:22:54Z", "group": "ct/142", "size": 3140381886 }
@@ -4983,6 +5053,7 @@
         },
         {
           "title": { "name": "files" },
+          "thing": { "kind": "backup", "id": "vm/143" },
           "value": { "key": "pbs.failed" },
           "detail": {
             "key": "pbs.failed_detail",
@@ -4992,6 +5063,7 @@
         },
         {
           "title": { "name": "git" },
+          "thing": { "kind": "backup", "id": "ct/145" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T03:36:59Z", "group": "ct/145", "size": 14746112040 }
@@ -5003,6 +5075,7 @@
         },
         {
           "title": { "name": "calendar" },
+          "thing": { "kind": "backup", "id": "ct/147" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T03:38:35Z", "group": "ct/147", "size": 4626315015 }
@@ -5014,6 +5087,7 @@
         },
         {
           "title": { "name": "nas" },
+          "thing": { "kind": "backup", "id": "vm/200" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T03:43:09Z", "group": "vm/200", "size": 69650710191 }
@@ -5025,6 +5099,7 @@
         },
         {
           "title": { "name": "postgres" },
+          "thing": { "kind": "backup", "id": "ct/202" },
           "value": {
             "key": "pbs.when",
             "args": { "at": "2026-10-28T03:48:31Z", "group": "ct/202", "size": 39990312115 }
@@ -5349,70 +5424,160 @@
       "rows": [
         {
           "title": { "key": "proxmox.on_node", "args": { "name": "rpool", "node": "alder" } },
+          "thing": {
+            "kind": "store",
+            "id": "rpool/alder",
+            "facts": [
+              { "label": { "key": "store.fact.room" }, "value": { "key": "percent", "args": { "n": 21 } } },
+              { "label": { "key": "store.fact.size" }, "value": { "key": "bytes", "args": { "n": 989989961728 } } }
+            ]
+          },
           "value": { "key": "store.room", "args": { "used": 210453397504, "size": 989989961728 } },
           "detail": { "key": "store.healthy" },
           "meter": { "used": 210453397504, "total": 989989961728 }
         },
         {
           "title": { "key": "proxmox.on_node", "args": { "name": "rpool", "node": "birch" } },
+          "thing": {
+            "kind": "store",
+            "id": "rpool/birch",
+            "facts": [
+              { "label": { "key": "store.fact.room" }, "value": { "key": "percent", "args": { "n": 37 } } },
+              { "label": { "key": "store.fact.size" }, "value": { "key": "bytes", "args": { "n": 989989961728 } } }
+            ]
+          },
           "value": { "key": "store.room", "args": { "used": 366145961984, "size": 989989961728 } },
           "detail": { "key": "store.healthy" },
           "meter": { "used": 366145961984, "total": 989989961728 }
         },
         {
           "title": { "key": "proxmox.on_node", "args": { "name": "rpool", "node": "cedar" } },
+          "thing": {
+            "kind": "store",
+            "id": "rpool/cedar",
+            "facts": [
+              { "label": { "key": "store.fact.room" }, "value": { "key": "percent", "args": { "n": 31 } } },
+              { "label": { "key": "store.fact.size" }, "value": { "key": "bytes", "args": { "n": 989989961728 } } }
+            ]
+          },
           "value": { "key": "store.room", "args": { "used": 309237645312, "size": 989989961728 } },
           "detail": { "key": "store.healthy" },
           "meter": { "used": 309237645312, "total": 989989961728 }
         },
         {
           "title": { "key": "proxmox.on_node", "args": { "name": "fast", "node": "cedar" } },
+          "thing": {
+            "kind": "store",
+            "id": "fast/cedar",
+            "facts": [
+              { "label": { "key": "store.fact.room" }, "value": { "key": "percent", "args": { "n": 78 } } },
+              { "label": { "key": "store.fact.size" }, "value": { "key": "bytes", "args": { "n": 1990116046274 } } }
+            ]
+          },
           "value": { "key": "store.room", "args": { "used": 1550311395164, "size": 1990116046274 } },
           "detail": { "key": "store.healthy" },
           "meter": { "used": 1550311395164, "total": 1990116046274 }
         },
         {
           "title": { "key": "proxmox.on_node", "args": { "name": "local", "node": "alder" } },
+          "thing": {
+            "kind": "store",
+            "id": "local/alder",
+            "facts": [
+              { "label": { "key": "store.fact.room" }, "value": { "key": "percent", "args": { "n": 19 } } },
+              { "label": { "key": "store.fact.size" }, "value": { "key": "bytes", "args": { "n": 100931731456 } } }
+            ]
+          },
           "value": { "key": "store.room", "args": { "used": 18965170754, "size": 100931731456 } },
           "meter": { "used": 18965170754, "total": 100931731456 }
         },
         {
           "title": { "key": "proxmox.on_node", "args": { "name": "local-zfs", "node": "alder" } },
+          "thing": {
+            "kind": "store",
+            "id": "local-zfs/alder",
+            "facts": [
+              { "label": { "key": "store.fact.room" }, "value": { "key": "percent", "args": { "n": 20 } } },
+              { "label": { "key": "store.fact.size" }, "value": { "key": "bytes", "args": { "n": 923417968640 } } }
+            ]
+          },
           "value": { "key": "store.room", "args": { "used": 184173188794, "size": 923417968640 } },
           "meter": { "used": 184173188794, "total": 923417968640 }
         },
         {
           "title": { "name": "nas-nfs" },
+          "thing": {
+            "kind": "store",
+            "id": "nas-nfs",
+            "facts": [
+              { "label": { "key": "store.fact.room" }, "value": { "key": "percent", "args": { "n": 72 } } },
+              { "label": { "key": "store.fact.size" }, "value": { "key": "bytes", "args": { "n": 47938706971033 } } }
+            ]
+          },
           "value": { "key": "store.room", "args": { "used": 34524665112166, "size": 47938706971033 } },
           "meter": { "used": 34524665112166, "total": 47938706971033 }
         },
         {
           "title": { "key": "proxmox.on_node", "args": { "name": "local", "node": "birch" } },
+          "thing": {
+            "kind": "store",
+            "id": "local/birch",
+            "facts": [
+              { "label": { "key": "store.fact.room" }, "value": { "key": "percent", "args": { "n": 21 } } },
+              { "label": { "key": "store.fact.size" }, "value": { "key": "bytes", "args": { "n": 100931731456 } } }
+            ]
+          },
           "value": { "key": "store.room", "args": { "used": 21153673004, "size": 100931731456 } },
           "meter": { "used": 21153673004, "total": 100931731456 }
         },
         {
           "title": { "key": "proxmox.on_node", "args": { "name": "local-zfs", "node": "birch" } },
+          "thing": {
+            "kind": "store",
+            "id": "local-zfs/birch",
+            "facts": [
+              { "label": { "key": "store.fact.room" }, "value": { "key": "percent", "args": { "n": 23 } } },
+              { "label": { "key": "store.fact.size" }, "value": { "key": "bytes", "args": { "n": 923417968640 } } }
+            ]
+          },
           "value": { "key": "store.room", "args": { "used": 216337480941, "size": 923417968640 } },
           "meter": { "used": 216337480941, "total": 923417968640 }
         },
         {
           "title": { "key": "proxmox.on_node", "args": { "name": "local", "node": "cedar" } },
+          "thing": {
+            "kind": "store",
+            "id": "local/cedar",
+            "facts": [
+              { "label": { "key": "store.fact.room" }, "value": { "key": "percent", "args": { "n": 15 } } },
+              { "label": { "key": "store.fact.size" }, "value": { "key": "bytes", "args": { "n": 100931731456 } } }
+            ]
+          },
           "value": { "key": "store.room", "args": { "used": 14838866241, "size": 100931731456 } },
           "meter": { "used": 14838866241, "total": 100931731456 }
         },
         {
           "title": { "key": "proxmox.on_node", "args": { "name": "local-zfs", "node": "cedar" } },
+          "thing": {
+            "kind": "store",
+            "id": "local-zfs/cedar",
+            "facts": [
+              { "label": { "key": "store.fact.room" }, "value": { "key": "percent", "args": { "n": 23 } } },
+              { "label": { "key": "store.fact.size" }, "value": { "key": "bytes", "args": { "n": 923417968640 } } }
+            ]
+          },
           "value": { "key": "store.room", "args": { "used": 210920913001, "size": 923417968640 } },
           "meter": { "used": 210920913001, "total": 923417968640 }
         },
         {
           "title": { "key": "proxmox.on_node", "args": { "name": "local", "node": "damson" } },
+          "thing": { "kind": "store", "id": "local/damson" },
           "value": { "name": "unknown" },
           "tone": "red"
         },
         {
           "title": { "key": "proxmox.on_node", "args": { "name": "local-zfs", "node": "damson" } },
+          "thing": { "kind": "store", "id": "local-zfs/damson" },
           "value": { "name": "unknown" },
           "tone": "red"
         }
@@ -5425,18 +5590,21 @@
       "rows": [
         {
           "title": { "name": "alder" },
+          "thing": { "kind": "run", "id": "alder" },
           "value": { "key": "backuprun.done" },
           "detail": { "key": "backuprun.at_in", "args": { "at": "2026-10-28T00:30:00Z", "ms": 607000 } },
           "tone": "green"
         },
         {
           "title": { "name": "birch" },
+          "thing": { "kind": "run", "id": "birch" },
           "value": { "key": "backuprun.done" },
           "detail": { "key": "backuprun.at_in", "args": { "at": "2026-10-28T00:30:00Z", "ms": 1258000 } },
           "tone": "green"
         },
         {
           "title": { "name": "cedar" },
+          "thing": { "kind": "run", "id": "cedar" },
           "value": { "key": "backuprun.warnings" },
           "detail": {
             "key": "backuprun.at_in_why",
@@ -5536,12 +5704,28 @@
       "rows": [
         {
           "title": { "name": "rpool" },
+          "thing": {
+            "kind": "store",
+            "id": "rpool",
+            "facts": [
+              { "label": { "key": "store.fact.room" }, "value": { "key": "percent", "args": { "n": 49 } } },
+              { "label": { "key": "store.fact.size" }, "value": { "key": "bytes", "args": { "n": 498216206336 } } }
+            ]
+          },
           "value": { "key": "store.room", "args": { "used": 242665652224, "size": 498216206336 } },
           "detail": { "key": "store.healthy" },
           "meter": { "used": 242665652224, "total": 498216206336 }
         },
         {
           "title": { "name": "tank" },
+          "thing": {
+            "kind": "store",
+            "id": "tank",
+            "facts": [
+              { "label": { "key": "store.fact.room" }, "value": { "key": "percent", "args": { "n": 83 } } },
+              { "label": { "key": "store.fact.size" }, "value": { "key": "bytes", "args": { "n": 47938706971033 } } }
+            ]
+          },
           "value": { "name": "DEGRADED" },
           "detail": { "key": "store.room", "args": { "used": 39692369762713, "size": 47938706971033 } },
           "tone": "red",
@@ -5549,16 +5733,40 @@
         },
         {
           "title": { "name": "local" },
+          "thing": {
+            "kind": "store",
+            "id": "local",
+            "facts": [
+              { "label": { "key": "store.fact.room" }, "value": { "key": "percent", "args": { "n": 15 } } },
+              { "label": { "key": "store.fact.size" }, "value": { "key": "bytes", "args": { "n": 100931731456 } } }
+            ]
+          },
           "value": { "key": "store.room", "args": { "used": 15032385536, "size": 100931731456 } },
           "meter": { "used": 15032385536, "total": 100931731456 }
         },
         {
           "title": { "name": "local-zfs" },
+          "thing": {
+            "kind": "store",
+            "id": "local-zfs",
+            "facts": [
+              { "label": { "key": "store.fact.room" }, "value": { "key": "percent", "args": { "n": 49 } } },
+              { "label": { "key": "store.fact.size" }, "value": { "key": "bytes", "args": { "n": 461708984320 } } }
+            ]
+          },
           "value": { "key": "store.room", "args": { "used": 227633266688, "size": 461708984320 } },
           "meter": { "used": 227633266688, "total": 461708984320 }
         },
         {
           "title": { "name": "tank" },
+          "thing": {
+            "kind": "store",
+            "id": "tank#2",
+            "facts": [
+              { "label": { "key": "store.fact.room" }, "value": { "key": "percent", "args": { "n": 82 } } },
+              { "label": { "key": "store.fact.size" }, "value": { "key": "bytes", "args": { "n": 47938706971033 } } }
+            ]
+          },
           "value": { "key": "store.room", "args": { "used": 39142613948825, "size": 47938706971033 } },
           "meter": { "used": 39142613948825, "total": 47938706971033 }
         }
@@ -5571,6 +5779,7 @@
       "rows": [
         {
           "title": { "key": "backuprun.last" },
+          "thing": { "kind": "run", "id": "last" },
           "value": { "key": "backuprun.done" },
           "detail": { "key": "backuprun.at_in", "args": { "at": "2026-10-28T01:15:00Z", "ms": 2439000 } },
           "tone": "green"

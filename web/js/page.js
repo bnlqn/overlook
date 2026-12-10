@@ -5,7 +5,7 @@
 // overview.js, area.js, timeline.js and shell.js only write what page() returns.
 
 import { anchor, readme } from "./config.js";
-import { english } from "./text.js";
+import { english, t } from "./text.js";
 
 export const AREAS = ["servers", "network", "storage", "apps"];
 
@@ -823,8 +823,10 @@ const SORTS = [
   "lookups",
   "blocked",
   "to",
+  "room",
+  "size",
 ];
-const HIGHEST_FIRST = new Set(["up", "running", "cpu", "ram", "disk", "ms", "lookups", "blocked"]);
+const HIGHEST_FIRST = new Set(["up", "running", "cpu", "ram", "disk", "ms", "lookups", "blocked", "room", "size"]);
 
 /** The states a row has, the worst first, which is the order a list opens in. */
 export const STATES = ["down", "failing", "unknown", "up"];
@@ -872,7 +874,7 @@ export function hostList(sections) {
 // ── Things ───────────────────────────────────────────────────────────────
 
 /** The kinds of thing a list holds, in the order their lists are tabbed. */
-export const THING_KINDS = ["client", "device", "port", "wifi", "segment"];
+export const THING_KINDS = ["client", "device", "port", "wifi", "segment", "store", "backup", "run", "folder"];
 
 /** A fact's column, by the last part of its label's key, such as address. */
 export const factColumn = (label) => label.key.split(".").pop();
@@ -897,11 +899,13 @@ export function thingLists(sections) {
       const row = {
         kind: r.thing.kind,
         id: r.thing.id,
-        name: r.title.name ?? "",
+        // A title may be a message, such as a pool and its node or the last run.
+        name: r.title.name ?? (r.title.args ? Object.values(r.title.args).join(" · ") : t(r.title.key)),
         source: s.source,
         by: s.by,
         state: STATE_OF_TONE[r.tone] ?? "up",
         icon: s.icon ?? null,
+        value: r.value ?? null,
         detail: r.detail ?? null,
         up: r.value?.args?.ms ?? null,
         cpu: null,
@@ -1175,7 +1179,7 @@ export const thingAddress = (kind, source, name) =>
 
 /** The thing an address names, { kind, source, name }, or null. */
 export function parseThing(hash) {
-  const m = /^#(?:resolver\/([^/]+)|(host|guest|stack|route|client|device|port|wifi|segment)\/([^/]+)\/([^/]+))$/.exec(
+  const m = /^#(?:resolver\/([^/]+)|(host|guest|stack|route|client|device|port|wifi|segment|store|backup|run|folder)\/([^/]+)\/([^/]+))$/.exec(
     hash,
   );
   if (!m) return null;
