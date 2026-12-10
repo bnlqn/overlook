@@ -64,7 +64,6 @@ function countUp(root) {
 
 function renderStatus(homelab) {
   $("status").className = `status tone-${TONE[homelab.state]}`;
-  $("status-icon").innerHTML = stateIcon(homelab.state);
   $("headline").innerHTML = say(homelab.headline);
   $("summary").innerHTML = summary(homelab.summary);
 }
@@ -97,7 +96,7 @@ function renderProblems(problems, now) {
       return `
     <a class="inbox-row" href="${esc(c.url)}" target="_blank" rel="noopener">
       ${stateIcon("down")}
-      <span class="copy"><span class="title strong">${esc(c.name)}</span>
+      <span class="copy"><span class="title strong">${esc(c.name)} <span class="state tone-red">${word("down")}</span></span>
         <span class="detail">${[where(c.area), since].filter(Boolean).join(" · ")}</span></span>
       <code class="why">${esc(c.why || "")}</code>
       <span class="go">${t("problem.open", { source: c.source })} ${svg("out")}</span></a>`;

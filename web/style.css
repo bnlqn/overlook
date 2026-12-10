@@ -849,14 +849,14 @@ main {
 }
 .status-row {
   display: flex;
-  align-items: flex-start;
+  align-items: stretch;
   gap: var(--o-space-4);
 }
 .status-icon {
   display: grid;
   place-items: center;
-  width: var(--o-space-10);
-  height: var(--o-space-10);
+  /* As tall as the title and its line beside it, and as wide. */
+  aspect-ratio: 1;
   flex: none;
   border-radius: var(--o-radius-3);
   box-shadow: inset 0 0 0 1px var(--o-line-1);
@@ -869,6 +869,18 @@ main {
   margin: 0;
   font: var(--o-type-headline);
   letter-spacing: var(--o-track-headline);
+}
+/* The sentence ends in a full stop that stands apart, in the state's colour. */
+.status h1::after {
+  content: ".";
+  color: var(--tone-text, var(--o-ink-1));
+}
+.status.tone-gray h1::after {
+  color: var(--o-ink-1);
+}
+.status h1:lang(ja)::after,
+.status h1:lang(zh)::after {
+  content: "。";
 }
 .status p {
   margin: var(--o-space-2) 0 0;
@@ -959,6 +971,10 @@ main {
 }
 .inbox-row .si {
   color: var(--o-down);
+}
+/* The state's word follows the name in a sentence's case, as "Photos down". */
+.inbox-row .state {
+  text-transform: lowercase;
 }
 .inbox-row .why {
   grid-column: 2 / -1;
