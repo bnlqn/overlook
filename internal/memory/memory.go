@@ -23,8 +23,8 @@ const File = "overlook.db"
 
 // version is the file's, which a release that changes the file raises.
 // Version 1 is the first; 2 adds the hourly readings and the record
-// of controls (ADR 0021, 0022).
-const version = 2
+// of controls (ADR 0021, 0022); 3 adds the owner's facts (ADR 0028).
+const version = 3
 
 // Week is how many hours a client's presence is read over.
 const Week = 7 * 24
@@ -168,9 +168,9 @@ func (m *Memory) migrate() error {
 	if v > version {
 		return fmt.Errorf("%w: version %d, where this one knows %d", ErrNewer, v, version)
 	}
-	if v == 1 {
+	if v == 1 || v == 2 {
 		// A copy first, so that a release that goes wrong loses nothing.
-		copied := m.path + ".v1"
+		copied := fmt.Sprintf("%s.v%d", m.path, v)
 		_ = os.Remove(copied)
 		if _, err := m.db.ExecContext(ctx, `VACUUM INTO ?`, copied); err != nil {
 			return fmt.Errorf("%w: %w", ErrFolder, err)
@@ -214,7 +214,10 @@ CREATE TABLE IF NOT EXISTS record (
 	control TEXT NOT NULL, level TEXT NOT NULL, thing TEXT NOT NULL, name TEXT NOT NULL,
 	outcome TEXT NOT NULL, said TEXT NOT NULL, took INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS record_at ON record (at);
-PRAGMA user_version = 2`
+CREATE TABLE IF NOT EXISTS facts (
+	thing TEXT NOT NULL, fact TEXT NOT NULL, value TEXT NOT NULL,
+	PRIMARY KEY (thing, fact, value)) WITHOUT ROWID;
+PRAGMA user_version = 3`
 
 // Close closes the file.
 func (m *Memory) Close() error { return m.db.Close() }

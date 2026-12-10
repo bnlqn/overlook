@@ -60,7 +60,8 @@ export function page(read, now) {
   const checks = readChecks(snap);
   const silence = silent(snap);
   const engines = checkEngines(snap);
-  const areas = AREAS.map((area) => areaOf(area, snap, checks, engines));
+  const told = new Map((snap.told ?? []).map((x) => [x.thing, x]));
+  const areas = AREAS.map((area) => areaOf(area, snap, checks, engines, told));
   const apps = launch(snap.apps, checks);
   const tools = snap.tools.map((link) => linked(link, checks));
   return {
@@ -85,6 +86,7 @@ export function page(read, now) {
     chores: chores(snap, now),
     checkEngines: engines,
     version: snap.version,
+    ...owned(snap, areas),
   };
 }
 
@@ -288,9 +290,9 @@ function quietSince(checks) {
  * its sections; and the sources the snapshot says it names that didn't
  * answer.
  */
-function areaOf(area, snap, checks, engines) {
+function areaOf(area, snap, checks, engines, told) {
   const own = snap.sections.filter((s) => s.area === area);
-  const guests = guestList(own);
+  const guests = guestList(own, told);
   const decided = snap.areas.find((a) => a.area === area);
   const mine = checks.filter((c) => c.area === area);
   const problems = mine.filter((c) => c.problem);
@@ -334,9 +336,9 @@ function areaOf(area, snap, checks, engines) {
         const rows = s.rows.filter((r) => !isRoute(s, r));
         return rows.length || !s.rows.length ? [{ ...s, rows }] : [];
       }),
-    hosts: hostList(own),
+    hosts: hostList(own, told),
     apps: area === "apps" ? appList(snap.apps, checks) : null,
-    lists: thingLists(own),
+    lists: thingLists(own, told),
     // Whether Overlook has a memory, and why not, which a client's close-up says.
     memory: snap.memory ?? { kept: false },
     guests,
@@ -843,12 +845,15 @@ const HIGHEST_FIRST = new Set(["up", "running", "cpu", "ram", "disk", "ms", "loo
 /** The states a row has, the worst first, which is the order a list opens in. */
 export const STATES = ["down", "failing", "unknown", "up"];
 
-// A host, a guest, a store or a route has the state of the check that watches
-// it (ADR 0018), and no check is tied to one yet, since the config's `things:`
-// isn't built: every one is unknown, which is what the page says of what no
-// check watches. What its source says of it, such as stopped, is its tone,
-// shown as the source's reading and never as its state.
+// A host, a guest, a store or a client has the state of the check that watches
+// it (ADR 0018), which the snapshot carries with what the owner says of it,
+// by its address, kind/source/id; with none it is unknown, which is what the
+// page says of what no check watches. What its source says of it, such as
+// stopped, is its tone, shown as the source's reading and never as its state.
 const UNWATCHED = "unknown";
+
+/** A thing's address without the hash, as the owner's facts name it. */
+const keyOf = (kind, source, id) => `${kind}/${source}/${id}`;
 
 // The tones a source gives a thing that isn't running well: a row with none
 // is one the source lists and reads well.
@@ -862,17 +867,19 @@ const METER_COLUMN = { cpu_meter: "cpu", ram_meter: "ram", disk_meter: "disk" };
  * column, so that a host two sources read shows each source's reading (ADR
  * 0018). Null where no source gives hosts.
  */
-export function hostList(sections) {
+export function hostList(sections, told = new Map()) {
   const rows = sections
     .filter((s) => s.title.key === "section.hosts")
     .flatMap((s) =>
       s.rows.map((r) => {
+        const mine = told.get(keyOf("host", s.source, r.thing.id)) ?? null;
         const row = {
           name: r.title.name ?? "",
           ref: r.thing.id,
           source: s.source,
           by: s.by,
-          state: UNWATCHED,
+          state: mine?.state ?? UNWATCHED,
+          told: mine,
           tone: r.tone ?? null,
           icon: s.icon ?? null,
           detail: r.detail ?? null,
@@ -924,19 +931,24 @@ const sortValue = (v) => v.name ?? v.args?.n ?? Object.values(v.args ?? {}).join
  * by their number but "2.4 GHz, 5 GHz" as text. A fact of another kind of
  * value will need the source to say how it sorts.
  */
-export function thingLists(sections) {
+export function thingLists(sections, told = new Map()) {
   const by = new Map(THING_KINDS.map((k) => [k, []]));
   for (const s of sections) {
     for (const r of s.rows) {
       if (!r.thing || !by.has(r.thing.kind)) continue;
+      const mine = told.get(keyOf(r.thing.kind, s.source, r.thing.id)) ?? null;
+      // A title may be a message, such as a pool and its node or the last run.
+      const called = r.title.name ?? (r.title.args ? Object.values(r.title.args).join(" · ") : t(r.title.key));
       const row = {
         kind: r.thing.kind,
         id: r.thing.id,
-        // A title may be a message, such as a pool and its node or the last run.
-        name: r.title.name ?? (r.title.args ? Object.values(r.title.args).join(" · ") : t(r.title.key)),
+        // What the owner calls it, else what its source does, which it keeps.
+        name: mine?.name || called,
+        called,
+        told: mine,
         source: s.source,
         by: s.by,
-        state: UNWATCHED,
+        state: mine?.state ?? UNWATCHED,
         tone: r.tone ?? null,
         icon: s.icon ?? null,
         value: r.value ?? null,
@@ -1023,18 +1035,20 @@ const GUEST_SECTIONS = new Set(["proxmox.guests", "docker.containers"]);
  * (ADR 0024). Null where no source gives guests. Its ref is the identifier its
  * source gives it, a VMID or a container's name.
  */
-export function guestList(sections) {
+export function guestList(sections, told = new Map()) {
   const rows = sections
     .filter((s) => GUEST_SECTIONS.has(s.title.key))
     .flatMap((s) =>
       s.rows.map((r) => {
+        const mine = told.get(keyOf("guest", s.source, r.thing.id)) ?? null;
         return {
           name: r.title.args?.name ?? r.title.name ?? "",
           ref: r.thing.id,
           source: s.source,
           by: s.by,
           icon: s.icon ?? null,
-          state: UNWATCHED,
+          state: mine?.state ?? UNWATCHED,
+          told: mine,
           tone: r.tone ?? null,
           what: r.thing.is,
           host: r.thing.host ?? null,
@@ -1245,7 +1259,9 @@ export const thingAddress = (kind, source, name, product = "") =>
     ? `#app/${encodeURIComponent(name)}`
     : kind === "resolver"
       ? `#resolver/${encodeURIComponent(product)}/${encodeURIComponent(name)}`
-      : `#${kind}/${encodeURIComponent(source)}/${
+      : kind === "person"
+        ? `#person/${encodeURIComponent(name)}`
+        : `#${kind}/${encodeURIComponent(source)}/${
           THING_KINDS.includes(kind) ? encodeURIComponent(name).replaceAll("%3A", ":") : encodeURIComponent(name)
         }`;
 
@@ -1259,19 +1275,71 @@ export const productOf = (adapter) => english(`setup.adapter.${adapter}`).replac
 /** The thing an address names, an app or a resolver being its own source, { kind, source, name }, or null. */
 export function parseThing(hash) {
   const m =
-    /^#(?:(app)\/([^/]+)|(resolver)\/([^/]+)\/([^/]+)|(host|guest|stack|route|client|device|port|wifi|segment|store|backup|backuprun|folder|certificate)\/([^/]+)\/([^/]+))$/.exec(
+    /^#(?:(person)\/([^/]+)|(app)\/([^/]+)|(resolver)\/([^/]+)\/([^/]+)|(host|guest|stack|route|client|device|port|wifi|segment|store|backup|backuprun|folder|certificate)\/([^/]+)\/([^/]+))$/.exec(
       hash,
     );
   if (!m) return null;
   try {
-    if (m[1]) return { kind: "app", source: decodeURIComponent(m[2]), name: decodeURIComponent(m[2]) };
+    // A person is the config's or the memory's, with no source.
+    if (m[1]) return { kind: "person", source: "", name: decodeURIComponent(m[2]) };
+    if (m[3]) return { kind: "app", source: decodeURIComponent(m[4]), name: decodeURIComponent(m[4]) };
     // The product only says which resolver is meant to whoever reads the address.
-    if (m[3]) return { kind: "resolver", source: decodeURIComponent(m[5]), name: decodeURIComponent(m[5]) };
-    return { kind: m[6], source: decodeURIComponent(m[7]), name: decodeURIComponent(m[8]) };
+    if (m[5]) return { kind: "resolver", source: decodeURIComponent(m[7]), name: decodeURIComponent(m[7]) };
+    return { kind: m[8], source: decodeURIComponent(m[9]), name: decodeURIComponent(m[10]) };
   } catch {
     return null;
   }
 }
+
+/**
+ * What the owner says of things (ADR 0028), as the page draws it, from what
+ * the snapshot carries and the rows the areas list:
+ *
+ * - things: every host, guest and thing of a list, as { kind, source, id,
+ *   name, state }, to choose from and to link;
+ * - people: each person, with the clients and other things that belong to
+ *   them, and where the person is kept (config or memory);
+ * - suggestions: the pairs Overlook only suggests, as { a, b, why } of
+ *   things, never drawn as ties until the owner says;
+ * - made: the ties the owner made or the config gave, by kind (watched,
+ *   same, person), each with where it is kept.
+ *
+ * A fact about a thing no source gives now is left out of each, since there
+ * is nothing to show or open.
+ */
+function owned(snap, areas) {
+  const things = new Map();
+  for (const a of areas) {
+    for (const r of a.hosts?.rows ?? []) things.set(keyOf("host", r.source, r.ref), pick("host", r.source, r.ref, r));
+    for (const r of a.guests?.rows ?? [])
+      things.set(keyOf("guest", r.source, r.ref), pick("guest", r.source, r.ref, r));
+    for (const r of (a.lists ?? []).flatMap((l) => l.rows)) things.set(keyOf(r.kind, r.source, r.id), pick(r.kind, r.source, r.id, r));
+  }
+  const told = snap.told ?? [];
+  const people = (snap.people ?? []).map((p) => ({
+    ...p,
+    clients: told
+      .filter((x) => x.person === p.name)
+      .map((x) => things.get(x.thing))
+      .filter(Boolean),
+  }));
+  const suggestions = (snap.suggestions ?? [])
+    .map((s) => ({ ...s, a: things.get(s.a), b: things.get(s.b) }))
+    .filter((s) => s.a && s.b);
+  const made = told.flatMap((x) => {
+    const thing = things.get(x.thing);
+    const ties = [
+      ["watched", x.check, null],
+      ["same", x.same, things.get(x.same)],
+      ["person", x.person, null],
+    ];
+    return thing ? ties.filter(([, v]) => v).map(([kind, other, to]) => ({ kind, thing, other, to, from: x.from[kind === "watched" ? "check" : kind] })) : [];
+  });
+  return { things: [...things.values()], people, suggestions, made };
+}
+
+/** A thing as the owner's facts see it. */
+const pick = (kind, source, id, r) => ({ kind, source, id, name: r.name, state: r.state });
 
 /**
  * Every check as a row of the checks list: its results as the share that

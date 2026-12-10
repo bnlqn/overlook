@@ -56,6 +56,11 @@ type Snapshot struct {
 	// Findings are what Overlook finds that no check engine sees, each as
 	// its address answers now (ADR 0027).
 	Findings []Finding `json:"findings"`
+	// Told, People and Suggestions are what the owner says of things, from
+	// the config and the memory, and what Overlook only suggests (ADR 0028).
+	Told        []Told       `json:"told,omitempty"`
+	People      []Person     `json:"people,omitempty"`
+	Suggestions []Suggestion `json:"suggestions,omitempty"`
 }
 
 // Memory says whether Overlook keeps a memory of its own (ADR 0022). Why is
@@ -147,6 +152,58 @@ type Reader struct {
 	last Snapshot
 	// warned are the links already warned of, so the log says it once.
 	warned map[string]bool
+	// said is what the config's `things:` says (ADR 0018).
+	said []Said
+}
+
+// Say gives the reader what the config's `things:` says of things.
+func (r *Reader) Say(said []Said) { r.said = said }
+
+// Owns says whether the config says fact of thing, which the page can't then
+// change, since the config wins (ADR 0028).
+func (r *Reader) Owns(thing, fact string) bool {
+	for _, s := range r.said {
+		if s.Thing != thing {
+			continue
+		}
+		if map[string]bool{"name": s.Name != "", "known": s.Known, "person": s.Person != "", "check": s.Check != "", "same": s.Same != ""}[fact] {
+			return true
+		}
+	}
+	return false
+}
+
+// Refresh makes the next snapshot read the sources again, so that a fact the
+// owner has just set shows at once and not when the last read is old.
+func (r *Reader) Refresh() {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.last.At = time.Time{}
+}
+
+// facts are the owner's facts in the memory, none without one.
+func (r *Reader) facts() []memory.Fact {
+	if r.mem == nil {
+		return nil
+	}
+	return r.mem.Facts()
+}
+
+// known is the things the owner has said are known, by address, from the
+// config and the memory: marked known, or named (CONTEXT.md, Known).
+func (r *Reader) known() map[string]bool {
+	out := map[string]bool{}
+	for _, s := range r.said {
+		if s.Known || s.Name != "" {
+			out[s.Thing] = true
+		}
+	}
+	for _, f := range r.facts() {
+		if f.Fact == "known" || f.Fact == "name" {
+			out[f.Thing] = true
+		}
+	}
+	return out
 }
 
 // NewReader returns a Reader of sources whose snapshots carry apps and
@@ -217,12 +274,14 @@ func (r *Reader) recall(source string, rows []Row, now time.Time) {
 		return
 	}
 	seen := r.mem.Seen(source, ids, now)
+	known := r.known()
 	for _, row := range rows {
 		if row.Thing == nil || row.Thing.Kind != "client" {
 			continue
 		}
 		if s, ok := seen[row.Thing.ID]; ok {
-			row.Thing.Seen = &Seen{First: s.First, Last: s.Last, New: now.Sub(s.First) < NewFor, Hours: s.Hours}
+			isNew := now.Sub(s.First) < NewFor && !known[Key("client", source, row.Thing.ID)]
+			row.Thing.Seen = &Seen{First: s.First, Last: s.Last, New: isNew, Hours: s.Hours}
 		}
 	}
 }
@@ -391,6 +450,8 @@ func (r *Reader) read() Snapshot {
 	// as GitHub or Gitea.
 	slices.SortStableFunc(snap.Updates, func(a, b Update) int { return b.At.Compare(a.At) })
 	snap = Decide(snap)
+	snap = Tell(snap, r.said, r.facts())
+	r.missing(snap)
 	snap.Findings = Findings(snap)
 	r.warn(snap)
 	r.last = snap

@@ -98,9 +98,7 @@ func Find(s Snapshot, kind, arg string) (Finding, error) {
 				if r.Thing == nil || r.Thing.Kind != "client" || r.Thing.Seen == nil || !r.Thing.Seen.New {
 					continue
 				}
-				// ponytail: every new client counts, since the owner can't
-				// mark one known yet (the plan's names and people step); a
-				// known client is left out here when they can.
+				// A client the owner marked known is never new (Reader.recall).
 				if arg == "" || slices.ContainsFunc(r.Thing.Ties, func(t Tie) bool { return t.Kind == "segment" && strings.EqualFold(t.ID, arg) }) {
 					names = append(names, PlainName(r.Title))
 				}

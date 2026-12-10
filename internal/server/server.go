@@ -53,6 +53,7 @@ func New(ctx context.Context, c config.Config, dir string) (http.Handler, error)
 		return nil, err
 	}
 	reader := snapshot.NewReader(c.Readers(), c.Apps, c.Tools)
+	reader.Say(c.Things)
 	folder := cmp.Or(c.Memory.Path, dir)
 	m, err := memory.Open(folder, memory.Keep{Clients: c.Memory.Clients(), Readings: c.Memory.Readings()})
 	if err != nil {
@@ -134,6 +135,7 @@ func New(ctx context.Context, c config.Config, dir string) (http.Handler, error)
 		}
 	}
 	controls(mux, guard, control.New(ctx, c.Targets(), m))
+	facts(mux, guard, reader, m)
 	return secure(mux), nil
 }
 

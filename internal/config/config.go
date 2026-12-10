@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"net/url"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -67,6 +68,12 @@ type Config struct {
 	Sources Sources         `yaml:"sources"`
 	Apps    []snapshot.Link `yaml:"apps"`
 	Tools   []snapshot.Link `yaml:"tools"`
+	// Things are what the owner says of things a source gives: a name, that a
+	// client is known, the person it belongs to, the check that watches it
+	// and the thing it is the same machine as, and the people themselves. Each
+	// names its thing by its address as the close-up has it, and where it
+	// disagrees with the memory, the config wins (ADR 0018, ADR 0028).
+	Things []snapshot.Said `yaml:"things"`
 	// MCP says whether agents may read the page through MCP, at /mcp: off
 	// unless the owner turns it on, since it hands the homelab's state to a
 	// model (ADR 0015).
@@ -479,6 +486,54 @@ func (c *Config) check() error {
 				list.links[i].Engine, list.links[i].Check = engine, name
 			}
 		}
+	}
+	return c.checkThings(engines)
+}
+
+// Address is a thing's address as the owner may write it, with or without
+// the hash and with its URL escapes, as kind/source/id, or person/<name>. It
+// says why it isn't one.
+func Address(s string) (string, error) {
+	s = strings.TrimPrefix(s, "#")
+	if u, err := url.PathUnescape(s); err == nil {
+		s = u
+	}
+	kind, rest, _ := strings.Cut(s, "/")
+	if kind == "person" && rest != "" {
+		return s, nil
+	}
+	source, id, _ := strings.Cut(rest, "/")
+	if !slices.Contains(snapshot.ThingKinds, kind) || source == "" || id == "" {
+		return "", fmt.Errorf("%q isn't the address of a thing: it is kind/source/id, as the close-up's has it, such as guest/Proxmox/105", s)
+	}
+	return s, nil
+}
+
+// checkThings refuses a `things:` that can't work, and gives each thing its
+// address as written plainly.
+func (c *Config) checkThings(engines []string) error {
+	seen := map[string]bool{}
+	for i, t := range c.Things {
+		var err error
+		if t.Thing, err = Address(t.Thing); err != nil {
+			return fmt.Errorf("things[%d]: thing %w", i, err)
+		}
+		if seen[t.Thing] {
+			return fmt.Errorf("things[%d]: %s is named twice", i, t.Thing)
+		}
+		seen[t.Thing] = true
+		if strings.HasPrefix(t.Thing, "person/") && (t.Name != "" || t.Known || t.Person != "" || t.Check != "" || t.Same != "") {
+			return fmt.Errorf("things[%d]: a person is only named", i)
+		}
+		if t.Same != "" {
+			if t.Same, err = Address(t.Same); err != nil || strings.HasPrefix(t.Same, "person/") {
+				return fmt.Errorf("things[%d]: same is not the address of a thing: it is kind/source/id", i)
+			}
+		}
+		if t.Check != "" && len(engines) == 0 {
+			return fmt.Errorf("things[%d]: check %q, but no check engine is configured", i, t.Check)
+		}
+		c.Things[i] = t
 	}
 	return nil
 }
