@@ -293,3 +293,31 @@ func (s *Service) until(ctx context.Context, t Target, c fetch.Control, thing st
 		}
 	}
 }
+
+// Declared is a control a source's adapter declares, granted or not, as
+// Settings › Controls shows it (ADR 0021): the owner sees what could be
+// granted and what to write, not only what is.
+type Declared struct {
+	Source  string `json:"source"`
+	Adapter string `json:"adapter"`
+	ID      string `json:"id"`
+	Level   string `json:"level"`
+	Kind    string `json:"kind"`
+	Granted bool   `json:"granted"`
+	// Write says the source's key can write at all, which a grant needs.
+	Write bool `json:"write"`
+}
+
+// Declared lists every control of every source that declares some.
+func (s *Service) Declared() []Declared {
+	out := []Declared{}
+	if s == nil {
+		return out
+	}
+	for _, t := range s.targets {
+		for _, c := range t.Src.Controls {
+			out = append(out, Declared{Source: t.Source, Adapter: t.Adapter, ID: c.ID, Level: string(c.Level), Kind: c.Kind, Granted: t.Grant.has(c), Write: t.Src.CanWrite()})
+		}
+	}
+	return out
+}

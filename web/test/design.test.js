@@ -108,7 +108,7 @@ test("a failed result stands taller than a passed one in forced colours", () => 
 });
 
 test("a screen's head is its words and its buttons, with no box beside them", () => {
-  for (const name of ["area", "checks", "chores", "timeline"]) {
+  for (const name of ["area", "checks", "chores", "timeline", "setting", "settings"]) {
     const head = read(`../${name}.html`).match(/<header class="screen-head">[\s\S]*?<\/header>/)?.[0];
     assert.ok(head, name);
     assert.doesNotMatch(head, /ibox/, `${name}'s head has a box that would float between its lines`);

@@ -228,6 +228,14 @@ func draw(out string, snap []byte) error {
 	if err := put("things.yaml", handed); err != nil {
 		return err
 	}
+	// What the server says at /settings.json, invented as the snapshot is.
+	settings, err := json.Marshal(settingsOf(s))
+	if err != nil {
+		return err
+	}
+	if err := put("settings.json", settings); err != nil {
+		return err
+	}
 	// The page links an owner's custom.css, and the demo has none.
 	return put("custom.css", nil)
 }
@@ -278,4 +286,42 @@ func said(s snapshot.Snapshot) ([]snapshot.Said, []memory.Fact) {
 		}
 	}
 	return config, facts
+}
+
+// settingsOf is what the server would say at /settings.json of a homelab like
+// this one: no password, the memory it has, Docker's controls where there is
+// a Docker source, and a record of a few invented lines.
+func settingsOf(s snapshot.Snapshot) map[string]any {
+	controls := []map[string]any{}
+	for _, x := range s.Sources {
+		if x.Adapter != "docker" {
+			continue
+		}
+		for _, c := range []struct {
+			id, level string
+			granted   bool
+		}{{"restart", "gentle", true}} {
+			controls = append(controls, map[string]any{"source": x.Name, "adapter": x.Adapter, "id": c.id, "level": c.level, "kind": "guest", "granted": c.granted, "write": true})
+		}
+	}
+	record := []map[string]any{}
+	if s.Memory.Kept {
+		at := func(ago time.Duration) time.Time { return s.At.Add(-ago) }
+		record = []map[string]any{
+			{"at": at(26 * time.Minute), "who": "owner", "control": "lookups", "name": "off", "outcome": "done"},
+			{"at": at(3 * time.Hour), "who": "owner", "control": "signin", "outcome": "refused"},
+			{"at": at(3*time.Hour + time.Minute), "who": "owner", "control": "signin", "outcome": "done"},
+		}
+		if len(controls) > 0 {
+			record = append(record, map[string]any{"at": at(30 * time.Hour), "who": "owner", "source": controls[0]["source"], "control": "restart", "level": "gentle", "thing": "bazarr", "name": "bazarr", "outcome": "done", "said": map[string]any{"key": "control.event.done", "args": map[string]any{"name": "bazarr"}}})
+		}
+	}
+	memory := map[string]any{"kept": s.Memory.Kept, "clients": 90, "readings": 30}
+	if s.Memory.Kept {
+		memory["path"], memory["size"] = "/config/overlook.db", 1_310_720
+	}
+	return map[string]any{
+		"folder": "/config", "mcp": false, "password": false, "memory": memory, "lookups": false,
+		"controls": controls, "record": record,
+	}
 }

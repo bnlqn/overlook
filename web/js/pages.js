@@ -25,7 +25,15 @@ export const PAGES = [
   { href: "checks/findings", page: "findings", of: "checks", icon: "search" },
   // The people the owner has named, and the ties the owner confirms (ADR 0028).
   { href: "people", page: "people", icon: "people" },
-  { href: "settings/ties", page: "ties", icon: "settings", words: "settings.ties" },
+  // Sources, and Settings with each of its parts (docs/screens/settings.md).
+  { href: "sources", page: "sources", icon: "plug" },
+  { href: "settings", page: "settings", icon: "settings" },
+  { href: "settings/ties", of: "settings", page: "ties", icon: "network", words: "settings.ties" },
+  { href: "settings/lookups", of: "settings", page: "lookups", icon: "search", words: "settings.lookups" },
+  { href: "settings/controls", of: "settings", page: "controls", icon: "bolt", words: "settings.controls" },
+  { href: "settings/access", of: "settings", page: "access", icon: "shield", words: "settings.access" },
+  { href: "settings/record", of: "settings", page: "record", icon: "clock", words: "settings.record" },
+  { href: "settings/about", of: "settings", page: "about", icon: "document", words: "settings.about" },
   // The lists of the areas, each a screen of its area.
   { href: "servers/hosts", of: "servers", list: "hosts", kind: "host", words: "section.hosts", icon: "server" },
   { href: "servers/guests", of: "servers", list: "hosts", kind: "guest", words: "page.guests", icon: "box" },

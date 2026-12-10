@@ -22,8 +22,9 @@ const DEMO = document.documentElement.hasAttribute("data-demo");
 const [HOME, CHORES, TIMELINE] = PAGES;
 const CHECKS = PAGES.find((p) => p.page === "checks");
 const PEOPLE = PAGES.find((p) => p.page === "people");
-// Settings has this one screen so far, and leads to it.
-const TIES = PAGES.find((p) => p.page === "ties");
+// Sources and Settings, at the foot of the sidebar.
+const SOURCES = PAGES.find((p) => p.page === "sources");
+const SETTINGS = PAGES.find((p) => p.page === "settings");
 
 /** The page or area the one showing is a screen of, which the trail and the phone's back arrow name. */
 const PARENT = HERE.of ? PAGES.find((p) => (p.area ?? p.page) === HERE.of) : null;
@@ -82,7 +83,7 @@ function shell() {
         ${group("side.areas", areas.join(""))}
         ${group("side.watching", entry(CHECKS, [CHECKS, ...PAGES.filter((p) => p.of === "checks")].includes(HERE), count("check-count")) + entry(PEOPLE, HERE === PEOPLE).replace("<a ", '<a id="nav-people" hidden '))}
         <div class="grp" id="side-pinned" hidden><p class="eyebrow">${t("side.pinned")}</p><div></div></div>
-        <div class="grp">${entry({ ...TIES, words: "page.settings" }, HERE === TIES)}</div>
+        <div class="grp">${entry(SOURCES, HERE === SOURCES, count("source-count"))}${entry(SETTINGS, HERE === SETTINGS || HERE.of === "settings")}</div>
       </nav>
     </aside>
     <nav class="bbar" aria-label="Overlook">
@@ -209,6 +210,8 @@ function paintShell(m) {
   counted(waits, waits ? t("chores.waiting", { n: waits }) : "", "chore-count", "bar-chore-count");
   const wrong = m.problems.length + m.failing.length;
   counted(wrong, wrong ? t("side.checks_wrong", { n: wrong }) : "", "check-count");
+  // A source that didn't answer is what Sources is for, so the count sits beside it.
+  counted(m.missing.length, t("fresh.missing", { n: m.missing.length }), "source-count");
   counted(m.problems.length, t("status.problems", { n: m.problems.length }), "problem-count", "bar-count");
   const shown = PAGES.filter((p) => p.area)
     .map((p) => [p, m.areas.find((x) => x.area === p.area)])

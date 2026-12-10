@@ -13,6 +13,7 @@ import (
 
 	"github.com/bnlqn/overlook/internal/access"
 	"github.com/bnlqn/overlook/internal/config"
+	"github.com/bnlqn/overlook/internal/control"
 	"github.com/bnlqn/overlook/internal/memory"
 	"github.com/bnlqn/overlook/internal/snapshot"
 	"github.com/bnlqn/overlook/web"
@@ -55,6 +56,7 @@ func newOwner(t *testing.T, signIn bool) *owner {
 		t.Fatal(err)
 	}
 	facts(mux, g, reader, m, english)
+	settings(mux, g, m, control.New(t.Context(), nil, m), config.Config{}, "/etc/overlook")
 	if signIn {
 		page := httptest.NewRecorder()
 		mux.ServeHTTP(page, httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/signin", nil))
@@ -66,6 +68,16 @@ func newOwner(t *testing.T, signIn bool) *owner {
 }
 
 func (o *owner) say(t *testing.T, body map[string]string, mod func(*http.Request)) *httptest.ResponseRecorder {
+	t.Helper()
+	b := map[string]any{}
+	for k, v := range body {
+		b[k] = v
+	}
+	return o.to(t, "/facts", b, mod)
+}
+
+// to posts body to path as the page does.
+func (o *owner) to(t *testing.T, path string, body map[string]any, mod func(*http.Request)) *httptest.ResponseRecorder {
 	t.Helper()
 	// An owner who signed in speaks as the page does: with the cookie and
 	// the token, unless the test sets its own.
@@ -80,7 +92,7 @@ func (o *owner) say(t *testing.T, body map[string]string, mod func(*http.Request
 		}
 	}
 	raw, _ := json.Marshal(body)
-	r := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/facts", strings.NewReader(string(raw)))
+	r := httptest.NewRequestWithContext(t.Context(), http.MethodPost, path, strings.NewReader(string(raw)))
 	r.Host = "overlook.example.com"
 	r.Header.Set("Origin", "https://overlook.example.com")
 	if mod != nil {
