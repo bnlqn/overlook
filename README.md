@@ -35,7 +35,7 @@ It reads:
   [Sonarr](#sonarr), [Prowlarr](#prowlarr), [qBittorrent](#qbittorrent),
   [Qui](#qui), [Tdarr](#tdarr), [Seerr](#seerr), [Home Assistant](#home-assistant),
   [Paperless-ngx](#paperless-ngx), [Nextcloud](#nextcloud), [Gitea](#gitea),
-  [Forgejo](#forgejo)
+  [Forgejo](#forgejo), [Floo](#floo)
 - **Chores**: [GitHub](#github), [iCalendar to-do lists](#icalendar-to-do-list)
 
 What it can't read, and why, is under [Can't be read](#cant-be-read).
@@ -1497,6 +1497,24 @@ runners, filled as Gitea's is (ADR 0008), until someone who runs one
 records it from theirs: the compose file and the scripts that fill and
 record it are in the adapter's
 [`testdata`](internal/adapters/forgejo/testdata).
+
+### Floo
+
+Each app [Floo](https://getfloo.com) runs for you, on the Apps page:
+whether its latest deploy is live, still going in orange, or failed in
+red, with where the app answers under it. Overlook reads only the list of
+apps, which already carries each one's deploy state, never an app's code,
+logs or settings.
+
+```yaml
+sources:
+  floo:
+    - key: ${FLOO_KEY}
+```
+
+**Key:** a Floo API key with the read scope, from **API keys** in Floo's
+settings. It reads the apps of the organisation it belongs to; with apps
+in more than one, give each its own source and a `name`.
 
 ### Can't be read
 

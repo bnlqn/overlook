@@ -26,6 +26,7 @@ import (
 	"github.com/bnlqn/overlook/internal/adapters/checkmate"
 	"github.com/bnlqn/overlook/internal/adapters/docker"
 	"github.com/bnlqn/overlook/internal/adapters/emby"
+	"github.com/bnlqn/overlook/internal/adapters/floo"
 	"github.com/bnlqn/overlook/internal/adapters/forgejo"
 	"github.com/bnlqn/overlook/internal/adapters/gatus"
 	"github.com/bnlqn/overlook/internal/adapters/gitea"
@@ -115,6 +116,7 @@ type Sources struct {
 	Nextcloud      []nextcloud.Config      `yaml:"nextcloud" icon:"nextcloud.svg"`
 	Gitea          []gitea.Config          `yaml:"gitea" icon:"gitea.svg"`
 	Forgejo        []forgejo.Config        `yaml:"forgejo" icon:"forgejo.svg"`
+	Floo           []floo.Config           `yaml:"floo"`
 	NUT            []nut.Config            `yaml:"nut" icon:"network-ups-tools.svg"`
 	UniFi          []unifi.Config          `yaml:"unifi" icon:"unifi.png"`
 	AdGuard        []adguard.Config        `yaml:"adguard" icon:"adguard-home.svg"`
@@ -330,6 +332,7 @@ func (c *Config) check() error {
 		add(c, nextcloud.Adapter, c.Sources.Nextcloud),
 		add(c, gitea.Adapter, c.Sources.Gitea),
 		add(c, forgejo.Adapter, c.Sources.Forgejo),
+		add(c, floo.Adapter, c.Sources.Floo),
 		add(c, nut.Adapter, c.Sources.NUT),
 		add(c, unifi.Adapter, c.Sources.UniFi),
 		add(c, adguard.Adapter, c.Sources.AdGuard),
