@@ -223,6 +223,11 @@ sources:
       repos: [example/homelab]
       token: ${FORGEJO_TOKEN}          # an admin's, read:repository and read:admin
 
+  # Each app Floo runs for you, and whether its latest deploy is live,
+  # still going, or failed.
+  floo:
+    - key: ${FLOO_KEY}                 # a read-scoped API key, from API keys in Floo's settings
+
   # A UPS, read from NUT's upsd: its power, its battery and what it draws.
   nut:
     - host: ${NUT_HOST}                # where upsd listens, such as nut.example.com or nut.example.com:3493

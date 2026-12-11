@@ -29,6 +29,7 @@
     { "name": "Paperless-ngx", "adapter": "paperless", "area": "apps", "answered": true },
     { "name": "Nextcloud", "adapter": "nextcloud", "area": "apps", "answered": true },
     { "name": "Gitea", "adapter": "gitea", "area": "apps", "answered": true },
+    { "name": "Floo", "adapter": "floo", "area": "apps", "answered": true },
     { "name": "NUT", "adapter": "nut", "area": "servers", "answered": true },
     { "name": "UniFi", "adapter": "unifi", "area": "network", "answered": true },
     { "name": "Primary DNS", "adapter": "adguard", "area": "network", "kind": "resolver", "answered": true },
@@ -2135,6 +2136,30 @@
       "rows": [
         { "title": { "name": "build-runner" }, "value": { "key": "gitea.online" } },
         { "title": { "name": "pi-runner" }, "value": { "key": "gitea.offline" }, "tone": "red" }
+      ]
+    },
+    {
+      "area": "apps",
+      "source": "Floo",
+      "title": { "key": "floo.apps" },
+      "rows": [
+        {
+          "title": { "name": "notes" },
+          "value": { "key": "floo.deploying" },
+          "detail": { "name": "https://notes.example.com" },
+          "tone": "orange"
+        },
+        {
+          "title": { "name": "photos" },
+          "value": { "key": "floo.failed" },
+          "detail": { "name": "https://photos.example.com" },
+          "tone": "red"
+        },
+        {
+          "title": { "name": "recipes" },
+          "value": { "key": "floo.live" },
+          "detail": { "name": "https://recipes.example.com" }
+        }
       ]
     },
     {
