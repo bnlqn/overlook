@@ -37,6 +37,20 @@ test("a peek of what fails says since when, and which check engine saw it, befor
   assert.ok(!facts.some(([k]) => k === "Kind"));
 });
 
+test("a thing the owner says a check watches has that check's since and engine, however its name is written", () => {
+  const peeked = (check) => {
+    const told = read.told.map((x) => (x.thing === "guest/Proxmox/110" ? { ...x, check } : x));
+    return aboutThing(page({ ...read, told }, Date.parse(read.at)), { kind: "guest", source: "Proxmox", name: "110" });
+  };
+  for (const check of ["Films", "Gatus/Films"]) {
+    const a = peeked(check);
+    assert.equal(a.state, "failing");
+    assert.equal(a.by, "Gatus");
+    assert.deepEqual(a.since, m.checks.find((c) => c.name === "Films").since);
+    assert.ok(a.since);
+  }
+});
+
 test("a problem and a check have a peek, and a menu that opens their check engine", () => {
   for (const row of [...m.needs.problems, ...m.needs.failing]) {
     const a = aboutThing(m, parseThing(row.href));

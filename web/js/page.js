@@ -136,10 +136,7 @@ export function page(read, now) {
   const engines = checkEngines(snap);
   // What the owner says of a thing, with the stretches of the check that watches it.
   const told = new Map(
-    (snap.told ?? []).map((x) => [
-      x.thing,
-      { ...x, stretches: stretches(checks.filter((c) => x.check && c.name === x.check && c.source === x.engine)) },
-    ]),
+    (snap.told ?? []).map((x) => [x.thing, { ...x, stretches: stretches(checks.filter((c) => watches(c, x))) }]),
   );
   const areas = AREAS.map((area) => areaOf(area, snap, checks, engines, told));
   const apps = { links: snap.apps.map((link) => linked(link, checks)) };
@@ -1896,7 +1893,7 @@ function needs(checks, areas, things, links, now) {
 
 /** What a check watches, as the config and the owner say: the things, then the apps and tools. */
 const watchedBy = (c, things, links) => [
-  ...things.filter(({ told }) => told?.engine === c.source && [c.name, `${c.source}/${c.name}`].includes(told.check)),
+  ...things.filter(({ told }) => watches(c, told)),
   ...links
     .filter((l) => l.check === c)
     .map(({ link, state }) => ({ kind: "app", source: link.name, id: link.name, name: link.name, state })),
@@ -2005,6 +2002,13 @@ function findingList(findings) {
 }
 
 const plain = (s) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+/**
+ * Whether a check is the one the owner says watches a thing, in the check
+ * engine the snapshot found it in: by its name alone or, as the page and the
+ * config may write it, after its check engine's, such as Gatus/Films.
+ */
+export const watches = (c, told) => told?.engine === c.source && [c.name, `${c.source}/${c.name}`].includes(told.check);
 
 // What a list's chips narrow it by, each a row's own value under its name.
 const FACETS = ["state", "source", "area", "what", "segment", "wifi"];
@@ -2221,7 +2225,7 @@ export function aboutThing(m, want) {
   const c = m.areas.map((a) => thingCloseup(a, want.kind, want.source, want.name)).find(Boolean);
   if (!c) return null;
   const row = c.thing ?? c[want.kind];
-  const check = want.kind === "app" ? row.row.check : m.checks.find((x) => row.told?.check === `${x.source}/${x.name}`);
+  const check = want.kind === "app" ? row.row.check : m.checks.find((x) => watches(x, row.told));
   const facts = [];
   const add = (label, value, code = false) => value && facts.push([label, value, code]);
   if (want.kind === "guest") add({ key: "col.host" }, (c.host?.name ?? row.host) && { name: c.host?.name ?? row.host });

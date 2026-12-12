@@ -9,6 +9,7 @@
 import { current, problem, show } from "./controls.js";
 import { svg } from "./draw.js";
 import { refuse } from "./field.js";
+import { watches } from "./page.js";
 import { to } from "./pages.js";
 import { esc, t } from "./text.js";
 
@@ -121,8 +122,9 @@ const QUESTIONS = {
 
 /** The field a question is answered in, with what is said now already in it. */
 function field(id, thing, m) {
-  const now =
-    { name: thing.told?.name, person: thing.told?.person, same: thing.told?.same, check: thing.told?.check }[id] ?? "";
+  const watcher = m.checks.find((c) => watches(c, thing.told));
+  const check = watcher && `${watcher.source}/${watcher.name}`;
+  const now = { name: thing.told?.name, person: thing.told?.person, same: thing.told?.same, check }[id] ?? "";
   if (id === "name")
     return `<input data-value maxlength="200" autocomplete="off" value="${esc(now)}" placeholder="${esc(thing.called ?? "")}">`;
   if (id === "person")
