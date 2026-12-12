@@ -4214,12 +4214,6 @@ a.name:hover {
 .cu-body #cu-charts + .eyebrow {
   margin-top: 0;
 }
-/* Its charts share one range, so one switch, over them all. */
-.cu-body #cu-charts ~ .pills {
-  width: fit-content;
-  margin-left: auto;
-}
-
 /* Ties: the thing in the middle and what it is tied to round it, one step
    out, over the dotted grid (design pieces, Ties). */
 .tie {
