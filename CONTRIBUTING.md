@@ -64,6 +64,11 @@ and open <http://localhost:8080>. Give it a config that isn't there, in a folder
 
 `make check` visits the demo's three homelabs with a headless Chromium (Chrome, Chromium, Edge or Brave, found on `PATH` or in `/Applications`, or the one `OVERLOOK_BROWSER` names): the overview, each area's page and its lists beneath it, and its close-ups, at desktop and phone width, light and dark, with the clock frozen and motion reduced (`web/test/shots.test.js`, over the browser's DevTools protocol, with no package). It is a smoke test. Visits run a few at once, as many as the machine has cores up to eight. A visit that times out, waiting for the page to load or to draw, is tried once more in a fresh tab and fails if it times out twice. Nothing else is tried again: each visit fails if the page is wider than its window, if a request fails (a font or a logo too), if an error is logged or thrown, or if the heading or the page's entry in the navigation is missing. With no browser it says so and skips; CI's runner has one.
 
+Each visit is held to the design language in [docs/design](docs/design/README.md) too, in two ways:
+
+- **The pieces a screen shows**, declared in `web/test/screens.js`: the ones it must draw, in their order, and the ones the plan moved off it. Each screen has a block of its own, and the head of the file says how to write one. A change to what a screen shows changes its block in the same pull request.
+- **The rules every screen keeps**, in `web/test/look.js`: ember marks only a problem, every colour is a token, Mono is only what a machine wrote, and an icon is 12, 16 or 20 px. What breaks a rule until a later ticket redraws it is a line in `LATER` there, with the ticket's number. A line the page no longer needs fails a full run, so the change that fixes it takes it out.
+
 It compares nothing with an earlier picture. Every run leaves each visit's screenshot in the git-ignored `_shots/`, and `make shots` does only that, so a change to the page is looked at there, and its screenshots go in the pull request:
 
 ```bash

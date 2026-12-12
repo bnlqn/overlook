@@ -81,9 +81,9 @@ function shell() {
           ${entry(TIMELINE, HERE === TIMELINE)}
         </div>
         ${group("side.areas", areas.join(""))}
-        ${group("side.watching", entry(CHECKS, [CHECKS, ...PAGES.filter((p) => p.of === "checks")].includes(HERE), count("check-count")) + entry(PEOPLE, HERE === PEOPLE).replace("<a ", '<a id="nav-people" hidden '))}
+        ${group("side.watching", entry(CHECKS, [CHECKS, ...PAGES.filter((p) => p.of === "checks")].includes(HERE), count("check-count", true)) + entry(PEOPLE, HERE === PEOPLE).replace("<a ", '<a id="nav-people" hidden '))}
         <div class="grp" id="side-pinned" hidden><p class="eyebrow">${t("side.pinned")}</p><div></div></div>
-        <div class="grp">${entry(SOURCES, HERE === SOURCES, count("source-count"))}${entry(SETTINGS, HERE === SETTINGS || HERE.of === "settings")}</div>
+        <div class="grp">${entry(SOURCES, HERE === SOURCES, count("source-count", true))}${entry(SETTINGS, HERE === SETTINGS || HERE.of === "settings")}</div>
       </nav>
     </aside>
     <nav class="bbar" aria-label="Overlook">
@@ -359,11 +359,12 @@ function palette() {
     });
   let scope = "all";
   // A thing opens its close-up, and says its kind and state; what it holds
-  // that matched what was typed, such as an address, is said in code.
+  // that matched what was typed is said in code where a machine wrote it, such
+  // as an address or an image, and as a name where it is one, such as a host.
   const thing = (group, th) => ({
     group,
     name: lit(th.name, input.value.replace(/^\w+:/, "")),
-    what: th.matched ? code(th.matched) : esc(th.source),
+    what: /[:/]|^[\d.]+$/.test(th.matched) ? code(th.matched) : esc(th.matched || th.source),
     glyph: svg(kindIcon(th.kind)),
     href: thingLink(th.kind, th.source, th.ref, th.product),
     hint: `<span class="pal-kind">${t(kindWords(th.kind))}</span><span class="state">${stateIcon(th.state, true, 12)}</span>`,

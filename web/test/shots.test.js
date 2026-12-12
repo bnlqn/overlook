@@ -3,7 +3,9 @@
 // headless Chromium already on the machine. Each visit checks that the page
 // is no wider than its window, that no request failed (the fonts and the
 // logos too), that nothing was logged as an error or thrown, and that the page
-// drew its heading and its place in the navigation. Each also leaves its
+// drew its heading and its place in the navigation, that the screen shows the
+// pieces screens.js declares of it, in their order, and that it keeps the
+// design's rules on ember, the tokens, Mono and icons (look.js). Each also leaves its
 // screenshot in _shots/, to look at; nothing is compared with an earlier
 // picture. With no browser it says so and skips.
 //
@@ -18,7 +20,9 @@ import { availableParallelism, tmpdir } from "node:os";
 import { delimiter, extname, join } from "node:path";
 import { after, before, describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { inspect, LATER, PROBLEMS } from "./look.js";
 import { TimedOut, visitWithOneRetry } from "./retry.js";
+import { SCREENS } from "./screens.js";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 // Every visit's screenshot, left for a person, or a pull request, to look at.
@@ -451,6 +455,19 @@ function trouble(m) {
   }
 }
 
+// The screens declared of a visit, by its name.
+const screensOf = (name) =>
+  Object.entries(SCREENS)
+    .filter(([, screen]) => screen.visits.test(name))
+    .map(([screen, { shows, without }]) => ({ name: screen, shows, without }));
+
+// inspect(), as the browser runs it over the screens given.
+const inspecting = (screens) => `(${inspect})(${JSON.stringify({ screens, problems: PROBLEMS, later: LATER })})`;
+
+// The visits looked at, and the lines of LATER they needed.
+let inspected = 0;
+const needed = new Set();
+
 // One visit to the page at path, in the width and the theme: the screenshot
 // goes to _shots/ under name, and whatever is wrong with the page fails it.
 async function visit(name, path, [width, height], theme, whole = true, before = "", act = "", scale = 1) {
@@ -530,6 +547,14 @@ async function visit(name, path, [width, height], theme, whole = true, before = 
     writeFileSync(join(SHOTS, `${name}.png`), Buffer.from(data, "base64"));
     const why = `${name} (${path})`;
     assert.deepEqual(troubles, [], `${why} went wrong`);
+    const { result, exceptionDetails } = await to("Runtime.evaluate", {
+      expression: inspecting(screensOf(name)),
+      returnByValue: true,
+    });
+    assert.ok(!exceptionDetails, exceptionDetails?.exception?.description);
+    assert.deepEqual(result.value.wrong, [], `${why} is not drawn as the design has it`);
+    for (const i of result.value.later) needed.add(i);
+    inspected++;
     // Nothing runs wider than the window, so that a phone never scrolls sideways.
     assert.ok(seen.wide <= width, `${why} is ${seen.wide} px wide in a window of ${width}`);
   } finally {
@@ -827,6 +852,98 @@ describe("the page's visits", { concurrency: Math.min(8, availableParallelism())
         visit(name, typeof path === "function" ? path() : path, size, theme, whole, before, act, scale),
       ),
     );
+});
+
+test("every screen declared is visited", () => {
+  for (const [name, { visits }] of Object.entries(SCREENS))
+    assert.ok(
+      list.some(([visited]) => visits.test(visited)),
+      `no visit is named as ${name}'s ${visits}`,
+    );
+});
+
+// Asked only of a full run, since a part of one needs only some of them.
+test("every line of LATER is still needed", { skip }, (t) => {
+  if (inspected < list.length) return t.skip("not every visit was made");
+  assert.deepEqual(
+    LATER.filter((_, i) => !needed.has(i)),
+    [],
+    "the page no longer breaks these rules here, so take the lines out of look.js",
+  );
+});
+
+test("a screen that loses a piece, or breaks a rule of the design, is found out", { skip }, async () => {
+  const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank" });
+  const { sessionId } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });
+  const to = (method, params) => cdp.send(method, params, sessionId);
+  const run = async (expression) => {
+    const { result, exceptionDetails } = await to("Runtime.evaluate", { expression, returnByValue: true });
+    assert.ok(!exceptionDetails, exceptionDetails?.exception?.description);
+    return result.value;
+  };
+  const wrong = async () => (await run(inspecting(screensOf("demo-timeline-desktop-light")))).wrong;
+  // Breaks the page, says what is found, and puts it back as it was.
+  const broken = async (breaking) => {
+    await run(`globalThis.whole ??= document.querySelector("main").innerHTML; ${breaking}; 0`);
+    const found = await wrong();
+    await run(`document.querySelector("main").innerHTML = whole; 0`);
+    return found;
+  };
+  const put = (html) => `document.querySelector("main").insertAdjacentHTML("beforeend", ${JSON.stringify(html)})`;
+  const only = (found, said) => {
+    assert.equal(found.length, 1, found.join("\n"));
+    assert.match(found[0], said);
+  };
+  try {
+    await to("Page.enable");
+    await to("Page.navigate", { url: `http://127.0.0.1:${server.address().port}/timeline` });
+    await cdp.event("Page.loadEventFired", sessionId);
+    for (let i = 0; !(await run(`!!document.querySelector("#record .feed li")`)); i++) {
+      assert.ok(i < 200, "the timeline never drew");
+      await new Promise((r) => setTimeout(r, 50));
+    }
+    assert.deepEqual(await wrong(), []);
+    // The pieces: one taken out, hidden, one too few, out of order, and one that should have gone.
+    only(await broken(`document.querySelector("#lanes").remove()`), /^timeline lacks the lanes/);
+    only(await broken(`document.querySelector("#lanes").hidden = true`), /^timeline lacks the lanes/);
+    only(await broken(`document.querySelector("#range button").remove()`), /has 1 of the range's choices, not 2/);
+    only(
+      await broken(`document.querySelector("#record").after(document.querySelector("#lanes"))`),
+      /the list bar before the lanes/,
+    );
+    only(await broken(put(`<div class="hour-chart">1</div>`)), /^timeline still has a count chart/);
+    // The rules: ember on a word, on a button, and beside a down icon but on a
+    // button still; a raw colour; Mono on a word, and on a time; an icon's size.
+    const down = `<svg class="si"><use href="sprite.svg#s-down"/></svg>`;
+    only(await broken(put(`<p style="color: var(--o-down-text)">New</p>`)), /^ember: the colour .* main > p$/);
+    only(
+      await broken(
+        put(`<div class="row">${down}<button style="border: 0; background: var(--o-ember)"></button></div>`),
+      ),
+      /^ember: .* button$/,
+    );
+    assert.deepEqual(
+      await broken(put(`<div class="row">${down}<b style="color: var(--o-down-text)">down</b></div>`)),
+      [],
+    );
+    only(await broken(put(`<p style="color: #123456">New</p>`)), /^token: the colour rgb\(18, 52, 86\)/);
+    only(await broken(put(`<p style="font: var(--o-type-code)">Photos</p>`)), /^mono: "Photos"/);
+    only(await broken(put(`<p class="detail"><code>14:02</code></p>`)), /^mono: "14:02"/);
+    assert.deepEqual(
+      await broken(put(`<p class="detail"><code>192.0.2.21</code> <code>00:00:50:00:53:52</code></p>`)),
+      [],
+    );
+    only(
+      await broken(put(`<code style="font-family: monospace">192.0.2.21</code>`)),
+      /^mono: the browser's own monospace/,
+    );
+    only(
+      await broken(put(`<svg style="width: 14px; height: 14px"><use href="sprite.svg#i-pin"/></svg>`)),
+      /^icon: i-pin at 14px by 14px/,
+    );
+  } finally {
+    await cdp.send("Target.closeTarget", { targetId });
+  }
 });
 
 test("an app is pinned, kept across a reload, and nothing kept is sent to the server", { skip }, async () => {

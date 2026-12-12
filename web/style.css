@@ -36,6 +36,10 @@ button {
   font: inherit;
   color: inherit;
 }
+/* What a machine wrote, wherever it stands: never the browser's own face. */
+code {
+  font: var(--o-type-code-small);
+}
 :focus-visible {
   outline: 2px solid var(--o-ink-1);
   outline-offset: 1px;
@@ -268,7 +272,8 @@ span[class^="tone-"] {
   color: var(--o-down-text);
   font: var(--o-type-meta);
 }
-/* A count of chores is a thing waiting, not a problem, so it has no colour. */
+/* A count of chores, of checks that aren't up or of sources that didn't answer
+   is not one of problems, so it has no colour. */
 .nav .count.calm {
   background: var(--o-hover);
   box-shadow: inset 0 0 0 1px var(--o-line-1);
@@ -681,6 +686,8 @@ main {
   position: absolute;
   inset: 0;
   width: 100%;
+  border: 0;
+  background: none;
   opacity: 0;
   cursor: pointer;
   /* 16 px keeps a phone from zooming in on the field. */
@@ -1094,8 +1101,8 @@ body.folded .nav[aria-current="page"]::before {
   box-shadow: inset 0 0 0 1px var(--o-line-1);
 }
 .badge .ic {
-  width: calc(var(--size) * 0.62);
-  height: calc(var(--size) * 0.62);
+  width: 16px;
+  height: 16px;
 }
 
 /* An app's or a tool's own logo, on a dark tile, on the light page too,
@@ -2751,7 +2758,7 @@ a.chore:hover {
 }
 .check .detail {
   font: var(--o-type-meta);
-  color: var(--o-down-text);
+  color: var(--o-ink-3);
 }
 .check .value {
   justify-content: flex-end;
@@ -3859,7 +3866,6 @@ a.name:hover {
 .facts code,
 .detail code,
 .tbl td code {
-  font: var(--o-type-code-small);
   overflow-wrap: anywhere;
 }
 .facts dd {

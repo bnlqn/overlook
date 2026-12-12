@@ -1,0 +1,105 @@
+// What each screen shows of the design: the pieces it must draw, in their
+// order, and the ones the plan moved off it. The smoke test (shots.test.js)
+// checks every visit against the screens whose `visits` match its name.
+//
+// To declare a screen, fill in its own block and leave the others alone:
+//
+// - `visits` matches the names of the visits it is true of, such as
+//   demo-timeline-phone-dark, which shots.test.js makes from the homelab, the
+//   page, the width and the look. A screen that differs by width or by homelab,
+//   such as a quiet overview, is two blocks; a visit answers to every block
+//   that matches it.
+// - `shows` lists its pieces as the owner reads them, each a name in the words
+//   of docs/design/pieces.md, a selector that finds it and, where the number
+//   matters, how many. Each must be on the screen, and begin after the one
+//   before it, so a tile comes before what it holds.
+// - `without` lists, the same way, what must not be there.
+//
+// A selector says where a piece is, and may change with the markup. The name
+// and the order say what the design asks, and change only with it.
+
+export const SCREENS = {
+  // The frame round every page but sign-in and setup (#225).
+  frame: {
+    visits: /^(demo|small|large)-/,
+    shows: [],
+    without: [],
+  },
+
+  // The overview, as the demo has it, with a problem open (#226 to #230).
+  overview: {
+    visits: /^(demo|large)-(desktop|phone)-/,
+    shows: [
+      // The headline tile (#226).
+      // Needs you (#227).
+      // The area tiles (#228).
+      // Today, Notices and Chores, Since you looked, Pinned (#229).
+    ],
+    without: [
+      // What Needs you takes in (#227).
+      // The tiles by source and the Areas table (#228).
+      // The second chart, the events and the week's lanes (#229).
+    ],
+  },
+
+  // The lists (#231).
+  lists: {
+    visits: /^(demo|large)-(servers-guests|network-clients)-/,
+    shows: [],
+    without: [],
+  },
+
+  // A close-up over its list (#232).
+  closeup: {
+    visits: /^(demo-client|demo-guest|demo-host|demo-certificate)-(desktop|phone)-/,
+    shows: [],
+    without: [],
+  },
+
+  // The timeline, the worked example.
+  timeline: {
+    visits: /^(demo|large)-timeline-/,
+    shows: [
+      ["the screen's title", "main h1"],
+      ["the range switch", "#range"],
+      ["the range's choices", "#range button", 2],
+      ["the lanes", "#lanes"],
+      ["the list bar", "#record .list-bar"],
+      ["the count line", "#record .list-count"],
+      ["a day's eyebrow", "#record h3.eyebrow"],
+      ["an event row", "#record .feed li"],
+    ],
+    without: [["a count chart", ".hour-chart"]],
+  },
+
+  // The network's map, faceplate and address map (#234).
+  network: {
+    visits: /^(demo|large)-network-(desktop|phone)-/,
+    shows: [],
+    without: [],
+  },
+
+  // What opens over the page: the palette, and a control's dialog (#235).
+  palette: {
+    visits: /^palette-(desktop|phone)-/,
+    shows: [],
+    without: [],
+  },
+  dialog: {
+    visits: /^controls-(confirm|stopping)-/,
+    shows: [],
+    without: [],
+  },
+
+  // Signing in and setting up (#237).
+  signin: {
+    visits: /^signin-/,
+    shows: [],
+    without: [],
+  },
+  setup: {
+    visits: /^setup-/,
+    shows: [],
+    without: [],
+  },
+};
