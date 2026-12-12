@@ -24,9 +24,11 @@ const DAY = 864e5;
 /**
  * What the page says of the snapshot read, at now:
  *
- * - homelab: its state, its headline and its summary, as texts;
+ * - homelab: its state, what lights its headline, the headline, what it is
+ *   about and the facts beneath, as texts, and its last 24 hours;
  * - problems: the checks that are problems;
  * - failing: the checks failing that aren't yet problems, the early warning;
+ * - notices: the rows a source says something is wrong in;
  * - checks: every check, each with its state, what its state doesn't say,
  *   and what its strip says in words;
  * - areas: the five, in the page's order, each with whether it's shown and
@@ -70,6 +72,8 @@ export function page(read, now) {
   const areas = AREAS.map((area) => areaOf(area, snap, checks, engines, told));
   const apps = launch(snap.apps, checks);
   const tools = snap.tools.map((link) => linked(link, checks));
+  const noticed = notices(snap);
+  const waits = chores(snap, now);
   return {
     now,
     // When the snapshot was read, for the bar's freshness, and the sources
@@ -78,9 +82,10 @@ export function page(read, now) {
     missing: snap.sources.filter((s) => !s.answered).map((s) => ({ name: s.name, area: s.area ?? null })),
     // Every source as it was read, for Sources and About.
     sources: snap.sources,
-    homelab: homelab(snap, checks, areas, silence, engines, now),
+    homelab: homelab(snap, checks, areas, silence, engines, { notices: noticed, chores: waits }, now),
     problems: checks.filter((c) => c.problem),
     failing: checks.filter((c) => c.state === "failing" && !c.problem),
+    notices: noticed,
     checks,
     areas,
     today: today(snap),
@@ -91,7 +96,7 @@ export function page(read, now) {
     tools,
     unwatched: unwatched(apps.links, tools),
     findings: findingList(snap.findings ?? []),
-    chores: chores(snap, now),
+    chores: waits,
     checkEngines: engines,
     version: snap.version,
     // Whether Overlook has a memory to keep the owner's facts in, and why not.
@@ -240,90 +245,149 @@ function named(snap) {
 
 // ── The homelab and its areas ────────────────────────────────────────────
 
+/** How many problems the headline names before it counts the rest. */
+const NAMED = 4;
+
 /**
- * The homelab's state, as the snapshot carries it, and its headline and
- * summary, which say what the state means. The summary is parts, each texts
- * said one after the other. With no check engine, it first names those
- * Overlook reads, as readable.
+ * The homelab's state, as the snapshot carries it, and the headline: what
+ * lights it, "down" while there is a problem or no check engine answers,
+ * "failing" while a check fails and none is down, or null; its sentence; what
+ * that is about, as parts, each texts said one after the other; the facts
+ * beneath, counts of the rest; and its last 24 hours. Quiet, it is the
+ * sentence alone. With no check engine, it names those Overlook reads, as
+ * readable.
  */
-function homelab(snap, checks, areas, silence, readable, now) {
+function homelab(snap, checks, areas, silence, readable, waiting, now) {
   const { state } = snap.homelab;
+  const bare = { state, lit: null, facts: [], day: null };
   const problems = checks.filter((c) => c.problem);
-  const judged = areas.filter((a) => a.judged);
+  const failing = checks.filter((c) => c.state === "failing" && !c.problem);
   const silentText = { key: "source.no_answer", args: { names: silence } };
-  const silentPart = silence.length ? [[silentText]] : [];
+  const day = lastDay(checks, now);
+  const clients = areas.flatMap((a) => a.lists ?? []).find((l) => l.kind === "client")?.rows.length ?? 0;
+  const facts = (some) =>
+    Object.entries({ ...some, notices: waiting.notices.length, chores: waiting.chores.waiting, clients })
+      .filter(([, n]) => n)
+      .map(([what, n]) => ({ key: `status.fact_${what}`, args: { n } }));
   // Down with no checks can only mean that no check engine answered, since
   // only a check engine gives checks: nothing says what works, and the first
   // one's error says why.
   if (state === "down" && !checks.length) {
     const { error } = snap.sources.find((s) => s.kind === "checkengine");
-    return { state, headline: silentText, summary: [[{ key: "source.no_answer_why", args: { error } }]] };
+    return {
+      ...bare,
+      lit: "down",
+      headline: silentText,
+      summary: [[{ key: "source.no_answer_why", args: { error } }]],
+      facts: facts(),
+    };
   }
   if (state === "unknown") {
     const how = readable.length ? [[{ key: "status.no_engine", args: { engines: readable } }]] : [];
-    return { state, headline: { key: "status.no_checks" }, summary: [...how, ...silentPart] };
-  }
-  if (state === "up") {
-    const quiet = quietSince(checks);
     return {
-      state,
-      headline: { key: "status.up" },
-      summary: [
-        ...(quiet.since
-          ? [
-              [
-                quiet.problemFree
-                  ? { key: "status.quiet_since", args: { at: quiet.since } }
-                  : { key: "status.quiet_for", args: { ms: now - quiet.since } },
-              ],
-            ]
-          : []),
-        [
-          { key: "status.checks", args: { n: checks.length } },
-          { key: "status.areas", args: { n: judged.length } },
-        ],
-        ...silentPart,
-      ],
+      ...bare,
+      headline: { key: "status.no_checks" },
+      summary: [...how, ...(silence.length ? [[silentText]] : [])],
     };
   }
-  // Areas in one state are named together, all of them as every area, and
-  // the checks in no area by their names.
-  const states = byState(judged).map((g) =>
-    g.areas.length === judged.length
-      ? { key: `status.every_${g.state}` }
-      : { key: `status.areas_${g.state}`, args: { areas: g.areas } },
-  );
-  const elsewhere = problems.filter((c) => !c.area).map((c) => c.name);
-  if (elsewhere.length) states.push({ key: "status.checks_down", args: { names: elsewhere } });
+  if (problems.length) {
+    const [first] = problems;
+    const about =
+      problems.length === 1 && first.since
+        ? { key: "status.down_since", args: { name: first.name, at: first.since } }
+        : { key: "status.checks_are_down", args: { n: problems.length, names: someOf(problems) } };
+    return {
+      state,
+      lit: "down",
+      headline: { key: "status.problems", args: { n: problems.length } },
+      summary: [[about]],
+      facts: facts({ failing: failing.length }),
+      day,
+    };
+  }
+  if (failing.length) {
+    const [{ name, run, threshold }] = failing;
+    const about =
+      failing.length === 1 && threshold
+        ? { key: "status.failing_of", args: { name, run, threshold } }
+        : { key: "status.checks_failing", args: { n: failing.length, names: someOf(failing) } };
+    return { state, lit: "failing", headline: { key: "status.nothing_down" }, summary: [[about]], facts: facts(), day };
+  }
+  const since = quietSince(checks);
+  const n = waiting.chores.waiting;
   return {
-    state,
-    headline: { key: "status.problems", args: { n: problems.length } },
-    summary: [...states.map((s) => [s]), ...silentPart],
+    ...bare,
+    headline: since ? { key: "status.quiet_for", args: { ms: now - since } } : { key: "status.up" },
+    summary: n ? [[{ key: "status.chores", args: { n } }]] : [],
+  };
+}
+
+/** The checks' names, or past NAMED the first few and how many more. */
+const someOf = (checks) =>
+  checks.length > NAMED
+    ? [...checks.slice(0, NAMED - 1).map((c) => c.name), t("list.more", { n: checks.length - NAMED + 1 })]
+    : checks.map((c) => c.name);
+
+/**
+ * What sources say is wrong (CONTEXT.md, Notice): the rows they mark so, each
+ * with its area and source, the ones Overlook's own finding names
+ * (internal/snapshot/findings.go).
+ * ponytail: a row about a thing whose check is down is still one, as it is in
+ * that finding; leave it out of both once rows are tied to their checks.
+ */
+const notices = (snap) =>
+  snap.sections.flatMap(({ area, source, by, rows }) =>
+    rows.filter((r) => r.tone === "red" || r.tone === "orange").map((row) => ({ area, source, by, row })),
+  );
+
+const HOUR = 3600e3;
+
+/**
+ * The last 24 hours as 24 hours of the clock, the last this one so far, each
+ * with its start and the worst its checks were in it: down while any was a
+ * problem, failing while any failed, up, or null where no check was watched
+ * yet; and, for the words, how many problems there were, how long they lasted
+ * and in how many hours no more than a failure was. Null with none watched.
+ */
+function lastDay(checks, now) {
+  const last = new Date(now).setMinutes(0, 0, 0);
+  const start = last - 23 * HOUR;
+  // Since when a check is known: as its engine says, or else from the
+  // earliest it remembers of it.
+  const known = Math.min(
+    ...checks.map((c) =>
+      c.watched ? +c.watched : Math.min(...[c.since, c.recent[0]?.at, c.outages[0]?.from].filter(Boolean)),
+    ),
+  );
+  if (known === Number.POSITIVE_INFINITY) return null;
+  const problems = checks.flatMap((c) => c.outages).filter((o) => !o.to || o.to > start);
+  const failures = checks.flatMap((c) => [
+    ...c.recent.filter((r) => !r.ok).map((r) => ({ from: +r.at, to: +r.at })),
+    ...(c.failing && c.since ? [{ from: +c.since, to: now }] : []),
+  ]);
+  const hours = Array.from({ length: 24 }, (_, i) => {
+    const at = start + i * HOUR;
+    const within = (o) => o.from < at + HOUR && (o.to ?? now) >= at;
+    const state = problems.some(within) ? "down" : failures.some(within) ? "failing" : known < at + HOUR ? "up" : null;
+    return { at: new Date(at), state };
+  });
+  return {
+    hours,
+    problems: problems.length,
+    ms: problems.reduce((sum, o) => sum + ((o.to ?? now) - Math.max(o.from, start)), 0),
+    failing: hours.filter((h) => h.state === "failing").length,
   };
 }
 
 /**
- * The areas not up, grouped by their state, the worst first, each group's
- * areas in the page's order.
- */
-function byState(areas) {
-  return ["down", "degraded"]
-    .map((state) => ({ state, areas: areas.filter((a) => a.state === state).map((a) => a.area) }))
-    .filter((g) => g.areas.length);
-}
-
-/**
  * When the last problem ended, or, with none remembered, since when the
- * check engine has watched.
+ * check engine has watched, or null where neither is known.
  */
 function quietSince(checks) {
-  let end = null;
-  let start = null;
-  for (const c of checks) {
-    for (const o of c.outages) if (o.to && (!end || o.to > end)) end = o.to;
-    if (c.watched && (!start || c.watched < start)) start = c.watched;
-  }
-  return { since: end || start, problemFree: !end };
+  const ends = checks.flatMap((c) => c.outages.map((o) => o.to)).filter(Boolean);
+  if (ends.length) return Math.max(...ends);
+  const starts = checks.map((c) => c.watched).filter(Boolean);
+  return starts.length ? Math.min(...starts) : null;
 }
 
 /**

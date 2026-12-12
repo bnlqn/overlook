@@ -1626,6 +1626,25 @@ export const fromSources = (p) =>
 export const summary = (parts) => parts.map((part) => part.map(say).join(" ")).join(" · ");
 
 /**
+ * The headline's last 24 hours: a cell an hour, the newest at the right, in
+ * ember where there was a problem and in yellow where a check only failed,
+ * with nothing where no check was watched yet. In words for a screen reader:
+ * how many problems there were, how long they lasted and how many hours had a
+ * failure.
+ */
+export function lastDay({ hours, problems, ms, failing }) {
+  const said = [
+    ...(problems ? [t("week.problems", { n: problems }), t("week.in_all", { ms })] : [t("week.no_problems")]),
+    ...(failing ? [t("status.day_failing", { n: failing })] : []),
+  ];
+  const cells = hours.map((h) => `<i class="${h.state ?? "unknown"}"></i>`);
+  const ticks = [0, 6, 12, 18].map((i) => `<span>${clock(hours[i].at)}</span>`);
+  return `<p class="eyebrow">${t("status.day")}</p><span class="spoken">${said.join(" · ")}</span>
+    <div class="cells" aria-hidden="true">${cells.join("")}</div>
+    <div class="ticks" aria-hidden="true">${ticks.join("")}<span>${t("status.now")}</span></div>`;
+}
+
+/**
  * A thin line: values left to right, from zero, its last point a dot in ink.
  * Each point's column brings its tooltip, from tips. A stretch of points
  * that fails, with the points either side of it, is drawn again in what

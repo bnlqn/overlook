@@ -14,7 +14,7 @@ import {
   hourStart,
   hourTip,
   INK,
-  key,
+  lastDay,
   legend,
   more,
   rise,
@@ -43,35 +43,22 @@ const $ = (id) => document.getElementById(id);
 // A figure is written as it is; nothing counts up (design section 8).
 const num = (_key, n) => number(n);
 
-// ── How everything is, and the quick ways out ────────────────────────────
+// ── How everything is ────────────────────────────────────────────────────
 
-function renderStatus(homelab) {
-  $("status").className = `status tone-${TONE[homelab.state]}`;
-  $("headline").innerHTML = say(homelab.headline);
-  $("summary").innerHTML = summary(homelab.summary);
-}
-
-function renderActions(updates, tools) {
-  const target =
-    updates.length === 1 ? `href="${esc(updates[0].url)}" target="_blank" rel="noopener"` : `href="${to("chores")}"`;
-  const merge = updates.length
-    ? `<a class="action strong" ${target}>${svg("pr")}${t("actions.merge", { n: updates.length })}</a>`
-    : "";
-  const links = tools
-    .slice(0, 5)
-    .map(
-      ({ link: s }) =>
-        `<a class="action" href="${esc(s.url)}" target="_blank" rel="noopener">${badge(s, "sm")}${esc(s.name)}</a>`,
-    );
-  $("actions").innerHTML =
-    merge +
-    links.join("") +
-    `<button class="action" type="button" data-palette>${svg("search")}${t("actions.everything")}${key("command", "K")}</button>`;
+function renderStatus({ lit, headline, summary: about, facts, day }, read) {
+  $("status").className = `status${lit ? ` ${lit}` : ""}`;
+  $("status-read").innerHTML = [t("homelab.name"), read && t("status.read", { at: read })].filter(Boolean).join(" · ");
+  // A screen reader is told the sentence when it changes, and not at every reading.
+  const sentence = say(headline);
+  if ($("headline").innerHTML !== sentence) $("headline").innerHTML = sentence;
+  $("summary").innerHTML = summary(about);
+  $("status-facts").innerHTML = facts.map((f) => `<span>${say(f)}</span>`).join("");
+  $("status-day").hidden = !day;
+  $("status-day").innerHTML = day ? lastDay(day) : "";
 }
 
 function renderProblems(problems, failing, now) {
   $("problems").hidden = !problems.length && !failing.length;
-  $("status").classList.toggle("problem", problems.length > 0);
   $("problem-n").textContent = problems.length ? number(problems.length) : "";
   const down = problems.map((c) => {
     const since = c.since && t("problem.since", { at: c.since, ms: now - c.since });
@@ -395,8 +382,7 @@ let last = null;
 
 start((m) => {
   last = m;
-  renderStatus(m.homelab);
-  renderActions(m.chores.updates, m.tools);
+  renderStatus(m.homelab, m.read);
   renderProblems(m.problems, m.failing, m.now);
   renderToday(m.today, m.now);
   renderHours(m.today.tiles, m.now);
