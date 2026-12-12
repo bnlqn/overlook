@@ -4,13 +4,14 @@
 // a person and has no screen of their own for anyone. It writes what page()
 // says of the people (page.js) and decides nothing.
 
+import { answer, dress } from "./closeup.js";
 import { current } from "./controls.js";
-import { frame, keptIn, kindWords, link, stateIcon, svg, TONE } from "./draw.js";
+import { frame, keptIn, svg, tiedThing, tiesDrawing } from "./draw.js";
 import { parseThing, thingAddress } from "./page.js";
 import { to } from "./pages.js";
 import { start } from "./shell.js";
 import { esc, t } from "./text.js";
-import { can, question, report, say } from "./yours.js";
+import { can, place, question, report, say } from "./yours.js";
 
 const $ = (id) => document.getElementById(id);
 const panel = $("closeup");
@@ -42,29 +43,21 @@ function row(p) {
   </a>`;
 }
 
-/** The close-up of a person: what they hold, and the things that are theirs, each a link to its own close-up. */
+/** The close-up of a person: where they are kept, and the things that are theirs, each a link to its own close-up. */
 function closeup(p) {
-  const kept = keptIn(p.from);
-  const things = p.clients.length
-    ? `<ul class="tied">${p.clients
-        .map(
-          (c) =>
-            `<li><span class="state tone-${TONE[c.state]}">${stateIcon(c.state, true, 12)}</span><a class="title" href="${link(c.kind, c.source, c.id)}">${esc(c.name)}</a><span class="detail">${t(kindWords(c.kind))} · ${esc(c.source)}</span></li>`,
-        )
-        .join("")}</ul>`
-    : `<p class="detail">${t("people.no_things")}</p>`;
-  const eyebrow = (id) => `<h3 class="eyebrow" id="cu-${id}">${t(`closeup.${id}`)}</h3>`;
   return frame({
     list: "page.people",
-    h: { name: p.name, line: t("people.things", { n: p.clients.length }) },
+    h: p,
     logo: `<span class="face" aria-hidden="true">${esc(initials(p.name))}</span>`,
-    sections: [
-      [
-        "now",
-        `<section aria-labelledby="cu-now">${eyebrow("now")}<dl class="facts"><dt>${t("closeup.things")}</dt><dd>${t("people.things", { n: p.clients.length })}</dd><dt>${t("closeup.kept")}</dt><dd>${kept}</dd></dl></section>`,
-      ],
-      ["ties", `<section aria-labelledby="cu-ties">${eyebrow("ties")}${things}</section>`],
-    ],
+    status: t("people.things", { n: p.clients.length }),
+    facts: [[t("closeup.kept"), keptIn(p.from)]],
+    ties: p.clients.length
+      ? tiesDrawing(
+          { kind: "person", name: p.name },
+          { right: [{ head: "closeup.things", items: p.clients.map((c) => tiedThing(c.kind, c)) }] },
+        )
+      : `<p class="detail">${t("people.no_things")}</p>`,
+    address: thingAddress("person", "", p.name),
   });
 }
 
@@ -88,18 +81,14 @@ function drawCloseup() {
   panel.innerHTML = closeup(p);
   // A person the memory keeps can be taken away; the config's is the config's.
   if (p.from !== "config" && can(last)) {
-    panel
-      .querySelector(".cu-title")
-      .insertAdjacentHTML(
-        "afterend",
-        `<div class="cu-controls"><button type="button" class="action" data-forget>${svg("close")}${t("people.remove")}</button></div>`,
-      );
+    place(panel, `<button type="button" class="action" data-forget>${svg("close")}${t("people.remove")}</button>`);
     panel.querySelector("[data-forget]").addEventListener("click", async () => {
       const why = await say("forget", `person/${p.name}`, "name");
       report(why);
       if (!why) location.hash = "";
     });
   }
+  dress(panel);
 }
 
 function draw(m) {
@@ -125,19 +114,6 @@ $("head-end").addEventListener("click", (e) => {
 });
 addEventListener("hashchange", () => last && drawCloseup());
 document.addEventListener("overlook:controls", () => last && draw(last));
-panel.addEventListener("click", (e) => {
-  if (e.target.closest("[data-close]")) {
-    e.preventDefault();
-    location.hash = "";
-  }
-  const jump = e.target.closest("[data-jump]");
-  if (jump) $(jump.dataset.jump).scrollIntoView({ block: "start" });
-});
-$("cu-scrim").addEventListener("click", () => {
-  location.hash = "";
-});
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && !panel.hidden && !e.defaultPrevented) location.hash = "";
-});
+answer(panel, $("cu-scrim"));
 
 start(draw);

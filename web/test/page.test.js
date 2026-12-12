@@ -10,6 +10,8 @@ import {
   AREAS,
   asIfNow,
   checkList,
+  cutTrail,
+  followTrail,
   guestCloseup,
   hostCloseup,
   hostList,
@@ -1287,11 +1289,10 @@ test("two lists of a page keep their views apart in one address, each under its 
   assert.deepEqual(parseView(query, "resolvers."), {});
 });
 
-test("a host's close-up holds its row, the others to go to, its guests and its own lines", () => {
+test("a host's close-up holds its row, its guests and its own lines", () => {
   const area = homelab("snapshot").areas.find((a) => a.area === "servers");
   const c = hostCloseup(area, "Proxmox", "pve");
   assert.equal(c.host.name, "pve");
-  assert.ok(c.others.length >= 3 && !c.others.includes(c.host));
   assert.equal(c.guests.length, 8);
   assert.ok(c.charts.length && c.charts.every((x) => x.series.length === 1 && x.series[0].label.name === "pve"));
   // No guest says it runs on one of Beszel's hosts.
@@ -1360,6 +1361,21 @@ test("a client's close-up holds its port, its Wi-Fi and its segment, and a segme
   );
   assert.equal(thingCloseup(network, "client", "UniFi", "nowhere"), null);
   assert.equal(thingCloseup(network, "client", "Omada", client.id), null);
+});
+
+test("a close-up's trail is the last five things come through by links, cut where the owner goes back", () => {
+  const at = (n) => ({ name: `n${n}`, href: `/network/clients#client/UniFi/${n}` });
+  let items = [];
+  for (let n = 1; n <= 6; n++) ({ items } = followTrail(items, at(n), `#client/UniFi/${n + 1}`));
+  assert.deepEqual(
+    items.map((x) => x.name),
+    ["n2", "n3", "n4", "n5", "n6"],
+  );
+  const kept = { to: "#client/UniFi/7", items };
+  assert.deepEqual(cutTrail(kept, "#client/UniFi/7"), items, "where the link led");
+  assert.deepEqual(cutTrail(kept, "#client/UniFi/4"), [at(2), at(3)], "back to one of them");
+  assert.deepEqual(cutTrail(kept, "#client/UniFi/99"), [], "opened from its row");
+  assert.deepEqual(cutTrail(undefined, "#client/UniFi/1"), []);
 });
 
 test("a thing's address keeps its colons, round-trips, and a view names its list", () => {
@@ -1519,7 +1535,7 @@ test("a resolver's and a route's close-ups hold their facts, their ties and wher
   const net = homelab("snapshot").areas.find((a) => a.area === "security");
   const r = thingCloseup(lab, "resolver", "Primary DNS", "Primary DNS");
   assert.equal(r.resolver.name, "Primary DNS");
-  assert.ok(r.facts.length >= 5 && r.busiest.length === 3 && r.others.length === 2);
+  assert.ok(r.facts.length >= 5 && r.busiest.length === 3);
   assert.ok(r.charts.length && r.charts.every((c) => c.source === "Primary DNS" && c.sources.length === 1));
   const route = thingCloseup(net, "route", "Nginx Proxy Manager", "photos.example.com");
   assert.equal(route.route.to, "http://10.0.20.11:2283");

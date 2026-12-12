@@ -541,7 +541,7 @@ from the mockups' model tiles.
 **For** one thing: what it is and how it is, its charts, its ties, its events and every
 source's facts.
 
-- **Looks:** on `raised`, a line-2 edge, `shadow-2`, `radius-5` at its left corners, 600 px over
+- **Looks:** on `raised`, a line-2 edge, `shadow-2`, `radius-5`, 600 px over
   the right of the screen, 8 px from its top, foot and edge; the list still in view at the left,
   behind a `scrim` only on narrower screens. Its head, its jump row, then its sections stacked:
   Now, Charts, Ties, Timeline, From each source, each under an eyebrow. A foot in `meta`
