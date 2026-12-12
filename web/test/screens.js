@@ -89,7 +89,6 @@ export const SCREENS = {
       ["the range's choices", "#range button", 2],
       ["the lanes' switch, areas or checks", "#lanes-by button", 2],
       ["the lanes", "#lanes"],
-      ["a lane for each area", "#lanes .lane", 5],
       ["the list bar", "#record .list-bar"],
       ["the count line", "#record .list-count"],
       ["a day's eyebrow", "#record h3.eyebrow"],

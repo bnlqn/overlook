@@ -2373,12 +2373,12 @@ body.folded .nav[aria-current="page"]::before {
   border-left: 1px solid var(--o-ink-3);
 }
 @media (max-width: 719.98px) {
-  .lane,
-  .lane-times > :last-child {
-    --gap: 1px;
-  }
   .lane {
     gap: 1px;
+  }
+  /* Four times of day don't fit: every other one gives way. */
+  .lane-times .hour:nth-child(even) {
+    display: none;
   }
 }
 
@@ -3795,7 +3795,6 @@ body.signin .action {
   bottom: -4px;
   min-width: 2px;
   border-radius: var(--o-radius-1);
-  background: var(--o-chosen);
   box-shadow: inset 0 0 0 1px var(--o-chosen-line);
   pointer-events: none;
 }

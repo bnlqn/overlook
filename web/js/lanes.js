@@ -20,7 +20,7 @@ export const cells = (lane) =>
       const said = [
         ...c.checks.map((x) => {
           const state =
-            c.state === "down" && x.outages.some((o) => o.from < c.to && !(o.to <= c.from)) ? "down" : "failing";
+            c.state === "down" && x.outages.some((o) => o.from < c.to && (!o.to || o.to > c.from)) ? "down" : "failing";
           return [TONE_COLOUR[TONE[state]], esc(x.name) + by(x), word(state)];
         }),
         ...(c.checks.length ? [] : [[TONE_COLOUR[TONE[c.state]], word(c.state), ""]]),
@@ -37,18 +37,27 @@ export const cells = (lane) =>
  * row. A band is a span of moments, [from, to], drawn over every lane, such as
  * the ten minutes each side of one picked.
  */
-export function lanes({ days, rows, hourly, start, end }, band = null) {
-  const x = (ms) => Math.min(1, Math.max(0, (ms - start) / (end - start)));
+export function lanes({ days, rows, hourly, end }, band = null) {
+  // Every cell is as wide as the next, also the last, which isn't over yet.
+  const x = (ms) => {
+    const { cells: all } = rows[0];
+    const i = all.findLastIndex((c) => +c.from <= ms);
+    if (i < 0 || ms >= end) return i < 0 ? 0 : 1;
+    return (i + Math.min(1, (ms - all[i].from) / (all[i].to - all[i].from))) / all.length;
+  };
   // The last is at the right edge, named for now.
   const marks = hourly
     ? [...days.filter((d) => d.left < 0.9).map((d) => [d.left, clock(d.at)]), [null, rightNow()]]
     : days.map((d, i) => (i === days.length - 1 ? [null, today()] : [d.left, weekday(d.at)]));
   const head = marks.map(([left, text]) =>
-    left === null ? `<span class="last">${text}</span>` : `<span style="left:${at(left)}">${text}</span>`,
+    left === null
+      ? `<span class="last">${text}</span>`
+      : `<span${hourly ? ' class="hour"' : ""} style="left:${at(left)}">${text}</span>`,
   );
-  const shade = band
-    ? `<span class="band" style="left:${at(x(band[0]))};width:${at(x(band[1]) - x(band[0]))}"></span>`
-    : "";
+  const shade =
+    band && rows.length
+      ? `<span class="band" style="left:${at(x(band[0]))};width:${at(x(band[1]) - x(band[0]))}"></span>`
+      : "";
   const lines = rows.map((row) => {
     // What the lane draws, in words for a screen reader: its problems and how
     // long they lasted, then how many events it had.

@@ -43,6 +43,7 @@ import {
   viewsBar,
   word,
 } from "../js/draw.js";
+import { cells } from "../js/lanes.js";
 import { guestCloseup, hostCloseup, page, RECENT, stackCloseup, thingCloseup } from "../js/page.js";
 import { setWords } from "../js/text.js";
 
@@ -241,6 +242,17 @@ test("a figure's meter names itself and says how full it is", () => {
     html,
     /^<span class="figure-meter"><span>&lt;b&gt;Battery&lt;\/b&gt;<\/span><b>97%<\/b><span class="meter tone-red"/,
   );
+});
+
+test("a lane's cell says who was down in it, also while the problem lasts", () => {
+  const from = new Date(2026, 9, 28, 14);
+  const to = new Date(2026, 9, 28, 15);
+  const check = (name, outages) => ({ name, outages });
+  const checks = [check("Photos", [{ from, to: null }]), check("Disk", [])];
+  const html = cells({ cells: [{ from, to, state: "down", checks, events: [] }] });
+  assert.match(html, /class="down"/);
+  assert.match(html, /--o-down[^/]*&gt;[^/]*\/i&gt;&lt;span&gt;Photos/);
+  assert.match(html, /--o-between[^/]*&gt;[^/]*\/i&gt;&lt;span&gt;Disk/);
 });
 
 test("a meter is ticks, filled to the share", () => {
@@ -964,7 +976,8 @@ test("an app's close-up draws its facts and a way out, escaped, and its list a r
   assert.match(html, /Open in Photos &lt;b&gt;/);
   assert.doesNotMatch(html, /class="trail"><span>/, "the trail is only the list, which is the area's name");
   assert.equal(thingCloseup({ apps: { rows: [row] } }, "app", "x", "Nowhere"), null);
-  const list = appsTable({ rows: [row] }, {});
+  const watched = { ...row, row: { ...row.row, check: { recent: [{ ok: true, ms: 40 }], most: 40 } } };
+  const list = appsTable({ rows: [watched] }, {});
   assert.match(list.body, /href="#app\/Photos%20%3Cb%3E"/);
   assert.match(list.body, />40 ms</);
 });

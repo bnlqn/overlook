@@ -783,8 +783,8 @@ function events(snap, checks, silence, now) {
   };
 }
 
-const HOUR = 3600e3;
 const areaLanes = (areas) => areas.filter((a) => a.shown).map(({ area, checks }) => ({ area, checks }));
+
 // A lane a check, those that need the owner first.
 const checkLanes = (checks) =>
   [...checks]

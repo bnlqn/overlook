@@ -99,7 +99,10 @@ function draw(m, { all = true } = {}) {
   ]
     .map(([id, words]) => `<button type="button" data-lanes="${id}" aria-pressed="${id === by}">${t(words)}</button>`)
     .join("");
+  // What the owner unfolded stays so when the page is read again.
+  const open = $("lanes").querySelector("details")?.open;
   $("lanes").innerHTML = lanes(lane, view.at ? [view.at - AROUND, view.at + AROUND] : null);
+  if (open) $("lanes").querySelector("details")?.setAttribute("open", "");
   const bar = listBar({
     label: t("timeline.list"),
     chips: chips(inRange),
