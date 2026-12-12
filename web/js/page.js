@@ -845,8 +845,25 @@ const SORTS = [
   "size",
   // A certificate's end.
   "until",
+  "left",
+  "issuer",
+  // Whose a client is, and when it was last seen.
+  "person",
+  "last",
 ];
-const HIGHEST_FIRST = new Set(["up", "running", "cpu", "ram", "disk", "ms", "lookups", "blocked", "room", "size"]);
+const HIGHEST_FIRST = new Set([
+  "last",
+  "up",
+  "running",
+  "cpu",
+  "ram",
+  "disk",
+  "ms",
+  "lookups",
+  "blocked",
+  "room",
+  "size",
+]);
 
 /** The states a row has, the worst first, which is the order a list opens in. */
 export const STATES = ["down", "failing", "unknown", "up"];
@@ -863,7 +880,7 @@ const keyOf = (kind, source, id) => `${kind}/${source}/${id}`;
 
 // The tones a source gives a thing that isn't running well: a row with none
 // is one the source lists and reads well.
-const NOT_WELL = new Set(["red", "orange", "gray"]);
+export const NOT_WELL = new Set(["red", "orange", "gray"]);
 
 // A meter is a host's processor, memory or disk by the end of its label's key.
 const METER_COLUMN = { cpu_meter: "cpu", ram_meter: "ram", disk_meter: "disk" };
@@ -978,6 +995,13 @@ export function thingLists(sections, told = new Map()) {
         if (c && m.total > 0) row[c] = m.used / m.total;
       }
       for (const f of row.facts) row[factColumn(f.label)] = sortValue(f.value);
+      if (row.kind === "client") {
+        row.person = mine?.person ?? null;
+        // The Wi-Fi it joins through, which its source says with the access point.
+        row.wifi = row.facts.map((f) => f.value.args?.wifi).find(Boolean) ?? null;
+        // One here now was last seen after any that has gone.
+        row.last = row.up !== null ? Number.POSITIVE_INFINITY : row.seen ? Date.parse(row.seen.last) : null;
+      }
       by.get(row.kind).push(row);
     }
   }
@@ -1365,7 +1389,15 @@ function owned(snap, areas) {
 }
 
 /** A thing as the owner's facts see it. */
-const pick = (kind, source, id, r) => ({ kind, source, id, name: r.name, state: r.state });
+const pick = (kind, source, id, r) => ({
+  kind,
+  source,
+  id,
+  name: r.name,
+  state: r.state,
+  // Only a client comes and goes: whether it is online now.
+  ...(kind === "client" && { here: r.up !== null }),
+});
 
 /**
  * Every check as a row of the checks list: its results as the share that
@@ -1413,26 +1445,21 @@ function findingList(findings) {
 
 const plain = (s) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
+// What a list's chips narrow it by, each a row's own value under its name.
+const FACETS = ["state", "source", "area", "what", "segment", "wifi"];
+
 /**
- * A list's rows narrowed by its view, { q, state, source, sort, desc }, and
- * sorted: by state, worst first, then name, unless a column is chosen. A row
- * with no reading in a column is last whichever way it sorts.
+ * A list's rows narrowed by its view, { q, sort, desc, view } and a value of
+ * any of FACETS, and sorted: by state, worst first, then name, unless a
+ * column is chosen. A row with no reading in a column is last whichever way
+ * it sorts.
  */
-export function narrow(
-  rows,
-  { q = "", state, source, area, what, view, sort = "state", desc = false } = {},
-  views = [],
-) {
+export function narrow(rows, look = {}, views = []) {
+  const { q = "", view, sort = "state", desc = false } = look;
   const want = plain(q.trim());
   const fixed = views.find((v) => v.id === view);
   const kept = rows.filter(
-    (r) =>
-      (!fixed || fixed.is(r)) &&
-      (!state || r.state === state) &&
-      (!source || r.source === source) &&
-      (!area || r.area === area) &&
-      (!what || r.what === what) &&
-      plain(r.name).includes(want),
+    (r) => (!fixed || fixed.is(r)) && FACETS.every((f) => !look[f] || r[f] === look[f]) && plain(r.name).includes(want),
   );
   const rank = (r) => (sort === "state" ? STATES.indexOf(r.state) : r[sort]);
   const byName = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true });
@@ -1445,12 +1472,8 @@ export function narrow(
 }
 
 /** The view a click on a column's head makes: sorted by it, or the same reversed. */
-export function nextSort(view, column) {
-  const { q, state, source, area, kind, what, view: fixed } = view;
-  const keep = Object.fromEntries(
-    Object.entries({ q, state, source, area, kind, what, view: fixed }).filter(([, v]) => v),
-  );
-  const desc = view.sort === column ? !view.desc : HIGHEST_FIRST.has(column);
+export function nextSort({ sort, desc: was, all, ...keep }, column) {
+  const desc = sort === column ? !was : HIGHEST_FIRST.has(column);
   return { ...keep, sort: column, ...(desc ? { desc } : {}) };
 }
 
@@ -1458,16 +1481,10 @@ export function nextSort(view, column) {
  * A view as the address's query, "" where it is the list as it opens. A
  * page with several lists gives each its own prefix, as "routes.".
  */
-export function viewQuery({ q, state, source, area, what, view, sort, desc }, prefix = "") {
+export function viewQuery(view, prefix = "") {
   const p = new URLSearchParams();
-  if (view) p.set(`${prefix}view`, view);
-  if (q) p.set(`${prefix}q`, q);
-  if (state) p.set(`${prefix}state`, state);
-  if (source) p.set(`${prefix}source`, source);
-  if (area) p.set(`${prefix}area`, area);
-  if (what) p.set(`${prefix}what`, what);
-  if (sort) p.set(`${prefix}sort`, sort);
-  if (desc) p.set(`${prefix}desc`, "1");
+  for (const k of ["view", "q", ...FACETS, "sort"]) if (view[k]) p.set(`${prefix}${k}`, view[k]);
+  if (view.desc) p.set(`${prefix}desc`, "1");
   const s = p.toString();
   return s ? `?${s}` : "";
 }
@@ -1482,6 +1499,7 @@ export function parseView(query, prefix = "") {
   if (get("source")) view.source = get("source");
   if (AREAS.includes(get("area"))) view.area = get("area");
   if (WHATS.includes(get("what"))) view.what = get("what");
+  for (const k of ["segment", "wifi"]) if (get(k)) view[k] = get(k);
   if (/^[a-z_]+$/.test(get("view") ?? "")) view.view = get("view");
   if (SORTS.includes(get("sort"))) {
     view.sort = get("sort");

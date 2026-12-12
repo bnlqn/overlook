@@ -10,12 +10,12 @@
 
 import { REPO, readme } from "./config.js";
 import { current, wording } from "./controls.js";
-import { stateIcon, svg, TONE } from "./draw.js";
+import { badge, stateIcon, svg } from "./draw.js";
 import { productOf } from "./page.js";
-import { HERE, to } from "./pages.js";
+import { HERE, PAGES, to } from "./pages.js";
 import { gives, grants, PARTS, partName, partsNav } from "./parts.js";
 import { pageName, start } from "./shell.js";
-import { bytes, code, esc, number, stamp, t } from "./text.js";
+import { bytes, code, esc, ms, number, stamp, t } from "./text.js";
 import { can, needsPassword, needsSignin, report } from "./yours.js";
 
 const $ = (id) => document.getElementById(id);
@@ -33,9 +33,9 @@ async function settings() {
 /** One part of a control's words, written: its adapter's, for its id. */
 const spoken = (o, part, args = {}) => t(wording(o, part), args);
 
-/** A titled section, as every list is: its icon, its title and a line under it, then its rows. */
-const section = (id, icon, title, line, body) =>
-  `<section class="lst" aria-labelledby="${id}-title"><header class="lst-head"><span class="ibox">${svg(icon)}</span><div><h2 id="${id}-title">${title}</h2><p>${line}</p></div></header>${body}</section>`;
+/** A titled section, as every list is: its title and a line under it, then its rows. */
+const section = (id, title, line, body) =>
+  `<section class="lst" aria-labelledby="${id}-title"><header class="lst-head"><div><h2 id="${id}-title">${title}</h2><p>${line}</p></div></header>${body}</section>`;
 
 /** A row of a label, a note under it, and its value. */
 const kv = (label, value, note = "") =>
@@ -49,30 +49,36 @@ const onOff = (on, yes = "settings.on", no = "settings.off") => `${svg(on ? "che
 
 // ── Sources ──────────────────────────────────────────────────────────────
 
-/** One source: whether it answered, what it is, what it gives and the controls granted it. */
-function source(x, m, controls) {
-  const state = x.answered ? "up" : "down";
-  const what = [
-    esc(productOf(x.adapter)),
-    x.area ? t(`area.${x.area}`) : "",
-    x.answered ? t("sources.read_in", { n: x.took ?? 0 }) : "",
-  ].filter(Boolean);
-  const chips = gives(m, x.name)
-    .map((g) => `<span class="fact-chip">${t(g.words)} ${number(g.n)}</span>`)
-    .join("");
-  const own = grants(controls, x.name);
-  const controlsSaid = own.declared
-    ? own.granted
-      ? t("sources.granted", { n: own.granted })
-      : t("sources.none_granted")
-    : "";
-  const why = x.answered
-    ? ""
-    : `<span class="detail why">${t("sources.didnt", { name: x.name })} ${code(x.error)}</span>`;
-  return `<div class="row source"><span class="state tone-${TONE[state]}">${stateIcon(state, true)}</span><span class="who"><span class="name">${esc(x.name)}</span><span class="detail">${what.join(" · ")}</span>${why}</span><span class="chips">${chips}</span><span class="detail grant">${controlsSaid}</span></div>`;
+/** The areas a source fills: its own, those of its things, and Checks where it gives checks. */
+function fills(x, m) {
+  const pages = m.things.filter((y) => y.source === x.name).map((y) => PAGES.find((p) => p.kind === y.kind)?.of);
+  const areas = [...new Set([x.area, ...pages].filter(Boolean))].map((a) => t(`area.${a}`));
+  return m.checks.some((c) => c.source === x.name) ? [...areas, t("page.checks")] : areas;
 }
 
-// ponytail: a list, with no close-up per source, since the snapshot holds no
+/** One source as a tile: what it is, whether it answered, what it gives, the areas it fills, and how it is read. */
+function source(x, m, controls) {
+  const [state, word] = x.answered ? ["up", "sources.reading"] : ["notice", "sources.no_answer"];
+  const line = x.answered
+    ? gives(m, x.name)
+        .map((g) => `${t(g.words)} ${number(g.n)}`)
+        .join(" · ")
+    : `${t("sources.didnt", { name: x.name })} ${code(x.error)}`;
+  const chips = fills(x, m)
+    .map((a) => `<span class="fact-chip">${a}</span>`)
+    .join("");
+  const own = grants(controls, x.name);
+  const foot = [
+    x.answered && [t("sources.read_in"), ms(x.took ?? 0)],
+    own.declared && [t("settings.controls"), t("list.count", { shown: own.granted, total: own.declared })],
+  ]
+    .filter(Boolean)
+    .map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`)
+    .join("");
+  return `<li class="src"><div class="src-head">${badge(x, "xl")}<span class="who"><span class="name">${esc(x.name)}</span><span class="detail">${esc(productOf(x.adapter))}</span></span><span class="spill ${state}">${stateIcon(state, false, 12)}${t(word)}</span></div>${line ? `<p>${line}</p>` : ""}${chips ? `<div class="chips">${chips}</div>` : ""}${foot ? `<dl>${foot}</dl>` : ""}</li>`;
+}
+
+// ponytail: tiles, with no close-up per source, since the snapshot holds no
 // address of a source and an adapter's `fetch.Why` kind isn't carried to the
 // page; add both when a close-up for a source is built.
 function sources(m, s) {
@@ -87,13 +93,7 @@ function sources(m, s) {
       })
     : t("sources.none");
   return list.length
-    ? section(
-        "sources",
-        "plug",
-        t("page.sources"),
-        t("sources.line"),
-        list.map((x) => source(x, m, s?.controls ?? [])).join(""),
-      ) + note(t("sources.in_config"))
+    ? `<ul class="srcs">${list.map((x) => source(x, m, s?.controls ?? [])).join("")}</ul>${note(t("sources.in_config"))}`
     : "";
 }
 
@@ -107,7 +107,7 @@ function home() {
         `<a class="row part" href="${to(p.href)}"><span class="kind">${svg(p.icon)}</span><span class="who"><span class="name">${p === PAGES_PEOPLE ? t("page.people") : partName(p)}</span><span class="detail">${t(`settings.line.${p.page}`)}</span></span>${svg("chevron")}</a>`,
     )
     .join("");
-  return section("parts", "settings", t("page.settings"), t("settings.parts_line"), rows);
+  return section("parts", t("page.settings"), t("settings.parts_line"), rows);
 }
 
 // ponytail: People stay at /people, linked from here, until they move to
@@ -152,7 +152,6 @@ function lookups(m, s) {
   return (
     section(
       "lookups",
-      "search",
       t("settings.lookups"),
       t("lookups.line"),
       kv(t("lookups.toggle"), toggle, t(on ? "lookups.on_note" : "lookups.off_note")),
@@ -181,7 +180,7 @@ function controls(_m, s) {
       })
       .join("");
     const writes = own[0].write ? "" : note(t("controls.key_reads"));
-    return section(`c-${i}`, "bolt", esc(name), esc(productOf(own[0].adapter)), rows) + writes;
+    return section(`c-${i}`, esc(name), esc(productOf(own[0].adapter)), rows) + writes;
   });
   return `${blocks.join("")}${note(t("controls.in_config"))}`;
 }
@@ -207,7 +206,7 @@ function access(_m, s) {
       t(current().signed ? "access.signed_note" : "access.not_signed_note"),
     ) +
     kv(t("access.mcp"), onOff(!!s?.mcp), t(s?.mcp ? "access.mcp_on" : "access.mcp_off"));
-  return section("access", "shield", t("settings.access"), t("access.line"), rows);
+  return section("access", t("settings.access"), t("access.line"), rows);
 }
 
 // ── The record ───────────────────────────────────────────────────────────
@@ -229,21 +228,14 @@ const OUTCOME = { asked: "clock", done: "check", failed: "close", refused: "clos
 function record(m, s) {
   const lines = s?.record ?? [];
   $("summary").innerHTML = t("record.summary", { n: lines.length, days: s?.memory?.clients ?? 90 });
-  if (!s?.memory?.kept)
-    return section("record", "clock", t("settings.record"), t("record.line"), note(t("record.no_memory")));
+  if (!s?.memory?.kept) return section("record", t("settings.record"), t("record.line"), note(t("record.no_memory")));
   const rows = lines
     .map((e) => {
       const result = e.said?.key ? ` · ${t(e.said.key, e.said.args)}` : "";
       return `<div class="row line"><span class="kind">${svg(OUTCOME[e.outcome] ?? "clock")}</span><span class="who"><span class="name">${said(e, m)}</span><span class="detail">${t(`record.outcome_${e.outcome}`)}${result}${e.source ? ` · ${esc(e.source)}` : ""}</span></span><span class="detail">${stamp(new Date(e.at), m.now)}</span></div>`;
     })
     .join("");
-  return section(
-    "record",
-    "clock",
-    t("settings.record"),
-    t("record.line"),
-    rows || `<p class="empty">${t("record.none")}</p>`,
-  );
+  return section("record", t("settings.record"), t("record.line"), rows || `<p class="empty">${t("record.none")}</p>`);
 }
 
 // ── About ────────────────────────────────────────────────────────────────
@@ -274,8 +266,8 @@ function about(m, s) {
       );
   const links = `<div class="pad links">${link(readme(version), "about.readme")}${link(`${REPO}/releases`, "about.releases")}${link(`${REPO}/tree/main/docs/adr`, "about.adrs")}</div>`;
   return (
-    section("about", "document", t("settings.about"), t("about.line"), rows) +
-    section("memory", "storage", t("about.memory"), t("about.memory_line"), memory) +
+    section("about", t("settings.about"), t("about.line"), rows) +
+    section("memory", t("about.memory"), t("about.memory_line"), memory) +
     note(t("about.no_update")) +
     links
   );
@@ -293,9 +285,6 @@ async function draw(m) {
   const name = pageName(HERE);
   document.getElementById("title").textContent = name;
   const parts = HERE.of === "settings" || HERE.page === "settings";
-  const eyebrow = $("eyebrow");
-  eyebrow.hidden = HERE.of !== "settings";
-  eyebrow.textContent = HERE.of === "settings" ? t("page.settings") : "";
   const body = DRAW[HERE.page](m, s);
   $("setting").innerHTML =
     `${parts ? partsNav(HERE.page === "settings" ? null : HERE) : ""}<div class="set-body">${body}</div>`;
