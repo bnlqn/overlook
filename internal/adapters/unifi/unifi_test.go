@@ -216,6 +216,39 @@ func TestReadTopology(t *testing.T) {
 	}
 }
 
+// A field never seen from a real console, of another type than expected, is
+// left out, and what it was on is still listed with the rest of what it says.
+func TestReadUnseenFields(t *testing.T) {
+	t.Parallel()
+	whole := replay(t)
+	for _, c := range []struct{ name, old, edit, kind, id string }{
+		{"features", `"features": [`, `"features": 5, "was": [`, "device", "00:00:5e:00:53:20"},
+		{"uplink", `"uplink": {`, `"uplink": "wire", "was": {`, "device", "00:00:5e:00:53:20"},
+		{"last_uplink", `"last_uplink": {`, `"last_uplink": [], "was": {`, "device", "00:00:5e:00:53:23"},
+		{"uplink_mac", `"uplink_mac": "`, `"uplink_mac": 5, "was": "`, "device", "00:00:5e:00:53:20"},
+		{"uplink_remote_port", `"uplink_remote_port": 1`, `"uplink_remote_port": "one"`, "device", "00:00:5e:00:53:20"},
+		{"poe_enable", `"poe_enable": true`, `"poe_enable": "auto"`, "port", "switch-hall/2"},
+		{"use_fixedip", `"use_fixedip": true`, `"use_fixedip": "yes"`, "client", "00:00:5e:00:53:42"},
+		{"dhcpd_enabled", `"dhcpd_enabled": true`, `"dhcpd_enabled": {}`, "segment", "IoT"},
+		{"dhcpd_start", `"dhcpd_start": "198.51.100.50"`, `"dhcpd_start": 50`, "segment", "IoT"},
+		{"dhcpd_stop", `"dhcpd_stop": "198.51.100.249"`, `"dhcpd_stop": null`, "segment", "IoT"},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			t.Parallel()
+			p := replay(t, c.old, c.edit)
+			for i, s := range whole.Sections {
+				if i >= len(p.Sections) || len(p.Sections[i].Rows) != len(s.Rows) {
+					t.Fatalf("%s: a list lost rows", s.Title.Key)
+				}
+			}
+			had, has := thing(t, whole, c.kind, c.id), thing(t, p, c.kind, c.id)
+			if has.Thing.Address != had.Thing.Address || len(has.Thing.Facts) != len(had.Thing.Facts) || len(has.Thing.Ports) != len(had.Thing.Ports) {
+				t.Errorf("only that field goes: %+v, was %+v", has.Thing, had.Thing)
+			}
+		})
+	}
+}
+
 // A segment the site gives in a shape that can't be read costs its row and
 // the ties to it, never the rest.
 func TestReadThingsSegmentUnreadable(t *testing.T) {

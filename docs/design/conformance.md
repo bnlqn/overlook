@@ -244,6 +244,7 @@ Looked at for a client, a guest, a host, a store, a certificate, a route, a segm
 | W13 | Map | phone | [pieces.md](pieces.md) puts the list first and the map behind a button | the tree down the left, as the specimen draws it | stays: the tree is the list, indented, as docs/screens asks | deliberate |
 | W14 | Map | all | pieces.md has pan and zoom, thicker lines for 10 Gb/s, and layers. The specimen draws none | none | stays out of #222: a wide map scrolls in its tile | deliberate |
 | W15 | a segment's close-up | all | a /24 | a segment wider than a /24 has no address map | stays: its squares would run to thousands, and the close-up still lists its clients | deliberate |
+| W16 | Network, all its drawings | all | uplinks, powered ports, kept addresses and the DHCP range | the same, read from UniFi fields no real console has been seen to give: `uplink`, `last_uplink`, `uplink_mac`, `uplink_remote_port`, `poe_enable`, `use_fixedip`, `dhcpd_enabled`, `dhcpd_start` and `dhcpd_stop` | stays until a console's answer is recorded. One of another type reads as absent, so the drawing loses it and the lists lose nothing | deliberate |
 
 ## Over the page
 

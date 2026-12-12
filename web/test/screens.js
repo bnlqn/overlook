@@ -228,6 +228,11 @@ export const SCREENS = {
       ["a tab for it", ".tabs a[href$='network/map']"],
     ],
   },
+  mapless: {
+    visits: /^(small|large)-network-map-/,
+    shows: [["the line that says there is nothing to draw", "#drawn .empty", 1]],
+    without: [["a map", ".tree"]],
+  },
   map: {
     visits: /^demo-network-map-/,
     shows: [

@@ -9,6 +9,7 @@ package unifi
 import (
 	"cmp"
 	"context"
+	"encoding/json"
 	"errors"
 	"maps"
 	"math"
@@ -107,8 +108,10 @@ type device struct {
 	// Updatable says that newer firmware waits to be installed. A gateway
 	// console's firmware is UniFi OS itself.
 	Updatable bool `json:"firmwareUpdatable"`
-	// Features are what it does, such as switching or accessPoint.
-	Features []string `json:"features"`
+	// Features are what it does, such as switching or accessPoint. They were
+	// in the recorded answer, and are read as tolerantly since only an icon
+	// needs them.
+	Features unseen[[]string] `json:"features"`
 }
 
 // pending is a device waiting to be adopted, which has no name yet.
@@ -186,22 +189,37 @@ type station struct {
 	// Uptime is how long it has been connected, in seconds.
 	Uptime int64 `json:"uptime"`
 	// Fixed says that its address is kept for it.
-	Fixed bool `json:"use_fixedip"`
+	Fixed unseen[bool] `json:"use_fixedip"`
+}
+
+// unseen is a field that was added from what is known of UniFi's API and has
+// never been seen in a real console's answer: what a device joins through, the
+// ports that give power, the addresses DHCP hands out and those it keeps. One
+// of another type than expected reads as absent, so that it costs the
+// drawing it is for and never the device, the client or the segment.
+type unseen[T any] struct{ is T }
+
+func (u *unseen[T]) UnmarshalJSON(b []byte) error {
+	var is T
+	if json.Unmarshal(b, &is) == nil {
+		u.is = is
+	}
+	return nil
 }
 
 // uplink is what a device is joined to the network through: the other
 // device's MAC and its port's number, which one joined by radio has none of.
 type uplink struct {
-	MAC  string `json:"uplink_mac"`
-	Port int    `json:"uplink_remote_port"`
+	MAC  unseen[string] `json:"uplink_mac"`
+	Port unseen[int]    `json:"uplink_remote_port"`
 }
 
 // hardware is a device as the older API has it, which alone lists its ports
 // and says what it joins through: Uplink now, and Last when it was last
 // connected.
 type hardware struct {
-	Uplink uplink `json:"uplink"`
-	Last   uplink `json:"last_uplink"`
+	Uplink unseen[uplink] `json:"uplink"`
+	Last   unseen[uplink] `json:"last_uplink"`
 
 	MAC   string `json:"mac"`
 	Ports []struct {
@@ -211,7 +229,7 @@ type hardware struct {
 		// Speed is the link's, in Mbit/s.
 		Speed int `json:"speed"`
 		// Power says that the port powers what is plugged in.
-		Power bool `json:"poe_enable"`
+		Power unseen[bool] `json:"poe_enable"`
 	} `json:"port_table"`
 }
 
@@ -223,9 +241,9 @@ type segment struct {
 	Subnet string `json:"ip_subnet"`
 	// DHCP says whether the gateway hands out addresses in it, From the first
 	// To the last.
-	DHCP bool   `json:"dhcpd_enabled"`
-	From string `json:"dhcpd_start"`
-	To   string `json:"dhcpd_stop"`
+	DHCP unseen[bool]   `json:"dhcpd_enabled"`
+	From unseen[string] `json:"dhcpd_start"`
+	To   unseen[string] `json:"dhcpd_stop"`
 }
 
 // wifi is a Wi-Fi network, which the older API calls its wlanconf.
@@ -396,7 +414,7 @@ func parts(all []read, waiting []pending, app *sysinfo, link string, now time.Ti
 			}
 			if id := cmp.Or(d.MAC, d.ID); id != "" {
 				row.Thing = &snapshot.Thing{Kind: "device", ID: id}
-				if slices.Contains(d.Features, "accessPoint") {
+				if slices.Contains(d.Features.is, "accessPoint") {
 					row.Thing.Is = "access_point"
 				}
 				joined(row.Thing, r.hardware, named)

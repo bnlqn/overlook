@@ -812,6 +812,11 @@ test("the map folds clients into counts, says a fault in words, and dashes only 
   assert.match(networkTree({ ...map, joined: false, roots: [...map.roots, ...map.roots] }), /isn't known from UniFi\./);
 });
 
+test("a tie to a port keeps its number apart from its device's name, which is what is cut", () => {
+  const view = thingView(thingCloseup(demoNetwork(), "device", "UniFi", "00:00:5e:00:53:24"));
+  assert.match(view, /<span class="title"><span>switch-rack<\/span><span> · Port 7<\/span><\/span>/);
+});
+
 test("a switch's front has its odd ports over its even ones, and says each in words", () => {
   const { fronts } = demoNetwork();
   const html = frontTiles([fronts[1]]);

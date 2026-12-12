@@ -754,6 +754,15 @@ function statusLine(h) {
   return [check, (h.up ?? null) !== null && said && say(said)].filter(Boolean).join(" · ");
 }
 
+/**
+ * A name in a pill too narrow for it. A port's begins with its device's, as
+ * its neighbours' do, so the start is cut and the end that tells it apart stays.
+ */
+function endKept(name) {
+  const at = name.lastIndexOf(" · ");
+  return at < 0 ? esc(name) : `<span>${esc(name.slice(0, at))}</span><span>${esc(name.slice(at))}</span>`;
+}
+
 /** What a thing's pill holds, where things are drawn joined to each other: its icon, its name as HTML and its state. */
 const thingPill = (icon, name, state) =>
   `${svg(icon)}<span class="title">${name}</span>${state ? stateIcon(state, true, 12) : ""}`;
@@ -774,7 +783,7 @@ const HELD = 12;
  * Nothing where no group has a thing.
  */
 export function tiesDrawing(me, { left = [], top = [], bottom = [], right = [] }) {
-  const inner = (x) => thingPill(x.kind === "check" ? "check" : kindIcon(x.kind), esc(x.name), x.state);
+  const inner = (x) => thingPill(x.kind === "check" ? "check" : kindIcon(x.kind), endKept(x.name), x.state);
   const node = (x) =>
     `<li>${x.href ? `<a class="tn" href="${x.href}">${inner(x)}</a>` : `<span class="tn">${inner(x)}</span>`}</li>`;
   const groups = (all) =>

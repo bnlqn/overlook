@@ -58,26 +58,27 @@ func joined(t *snapshot.Thing, all []hardware, named map[string]string) {
 	for _, p := range all[i].Ports {
 		port := snapshot.Port{N: p.Index}
 		if p.Up {
-			port.ID, port.Speed, port.PoE = portID(named, t.ID, p.Index), p.Speed, p.Power
+			port.ID, port.Speed, port.PoE = portID(named, t.ID, p.Index), p.Speed, p.Power.is
 		}
 		t.Ports = append(t.Ports, port)
 	}
-	up := all[i].Uplink
-	if up.MAC == "" {
-		up = all[i].Last
+	up := all[i].Uplink.is
+	if up.MAC.is == "" {
+		up = all[i].Last.is
 	}
-	if named[up.MAC] == "" || up.MAC == t.ID {
+	mac, at := up.MAC.is, up.Port.is
+	if named[mac] == "" || mac == t.ID {
 		return
 	}
-	t.Uplink = &snapshot.Uplink{Device: up.MAC, Port: up.Port}
-	t.Ties = []snapshot.Tie{tie("device", up.MAC, "device")}
+	t.Uplink = &snapshot.Uplink{Device: mac, Port: at}
+	t.Ties = []snapshot.Tie{tie("device", mac, "device")}
 	for _, h := range all {
-		if h.MAC != up.MAC {
+		if h.MAC != mac {
 			continue
 		}
 		for _, p := range h.Ports {
-			if p.Up && p.Index == up.Port {
-				t.Ties = []snapshot.Tie{tie("port", portID(named, up.MAC, up.Port), "port")}
+			if p.Up && p.Index == at {
+				t.Ties = []snapshot.Tie{tie("port", portID(named, mac, at), "port")}
 			}
 		}
 	}
@@ -94,8 +95,8 @@ func addresses(g segment) *snapshot.Range {
 	if p.Addr() != p.Masked().Addr() {
 		r.Own = p.Addr().String()
 	}
-	if g.DHCP {
-		r.From, r.To = g.From, g.To
+	if g.DHCP.is {
+		r.From, r.To = g.From.is, g.To.is
 	}
 	return r
 }
@@ -183,7 +184,7 @@ func things(r read, devices []device) []snapshot.Section {
 			}
 			seen[s.MAC] = true
 			t := &snapshot.Thing{Kind: "client", ID: s.MAC}
-			t.Address, t.Kept = s.IP, s.Fixed
+			t.Address, t.Kept = s.IP, s.Fixed.is
 			if s.IP != "" {
 				t.Facts = append(t.Facts, fact("address", snapshot.Text{Name: s.IP}))
 			}

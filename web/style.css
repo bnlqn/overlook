@@ -4477,6 +4477,18 @@ a.tn:hover {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.tn .title:has(> span) {
+  display: flex;
+}
+.tn .title > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+}
+.tn .title > span:last-child {
+  flex: none;
+  max-width: 100%;
+}
 .tn.me {
   border-color: var(--o-line-3);
   border-radius: var(--o-radius-3);

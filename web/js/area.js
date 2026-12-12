@@ -229,8 +229,8 @@ function draw(m) {
     ? ""
     : `<h2 class="eyebrow"><a href="${to("network/map")}">${t("page.map")}${svg("chevron")}</a></h2>${networkTree(a.map, false)}`;
   $("drawn").innerHTML =
-    HERE.list === "map" && a.map
-      ? `<section class="tile plate">${networkTree(a.map)}</section>`
+    HERE.list === "map"
+      ? `<section class="tile plate">${a.map ? networkTree(a.map) : `<p class="empty">${t("area.empty")}</p>`}</section>`
       : KIND === "port" && HERE.list
         ? frontTiles(a.fronts)
         : "";
