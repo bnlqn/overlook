@@ -706,9 +706,9 @@ export const kindWords = (kind) => LISTED[kind]?.[1] ?? (kind === "app" ? "kind.
 /** What one of a kind is called, as a peek and the palette say it. */
 export const kindWord = (kind) => (judged(kind) ? "col.check" : `kind.${kind}`);
 
-/** A state as a pill, where the state is the subject: a close-up's head and a peek. */
-export const statePill = (state) =>
-  `<span class="pill is-${STATE_ICON[state]}">${stateIcon(state, false, 12)}${word(state)}</span>`;
+/** A state as a pill, where the state is the subject: a close-up's head, a peek, and the setup page's sources, in words of its own. */
+export const statePill = (state, words = word(state)) =>
+  `<span class="pill is-${STATE_ICON[state]}">${stateIcon(state, false, 12)}${words}</span>`;
 
 // ── The close-up ─────────────────────────────────────────────────────────
 
@@ -834,14 +834,14 @@ const HELD = 12;
  */
 export function tiesDrawing(me, { left = [], top = [], bottom = [], right = [] }) {
   const inner = (x) => thingPill(kindIcon(x.kind), endKept(x.name), x.state);
-  const node = (x) =>
+  const tied = (x) =>
     `<li>${x.href ? `<a class="tn" href="${x.href}">${inner(x)}</a>` : `<span class="tn">${inner(x)}</span>`}</li>`;
   const groups = (all) =>
     all
       .filter((g) => g.items.length)
       .map(
         (g) =>
-          `<div class="tie-group"><h4 class="eyebrow">${t(g.head)}</h4><ul>${g.items.map(node).join("")}</ul>${(g.rest ?? []).map((r) => `<p class="detail">${r}</p>`).join("")}</div>`,
+          `<div class="tie-group"><h4 class="eyebrow">${t(g.head)}</h4><ul>${g.items.map(tied).join("")}</ul>${(g.rest ?? []).map((r) => `<p class="detail">${r}</p>`).join("")}</div>`,
       )
       .join("");
   if (![left, top, bottom, right].some((all) => groups(all))) return "";
@@ -1411,12 +1411,12 @@ export function networkTree(map, whole = true) {
           : "switch";
     const down = row.state === "down";
     const says = [esc(row.name), ...notes.filter(Boolean)].join(" · ");
-    const under = shown.length ? `<ul>${shown.map((c) => node(c, false)).join("")}</ul>` : "";
+    const under = shown.length ? `<ul>${shown.map((c) => branch(c, false)).join("")}</ul>` : "";
     return `<li class="${[down && "dn", n.fast && "fast"].filter(Boolean).join(" ")}"><a class="tn${down ? " dn" : ""}" href="${thingAddress(row.kind, row.source, row.id)}">${thingPill(icon, says, unwell ? "notice" : row.state)}</a>${under}</li>`;
   };
   const apart =
     map.joined || map.roots.length < 2 ? "" : `<p class="detail">${t("map.apart", { names: map.sources })}</p>`;
-  return `${apart}<div class="tree"><ul>${map.roots.map((n) => node(n, true)).join("")}</ul></div>`;
+  return `${apart}<div class="tree"><ul>${map.roots.map((n) => branch(n, true)).join("")}</ul></div>`;
 }
 
 // A link's speeds, in Mbit/s, each the grey it is drawn in: a slow port is not

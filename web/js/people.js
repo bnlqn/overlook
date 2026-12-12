@@ -5,14 +5,13 @@
 // says of the people (page.js) and decides nothing.
 
 import { answer, show } from "./closeup.js";
-import { current } from "./controls.js";
 import { frame, keptIn, svg, tiedThing, tiesDrawing } from "./draw.js";
 import { parseThing, thingAddress } from "./page.js";
 import { to } from "./pages.js";
 import { start } from "./shell.js";
 import { esc, t } from "./text.js";
 import { nothing } from "./waiting.js";
-import { can, place, question, report, say } from "./yours.js";
+import { addButtons, can, needsSignin, question, report, say } from "./yours.js";
 
 const $ = (id) => document.getElementById(id);
 const panel = $("closeup");
@@ -81,36 +80,46 @@ function add() {
 function drawCloseup() {
   const want = parseThing(location.hash);
   const p = want?.kind === "person" && last.people.find((x) => x.name === want.name);
-  show(panel, $("cu-scrim"), p ? closeup(p) : "", () => {
+  const controls = () => {
     // A person the memory keeps can be taken away; the config's is the config's.
     if (p.from === "config" || !can(last)) return;
-    place(panel, `<button type="button" class="action" data-forget>${svg("close")}${t("people.remove")}</button>`);
+    addButtons(panel, `<button type="button" class="action" data-forget>${svg("close")}${t("people.remove")}</button>`);
     panel.querySelector("[data-forget]").addEventListener("click", async () => {
       const why = await say("forget", `person/${p.name}`, "name");
       report(why);
       if (!why) location.hash = "";
     });
-  });
+  };
+  show(panel, $("cu-scrim"), p ? closeup(p) : "", { controls });
 }
 
 function draw(m) {
   last = m;
   $("title").textContent = t("page.people");
   $("summary").textContent = m.people.length ? t("people.summary", { n: m.people.length }) : "";
-  nothing($("nothing"), !m.people.length && { icon: "people", title: t("people.none_title"), about: t("people.none") });
-  const mayAdd = can(m);
-  $("head-end").innerHTML = mayAdd
+  // Adding one is at the screen's head, or with nobody yet, where the screen says so.
+  const add = can(m)
     ? `<button type="button" class="action" data-add>${svg("plus")}${t("people.add")}</button>`
-    : current().password && !current().signed && m.memory?.kept
+    : needsSignin(m)
       ? `<a class="action" href="${to("signin")}">${t("yours.signin")}</a>`
       : "";
+  $("head-end").innerHTML = m.people.length ? add : "";
+  nothing(
+    $("nothing"),
+    !m.people.length && {
+      icon: "people",
+      title: t("people.none_title"),
+      about: t(can(m) ? "people.none" : needsSignin(m) ? "people.none_signin" : "people.none_config"),
+      act: add,
+    },
+  );
   const list = $("people");
   list.hidden = !m.people.length;
   $("people-body").innerHTML = m.people.map(row).join("");
   drawCloseup();
 }
 
-$("head-end").addEventListener("click", (e) => {
+document.querySelector("main").addEventListener("click", (e) => {
   if (e.target.closest("[data-add]")) add();
 });
 addEventListener("hashchange", () => last && drawCloseup());

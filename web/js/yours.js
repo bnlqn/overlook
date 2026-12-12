@@ -6,7 +6,7 @@
 // draws the buttons and the question each asks, and sends the answer; it
 // decides nothing, and the snapshot it comes back in carries the result.
 
-import { current, problem, show } from "./controls.js";
+import { addDialog, current, problem, show } from "./controls.js";
 import { svg } from "./draw.js";
 import { refuse } from "./field.js";
 import { watches } from "./page.js";
@@ -76,7 +76,7 @@ export function decorate(panel, thing, m) {
   if (!can(m)) {
     // One pill asks for the sign-in: a control's, where the thing has one.
     if (needsSignin(m) && !panel.querySelector(".cu-controls a[href$='signin']"))
-      place(panel, `<a class="action" href="${to("signin")}">${t("yours.signin")}</a>`);
+      addButtons(panel, `<a class="action" href="${to("signin")}">${t("yours.signin")}</a>`);
     return;
   }
   const buttons = [];
@@ -87,7 +87,7 @@ export function decorate(panel, thing, m) {
   if (MACHINES.has(thing.kind) && free(thing, "same")) buttons.push(["same", "network", "yours.same"]);
   if (free(thing, "check") && m.checks.length) buttons.push(["check", "eye", "yours.watched"]);
   if (!buttons.length) return;
-  place(
+  addButtons(
     panel,
     buttons
       .map(
@@ -102,8 +102,8 @@ export function decorate(panel, thing, m) {
   });
 }
 
-/** Puts buttons after the close-up's controls, before its way out to its source. */
-export function place(panel, html) {
+/** Puts buttons, as HTML, after the close-up's controls, before its way out to its source. */
+export function addButtons(panel, html) {
   const box = panel.querySelector(".cu-controls");
   const out = box.querySelector(".cu-out");
   if (out) out.insertAdjacentHTML("beforebegin", html);
@@ -145,20 +145,13 @@ function field(id, thing, m) {
  * key of a reason.
  */
 export function question({ icon, title, ask, field: answer, save }) {
-  const box = document.createElement("dialog");
-  box.className = "ctl";
-  box.setAttribute("aria-labelledby", "yours-title");
-  box.innerHTML = `<div class="ctl-icon"><span class="ibox">${svg(icon)}</span></div>
+  const { box, close } = addDialog(
+    "yours-title",
+    `<div class="ctl-icon"><span class="ibox">${svg(icon)}</span></div>
     <h2 id="yours-title">${title}</h2>
     <label class="ask"><span>${ask}</span>${answer}</label>
-    <div class="ctl-foot"><button type="button" class="action" data-cancel>${t("control.cancel")}</button><button type="button" class="action strong" data-go>${t("yours.save")}</button></div>`;
-  document.body.append(box);
-  const close = () => {
-    box.close();
-    box.remove();
-  };
-  box.addEventListener("cancel", () => setTimeout(() => box.remove()));
-  box.querySelector("[data-cancel]").addEventListener("click", close);
+    <div class="ctl-foot"><button type="button" class="action" data-cancel>${t("control.cancel")}</button><button type="button" class="action strong" data-go>${t("yours.save")}</button></div>`,
+  );
   box.querySelector("[data-go]").addEventListener("click", async () => {
     const value = box.querySelector("[data-value]");
     const why = await save(value.value.trim());

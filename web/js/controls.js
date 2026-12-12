@@ -354,30 +354,39 @@ export function show(r, undo = null, html = toast(r, !!undo && r.done)) {
 const refused = (key) => show({ done: false }, null, problem(key));
 
 /**
- * Asks for offer on items, [{id, name}]: at once for a gentle control, after
- * the confirmation for the others, which names what it will touch. reach is
- * what the things hold up, from their ties.
+ * A dialog in the page, as HTML, named by the element titled, which Cancel and
+ * Escape take away again, as does the close it gives back. Its caller shows it.
  */
-export async function ask(offer, items, reach = []) {
-  if (offer.level === "gentle") return run(offer, items, false, "");
+export function addDialog(titled, html) {
   const box = document.createElement("dialog");
   box.className = "ctl";
-  box.setAttribute("role", "alertdialog");
-  box.setAttribute("aria-labelledby", "ctl-title");
-  box.setAttribute("aria-describedby", "ctl-about");
-  box.innerHTML = dialog(offer, items, reach);
+  box.setAttribute("aria-labelledby", titled);
+  box.innerHTML = html;
   document.body.append(box);
-  const go = box.querySelector("[data-go]");
-  const field = box.querySelector("[data-typed]");
-  field?.addEventListener("input", () => {
-    go.disabled = field.value !== items[0].name;
-  });
   const close = () => {
     box.close();
     box.remove();
   };
   box.addEventListener("cancel", () => setTimeout(() => box.remove()));
   box.querySelector("[data-cancel]").addEventListener("click", close);
+  return { box, close };
+}
+
+/**
+ * Asks for offer on items, [{id, name}]: at once for a gentle control, after
+ * the confirmation for the others, which names what it will touch. reach is
+ * what the things hold up, from their ties.
+ */
+export async function ask(offer, items, reach = []) {
+  if (offer.level === "gentle") return run(offer, items, false, "");
+  const { box, close } = addDialog("ctl-title", dialog(offer, items, reach));
+  box.setAttribute("role", "alertdialog");
+  box.setAttribute("aria-describedby", "ctl-about");
+  const go = box.querySelector("[data-go]");
+  const field = box.querySelector("[data-typed]");
+  field?.addEventListener("input", () => {
+    go.disabled = field.value !== items[0].name;
+  });
   go.addEventListener("click", () => {
     const typed = field?.value ?? "";
     close();

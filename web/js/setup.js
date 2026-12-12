@@ -95,9 +95,6 @@ function adapter(a) {
   </details>`;
 }
 
-// A state pill (docs/design/pieces.md): whether the source is read.
-const pill = (state, word) => `<span class="pill is-${state}">${stateIcon(state, false, 12)}${word}</span>`;
-
 // What a try found and where, in the page's words, or that it found nothing.
 function found(got, fields) {
   const parts = [
@@ -112,7 +109,7 @@ function found(got, fields) {
   // An address as typed may lack its scheme, and a source such as GitHub has none to give.
   const from = URL.parse(fields.url ?? "")?.hostname || fields.host || got.name;
   const said = parts.length ? t("setup.read_from", { what: parts, from }) : t("setup.answered_empty");
-  return `${pill("up", t("setup.reading"))}<span>${said}</span>`;
+  return `${statePill("up", t("setup.reading"))}<span>${said}</span>`;
 }
 
 // Why a try failed, as what to do about it, which the server words, with
@@ -122,7 +119,8 @@ const reason = (got) => `${say(got.why)}<span class="detail">${esc(got.error)}</
 // The same beside the button, where it is about no one field; or the error
 // alone, when it's the config's own, such as "key is missing", or one of no
 // kind the server tells apart.
-const why = (got) => (got.why ? `${pill("down", t("setup.didnt"))}<span>${reason(got)}</span>` : bad(esc(got.error)));
+const why = (got) =>
+  got.why ? `${statePill("down", t("setup.didnt"))}<span>${reason(got)}</span>` : bad(esc(got.error));
 
 // Why there is nothing to read yet, where the source itself said nothing.
 const bad = (html) => `${stateIcon("down", false, 12)}<span>${html}</span>`;
@@ -183,7 +181,7 @@ async function tryOne(form) {
   const wrong = got.error && about(got, a.asks);
   if (wrong) {
     // A source that refused the key did answer.
-    tell("bad", got.why.key === "setup.why.key" ? "" : pill("down", t("setup.didnt")));
+    tell("bad", got.why.key === "setup.why.key" ? "" : statePill("down", t("setup.didnt")));
     refuse(form.elements[wrong], reason(got));
     return form.elements[wrong].focus();
   }

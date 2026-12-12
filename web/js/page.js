@@ -20,9 +20,7 @@ export const AREAS = ["network", "servers", "storage", "apps", "security"];
 const AREA_FIGURES = {
   // The share of the lookups blocked today.
   network: ({ figures }) => {
-    const f = figures.find(
-      (x) => x.label.key === "resolver.dns_lookups" && x.value > 0 && x.detail?.args?.blocked >= 0,
-    );
+    const f = figures.find(hasBlocked);
     return (
       f && {
         value: percentage(f.detail.args.blocked / f.value),
@@ -48,7 +46,7 @@ const AREA_FIGURES = {
   // The fullest store.
   storage: ({ lists }) => {
     const share = ({ row: { meter } }) => meter.used / meter.total;
-    const [fullest] = (lists?.find((l) => l.kind === "store")?.rows ?? [])
+    const [fullest] = rowsOf(lists, "store")
       .filter((r) => r.row.meter?.total > 0)
       .sort((a, b) => share(b) - share(a));
     return (
@@ -66,7 +64,7 @@ const AREA_FIGURES = {
   },
   // The days until the next certificate ends. One that has ended is a notice.
   security: ({ lists }) => {
-    const left = (lists?.find((l) => l.kind === "certificate")?.rows ?? [])
+    const left = rowsOf(lists, "certificate")
       .filter((r) => r.value?.key === "certificate.expires")
       .map((r) => r.value.args.ms);
     return (
@@ -336,7 +334,10 @@ function homelab(snap, checks, areas, silence, readable, waiting, now) {
   const failing = checks.filter((c) => c.state === "failing" && !c.problem);
   const silentText = { key: "source.no_answer", args: { names: silence } };
   const day = lastDay(checks, now);
-  const clients = areas.flatMap((a) => a.lists ?? []).find((l) => l.kind === "client")?.rows.length ?? 0;
+  const clients = rowsOf(
+    areas.flatMap((a) => a.lists ?? []),
+    "client",
+  ).length;
   const facts = (some) =>
     Object.entries({ ...some, notices: waiting.notices.length, chores: waiting.chores.waiting, clients })
       .filter(([, n]) => n)
@@ -649,7 +650,7 @@ const TICKS = 12;
  * mark it has, or null.
  */
 function areaTile(area, tiles, notices, now) {
-  const { rows = [] } = area.lists?.find((l) => l.kind === "client") ?? {};
+  const rows = rowsOf(area.lists, "client");
   const figures = tiles.filter((f) => f.area === area.area);
   const own = AREA_FIGURES[area.area]({ ...area, figures });
   const [first] = figures;
@@ -683,7 +684,7 @@ function areaTile(area, tiles, notices, now) {
 
 /** What an area holds, in counts: at most two, or with none to count, its sources' names. */
 function heldBy({ lists, guests, hosts, apps, routes, resolvers, sources }, clients) {
-  const listed = (kind) => lists?.find((l) => l.kind === kind)?.rows.length;
+  const listed = (kind) => rowsOf(lists, kind).length;
   const segments = new Set(clients.map((r) => r.segment).filter(Boolean)).size;
   const held = Object.entries({
     clients: clients.length,
@@ -769,7 +770,7 @@ const TODAY = [
     return f && { label: { key: "resolver.lookups" }, value: f.value, change: onYesterday(f, charts, now) };
   },
   (tiles) => {
-    const f = tiles.find((x) => isLookups(x) && x.value > 0 && x.detail?.args?.blocked >= 0);
+    const f = tiles.find(hasBlocked);
     return (
       f && {
         label: { key: "resolver.blocked" },
@@ -806,6 +807,9 @@ function onYesterday({ sources = [] }, charts, now) {
 
 /**
  * Today's tiles, each drawn on its area's page, and what the overview shows
+/** Whether a figure is today's lookups, with how many of them were blocked. */
+const hasBlocked = (f) => isLookups(f) && f.value > 0 && f.detail?.args?.blocked >= 0;
+
  * of today: the strip's figures, and the series of its chart, the lookups and
  * the blocked ones, an hour each since midnight, or null before there are two.
  * Each tile is a figure, added up and joined, and says whether it's wide, and
@@ -1263,7 +1267,7 @@ export function thingLists(sections, told = new Map()) {
     for (const r of s.rows) {
       if (!r.thing || !by.has(r.thing.kind)) continue;
       const mine = told.get(keyOf(r.thing.kind, s.source, r.thing.id)) ?? null;
-      // A title may be a message, such as a pool and its node or the last run.
+      // A title may be a message, such as a pool and its host or the last run.
       const called = r.title.name ?? (r.title.args ? Object.values(r.title.args).join(" · ") : t(r.title.key));
       const row = {
         kind: r.thing.kind,
@@ -1369,7 +1373,7 @@ function networkMap(lists, fronts) {
   if (!devices.length) return null;
   const within = (d) => devices.filter((x) => x.source === d.source && x.uplink?.device === d.id);
   const placed = new Set();
-  const node = (row, port = 0, speed = 0) => {
+  const branch = (row, port = 0, speed = 0) => {
     placed.add(row);
     const ports = fronts.find((f) => f.row === row)?.ports ?? [];
     const speedAt = (n) => ports.find((p) => p.n === n)?.speed ?? 0;
@@ -1391,7 +1395,7 @@ function networkMap(lists, fronts) {
       cable: wired.filter((c) => !named(c)).length,
       children: [
         // One already drawn, where two say they join through each other, isn't drawn twice.
-        ...below.flatMap((d) => (placed.has(d) ? [] : [node(d, d.uplink.port ?? 0, speedAt(d.uplink.port))])),
+        ...below.flatMap((d) => (placed.has(d) ? [] : [branch(d, d.uplink.port ?? 0, speedAt(d.uplink.port))])),
         ...[...wired, ...wifi].filter(named).map((c) => ({ ...c, wifi: 0, cable: 0, children: [] })),
       ],
     };
@@ -1402,7 +1406,7 @@ function networkMap(lists, fronts) {
   const roots = [];
   for (const d of devices) {
     const top = devices.reduce((at) => parent(at) ?? at, d);
-    if (!placed.has(top)) roots.push(node(top));
+    if (!placed.has(top)) roots.push(branch(top));
   }
   return { roots, joined: devices.some(parent), sources: [...new Set(devices.map((d) => d.source))] };
 }
@@ -1663,6 +1667,26 @@ function rowCloseup(area, kind, source, name) {
     busiest: row.busiest ?? [],
     // The clients that look up through a resolver, by the address each holds, where lookups are on.
     clients:
+/**
+ * What an area's screen says where it has nothing to list, or null where it
+ * has: whether something of the area is read all the same, or would be had
+ * its source answered, and fills, which of the adapters would fill it, as a
+ * test of one. list is the list the screen shows alone, as js/pages.js names
+ * it, or undefined on the area's own, and listed whether that list has a row.
+ */
+export function nothingIn(m, area, list, listed) {
+  const a = m.areas.find((x) => x.area === area);
+  if (list === "map" ? a.map : list ? listed : a.shown) return null;
+  return {
+    some: a.shown || m.sources.some((s) => s.area === area),
+    // A resolver fills its own list, and gives no devices to map.
+    fills: (x) =>
+      list === "resolvers"
+        ? x.kind === "resolver"
+        : (x.area === area && !(list === "map" && x.kind === "resolver")) || (area === "storage" && !!x.storage),
+  };
+}
+
       kind === "resolver" && area.lookups
         ? (area.lists ?? [])
             .flatMap((l) => l.rows)

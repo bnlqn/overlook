@@ -2,7 +2,7 @@
 // along it, and every problem and event in a list by day. It writes what
 // page() says of the timeline (page.js) and decides nothing.
 
-import { judging } from "./closeup.js";
+import { judgedDraw } from "./closeup.js";
 import { eventRow, LIMIT, listBar, noMatch } from "./draw.js";
 import { lanes } from "./lanes.js";
 import { endOf } from "./lists.js";
@@ -158,7 +158,7 @@ $("record").addEventListener("change", (e) => {
   if (id) change(set(id, e.target.value), { focus: `[data-filter="${id}"]` });
 });
 
-const closeup = judging();
+const closeup = judgedDraw();
 start((m) => {
   draw(m);
   closeup(m);

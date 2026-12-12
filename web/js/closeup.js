@@ -8,7 +8,7 @@ import { judgedCloseup, svg } from "./draw.js";
 import { checkCloseup, cutTrail, followTrail, parseThing } from "./page.js";
 import { HERE } from "./pages.js";
 import { esc, t } from "./text.js";
-import { place } from "./yours.js";
+import { addButtons } from "./yours.js";
 
 // Where this tab keeps the trail, since a link in a close-up may lead to
 // another page. A browser that keeps nothing has no trail.
@@ -26,6 +26,9 @@ const keepTrail = (trail) => {
   } catch {}
 };
 
+/** Whether the window is a phone's, where a close-up is the whole screen. */
+const onPhone = () => matchMedia("(max-width: 719.98px)").matches;
+
 /** How many controls stand in the head before the rest go behind ⋯. */
 const IN_VIEW = 2;
 
@@ -37,7 +40,7 @@ const close = () => {
 function foldControls(panel) {
   if (parseThing(location.hash)?.kind === "person") return;
   for (const b of [...panel.querySelectorAll(".cu-controls > .action")].slice(IN_VIEW)) b.hidden = true;
-  place(
+  addButtons(
     panel,
     `<button type="button" class="icon-btn" data-more="${esc(location.hash)}" aria-haspopup="menu" aria-label="${esc(t("closeup.more"))}">${svg("more")}</button>`,
   );
@@ -91,26 +94,32 @@ export function dress(panel) {
   if (ties) resized.observe(ties);
 }
 
-// The address of the close-up show() drew last, whose link leaving it gives the keyboard back to.
+// The address of the close-up show() drew last.
 let shown = "";
 
+/** The link a close-up was opened from, by its address. */
+const linkTo = (hash) => [...document.querySelectorAll("main a")].find((a) => a.hash === hash);
+
 /**
- * Draws a close-up's HTML, or closes the panel with none, on a page with no
- * list to walk behind it (an area's page has its own). On a phone it is the
+ * Draws a close-up's HTML, or closes the panel with none. On a phone it is the
  * whole screen, so the page behind is out of reach. Drawn again with each
  * reading, it stays where it was scrolled, and the keyboard on its control.
- * controls puts in the head what the owner can do, before it is finished.
+ * controls puts in the head what the owner can do, before it is finished, and
+ * opener finds, by its address, what leaving it gives the keyboard back to. It
+ * gives back whether another one than before was drawn.
  */
-export function show(panel, scrim, html, controls = () => {}) {
+export function show(panel, scrim, html, { controls = () => {}, opener = linkTo } = {}) {
   const wasHidden = panel.hidden;
   scrim.hidden = panel.hidden = !html;
-  const modal = !!html && matchMedia("(max-width: 719.98px)").matches;
+  const modal = !!html && onPhone();
   panel.toggleAttribute("aria-modal", modal);
   for (const el of document.querySelectorAll("main, #side, .bbar")) el.inert = modal;
   if (!html) {
-    if (!wasHidden) [...document.querySelectorAll("main a")].find((a) => a.hash === shown)?.focus();
+    const was = shown;
     shown = "";
-    return;
+    panel.classList.remove("full");
+    if (!wasHidden) opener(was)?.focus();
+    return false;
   }
   const all = () => [...panel.querySelectorAll("button, a")];
   const inside = panel.contains(document.activeElement);
@@ -124,14 +133,16 @@ export function show(panel, scrim, html, controls = () => {}) {
   if (wasHidden || (inside && !same)) panel.querySelector("#cu-name").focus();
   else if (inside) all()[at]?.focus();
   shown = location.hash;
+  return !same;
 }
 
 /**
- * The close-up of a check or a problem over the page showing, which the
- * overview, Checks and the Timeline each have: gives what draws the one the
- * address names from what page() says, to call with each reading.
+ * Sets up the close-up of a check or a problem over the page showing, which the
+ * overview, Checks and the Timeline each have, and gives back the function
+ * that draws the one the address names from what page() says, to call with
+ * each reading.
  */
-export function judging() {
+export function judgedDraw() {
   const panel = document.getElementById("closeup");
   const scrim = document.getElementById("cu-scrim");
   let last = null;
@@ -197,7 +208,7 @@ export function answer(panel, scrim) {
     "touchstart",
     (e) => {
       const [p] = e.touches;
-      from = e.touches.length === 1 && p.clientX < 24 && matchMedia("(max-width: 719.98px)").matches ? p : null;
+      from = e.touches.length === 1 && p.clientX < 24 && onPhone() ? p : null;
     },
     { passive: true },
   );

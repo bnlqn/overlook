@@ -5,7 +5,7 @@
 // page() says of the area (page.js) and decides nothing.
 
 import { keep, kept } from "./choices.js";
-import { answer, dress } from "./closeup.js";
+import { answer, show as showCloseup } from "./closeup.js";
 import { decorate, selectable } from "./controls.js";
 import {
   appCloseup,
@@ -41,6 +41,7 @@ import {
 import { drawList, drawTabs, keep as keepViews, listen, walk } from "./lists.js";
 import {
   evenColumns,
+  nothingIn,
   OPENED,
   PINNED,
   parseThing,
@@ -130,89 +131,66 @@ function show(l, options) {
 }
 
 const panel = $("closeup");
-const phone = matchMedia("(max-width: 719.98px)");
-
-// The thing the close-up showed last, which leaving it gives the keyboard back to.
-let shown = "";
-// Its address.
-let from = "";
 
 const rowsOf = () => [...document.querySelectorAll("main .list tbody tr")];
 
-/** Leaving a close-up gives the keyboard back to the row, or the place in a drawing, it was opened from. */
-function closed() {
-  const row =
-    rowsOf().find((r) => r.dataset.id === shown) ??
-    [...document.querySelectorAll("#map a, #drawn a")].find((x) => x.hash === from);
-  shown = "";
-  panel.classList.remove("full");
-  row?.focus();
-}
+/** The row of the thing an address names. */
+const rowOf = (hash) => {
+  const x = parseThing(hash);
+  return x && rowsOf().find((r) => r.dataset.id === `${x.source}/${x.name}`);
+};
+
+/** The row, or the place in a drawing, a close-up was opened from. */
+const opener = (hash) => rowOf(hash) ?? [...document.querySelectorAll("#map a, #drawn a")].find((x) => x.hash === hash);
 
 /** Draws the close-up the address names, or closes it where it names none. */
 function drawCloseup(m) {
   const want = parseThing(location.hash);
   const a = m.areas.find((x) => x.area === AREA);
   const c = want && thingCloseup(a, want.kind, want.source, want.name);
-  const wasHidden = panel.hidden;
-  $("cu-scrim").hidden = panel.hidden = !c;
-  // The page behind a modal close-up can't be reached, by key or by touch.
-  const modal = !!c && phone.matches;
-  panel.toggleAttribute("aria-modal", modal);
-  for (const el of document.querySelectorAll("main, #side, .bbar")) el.inert = modal;
   if (!c) {
-    if (!wasHidden) closed();
+    showCloseup(panel, $("cu-scrim"), "", { opener });
     return;
   }
-  // Drawn again with each reading, the keyboard stays on the control it was on.
-  const controls = () => [...panel.querySelectorAll("button, a")];
-  const inside = panel.contains(document.activeElement);
-  const at = controls().indexOf(document.activeElement);
-  const scrolled = panel.scrollTop;
-  const id = `${want.source}/${want.name}`;
   const tool = want.kind !== "app" && m.tools.find((x) => x.link.name === want.source)?.link;
   // What the owner says of things, for the ties a close-up draws.
   c.owned = { things: m.things, people: m.people };
   c.read = m.read;
-  panel.innerHTML = c.app
+  const html = c.app
     ? appCloseup(c)
     : c.thing
       ? thingView(c, tool, m.now, range)
       : closeup(want.kind, c, tool, m.now, range);
-  decorate(panel, {
-    kind: want.kind,
-    source: want.source,
-    id: want.name,
-    name: panel.querySelector("#cu-name").textContent,
-    reach: reachOf(c),
-  });
-  // A guest's close-up holds its host too, so the thing is the one of the address's kind.
-  const mine = c.thing ?? (isMachine(want.kind) ? c[want.kind] : null);
-  if (mine)
-    decorateYours(
-      panel,
-      {
-        kind: want.kind,
-        source: want.source,
-        id: mine.id ?? mine.ref,
-        name: mine.name,
-        called: mine.called ?? mine.name,
-        told: mine.told,
-        seen: mine.seen,
-      },
-      m,
-    );
-  dress(panel);
-  if (id === shown) panel.scrollTop = scrolled;
-  if (wasHidden || (inside && id !== shown)) panel.querySelector("#cu-name").focus();
-  else if (inside) controls()[at]?.focus();
+  const controls = () => {
+    decorate(panel, {
+      kind: want.kind,
+      source: want.source,
+      id: want.name,
+      name: panel.querySelector("#cu-name").textContent,
+      reach: reachOf(c),
+    });
+    // A guest's close-up holds its host too, so the thing is the one of the address's kind.
+    const mine = c.thing ?? (isMachine(want.kind) ? c[want.kind] : null);
+    if (mine)
+      decorateYours(
+        panel,
+        {
+          kind: want.kind,
+          source: want.source,
+          id: mine.id ?? mine.ref,
+          name: mine.name,
+          called: mine.called ?? mine.name,
+          told: mine.told,
+          seen: mine.seen,
+        },
+        m,
+      );
+  };
   // ⌘K opens the last five of these first. A browser that keeps nothing keeps nothing.
-  if (id !== shown) {
+  if (showCloseup(panel, $("cu-scrim"), html, { controls, opener })) {
     const one = { kind: want.kind, source: want.source, name: want.name };
     keep(OPENED, JSON.stringify(rememberOpened(readOpened(kept(OPENED)), one)));
   }
-  shown = id;
-  from = location.hash;
 }
 
 // A moment of all the area's checks: yellow when any failed then, ember when one had alerted, each named in its tooltip.
@@ -269,21 +247,14 @@ function draw(m) {
   // A list's screen says what it holds, and the area's how it is.
   $("summary").innerHTML =
     alone && lists.length ? lists[0].holds : [state, summary(a.summary)].filter(Boolean).join(" · ");
-  // Nothing in the area, or not what this list holds: what would fill it.
-  const bare = HERE.list === "map" ? !a.map : alone ? LISTS.every((l) => $(l.id).hidden) : !a.shown;
-  // Something of the area is read, or would be had its source answered.
-  const some = a.shown || m.sources.some((s) => s.area === AREA);
+  const bare = nothingIn(m, AREA, HERE.list, lists.length > 0);
   nothing(
     $("nothing"),
     bare && {
       icon: HERE.icon,
-      title: t(some ? "area.empty" : `empty.${AREA}`),
+      title: t(bare.some ? "area.empty" : `empty.${AREA}`),
       about: t(`empty.${AREA}_about`),
-      // A resolver gives no devices to map.
-      fills: (x) =>
-        HERE.list === "resolvers"
-          ? x.kind === "resolver"
-          : (x.area === AREA && !(HERE.list === "map" && x.kind === "resolver")) || (AREA === "storage" && x.storage),
+      fills: bare.fills,
     },
     m.version,
   );
@@ -356,7 +327,7 @@ $("hosts").addEventListener("click", (e) => {
 // they scroll the page, as they do everywhere.
 document.addEventListener("keydown", (e) => {
   // From the close-up, where the keyboard is, j goes on from the row it shows.
-  const row = walk(e, panel.hidden ? -1 : rowsOf().findIndex((r) => r.dataset.id === shown));
+  const row = walk(e, panel.hidden ? -1 : rowsOf().indexOf(rowOf(location.hash)));
   // With a close-up open, it follows the row walked to.
   if (row && !panel.hidden) row.querySelector("a.name")?.click();
 });

@@ -4,7 +4,7 @@
 // writes what page() says (page.js) and decides nothing.
 
 import { keep, kept } from "./choices.js";
-import { judging } from "./closeup.js";
+import { judgedDraw } from "./closeup.js";
 import { answerChores, choreControls } from "./controls.js";
 import {
   areaTile,
@@ -140,7 +140,7 @@ const DOORS = [
   ["pinned", "apps", "pinned.all"],
 ];
 
-const closeup = judging();
+const closeup = judgedDraw();
 let last = null;
 
 start((m) => {

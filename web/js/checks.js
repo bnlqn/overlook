@@ -2,7 +2,7 @@
 // engines give and of the apps and tools none of them watches. It writes what
 // page() says (page.js) and decides nothing.
 
-import { judging } from "./closeup.js";
+import { judgedDraw } from "./closeup.js";
 import { copyFrom } from "./copy.js";
 import { checksTable, findingsTable, listTabs, quiet, summary, unwatchedTable } from "./draw.js";
 import { drawList, drawTabs, listen, walk } from "./lists.js";
@@ -18,7 +18,7 @@ const LIST = { id: "list", prefix: "", view: parseView(location.search) };
 let last = null;
 
 const $ = (id) => document.getElementById(id);
-const closeup = judging();
+const closeup = judgedDraw();
 const unwatched = HERE.page === "unwatched";
 const findings = HERE.page === "findings";
 

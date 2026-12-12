@@ -52,21 +52,27 @@ export function wait(main) {
 // The adapters, asked for once, by the first tile that needs them.
 let adapters;
 
+// What nothing() drew last.
+let drawn = "";
+
 /**
  * Draws in el what a screen shows that nothing fills, or hides el where what
- * is null. what is { icon, title, about, fills }: its icon, its sentence and
- * what would fill it, as HTML, and, for a screen a source would fill, which
- * adapters would, as a test of one. version is the Overlook that runs,
+ * is null. what is { icon, title, about, act, fills }: its icon, its sentence,
+ * what would fill it and a button that does, as HTML, and, for a screen a source
+ * would fill, which adapters would, as a test of one. version is the Overlook that runs,
  * whose README each adapter's chip opens.
  */
 export async function nothing(el, what, version) {
   el.hidden = !what;
   if (!what) return;
-  const { icon, title, about, fills } = what;
-  // Drawn once, so that a new reading never takes the keyboard off its button.
-  if (el.querySelector("h2")?.innerHTML === title) return;
+  const { icon, title, about, act = "", fills } = what;
+  const html = `<span class="ibox">${svg(icon)}</span><h2>${title}</h2><p>${about}</p>${act}`;
+  // Drawn again only once it says something else, so that a new reading never
+  // takes the keyboard off its button.
+  if (html === drawn) return;
+  drawn = html;
   el.className = "nothing squares";
-  el.innerHTML = `<span class="ibox">${svg(icon)}</span><h2>${title}</h2><p>${about}</p>`;
+  el.innerHTML = html;
   if (!fills) return;
   adapters ??= sources().then((s) => s?.adapters ?? []);
   const mine = (await adapters).filter(fills);

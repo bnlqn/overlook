@@ -22,6 +22,7 @@ import {
   narrowTimeline,
   nextSort,
   page,
+  nothingIn,
   parseThing,
   parseTimeline,
   parseView,
@@ -2263,6 +2264,33 @@ test("a tile's foot says the worst there is: a problem, a failing check, a silen
       mark: null,
       text: [{ key: "area.checks_up", args: { n: 1 } }],
     },
+test("photos added with none yesterday have no share of it, and say the week instead", () => {
+  const strip = (days) =>
+    homelab("snapshot", (read) => {
+      read.figures.find((f) => f.added).added.days = days;
+    }).today.strip[3];
+  assert.deepEqual(strip([1, 0, 4]).change, undefined);
+  assert.deepEqual(strip([1, 0, 4]).detail, { key: "immich.this_week", args: { n: 5 } });
+  assert.deepEqual(strip([1, 4, 4]).change, { share: 0, of: 1, total: 1 });
+});
+
+test("a screen with nothing to list says which adapters would fill it, and one with a row nothing", () => {
+  const m = homelab("small");
+  const bare = nothingIn(m, "storage", undefined, false);
+  assert.equal(bare.some, false);
+  assert.deepEqual([{ area: "storage" }, { area: "servers", storage: true }, { area: "network" }].map(bare.fills), [
+    true,
+    true,
+    false,
+  ]);
+  assert.equal(nothingIn(m, "apps", undefined, false), null);
+  assert.equal(nothingIn(m, "network", "resolvers", true), null);
+  const dns = nothingIn(m, "network", "resolvers", false);
+  assert.deepEqual([{ area: "network", kind: "resolver" }, { area: "network" }].map(dns.fills), [true, false]);
+  const map = nothingIn(m, "network", "map", false);
+  assert.deepEqual([{ area: "network", kind: "resolver" }, { area: "network" }].map(map.fills), [false, true]);
+});
+
   );
 });
 

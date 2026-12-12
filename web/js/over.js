@@ -118,7 +118,7 @@ export function keysHtml(pages, name) {
 // ── Opening them ─────────────────────────────────────────────────────────
 
 /** Puts a box under an element, or over it with no room beneath, inside the window. */
-function place(box, under) {
+function placeUnder(box, under) {
   const r = under.getBoundingClientRect();
   const { offsetWidth: w, offsetHeight: h } = box;
   box.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, r.left))}px`;
@@ -188,7 +188,7 @@ function peeks(last) {
     on = a;
     box.innerHTML = peekHtml(about, a.getAttribute("href"));
     box.hidden = false;
-    place(box, a);
+    placeUnder(box, a);
     a.setAttribute("aria-describedby", "peek");
   };
 
@@ -301,7 +301,7 @@ function menus(last) {
     box.setAttribute("aria-label", about.name);
     box.innerHTML = menuHtml(groups);
     box.showPopover();
-    place(box, under);
+    placeUnder(box, under);
     rows()[0].focus();
   };
   const close = () => {
