@@ -136,19 +136,19 @@ span[class^="tone-"] {
   scrollbar-width: none;
   display: flex;
   flex-direction: column;
-  padding: var(--o-space-4) var(--o-space-3) var(--o-space-3);
+  padding: var(--o-space-4);
   background: var(--o-canvas);
   border-right: 1px solid var(--o-line-1);
 }
 /* The head, as the design draws it: the mark in a box of 40 px, "Overlook"
-   beside it and, 2 px beneath, how the homelab is, the two lines as tall as
+   beside it and, 2 px beneath, the homelab's name, the two lines as tall as
    the box. */
 .ws {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--o-space-2);
-  padding: 0 var(--o-space-1) var(--o-space-4);
+  padding: 0 var(--o-space-1) 18px;
 }
 .ws-name {
   display: flex;
@@ -207,16 +207,17 @@ span[class^="tone-"] {
   color: var(--o-ink-1);
 }
 .side nav {
+  flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 2px;
 }
 .nav {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   height: 36px;
-  padding: 0 var(--o-space-2);
+  padding: 0 10px;
   border-radius: var(--o-radius-3);
   font: var(--o-type-name);
   color: var(--o-ink-2);
@@ -244,8 +245,9 @@ span[class^="tone-"] {
 .nav[aria-current="page"]::before {
   content: "";
   position: absolute;
-  inset: 8px auto 8px calc(-1 * var(--o-space-3));
+  inset: 9px auto 9px calc(-1 * var(--o-space-4));
   width: 2px;
+  border-radius: 0 2px 2px 0;
   background: var(--o-ink-1);
 }
 .nav[aria-current="page"] > .ic {
@@ -256,9 +258,9 @@ span[class^="tone-"] {
   flex: none;
 }
 .nav .count {
-  min-width: 18px;
-  height: 18px;
-  padding: 0 5px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
   border-radius: var(--o-radius-2);
   display: grid;
   place-items: center;
@@ -268,25 +270,31 @@ span[class^="tone-"] {
   color: var(--o-down-text);
   font: var(--o-type-meta);
 }
-/* A count of chores, of checks that aren't up or of sources that didn't answer
-   is not one of problems, so it has no colour. */
+/* A count of chores, of checks that aren't up or of sources read is not one of
+   problems, so it has no colour. */
 .nav .count.calm {
-  background: var(--o-hover);
+  background: var(--o-sunk);
   box-shadow: inset 0 0 0 1px var(--o-line-1);
   color: var(--o-ink-2);
 }
-/* A group of entries under its eyebrow; the first has none. */
+/* A group of entries under its eyebrow; the first has none, nor has the last,
+   which sits at the sidebar's foot. */
 .grp {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 2px;
 }
-.grp + .grp {
-  margin-top: var(--o-space-5);
+/* The pinned apps stand among the entries, though they are drawn on their own. */
+.grp > div {
+  display: contents;
+}
+.grp:last-child {
+  margin-top: auto;
+  padding-top: var(--o-space-4);
 }
 .grp .eyebrow {
   margin: 0;
-  padding: 0 var(--o-space-2) var(--o-space-2);
+  padding: 20px var(--o-space-3) 6px;
   font: var(--o-type-eyebrow);
   letter-spacing: var(--o-track-eyebrow);
   text-transform: uppercase;
@@ -316,13 +324,54 @@ span[class^="tone-"] {
 .bar {
   display: flex;
   align-items: center;
-  gap: var(--o-space-2);
+  gap: var(--o-space-4);
   height: var(--o-topbar);
   padding: 0 var(--o-gutter);
   background: var(--o-canvas);
   border-bottom: 1px solid var(--o-line-1);
 }
+/* Only in the demo: a band over the page that says so, and the way to the
+   repository. It scrolls away with the page, so the sidebar is as tall as what
+   is left under it, and the screen draws the sidebar's edge on to the foot. */
+.demo-band {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--o-space-3);
+  height: var(--o-field);
+  margin: 0;
+  background: var(--o-sunk);
+  box-shadow: inset 0 -1px 0 var(--o-line-1);
+  color: var(--o-ink-3);
+}
+.demo-band b {
+  font: var(--o-type-label);
+  color: var(--o-ink-1);
+}
+.demo-band a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.demo-band a:hover {
+  color: var(--o-ink-1);
+}
+.demo-band .ic {
+  width: 12px;
+  height: 12px;
+}
+.demo-band ~ .side {
+  height: calc(100vh - var(--o-field));
+}
+.demo-band ~ .screen {
+  min-height: calc(100vh - var(--o-field));
+  box-shadow: -1px 0 0 var(--o-line-1);
+}
 /* The trail: each step a link, the last the page, between chevrons. */
+.crumbs {
+  min-width: 0;
+}
 .crumbs ol {
   display: flex;
   align-items: center;
@@ -348,25 +397,20 @@ span[class^="tone-"] {
   margin: 0 var(--o-space-2);
   color: var(--o-ink-ash);
 }
-/* A phone's way back to the parent, which its trail gives way to. */
+/* A phone's way back to the parent, before the screen's name. */
 .back {
   display: none;
-  align-items: center;
-  gap: var(--o-space-1);
-  font: var(--o-type-name);
-  color: var(--o-ink-2);
 }
 .flip {
   transform: scaleX(-1);
 }
-/* How old the reading is, written; with a source missing, the notice's
-   words and icon. Its width is held, so that counting never moves what is
-   beside it. */
+/* How old the reading is, written, and the way to Sources; with a source
+   missing, the notice's words and icon. */
 .fresh {
   display: inline-flex;
   align-items: center;
-  gap: var(--o-space-2);
-  margin-right: var(--o-space-3);
+  gap: 6px;
+  height: var(--o-field);
   font: var(--o-type-meta);
   color: var(--o-ink-3);
   white-space: nowrap;
@@ -420,46 +464,25 @@ span[class^="tone-"] {
   min-height: 40px;
   margin: 0;
 }
+/* The way to Sources, at the band's end; on a phone ⋯ stands there instead. */
+.band a {
+  margin-left: auto;
+  font: var(--o-type-label);
+  color: var(--o-ink-1);
+}
+.band .icon-btn {
+  display: none;
+}
 .band b {
   font: var(--o-type-name);
   color: var(--o-ink-1);
 }
 .bar-end {
   margin-left: auto;
+  flex: none;
   display: flex;
   align-items: center;
-  gap: 4px;
-}
-/* Only in the demo: a tag that says so, and the way to the repository. */
-.demo-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 28px;
-  margin-right: 4px;
-  padding: 0 var(--o-space-3) 0 var(--o-space-1);
-  border-radius: var(--o-radius-round);
-  box-shadow: inset 0 0 0 1px var(--o-line-2);
-  color: var(--o-ink-3);
-  font: var(--o-type-meta);
-  text-decoration: none;
-  white-space: nowrap;
-  transition:
-    background-color var(--o-time-1),
-    color var(--o-time-1);
-}
-.demo-link:hover {
-  background: var(--o-press);
-  color: var(--o-ink-1);
-}
-.demo-tag {
-  padding: 4px 8px;
-  border-radius: var(--o-radius-round);
-  background: var(--o-press);
-  color: var(--o-ink-1);
-}
-.demo-short {
-  display: none;
+  gap: var(--o-space-4);
 }
 /* The owner, signed in: a 28 px circle that opens sign-out. */
 .icon-btn.who {
@@ -475,7 +498,7 @@ span[class^="tone-"] {
   gap: var(--o-space-2);
   width: 280px;
   height: var(--o-field);
-  padding: 0 var(--o-space-2) 0 var(--o-space-3);
+  padding: 0 6px 0 var(--o-space-3);
   border: 0;
   border-radius: var(--o-radius-3);
   cursor: pointer;
@@ -493,6 +516,11 @@ span[class^="tone-"] {
 }
 .kbd-btn kbd {
   margin-left: auto;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--o-radius-2);
+  background: var(--o-sunk);
+  box-shadow: inset 0 0 0 1px var(--o-line-2);
 }
 /* The overview's menu is for a phone, which the bottom bar has no room to serve. */
 .more {
@@ -563,7 +591,7 @@ span[class^="tone-"] {
 }
 /* A count of chores is a thing waiting, not a problem, so it has no colour. */
 .bb .count.calm {
-  background: var(--o-hover);
+  background: var(--o-sunk);
   box-shadow: inset 0 0 0 1px var(--o-line-1);
   color: var(--o-ink-2);
 }
@@ -701,9 +729,9 @@ main {
 
 /* From 720 to 1100 px the sidebar folds to a rail of 64 px, and wider the
    owner folds it with the button in its head: the mark, then each entry's
-   icon with its state at its corner and its count beside it; the names are
-   said aloud and shown in a tooltip. The rules are the same twice. */
-@media (max-width: 1099.98px) {
+   icon with its state at its corner; the names are said aloud and shown in a
+   tooltip, and the counts said aloud. The rules are the same twice. */
+@media (min-width: 720px) and (max-width: 1099.98px) {
   .fold {
     display: none;
   }
@@ -716,7 +744,7 @@ main {
   }
   .ws {
     flex-direction: column;
-    padding-inline: 0;
+    padding: 0 0 var(--o-space-3);
   }
   .ws-name {
     flex: none;
@@ -725,18 +753,14 @@ main {
   .grp .eyebrow {
     display: none;
   }
-  .grp + .grp {
-    margin-top: var(--o-space-2);
-    padding-top: var(--o-space-2);
-    border-top: 1px solid var(--o-line-1);
-  }
   .nav {
     position: relative;
     justify-content: center;
     width: 44px;
     padding: 0;
   }
-  .nav > .nm {
+  .nav > .nm,
+  .nav > .count {
     position: absolute;
     flex: none;
     width: 1px;
@@ -746,90 +770,60 @@ main {
   }
   .nav .slot {
     position: absolute;
-    top: 3px;
-    right: 3px;
-  }
-  .nav .count {
-    position: absolute;
-    right: 0;
-    bottom: 1px;
-    min-width: 16px;
-    height: 16px;
-    padding: 0 3px;
-    font: var(--o-type-micro);
+    top: 4px;
+    right: 4px;
   }
   .nav[aria-current="page"]::before {
     inset-inline-start: calc(-1 * var(--o-space-2));
   }
+  .kbd-btn {
+    width: 200px;
+  }
 }
-body.folded {
-  grid-template-columns: var(--o-rail) minmax(0, 1fr);
-}
-body.folded .side {
-  align-items: center;
-  padding-inline: var(--o-space-2);
-}
-body.folded .ws {
-  flex-direction: column;
-  padding-inline: 0;
-}
-body.folded .ws-name {
-  flex: none;
-}
-body.folded .ws-text,
-body.folded .grp .eyebrow {
-  display: none;
-}
-body.folded .grp + .grp {
-  margin-top: var(--o-space-2);
-  padding-top: var(--o-space-2);
-  border-top: 1px solid var(--o-line-1);
-}
-body.folded .nav {
-  position: relative;
-  justify-content: center;
-  width: 44px;
-  padding: 0;
-}
-body.folded .nav > .nm {
-  position: absolute;
-  flex: none;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-body.folded .nav .slot {
-  position: absolute;
-  top: 3px;
-  right: 3px;
-}
-body.folded .nav .count {
-  position: absolute;
-  right: 0;
-  bottom: 1px;
-  min-width: 16px;
-  height: 16px;
-  padding: 0 3px;
-  font: var(--o-type-micro);
-}
-body.folded .nav[aria-current="page"]::before {
-  inset-inline-start: calc(-1 * var(--o-space-2));
-}
-@media (max-width: 860px) {
-  .kbd-btn span,
-  .kbd-btn kbd,
-  .demo-long {
+@media (min-width: 1100px) {
+  body.folded {
+    grid-template-columns: var(--o-rail) minmax(0, 1fr);
+  }
+  body.folded .side {
+    align-items: center;
+    padding-inline: var(--o-space-2);
+  }
+  body.folded .ws {
+    flex-direction: column;
+    padding: 0 0 var(--o-space-3);
+  }
+  body.folded .ws-name {
+    flex: none;
+  }
+  body.folded .ws-text,
+  body.folded .grp .eyebrow {
     display: none;
   }
-  .kbd-btn {
-    width: var(--o-field);
+  body.folded .nav {
+    position: relative;
     justify-content: center;
+    width: 44px;
     padding: 0;
   }
-  .demo-short {
-    display: inline;
+  body.folded .nav > .nm,
+  body.folded .nav > .count {
+    position: absolute;
+    flex: none;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
+  body.folded .nav .slot {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+  }
+  body.folded .nav[aria-current="page"]::before {
+    inset-inline-start: calc(-1 * var(--o-space-2));
+  }
+}
+@media (max-width: 860px) {
   main {
     padding: 20px max(16px, env(safe-area-inset-left)) 40px max(16px, env(safe-area-inset-right));
   }
@@ -853,16 +847,31 @@ body.folded .nav[aria-current="page"]::before {
     padding-top: env(safe-area-inset-top);
     height: calc(var(--o-topbar) + env(safe-area-inset-top));
   }
-  /* The trail gives way to a way back to the parent, where there is one; the
-     freshness is its icon and its seconds. */
-  .bar:has(.back) .crumbs {
+  /* The trail is the screen's own name, after a way back to its parent, where
+     there is one; the freshness is its seconds, and the search its icon. */
+  .bar {
+    gap: var(--o-space-2);
+    padding-inline: var(--o-space-4);
+  }
+  .bar-end {
+    gap: 10px;
+  }
+  .crumbs li:not([aria-current]) {
     display: none;
   }
   .back {
-    display: inline-flex;
+    display: inline-grid;
+    margin-left: calc(-1 * var(--o-space-2));
   }
-  .fresh {
-    margin-right: var(--o-space-1);
+  .kbd-btn span,
+  .kbd-btn kbd {
+    display: none;
+  }
+  .kbd-btn {
+    width: 40px;
+    height: 40px;
+    justify-content: center;
+    padding: 0;
   }
   .fresh .long {
     display: none;
@@ -873,7 +882,7 @@ body.folded .nav[aria-current="page"]::before {
   .more {
     display: inline-grid;
   }
-  /* One line, ending where the rest would be. */
+  /* Each reason is one line, ending in ⋯, which opens the rest of it. */
   .band p {
     min-height: 40px;
     padding: 0 var(--o-space-4);
@@ -884,8 +893,24 @@ body.folded .nav[aria-current="page"]::before {
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .band p:nth-child(n + 2) {
+  .band a {
     display: none;
+  }
+  .band .icon-btn {
+    display: inline-grid;
+    margin-left: auto;
+  }
+  .band.open p {
+    padding-block: var(--o-space-2);
+  }
+  .band.open p span {
+    white-space: normal;
+  }
+  .band.open a {
+    display: inline;
+  }
+  .band.open .icon-btn {
+    margin-left: 0;
   }
   .bbar {
     display: flex;
@@ -903,7 +928,8 @@ body.folded .nav[aria-current="page"]::before {
   }
   /* The overview's menu hangs from the top right, under the bar. */
   .sheet.menu {
-    inset: calc(var(--o-topbar) + env(safe-area-inset-top)) var(--o-space-2) auto auto;
+    inset: auto var(--o-space-2) auto auto;
+    z-index: calc(var(--o-layer-bars) + 1);
     width: 240px;
     border: 1px solid var(--o-line-2);
     border-radius: var(--o-radius-4);

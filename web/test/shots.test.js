@@ -296,6 +296,12 @@ before(async () => {
   // (Copied aside first, since a folder can't be copied into itself.)
   cpSync(site, join(scratch, "bare"), { recursive: true, filter: (from) => !/\/(small|large)$/.test(from) });
   cpSync(join(scratch, "bare"), join(site, "nomemory"), { recursive: true });
+  // The page as the server gives it, with no mark of the demo on it, over the
+  // same snapshot, at the address the server answers with it.
+  cpSync(join(scratch, "bare"), join(site, "real"), { recursive: true });
+  const real = join(site, "real", "index.html");
+  writeFileSync(real, readFileSync(real, "utf8").replace("<html data-demo ", "<html "));
+  cpSync(join(site, "snapshot.json"), join(site, "real", "snapshot.html"));
   // The demo again with the record's lines among its events, as Overlook gives
   // them once a control has been taken, so that the Timeline's Controls can be
   // looked at: one done, one that didn't show, one refused, one still asked for.
@@ -896,6 +902,8 @@ test("a screen that loses a piece, or breaks a rule of the design, is found out"
   };
   try {
     await to("Page.enable");
+    const [width, height] = WIDTHS.desktop;
+    await to("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
     await to("Page.navigate", { url: `http://127.0.0.1:${server.address().port}/timeline` });
     await cdp.event("Page.loadEventFired", sessionId);
     for (let i = 0; !(await run(`!!document.querySelector("#record .feed li")`)); i++) {
@@ -1052,6 +1060,9 @@ test("the frame is the design's: its groups, its trail, its freshness and band, 
   try {
     await to("Page.enable");
     await open("/servers/guests", WIDTHS.desktop);
+    // Another visit may have pinned apps in this browser.
+    await run(`localStorage.removeItem("overlook.pinned")`);
+    await open("/servers/guests", WIDTHS.desktop);
     // The groups, in the design's order: no eyebrow, then Areas and Watching, then the pinned apps and,
     // at the foot with no eyebrow, Settings; no launcher of apps and tools.
     assert.deepEqual(
@@ -1072,6 +1083,31 @@ test("the frame is the design's: its groups, its trail, its freshness and band, 
     );
     assert.match(await run(`document.querySelector("#fresh").textContent`), /source missing/);
     assert.match(await run(`document.querySelector("#band").textContent`), /Standby DNS didn't answer/);
+    assert.match(await run(`document.querySelector("#fresh").href`), /\/sources$/);
+    assert.match(await run(`document.querySelector("#band a").href`), /\/sources$/);
+    // The head names the homelab, never its state, and the mark is lit in ember while a problem is open.
+    assert.equal(await run(`document.querySelector(".ws small").textContent`), "Home lab");
+    assert.equal(await run(`document.querySelectorAll('.ws-mark [fill="var(--o-down)"]').length`), 1);
+    // The areas, in the design's order, each with one mark at most, and none where no check judges it.
+    const marked = (path) =>
+      run(
+        `[...document.querySelectorAll("${path}")].map((a) => a.querySelector(".nm").textContent + (a.querySelector(".slot svg") ? " *" : ""))`,
+      );
+    assert.deepEqual(await marked(".side [data-area]"), ["Network *", "Servers", "Storage", "Apps", "Security"]);
+    // Sources counts those it read, in no colour, and sits with Settings at the sidebar's foot.
+    const shows = (id) => run(`document.querySelector("#${id} [aria-hidden]").textContent`);
+    assert.equal(await shows("source-count"), "35");
+    assert.equal(
+      await run(`(() => { const side = document.querySelector(".side").getBoundingClientRect();
+        return Math.round(side.bottom - document.querySelector(".side .grp:last-child").getBoundingClientRect().bottom); })()`),
+      16,
+    );
+    // A pinned app is listed with its state's mark; with none pinned the group is absent.
+    assert.equal(await run(`document.getElementById("side-pinned").checkVisibility()`), false);
+    await run(`localStorage.setItem("overlook.pinned", '["Photos"]')`);
+    await open("/servers/guests", WIDTHS.desktop);
+    assert.deepEqual(await marked("#side-pinned .nav"), ["Photos *"]);
+    await run(`localStorage.removeItem("overlook.pinned")`);
     // The sidebar folds to its rail with its button, and unfolds.
     await run(`document.querySelector("[data-fold]").click()`);
     assert.equal(await run(`document.querySelector(".side").getBoundingClientRect().width`), 64);
@@ -1089,6 +1125,32 @@ test("the frame is the design's: its groups, its trail, its freshness and band, 
       ),
       ["Overview", "Areas", "Search", "Chores", "Timeline"],
     );
+    // The freshness is the reading's age, though a source is missing, and the ⋯ menu holds what the bar has no room for.
+    assert.match(await run(`document.querySelector("#fresh .short").textContent`), /^\d+ s$/);
+    assert.deepEqual(await run(`[...document.querySelectorAll("#more-sheet .nm")].map((n) => n.textContent)`), [
+      "Checks",
+      "People",
+      "Sources",
+      "Settings",
+    ]);
+    await run(`document.querySelector('[data-sheet="more-sheet"]').click()`);
+    assert.ok((await run(`document.querySelector("#more-sheet .nm").getBoundingClientRect().width`)) > 40);
+    await run(`document.querySelector(".scrim").click()`);
+    // The band is one line, and its ⋯ opens the rest of it.
+    const band = () => run(`document.getElementById("band").getBoundingClientRect().height`);
+    assert.ok((await band()) <= 41);
+    await run(`document.querySelector("#band button").click()`);
+    assert.ok((await band()) > 41);
+    assert.equal(await run(`document.querySelector("#band a").checkVisibility()`), true);
+    // A list's bar holds its own name, after the way back to its area.
+    await open("/servers/guests", WIDTHS.phone);
+    assert.equal(await run(`document.querySelector(".bar .crumbs").innerText.trim()`), "Guests");
+    assert.equal(await run(`document.querySelector(".bar .back").getAttribute("aria-label")`), "Servers");
+    // The demo says so in a band of its own, over the page; the page a server gives says nothing of it.
+    assert.equal(await run(`document.querySelectorAll(".demo-band").length`), 1);
+    assert.equal(await run(`document.querySelectorAll(".bar .demo-band, .bar [data-refresh]").length`), 0);
+    await open("/real/", WIDTHS.desktop);
+    assert.equal(await run(`document.querySelectorAll(".demo-band, [data-refresh]").length`), 0);
   } finally {
     await cdp.send("Target.closeTarget", { targetId });
   }

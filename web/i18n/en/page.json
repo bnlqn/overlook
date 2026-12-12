@@ -2,7 +2,6 @@
   "title": "Overlook",
   "loading": "Loading…",
   "overlook.no_answer": "Overlook didn't answer",
-  "refresh": "Refresh",
   "search": "Search",
   "powered": "Powered by <a>Overlook</a>",
   "powered.version": "Powered by <a>Overlook</a> ({version})",
@@ -14,7 +13,6 @@
   "language.auto": "Automatic",
   "demo": "Demo",
   "demo.repo": "Overlook on GitHub",
-  "demo.repo.short": "GitHub",
 
   "page.overview": "Overview",
   "page.timeline": "Timeline",
