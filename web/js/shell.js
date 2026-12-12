@@ -187,6 +187,7 @@ function shell() {
   palette();
   listenOver(() => last, goTo, pageName);
   tooltips();
+  moments();
 }
 
 // The sidebar from what the page says: the areas shown, their state icons, the
@@ -690,6 +691,51 @@ function tooltips() {
   document.addEventListener("focusout", () => focused && hide());
   // Moving the focus scrolls the page to it, so a focused tooltip follows.
   addEventListener("scroll", () => (focused ? placeFocused() : hide()), { passive: true });
+}
+
+// A chart under the pointer, or under a finger, shows its moment: a line across
+// it and the values then, in a box beside the line that changes sides at the
+// edge. In a close-up every chart shows the same moment, so that what happened
+// then reads across them.
+function moments() {
+  let on = [];
+  const hide = () => {
+    for (const chart of on) chart.classList.remove("on");
+    on = [];
+  };
+  const show = (e) => {
+    const chart = e.target.closest?.(".hour-chart");
+    if (!chart) return hide();
+    const steps = JSON.parse(chart.dataset.moments);
+    const box = chart.querySelector(".plot").getBoundingClientRect();
+    const along = (e.clientX - box.left) / box.width;
+    const n = steps.length;
+    const i = chart.matches(".lines") ? Math.round(along * (n - 1)) : Math.floor(along * n);
+    const [at] = steps[Math.min(n - 1, Math.max(0, i))];
+    const all = [...(chart.closest(".closeup")?.querySelectorAll(".hour-chart") ?? [chart])];
+    for (const other of on) if (!all.includes(other)) other.classList.remove("on");
+    on = all;
+    for (const other of all) {
+      const own = other === chart ? steps : JSON.parse(other.dataset.moments);
+      // The step that holds the moment; one that began after it has none there.
+      const k = own.findLastIndex(([from]) => from <= at);
+      other.classList.toggle("on", k >= 0);
+      if (k < 0) continue;
+      const plot = other.querySelector(".plot");
+      const moment = other.querySelector(".moment");
+      moment.innerHTML = own[k][1];
+      const x = plot.clientWidth * (other.matches(".lines") ? k / (own.length - 1) : (k + 0.5) / own.length);
+      other.querySelector(".cur").style.left = `${x}px`;
+      const beside = x + 12 + moment.offsetWidth > plot.clientWidth ? x - 12 - moment.offsetWidth : x + 12;
+      const edge = other.getBoundingClientRect().left - plot.getBoundingClientRect().left;
+      moment.style.left = `${Math.max(beside, edge)}px`;
+    }
+  };
+  document.addEventListener("pointermove", show);
+  document.addEventListener("pointerdown", show);
+  document.addEventListener("pointerout", (e) => {
+    if (!e.relatedTarget) hide();
+  });
 }
 
 /**
