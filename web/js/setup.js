@@ -91,7 +91,7 @@ function adapter(a) {
 }
 
 // A state pill (docs/design/pieces.md): the source answered.
-const pill = (word) => `<span class="spill">${stateIcon("up", false, 12)}${word}</span>`;
+const pill = (word) => `<span class="pill is-up">${stateIcon("up", false, 12)}${word}</span>`;
 
 // What a try found, in the page's words, or that it found nothing.
 function found(got) {

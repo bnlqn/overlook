@@ -126,9 +126,26 @@ export const SCREENS = {
 
   // The lists (#231).
   lists: {
-    visits: /^(demo|large)-(servers-guests|network-clients)-/,
-    shows: [],
-    without: [],
+    visits: /^((demo|large)-servers-guests|demo-network-clients)-/,
+    shows: [
+      ["the screen's title", "main h1"],
+      ["the list tabs", "#tabs .tabs"],
+      ["the tab in view", "#tabs [aria-current=page]", 1],
+      ["the saved views", "#hosts .views"],
+      ["the list bar", "#hosts .list-bar"],
+      ["the search", "#hosts .search"],
+      ["the count line", "#hosts .list-count"],
+      ["the table's head", "#hosts thead th"],
+      ["a row's state", "#hosts td .nm > .si"],
+      ["its kind", "#hosts td .nm > .ic"],
+      ["its name", "#hosts td .nm > .name"],
+    ],
+    without: [
+      ["the area's name over the title", ".screen-head .eyebrow"],
+      ["a head repeating the title", "#hosts .lst-head"],
+      ["a State column", "#hosts .c-state"],
+      ["a second line in a row", "#hosts td .detail"],
+    ],
   },
 
   // A close-up over its list (#232).
@@ -196,7 +213,7 @@ export const SCREENS = {
       ["the map", "#map .tree", 1],
       ["a device", "#map .tree a.tn", 7],
       ["the client that is down, dashed", "#map .tree a.tn.dn", 1],
-      ["the area's lists", "#hosts-kinds .tabs a[href$='network/map']", 1],
+      ["the area's lists", "#tabs .tabs a[href$='network/map']", 1],
     ],
     // The whole map is a screen of its own.
     without: [["the fronts", ".front"]],
@@ -213,7 +230,7 @@ export const SCREENS = {
   map: {
     visits: /^demo-network-map-/,
     shows: [
-      ["the tab in view", "#hosts-kinds .tabs a[aria-current=page][href$='network/map']", 1],
+      ["the tab in view", "#tabs .tabs a[aria-current=page][href$='network/map']", 1],
       ["the map", ".tree", 1],
       ["a device or a client a check watches", ".tree a.tn", 8],
       ["the one that is down, dashed", ".tree a.tn.dn", 1],

@@ -6,7 +6,7 @@
 // page() says (page.js) and decides nothing.
 
 import { current } from "./controls.js";
-import { keptIn, kindWords, link, stateIcon, svg, TONE } from "./draw.js";
+import { keptIn, kindWords, link, stateIcon, TONE } from "./draw.js";
 import { HERE, to } from "./pages.js";
 import { partsNav } from "./parts.js";
 import { start } from "./shell.js";
@@ -22,10 +22,9 @@ const ROLES = { watched: ["tie.watched", "check"], same: ["tie.same", "same"], p
 const thing = (x) =>
   `<span class="state tone-${TONE[x.state]}">${stateIcon(x.state, true, 12)}</span><span class="who"><a class="name" href="${link(x.kind, x.source, x.id)}">${esc(x.name)}</a><span class="detail">${t(kindWords(x.kind))} · ${esc(x.source)}</span></span>`;
 
-/** A section's head: its icon, its title and a line under it. */
-const head = (id, icon, title, line) =>
-  ($(id).querySelector(".lst-head").innerHTML =
-    `<span class="ibox">${svg(icon)}</span><div><h2 id="${id}-title">${title}</h2><p>${line}</p></div>`);
+/** A section's head: its title and a line under it. */
+const head = (id, title, line) =>
+  ($(id).querySelector(".lst-head").innerHTML = `<div><h2 id="${id}-title">${title}</h2><p>${line}</p></div>`);
 
 /** A suggestion: both things, why, and the two answers. */
 function suggestion(s, may) {
@@ -69,15 +68,15 @@ async function draw(m) {
   const may = can(m);
   const asked = m.suggestions.length;
   $("summary").textContent = t("ties.summary", { n: asked, made: m.made.length });
-  head("suggestions", "network", t("ties.suggestions"), t("ties.suggestions_hint"));
+  head("suggestions", t("ties.suggestions"), t("ties.suggestions_hint"));
   $("suggestions-body").innerHTML = asked
     ? m.suggestions.map((s) => suggestion(s, may)).join("")
     : `<p class="empty">${t("ties.no_suggestions")}</p>`;
-  head("made", "check", t("ties.made"), t("ties.made_hint"));
+  head("made", t("ties.made"), t("ties.made_hint"));
   $("made-body").innerHTML = m.made.length
     ? m.made.map((x) => made(x, may)).join("")
     : `<p class="empty">${t("ties.no_made")}</p>`;
-  head("kept", "document", t("ties.kept"), t("ties.kept_hint"));
+  head("kept", t("ties.kept"), t("ties.kept_hint"));
   const text = m.memory?.kept ? await yaml() : "";
   const why = m.memory?.kept ? "" : `<p class="empty">${t("ties.no_memory")}</p>`;
   const signin =

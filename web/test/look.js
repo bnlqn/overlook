@@ -26,8 +26,6 @@ export const LATER = [
   // An event that went wrong, such as a failed run, is a notice at most.
   { ticket: 233, rule: "ember", at: ".tl-ms.bad", why: "its mark in a lane is ember" },
   { ticket: 233, rule: "ember", at: ".feed .mark > .tone-red", why: "its icon in a list of events is ember" },
-  // What a source says of a thing, such as exited, is not its state.
-  { ticket: 231, rule: "ember", at: "td .detail > .tone-red", why: "it is ember, with no icon, in a list" },
 ];
 
 /**

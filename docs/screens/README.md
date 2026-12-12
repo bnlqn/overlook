@@ -524,7 +524,7 @@ else, never a button, a tab or a chart's series. The
 
 | Key | Does |
 | --- | --- |
-| ⌘K or `/` | search, from anywhere |
+| ⌘K or `/` | search, from anywhere; on a list, `/` goes to the list's own search |
 | `g` then `o`, `c`, `t`, `n`, `s`, `d`, `a`, `w`, `k` | go to the overview, chores, timeline, network, servers, storage (disks), apps, security (ways in), checks |
 | the arrow keys, or `j` `k` | move along a list; the open close-up follows |
 | Enter | open the close-up |

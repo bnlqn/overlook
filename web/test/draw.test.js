@@ -5,6 +5,7 @@ import {
   appCloseup,
   appsTable,
   areas,
+  areaTabs,
   badge,
   bars,
   busiest,
@@ -16,7 +17,6 @@ import {
   fold,
   frontTiles,
   guestsTable,
-  kindTabs,
   lastDay,
   lineColours,
   lines,
@@ -73,9 +73,9 @@ setWords(
     "list.clear": "Clear",
     "list.search": "Search {list}",
     "list.more": "{n} more",
+    "list.filter": "Filter",
     "list.show_all": "Show all",
     "views.label": "Saved views",
-    "views.all": "All",
     "views.not_running": "Not running",
     "views.restarting": "Restarting",
     "results.last_failed": "{passed} of {n} results passed, and the last failure was at {at:clock}",
@@ -165,12 +165,12 @@ test("a section draws its place, each row, its value in its tone and its meter",
     3,
   );
   assert.match(html, /<section class="lst" style="--i:3"><header class="lst-head">/);
-  assert.match(html, /src="icons\/proxmox-backup-server.svg"/, "its source's logo");
+  assert.doesNotMatch(html, /<img|ibox/, "a head is its title and a line, with no box");
   assert.match(html, /<h2>Space<\/h2><p>Backup Server<\/p>/, "its title, and whose it is under it");
   assert.match(
     html,
-    /class="state tone-red"><svg class="si s12 tone-red"[^>]*>.*<\/svg>Full/,
-    "a tone's state has its icon",
+    /class="state tone-orange"><svg class="si s12 tone-orange"[^>]*><use href="[^"]*#s-notice"\/><\/svg>Full/,
+    "what a source says is wrong of its own things is a notice, never a problem",
   );
   assert.match(html, /class="meter tone-red"/);
 });
@@ -552,7 +552,8 @@ test("a table names its sorted column to a screen reader and puts it in its capt
   assert.match(html, /<th[^>]*aria-sort="descending"[^>]*><button[^>]*data-sort="cpu"/);
   assert.equal(html.match(/<tr[ >]/g).length, 3, "its head and two rows");
   // With nothing chosen, the list is in the order it opens in: by state.
-  assert.match(table(COLUMNS, [], {}, "Hosts"), /aria-sort="ascending"[^>]*><button[^>]*data-sort="state"/);
+  assert.match(table(COLUMNS, [], {}, "Hosts"), /Hosts, sorted by State, ascending/);
+  assert.doesNotMatch(table(COLUMNS, [], {}, "Hosts"), /aria-sort/, "which is an icon and no column");
 });
 
 test("a long list shows its first 200 rows, then how many more, until all are asked for", () => {
@@ -564,6 +565,20 @@ test("a long list shows its first 200 rows, then how many more, until all are as
   assert.doesNotMatch(table(COLUMNS, rowsOf(200), {}, "Hosts"), /data-all/);
 });
 
+test("a resolver's top list is a bar list, each bar beside the greatest, that leads to the resolver", () => {
+  const row = (name, n, share) => ({ title: { name }, value: { key: "resolver.share", args: { n, share } } });
+  const s = {
+    area: "network",
+    title: { key: "resolver.top_domains" },
+    source: "Primary DNS",
+    rows: [row("time.example.com", 200, 40), row("cdn.example.com", 50, 10)],
+  };
+  const html = section(s, 0, "AdGuard Home");
+  assert.equal(html.match(/class="on"/g).length, 25, "twenty ticks for the greatest, and a quarter of them");
+  assert.match(html, /40%/);
+  assert.match(html, /#resolver\/AdGuard%20Home\/Primary%20DNS/);
+});
+
 test("a list bar says how many rows are shown, and offers Clear only when something is set", () => {
   const chips = [{ id: "state", label: "col.state", options: [["up", "Up", 3]] }];
   const bar = (view) => listBar({ label: "Hosts", chips, view, shown: 3, total: 4 });
@@ -572,6 +587,12 @@ test("a list bar says how many rows are shown, and offers Clear only when someth
   assert.match(bar({ state: "up" }), /data-clear/);
   assert.match(bar({ q: "pv" }), /value="pv"/);
   assert.match(bar({ state: "up" }), /<option value="up" selected>Up \(3\)<\/option>/);
+  // A chip says its value, and one that is set can let it go.
+  assert.match(bar({}), /<span class="k">State<\/span><span class="v">Any<\/span>/);
+  assert.doesNotMatch(bar({}), /data-unset/);
+  assert.match(bar({ state: "up" }), /<span class="v">Up<\/span>.*data-unset aria-label="Clear: State"/);
+  assert.match(bar({}), /placeholder="Search hosts"/);
+  assert.match(bar({}), /data-chips aria-expanded="false"/, "a phone's chips wait behind one");
 });
 
 test("a rise is an arrow and its number, the words beside it left as they are", () => {
@@ -588,9 +609,9 @@ test("saved views are a switch above a list, each with its count, the one in for
   const rows = [{ n: 1 }, { n: 5 }, { n: 0 }];
   const bar = (view) => viewsBar({ views, rows, view });
   const all = bar({});
-  assert.match(all, /data-view="" aria-pressed="true"[^>]*>All <span class="count">3<\/span>/);
-  assert.match(all, /data-view="not_running" aria-pressed="false"[^>]*>Not running <span class="count">2<\/span>/);
-  assert.match(all, /data-view="restarting" aria-pressed="false"[^>]*>Restarting <span class="count">0<\/span>/);
+  assert.match(all, /data-view="not_running" aria-pressed="false"[^>]*>Not running<span class="count">2<\/span>/);
+  assert.doesNotMatch(all, /restarting/, "a view with nothing in it is left out");
+  assert.match(bar({ view: "restarting" }), /data-view="restarting" aria-pressed="true"/, "unless it is in force");
   assert.match(bar({ view: "not_running" }), /data-view="not_running" aria-pressed="true"/);
   // The owner never makes one: nothing offers to save, name or delete.
   assert.doesNotMatch(all, /data-view-(save|delete|form|name)|<input|<form/);
@@ -600,9 +621,9 @@ test("saved views are a switch above a list, each with its count, the one in for
 test("past four, saved views are a filter chip, as the design says", () => {
   const views = ["a", "b", "c", "d", "e"].map((id) => ({ id, words: "views.not_running", is: () => true }));
   const html = viewsBar({ views, rows: [{}], view: { view: "c" } });
-  assert.match(html, /<select data-view-select>/);
+  assert.match(html, /<select data-filter="view"/);
   assert.match(html, /<option value="c" selected>/);
-  assert.doesNotMatch(html, /<button/);
+  assert.doesNotMatch(html, /data-view=/);
 });
 
 test("the checks list says each check's results in words beside its ticks, and the unwatched list its kinds", () => {
@@ -645,15 +666,26 @@ test("the Network's lists are tabbed by kind, and each client opens a close-up w
   const read = JSON.parse(readFileSync(new URL("../../demo/snapshot.json", import.meta.url), "utf8"));
   const network = page(read, Date.parse(read.at)).areas.find((a) => a.area === "network");
 
-  const tabs = kindTabs(network.lists, "device");
-  assert.match(tabs, /href="network\/clients" data-kind="client">Clients<span class="count">40<\/span>/);
-  assert.match(tabs, /data-kind="device" aria-current="page">Devices/);
-  assert.doesNotMatch(tabs, /Map/, "no map, no tab for one");
-  assert.match(kindTabs(network.lists, "map", true), /href="network\/map" aria-current="page">Map<\/a>/);
+  const tabs = areaTabs(network, "network/devices");
+  assert.match(tabs, /href="network">Overview<\/a>/);
+  assert.match(tabs, /href="network\/clients">Clients<span class="count">40<\/span>/);
+  assert.match(tabs, /href="network\/devices" aria-current="page">Devices/);
+  assert.match(
+    tabs,
+    /href="network\/dns">DNS<span class="count">3<\/span>/,
+    "the resolvers are a list of the area too",
+  );
+  assert.match(tabs, /href="network\/map">Map<\/a>/, "the map is a tab with no count");
+  assert.doesNotMatch(areaTabs({ ...network, map: null }, "network/devices"), /Map/, "no map, no tab for one");
 
   const clients = thingsTable(network.lists[0], {});
-  for (const head of ["Address", "Joins through", "Segment", "Up for"]) assert.match(clients.body, new RegExp(head));
+  for (const head of ["Person", "Address", "Joins through", "Seen"]) assert.match(clients.body, new RegExp(head));
   assert.match(clients.body, /href="#client\/UniFi\/00:00:5e:00:53:52"[^>]*>phone-kim/);
+  assert.match(clients.body, /<span class="nm"><svg class="si s12[^>]*>.*?#i-phone/, "its state, its kind, its name");
+  assert.match(clients.body, /<code>192\.0\.2\.50<\/code>/);
+  assert.doesNotMatch(clients.body, /00:00:5e:00:53:52<\/(code|span)>/, "a row is one line, its MAC in its close-up");
+  assert.match(clients.bar, /data-filter="segment".*data-filter="wifi"/);
+  assert.equal(clients.holds, "40 clients · 3 segments · 3 new this week");
   assert.match(clients.head, /Clients/);
   assert.doesNotMatch(clients.body, /c-cpu/, "a client has no processor to show");
   assert.match(thingsTable(network.lists[1], {}).body, /c-cpu/, "a device does");
@@ -814,7 +846,7 @@ test("a client's close-up says why there is no memory, and shows nothing it woul
     network.lists.find((l) => l.kind === "client"),
     {},
   );
-  assert.doesNotMatch(list.views ?? "", /New this week/, "no view of what the memory can't say");
+  assert.doesNotMatch(list.bar, /New this week/, "no view of what the memory can't say");
 });
 
 test("the Clients list marks a new client after its name and has a New this week view", () => {
@@ -822,7 +854,7 @@ test("the Clients list marks a new client after its name and has a New this week
   const all = network.lists.find((l) => l.kind === "client");
   const list = thingsTable(all, {});
   assert.equal(list.body.match(/class="new"/g).length, all.rows.filter((r) => r.seen?.new).length);
-  assert.match(list.views, /New this week <span class="count">3<\/span>/);
+  assert.match(list.bar, /New this week<span class="count">3<\/span>/);
   const only = thingsTable(all, { view: "new" });
   assert.equal(only.body.match(/<tr tabindex/g).length, 3);
 });

@@ -1175,6 +1175,9 @@ main {
   --size: 36px;
   border-radius: var(--o-radius-3);
 }
+.app-icon.xl {
+  --size: 40px;
+}
 
 /* The tooltip every chart, bar and tick shares. */
 .tip-pop {
@@ -2473,7 +2476,10 @@ main {
   color: var(--o-ink-1);
 }
 
-/* The chores, in groups. */
+/* The chores, a section each kind, under the chip that keeps to one. */
+.kind-bar:not(:empty) {
+  margin-top: var(--o-space-4);
+}
 .chores {
   display: flex;
   flex-direction: column;
@@ -2660,23 +2666,17 @@ a.chore:hover {
   border-bottom-color: var(--o-ink-1);
   color: var(--o-ink-1);
 }
-/* A number and its unit stay on one line. */
-#hosts td.num,
-#hosts td.c-room,
-#hosts td.c-size {
-  white-space: nowrap;
-}
-/* A name is never broken to fit a long reading beside it. */
-#hosts .c-name .keep {
-  display: inline-block;
-  min-width: 6.5rem;
-}
 .tabs .count {
   font: var(--o-type-meta);
   color: var(--o-ink-3);
 }
-.tbl a.name:hover {
-  text-decoration: underline;
+/* Where the tabs scroll, they fade at the edge, so one cut off is seen to go on. */
+@media (max-width: 719.98px) {
+  .tabs {
+    padding-right: var(--o-space-6);
+    scrollbar-width: none;
+    mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent);
+  }
 }
 .tbl .c-recent .strip {
   min-width: 120px;
@@ -2721,9 +2721,8 @@ a.chore:hover {
 .columns .lst {
   margin: 0 0 var(--o-space-6);
 }
-/* The design's section: a head with its source's logo, its title and its
-   source, then rows edge to edge, with hairlines that start at the rows'
-   text. */
+/* The design's section: a head with its title and its source, then rows
+   edge to edge, with hairlines that start at the rows' text. */
 .lst {
   min-width: 0;
   margin-top: var(--o-space-6);
@@ -2741,6 +2740,16 @@ a.chore:hover {
 }
 .lst-head > div {
   min-width: 0;
+}
+/* At the head's far end: what opens all of the list, or how many it holds. */
+.lst-head > .link,
+.lst-head > .n {
+  margin-left: auto;
+}
+.lst-head > .n {
+  font: var(--o-type-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--o-ink-3);
 }
 .lst-head h2 {
   margin: 0;
@@ -2824,6 +2833,10 @@ a.chore:hover {
 .state {
   font: var(--o-type-small);
   color: var(--tone-text);
+}
+/* Up is the green icon alone, its word in ink. */
+.state.tone-green {
+  color: var(--o-ink-2);
 }
 
 /* An area page's checks, titled like the sections, in the tile under its
@@ -3010,36 +3023,41 @@ a.chore:hover {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--o-space-2) var(--o-space-3);
-  padding: var(--o-space-3) var(--o-space-5);
+  gap: var(--o-space-2);
+  padding: 14px var(--o-space-5);
   border-bottom: 1px solid var(--o-line-1);
 }
-/* The fixed views, above the list bar: a segmented switch, as the range's,
-   each choice with its count; the one in force chosen. Past four it is a
-   filter chip, which the list bar's chip rules draw. */
+/* The fixed views, above the list bar and under no line of their own: a
+   segmented switch, each choice with its count; the one in force raised.
+   Past four it is a filter chip, as the list bar's. */
 .views {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  padding: var(--o-space-3) var(--o-space-5);
-  border-bottom: 1px solid var(--o-line-1);
+  padding: 14px var(--o-space-5) 4px;
+}
+/* With the selection bar under it, the switch stands clear of its ground. */
+.views:has(+ .list-bar[hidden]) {
+  padding-bottom: 14px;
 }
 .views .switch {
   display: inline-flex;
   max-width: 100%;
+  height: 32px;
   overflow-x: auto;
   scrollbar-width: none;
   gap: 2px;
   padding: 2px;
+  border: 1px solid var(--o-line-1);
   border-radius: var(--o-radius-round);
-  box-shadow: inset 0 0 0 1px var(--o-line-2);
+  background: var(--o-sunk);
 }
 .views .switch button {
+  display: inline-flex;
   flex: none;
+  align-items: center;
+  gap: 6px;
   white-space: nowrap;
-  height: 28px;
   padding: 0 var(--o-space-3);
-  border: 0;
+  border: 1px solid transparent;
   border-radius: var(--o-radius-round);
   background: none;
   color: var(--o-ink-3);
@@ -3050,27 +3068,27 @@ a.chore:hover {
   color: var(--o-ink-1);
 }
 .views button[aria-pressed="true"] {
-  background: var(--o-chosen);
+  background: var(--o-raised);
+  border-color: var(--o-line-2);
   color: var(--o-ink-1);
 }
 .views .count {
-  margin-left: var(--o-space-1);
   font: var(--o-type-meta);
   color: var(--o-ink-3);
 }
 .views button:focus-visible {
   outline: 2px solid var(--o-focus);
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
 .search {
   display: flex;
   align-items: center;
   gap: var(--o-space-2);
-  flex: 0 1 260px;
+  flex: 0 1 240px;
   min-width: 0;
-  height: var(--o-field);
-  padding: 0 var(--o-space-3);
-  border-radius: var(--o-radius-3);
+  height: 32px;
+  padding: 0 6px 0 var(--o-space-3);
+  border-radius: var(--o-radius-round);
   background: var(--o-sunk);
   box-shadow: inset 0 0 0 1px var(--o-line-1);
   color: var(--o-ink-3);
@@ -3089,18 +3107,14 @@ a.chore:hover {
   outline: 0;
   background: none;
   color: var(--o-ink-1);
-  /* 16 px, so that a phone doesn't zoom in on it. */
-  font: var(--o-type-body);
+  font: var(--o-type-small);
 }
 .search input::placeholder {
   color: var(--o-ink-3);
 }
-.chips {
-  display: flex;
-  gap: var(--o-space-2);
-}
-/* A filter chip: the column's name, then its value, which a select draws and
-   a keyboard or a screen reader reaches as a select. */
+/* A filter chip: the column's name, then its value, as wide as its words. The
+   select that changes it lies over them, unseen, and takes the clicks and the
+   keyboard; its 16px keeps a phone from zooming in on it. */
 .chip {
   position: relative;
   display: inline-flex;
@@ -3109,43 +3123,86 @@ a.chore:hover {
   gap: 6px;
   height: 32px;
   padding: 0 10px 0 var(--o-space-3);
+  border: 0;
   border-radius: var(--o-radius-round);
+  background: none;
   box-shadow: inset 0 0 0 1px var(--o-line-2);
   font: var(--o-type-label);
+  white-space: nowrap;
   color: var(--o-ink-3);
 }
-.chip.set {
+.chip:hover {
+  background: var(--o-hover);
+}
+.chip.kept {
   background: var(--o-chosen);
   box-shadow: inset 0 0 0 1px var(--o-chosen-line);
 }
-.chip:focus-within {
+.chip .v {
+  color: var(--o-ink-1);
+}
+.chip:has(select:focus-visible),
+.chip.fold:focus-visible {
   outline: 2px solid var(--o-focus);
   outline-offset: 2px;
 }
 .chip select {
   appearance: none;
-  padding: 0 14px 0 0;
+  position: absolute;
+  inset: 0;
+  width: 100%;
   border: 0;
-  outline: 0;
   background: none;
-  color: var(--o-ink-1);
-  font: inherit;
+  opacity: 0;
+  color: inherit;
+  font: var(--o-type-body);
   cursor: pointer;
 }
-.chip .caret {
-  position: absolute;
-  right: 8px;
+.chip .ic {
   width: 12px;
   height: 12px;
   color: var(--o-ink-ash);
   pointer-events: none;
 }
-.list-count {
+/* Lets a set chip's value go: over the select, as tall as the chip. */
+.chip button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: 0 -10px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--o-radius-round);
+  background: none;
+  cursor: pointer;
+}
+.chip button:hover .ic {
+  color: var(--o-ink-1);
+}
+.chip button:focus-visible {
+  outline: 2px solid var(--o-focus);
+  outline-offset: -4px;
+}
+.chip.fold {
+  display: none;
+  cursor: pointer;
+}
+.list-end {
+  display: flex;
+  align-items: center;
+  gap: var(--o-space-3);
   margin-left: auto;
+}
+.list-count {
   font: var(--o-type-meta);
   color: var(--o-ink-3);
 }
 .link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   padding: 0;
   border: 0;
   background: none;
@@ -3199,12 +3256,15 @@ a.chore:hover {
   height: 12px;
 }
 .tbl td {
-  height: var(--o-row-two);
-  padding: 8px var(--o-space-3);
-  border-top: 1px solid var(--o-line-1);
+  height: var(--o-row);
+  padding: 0 var(--o-space-3);
+  border-bottom: 1px solid var(--o-line-1);
   font: var(--o-type-cell);
+  white-space: nowrap;
   color: var(--o-ink-2);
-  vertical-align: middle;
+}
+.tbl tr:last-child td {
+  border-bottom: 0;
 }
 .tbl th:first-child,
 .tbl td:first-child {
@@ -3217,6 +3277,9 @@ a.chore:hover {
 .tbl tbody tr:hover {
   background: var(--o-hover);
 }
+.tbl tr.chosen {
+  background: var(--o-chosen);
+}
 /* The row j and k walked to: a ring inside its edge. */
 .tbl tbody tr:focus-visible {
   outline: 2px solid var(--o-focus);
@@ -3224,61 +3287,94 @@ a.chore:hover {
 }
 .tbl .num {
   text-align: right;
-  font: var(--o-type-small);
+}
+.tbl td.num {
+  font: var(--o-type-meta);
   font-variant-numeric: tabular-nums;
 }
 .tbl .num button {
   flex-direction: row-reverse;
 }
-.tbl td .state {
-  white-space: nowrap;
+/* A source's own words are cut to the room the other columns leave. */
+.tbl td.words {
+  width: 40%;
+  max-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.tbl .name {
-  display: block;
+.tbl .state {
+  font: inherit;
+  vertical-align: bottom;
+}
+/* A row's name: its state, its kind, the name, dotted under as it opens, and
+   what marks it. */
+.tbl .nm {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   font: var(--o-type-name);
   color: var(--o-ink-1);
-  overflow-wrap: anywhere;
 }
-.tbl td .detail {
-  display: block;
+.tbl .nm > .ic {
+  color: var(--o-ink-3);
 }
-/* The source and how long it has been up, which a phone's row has no
-   columns for. */
-.tbl td .also {
-  display: none;
+.tbl .name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--o-ink-1);
+  text-decoration: underline dotted var(--o-line-3);
+  text-underline-offset: 3px;
 }
-@media (max-width: 600px) {
+.tbl .name:hover {
+  text-decoration: underline;
+}
+@media (max-width: 719.98px) {
   .views,
   .list-bar {
-    padding: var(--o-space-3) var(--o-space-4);
+    padding-right: var(--o-space-4);
+    padding-left: var(--o-space-4);
   }
   .search {
     flex: 1 0 100%;
   }
-  /* The chips scroll sideways. */
-  .chips {
-    max-width: 100%;
-    overflow-x: auto;
-  }
-  .tbl .c-source,
-  .tbl .c-area,
-  .tbl .c-ms,
-  .tbl .c-up,
-  .tbl .c-to,
-  .tbl .c-disk,
-  .tbl .c-fails,
-  .tbl .c-says {
+  .search kbd {
     display: none;
   }
-  .tbl td .also {
-    display: block;
+  /* 16 px, so that a phone doesn't zoom in on it. */
+  .search input {
+    font: var(--o-type-body);
+  }
+  /* The chips not set wait behind Filter. */
+  .chip.fold {
+    display: inline-flex;
+  }
+  .fold[aria-expanded="true"] {
+    background: var(--o-press);
+  }
+  .fold[aria-expanded="false"] ~ .chip:not(.kept) {
+    display: none;
+  }
+  /* The name takes the room the one or two columns beside it leave. */
+  .tbl .opt {
+    display: none;
+  }
+  .tbl .c-name {
+    width: 100%;
+    max-width: 0;
+  }
+  .tbl td:not(.c-name, .c-recent) {
+    max-width: 40vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tbl td.words {
+    width: auto;
   }
   .tbl th:first-child,
   .tbl td:first-child {
     padding-left: var(--o-space-4);
   }
-  .tbl th:last-child,
-  .tbl td:last-child {
+  .tbl :is(th, td):not(.opt, :has(~ :not(.opt))) {
     padding-right: var(--o-space-4);
   }
   .tbl th,
@@ -3297,6 +3393,59 @@ a.chore:hover {
   border-top: 1px solid var(--o-line-1);
   font: var(--o-type-small);
   color: var(--o-ink-3);
+}
+
+/* A bar list: each name, a bar of ticks beside the greatest, its value and
+   its share. */
+.blist {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 0 var(--o-space-4);
+  margin: 0;
+  padding: 4px var(--o-space-5) var(--o-space-3);
+  list-style: none;
+}
+.blist.shared {
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+}
+.blist li {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  align-items: center;
+  height: 36px;
+  border-bottom: 1px solid var(--o-line-1);
+  font: var(--o-type-meta);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--o-ink-1);
+}
+.blist li:last-child {
+  border-bottom: 0;
+}
+.blist .title {
+  overflow: hidden;
+  font: var(--o-type-cell);
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.blist .share {
+  min-width: 40px;
+  color: var(--o-ink-3);
+}
+.tickbar {
+  display: flex;
+  gap: 2px;
+  height: 14px;
+}
+.tickbar i {
+  width: 3px;
+  border-radius: 1px;
+  background: var(--o-line-2);
+}
+.tickbar i.on {
+  background: var(--o-ink-2);
 }
 
 /* The rows past a list's first ones, behind "Show N more", shown in place. */
@@ -3570,19 +3719,6 @@ body.signin .action {
 }
 .answer.good {
   color: var(--o-ink-2);
-}
-/* The state pill: its tint behind, its line as the edge, its icon and word. */
-.spill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 22px;
-  padding: 0 var(--o-space-2);
-  border-radius: var(--o-radius-round);
-  background: var(--o-up-tint);
-  box-shadow: inset 0 0 0 1px var(--o-up-line);
-  font: var(--o-type-label);
-  color: var(--o-up-text);
 }
 .answer.bad > .si {
   align-self: flex-start;
@@ -3894,6 +4030,7 @@ a.name:hover {
   font: var(--o-type-label);
   color: var(--o-ink-3);
   white-space: nowrap;
+  flex: none;
 }
 .pill > .si {
   color: inherit;
@@ -3902,6 +4039,11 @@ a.name:hover {
   background: var(--o-up-tint);
   box-shadow: inset 0 0 0 1px var(--o-up-line);
   color: var(--o-up-text);
+}
+.pill.is-notice {
+  background: var(--o-yellow-tint);
+  box-shadow: inset 0 0 0 1px var(--o-yellow-line);
+  color: var(--o-notice-text);
 }
 .pill.is-failing {
   background: var(--o-between-tint);
@@ -4565,11 +4707,10 @@ a.tn:hover {
     forced-color-adjust: none;
   }
 }
-/* A new client's icon, after its name in a list. */
+/* A new client's icon, after its name. */
 .new {
   display: inline-flex;
   vertical-align: middle;
-  margin-left: var(--o-space-1);
 }
 /* A client's week online: a row a day, a column an hour, as the backup grid
    is drawn (design pieces, Presence grid). Still: nothing moves. */
@@ -4861,16 +5002,25 @@ a.tn:hover {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--o-space-2) var(--o-space-3);
+  gap: var(--o-space-2);
   padding: var(--o-space-3) var(--o-space-5);
   border-bottom: 1px solid var(--o-line-1);
+  background: var(--o-sunk);
 }
 .sel-bar b {
+  margin-right: var(--o-space-2);
   font: var(--o-type-name);
 }
-.c-sel {
-  width: 40px;
-  padding: 0 var(--o-space-2);
+.sel-bar .action {
+  height: 28px;
+  padding: 0 var(--o-space-3);
+}
+.sel-bar .link {
+  margin-left: auto;
+}
+.tbl .c-sel {
+  width: 36px;
+  padding-right: 0;
 }
 /* The checkbox: 16 px, radius-1, a line-3 edge; checked it fills with the action's colour and a tick. */
 .c-sel input {
@@ -4886,9 +5036,17 @@ a.tn:hover {
   background: none;
   cursor: pointer;
 }
-.c-sel input:checked {
+.c-sel input:checked,
+.c-sel input:indeterminate {
   background: var(--o-act-fill);
   box-shadow: none;
+}
+/* Some of the rows, not all. */
+.c-sel input:indeterminate::after {
+  content: "";
+  position: absolute;
+  inset: 7px 4px;
+  background: var(--o-on-act);
 }
 .c-sel input:checked::after {
   content: "";
@@ -5170,26 +5328,68 @@ a.tn:hover {
   gap: var(--o-space-2);
   margin-top: var(--o-space-4);
 }
-/* A source: whether it answered, its name and what it is, what it gives, and its controls. */
-.row.source {
-  grid-template-columns: 24px minmax(0, 1fr) minmax(0, 1fr) 96px;
+/* The sources, a tile each: its logo, its name and what it is, whether it
+   answered, what it gives, the areas it fills, and how it is read. */
+.srcs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: var(--o-gap);
+  margin: var(--o-space-6) 0 0;
+  padding: 0;
+  list-style: none;
 }
-.row.source .detail.grant {
-  text-align: right;
+.src {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: var(--o-space-5);
+  background: var(--o-section);
+  border: 1px solid var(--o-line-1);
+  border-radius: var(--o-radius-4);
 }
-@media (max-width: 719.98px) {
-  .row.source {
-    grid-template-columns: 24px minmax(0, 1fr);
-    row-gap: var(--o-space-2);
-  }
-  .row.source .chips {
-    grid-column: 2;
-    justify-content: flex-start;
-  }
-  .row.source .detail.grant {
-    grid-column: 2;
-    text-align: left;
-  }
+.src-head {
+  display: flex;
+  align-items: center;
+  gap: var(--o-space-3);
+}
+.src .who {
+  flex: 1;
+  gap: 2px;
+}
+.src .name {
+  font: var(--o-type-title);
+  letter-spacing: var(--o-track-title);
+}
+.src .detail,
+.src p {
+  margin: 0;
+  font: var(--o-type-small);
+}
+.src p {
+  color: var(--o-ink-2);
+  overflow-wrap: anywhere;
+}
+.src .chips {
+  justify-content: flex-start;
+  gap: 6px;
+}
+.src dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--o-space-3);
+  margin: auto 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--o-line-1);
+  font: var(--o-type-meta);
+  font-variant-numeric: tabular-nums;
+}
+.src dt {
+  color: var(--o-ink-3);
+}
+.src dd {
+  margin: 2px 0 0;
+  color: var(--o-ink-1);
 }
 /* The toggle (design pieces, Toggle): off is line-2 with a section thumb, on
    is the act fill with its thumb at the right. It is a switch the keyboard
