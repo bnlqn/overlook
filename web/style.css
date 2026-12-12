@@ -3044,8 +3044,32 @@ a.chore:hover {
   color: var(--o-ink-3);
 }
 .empty {
-  padding: 16px;
+  padding: var(--o-space-4) var(--o-space-5);
   font: var(--o-type-small);
+  color: var(--o-ink-3);
+}
+.no-match {
+  display: flex;
+  align-items: baseline;
+  gap: var(--o-space-3);
+  margin: 0;
+}
+/* Nothing wrong or waiting in a section: one line, with the up mark. */
+.quiet {
+  display: flex;
+  align-items: center;
+  gap: var(--o-space-2);
+  margin: 0;
+  padding: var(--o-space-4) var(--o-space-5);
+  font: var(--o-type-small);
+  color: var(--o-ink-2);
+}
+.feed .quiet {
+  padding: 0;
+}
+/* What would stand here, where its source doesn't answer. */
+.gone {
+  font: var(--o-type-meta);
   color: var(--o-ink-3);
 }
 .state {
@@ -3055,6 +3079,103 @@ a.chore:hover {
 /* Up is the green icon alone, its word in ink. */
 .state.tone-green {
   color: var(--o-ink-2);
+}
+
+/* ── Screens in waiting ──────────────────────────────────────────────────
+   A square in each corner, as the headline's tile has: what nothing fills,
+   and each step of setting up. */
+.squares {
+  --square: 3px 3px no-repeat;
+  border: 1px solid var(--o-line-1);
+  border-radius: var(--o-radius-4);
+  background:
+    linear-gradient(var(--o-line-2) 0 0) left 10px top 10px / var(--square),
+    linear-gradient(var(--o-line-2) 0 0) right 10px top 10px / var(--square),
+    linear-gradient(var(--o-line-2) 0 0) left 10px bottom 10px / var(--square),
+    linear-gradient(var(--o-line-2) 0 0) right 10px bottom 10px / var(--square),
+    var(--o-section);
+}
+/* A screen no source fills: what would, and the way to add it. */
+.nothing {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  margin-top: var(--o-space-6);
+  padding: var(--o-space-8);
+}
+.nothing h2 {
+  margin: 6px 0 0;
+  font: var(--o-type-title);
+  letter-spacing: var(--o-track-title);
+}
+.nothing p {
+  max-width: 46ch;
+  margin: 0;
+  color: var(--o-ink-2);
+}
+.nothing .reads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.nothing a:hover {
+  background: var(--o-hover);
+}
+/* The YAML itself, shown only where the browser won't let the page copy it. */
+.nothing pre {
+  width: 100%;
+  margin: 0;
+  padding: var(--o-space-4);
+  overflow-x: auto;
+  border-radius: var(--o-radius-3);
+  background: var(--o-sunk);
+  box-shadow: inset 0 0 0 1px var(--o-line-1);
+}
+/* Until the first snapshot comes, the screen's shape in grey, which is still,
+   in place of what it will show. */
+.waiting main > :not(.wait) {
+  display: none;
+}
+.wait i {
+  display: block;
+  width: 90%;
+  height: 10px;
+  border-radius: var(--o-radius-1);
+  background: var(--o-line-1);
+}
+.wait i.h {
+  width: 40%;
+  height: 14px;
+  background: var(--o-press);
+}
+.wait i:nth-child(3) {
+  width: 70%;
+}
+.wait i:nth-child(4) {
+  width: 82%;
+}
+.wait-head,
+.wait-rows {
+  display: grid;
+  gap: var(--o-space-3);
+}
+.wait-head {
+  max-width: 320px;
+}
+.wait-rows {
+  padding: var(--o-space-5);
+}
+.wait-on {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0 var(--o-space-5) var(--o-space-4);
+  font: var(--o-type-small);
+  color: var(--o-ink-3);
+}
+.wait-on:empty {
+  display: none;
 }
 
 /* An area page's checks, titled like the sections, in the tile under its
@@ -3599,7 +3720,8 @@ a.chore:hover {
     width: auto;
   }
   .tbl th:first-child,
-  .tbl td:first-child {
+  .tbl td:first-child,
+  .no-match {
     padding-left: var(--o-space-4);
   }
   .tbl :is(th, td):not(.opt, :has(~ :not(.opt))) {
@@ -3712,29 +3834,36 @@ a.chore:hover {
 body.setup {
   display: flex;
   flex-direction: column;
-  /* The field is behind it, and html's canvas colour is under both. */
-  background: none;
 }
 body.setup main {
   position: relative;
   max-width: calc(560px + 2 * var(--o-gutter));
   padding-top: var(--o-space-16);
 }
-/* Large and faint, a field of the mark's squares lies behind the page,
-   fading away from its top left corner as the mockups' pixel fields do. Two
-   stripes cut the squares out of one colour, and a gradient fades them. */
-body.setup::before {
+/* Large and faint, a field of the mark's squares lies behind its head,
+   fading to every side from the name. Two stripes cut the squares out of one
+   colour, and a gradient fades them. */
+.hello {
+  position: relative;
+  isolation: isolate;
+}
+.hello::before {
   content: "";
-  position: fixed;
+  position: absolute;
   z-index: -1;
-  inset: 0;
-  background: var(--o-line-1);
+  top: -40px;
+  bottom: -48px;
+  left: 50%;
+  width: min(480px, 100vw);
+  translate: -50%;
+  opacity: 0.3;
+  background: var(--o-ink-1);
   mask-image:
-    linear-gradient(90deg, #000 0 16px, transparent 16px), linear-gradient(#000 0 16px, transparent 16px),
-    linear-gradient(135deg, #000, transparent 45%);
+    linear-gradient(90deg, #000 0 6px, transparent 6px), linear-gradient(#000 0 6px, transparent 6px),
+    radial-gradient(closest-side, #000, transparent);
   mask-size:
-    24px 24px,
-    24px 24px,
+    12px 12px,
+    12px 12px,
     100% 100%;
   mask-composite: intersect;
   pointer-events: none;
@@ -3772,6 +3901,10 @@ body.setup .foot {
     font: var(--o-type-headline);
   }
 }
+/* Fainter behind setup's, which has a sentence to read over it. */
+body.setup:not(.signin) .hello::before {
+  opacity: 0.16;
+}
 /* The sign-in page: the mark and the name in the middle, a 360 px tile under them. */
 body.signin main {
   display: flex;
@@ -3788,7 +3921,10 @@ body.signin .hello {
   margin-bottom: var(--o-space-6);
 }
 body.signin .tile {
+  position: relative;
+  gap: 14px;
   width: 100%;
+  padding: var(--o-space-5);
 }
 body.signin .action {
   width: 100%;
@@ -3797,13 +3933,31 @@ body.signin .action {
 .setup .block-title {
   flex-wrap: wrap;
 }
-/* What the check engines' group asks first, and why, under its title. */
-.block-ask {
-  margin: -4px 0 12px;
+/* One step of setting up: its number, its title, then what it asks. */
+.step {
+  position: relative;
+  margin-top: var(--o-space-6);
+  padding: var(--o-space-6);
+}
+.step > .eyebrow {
+  margin: 0;
+  font: var(--o-type-eyebrow);
+  letter-spacing: var(--o-track-eyebrow);
+  text-transform: uppercase;
   color: var(--o-ink-3);
 }
-/* The setup code's form is a tile of its own, with nothing above it. */
+.step > h2 {
+  margin: var(--o-space-4) 0 var(--o-space-3);
+  font: var(--o-type-heading);
+  letter-spacing: var(--o-track-heading);
+}
+/* What a step, or a group in it, asks and why, under its title. */
+.block-ask {
+  margin: 0 0 var(--o-space-4);
+  color: var(--o-ink-3);
+}
 .asks.code {
+  padding: 0;
   border-top: 0;
 }
 .adapters {
@@ -3853,7 +4007,7 @@ body.signin .action {
   min-height: 40px;
   border-top: 1px solid var(--o-line-1);
 }
-.added .where {
+.added code {
   min-width: 0;
   font: var(--o-type-code-small);
   overflow: hidden;
@@ -3991,13 +4145,20 @@ body.signin .action {
 .answer.good {
   color: var(--o-ink-2);
 }
+.answer.bad {
+  align-items: flex-start;
+}
 .answer.bad > .si {
-  align-self: flex-start;
   margin-top: 2px;
 }
-.answer.bad > span {
-  flex: 1;
+.answer.bad > span:not(.pill) {
+  flex: 1 1 24ch;
   min-width: 0;
+}
+/* Beside the pill, which says it failed, why is said in words alone. */
+.answer.bad > .pill + span {
+  padding-top: 3px;
+  color: var(--o-ink-2);
 }
 .answer.bad {
   color: var(--o-down-text);

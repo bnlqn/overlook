@@ -3,7 +3,7 @@
 // field, and is never kept, logged or put in an address.
 
 import { choices, listen } from "./choices.js";
-import { MARK } from "./draw.js";
+import { MARK, stateIcon } from "./draw.js";
 import { refuse } from "./field.js";
 import { loadWords, t, translate } from "./text.js";
 
@@ -32,11 +32,11 @@ async function signIn(form) {
   const { password } = form.elements;
   password.value = "";
   password.focus();
-  const wait = Number(r?.headers.get("Retry-After"));
-  if (r?.status === 429) refuse(password, t("signin.wait", { n: wait }));
-  else if (r?.status === 401) refuse(password, t("signin.wrong"));
-  else if (r?.status === 403) $("signin-answer").innerHTML = t("signin.expired");
-  else $("signin-answer").innerHTML = t("overlook.no_answer");
+  const why = { 401: "signin.wrong", 403: "signin.expired", 429: "signin.wait" }[r?.status] ?? "overlook.no_answer";
+  const said = t(why, { n: Number(r?.headers.get("Retry-After")) });
+  // The page's age and a server that is away are not the password's doing.
+  if (r?.status === 401 || r?.status === 429) refuse(password, said);
+  else $("signin-answer").innerHTML = `${stateIcon("down", false, 12)}<span>${said}</span>`;
 }
 
 async function start() {

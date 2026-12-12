@@ -11,6 +11,7 @@ import { parseThing, thingAddress } from "./page.js";
 import { to } from "./pages.js";
 import { start } from "./shell.js";
 import { esc, t } from "./text.js";
+import { nothing } from "./waiting.js";
 import { can, place, question, report, say } from "./yours.js";
 
 const $ = (id) => document.getElementById(id);
@@ -98,7 +99,8 @@ function drawCloseup() {
 function draw(m) {
   last = m;
   $("title").textContent = t("page.people");
-  $("summary").textContent = m.people.length ? t("people.summary", { n: m.people.length }) : t("people.none");
+  $("summary").textContent = m.people.length ? t("people.summary", { n: m.people.length }) : "";
+  nothing($("nothing"), !m.people.length && { icon: "people", title: t("people.none_title"), about: t("people.none") });
   const mayAdd = can(m);
   $("head-end").innerHTML = mayAdd
     ? `<button type="button" class="action" data-add>${svg("plus")}${t("people.add")}</button>`

@@ -17,6 +17,7 @@ import {
   lastDay,
   legend,
   more,
+  quiet,
   RED,
   rise,
   seriesColours,
@@ -198,7 +199,7 @@ function renderEvents({ items, empty }, now) {
         (it, i) => `<li style="--i:${i}">
     <time class="at" datetime="${new Date(it.at).toISOString()}" title="${when(it.at, now)}">${stamp(it.at, now)}</time><span class="mark">${mark(it.mark)}</span><span class="feed-text">${say(it.text)}</span><span class="from">${it.about.map(say).join(" · ")}</span></li>`,
       )
-      .join("") || `<li class="empty">${say(empty)}</li>`;
+      .join("") || `<li>${quiet(say(empty))}</li>`;
 }
 
 // ── Since the browser last looked: what the sources remember of what
@@ -317,7 +318,6 @@ function renderApps({ links, compact, columns }) {
 // marked done on its list (ADR 0010) ───────────────────────────────────────
 
 function renderChores({ updates, due, week, next }, now) {
-  $("chores-block").hidden = !updates.length && !due.length && !week.length && !next;
   const merge = `<span class="tone-ink">${svg("pr")}</span>`;
   const groups = [
     [
@@ -343,9 +343,9 @@ function renderChores({ updates, due, week, next }, now) {
     <h3 class="group-head">${mark}<span>${name}</span><span class="n">${number(rows.length)}</span></h3>${more(rows, 5)}</div>`,
       )
       .join("") ||
-    // With nothing waiting, due or this week, the block shows only for a chore
-    // after it, and with none, it's hidden.
-    (next ? `<div class="empty tile">${t("chores.next", { name: next.name, at: next.from })}</div>` : "");
+    // With nothing waiting, due or this week, the block says so, and which
+    // chore comes after it, if one does.
+    `<div class="tile">${quiet(next ? t("chores.next", { name: next.name, at: next.from }) : t("chores.nothing"))}</div>`;
 }
 
 $("apps").addEventListener("click", (e) => {

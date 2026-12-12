@@ -67,6 +67,7 @@ test("every message the page names is in the English table", () => {
     ...[...sources.matchAll(/(?:group|pageName)\([^)]*"([\w.]+)"\)/g)].map((m) => m[1]),
     // The messages the page names by a variable's value.
     ...AREAS.map((a) => `area.${a}`),
+    ...AREAS.flatMap((a) => [`empty.${a}`, `empty.${a}_about`]),
     ...["up", "degraded", "failing", "down", "unknown"].map((s) => `state.${s}`),
     ...["checks", "unwatched", "findings", "guests", "stacks"].map((p) => `page.${p}`),
     ...["address", "fails_while", "found", "copy"].map((c) => `col.${c}`),

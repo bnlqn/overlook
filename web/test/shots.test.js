@@ -280,8 +280,10 @@ let chrome;
 let cdp;
 let scratch;
 // Overlook itself with no config, serving its setup page, which the static
-// demo can't: the page asks the server for what each adapter wants.
+// demo can't: the page asks the server for what each adapter wants. The code
+// is the one in its log.
 let setupAt;
+let setupCode;
 let setupServer;
 
 before(async () => {
@@ -345,15 +347,21 @@ before(async () => {
   await new Promise((resolve) => free.close(resolve));
   setupAt = `http://127.0.0.1:${port}`;
   setupServer = spawn(binary, ["-config", join(scratch, "none", "overlook.yaml"), "-listen", `127.0.0.1:${port}`], {
-    stdio: "ignore",
+    stdio: ["ignore", "ignore", "pipe"],
+  });
+  let log = "";
+  setupServer.stderr.on("data", (d) => {
+    log += d;
+    setupCode ??= /code=(\S+)\s/.exec(log)?.[1];
   });
   for (let i = 0; ; i++) {
     assert.ok(i < 200, "the setup page never came up");
     if (
-      await fetch(`${setupAt}/setup`).then(
+      setupCode &&
+      (await fetch(`${setupAt}/setup`).then(
         (r) => r.ok,
         () => false,
-      )
+      ))
     )
       break;
     await new Promise((r) => setTimeout(r, 50));
@@ -374,6 +382,11 @@ before(async () => {
   server = createServer((req, res) => {
     asked.push(`${req.method} ${req.url}`);
     let path = new URL(req.url, "http://x").pathname;
+    // What a Gatus would answer, for setup to try: one check, passing.
+    if (path === "/api/v1/endpoints/statuses") {
+      const results = [{ success: true, duration: 42e6, timestamp: new Date(NOW).toISOString() }];
+      return res.end(JSON.stringify([{ name: "Photos", group: "apps", key: "apps_photos", results }]));
+    }
     // A folder's address with no slash is sent to the one with, as Pages does,
     // and takes the name before a .html of it does.
     if (!path.endsWith("/") && !extname(path) && existsSync(join(site, path, "index.html"))) {
@@ -514,7 +527,7 @@ async function visit(name, path, [width, height], theme, whole = true, before = 
     // moments' motion is over. A page that never gets there fails by what is
     // missing.
     const probe = `document.fonts.ready.then(() => ({
-      drawn: !document.documentElement.classList.contains("boot") && !document.body.classList.contains("loading"),
+      drawn: ${name.startsWith("waiting-")} ? !!document.querySelector(".wait-on")?.textContent : !document.documentElement.classList.contains("boot") && !document.body.classList.contains("loading"),
       images: [...document.images].every((img) => img.complete && img.naturalWidth > 0),
       heading: (document.querySelector("h1")?.textContent ?? "").trim() !== "",
       nav: ${path === "/signin" || path.startsWith("http")} || document.querySelector('.nav[aria-current="page"]') !== null,
@@ -532,7 +545,7 @@ async function visit(name, path, [width, height], theme, whole = true, before = 
     await new Promise((r) => setTimeout(r, 300));
     // What the owner does before the page is looked at, such as opening the palette.
     if (act) {
-      await to("Runtime.evaluate", { expression: act, awaitPromise: true });
+      await to("Runtime.evaluate", { expression: typeof act === "function" ? act() : act, awaitPromise: true });
       await new Promise((r) => setTimeout(r, 300));
     }
     seen = await look();
@@ -595,7 +608,7 @@ for (const [width, size] of Object.entries(WIDTHS)) {
 for (const [width, size] of Object.entries(WIDTHS)) {
   for (const theme of THEMES) {
     list.push([`signin-${width}-${theme}`, "/signin", size, theme, true]);
-    // A password the server refuses, and, in setting up, a key its source does: the server is played here.
+    // A password the server refuses, which is played here.
     list.push([
       `signin-refused-${width}-${theme}`,
       "/signin",
@@ -606,26 +619,6 @@ for (const [width, size] of Object.entries(WIDTHS)) {
       `globalThis.fetch = async () => new Response("", { status: 401 });
        const form = document.getElementById("signin-form");
        form.elements.password.value = "wrong"; form.requestSubmit();`,
-    ]);
-    list.push([
-      `setup-refused-${width}-${theme}`,
-      () => `${setupAt}/`,
-      size,
-      theme,
-      true,
-      "",
-      `(async () => {
-        const said = [{}, { error: "401 Unauthorized", why: { key: "setup.why.key", args: { name: "proxmox" } } }];
-        globalThis.fetch = async () => new Response(JSON.stringify(said.shift() ?? {}), { status: 200 });
-        const code = document.getElementById("code-form");
-        code.elements.code.value = "AAAA"; code.requestSubmit();
-        await new Promise((r) => setTimeout(r, 100));
-        const adapter = document.getElementById("adapter-proxmox");
-        adapter.open = true;
-        const form = adapter.querySelector("form");
-        for (const i of form.querySelectorAll("input[required]")) i.value = "overlook@pve!read";
-        form.requestSubmit();
-      })()`,
     ]);
   }
 }
@@ -638,6 +631,31 @@ const keyed = (key, on) =>
   `${on}.dispatchEvent(new KeyboardEvent("keydown", { key: ${JSON.stringify(key)}, bubbles: true, cancelable: true }))`;
 // Space held on a name, with its row in view, as the peek goes when the page scrolls.
 const PEEK = keyed(" ", `document.querySelector("tbody a.name")`);
+// A read that never ends, with one source still waited on.
+const SLOW = `{ const ask = globalThis.fetch;
+  globalThis.fetch = (url, how) => String(url).endsWith("snapshot.json") ? new Promise(() => {})
+    : String(url).endsWith("sources.json") ? Promise.resolve(Response.json({ waiting: ["UniFi"], adapters: [] }))
+    : ask(url, how); }`;
+// Setup past its first step: the log's code given, then two sources tried, one
+// that answers, with its checks, and one where nothing listens.
+const tried = () => `(async () => {
+  const until = async (done) => { for (let i = 0; i < 100 && !done(); i++) await new Promise((r) => setTimeout(r, 50)); };
+  const send = (form, fields) => {
+    for (const [name, value] of Object.entries(fields)) form.elements[name].value = value;
+    form.requestSubmit();
+  };
+  send(document.getElementById("code-form"), { code: ${JSON.stringify(setupCode)} });
+  await until(() => !document.getElementById("read").hidden);
+  for (const [key, fields] of ${JSON.stringify([
+    ["gatus", { url: `http://127.0.0.1:${server.address().port}` }],
+    ["uptimekuma", { url: "http://127.0.0.1:1", page: "homelab" }],
+  ])}) {
+    const adapter = document.getElementById("adapter-" + key);
+    adapter.open = true;
+    send(adapter.querySelector("form"), fields);
+    await until(() => adapter.querySelector(".answer .pill"));
+  }
+})()`;
 const typed = (words, scope = "") =>
   `${PALETTE}; ${scope ? `document.querySelector('[data-scope="${scope}"]').click();` : ""}
   const q = document.getElementById("palette-q"); q.value = ${JSON.stringify(words)}; q.dispatchEvent(new Event("input"))`;
@@ -675,6 +693,8 @@ for (const [width, size] of Object.entries(WIDTHS)) {
       controlsAct(SIGNED, typed(">re ba")),
     ]);
     list.push([`setup-${width}-${theme}`, () => `${setupAt}/`, size, theme, true]);
+    list.push([`setup-tried-${width}-${theme}`, () => `${setupAt}/`, size, theme, true, "", tried]);
+    list.push([`waiting-${width}-${theme}`, "/chores", size, theme, true, SLOW]);
   }
 }
 for (const theme of THEMES) {
@@ -1374,8 +1394,7 @@ test("controls: none shown until offered; then pills, a band while one runs, a t
     assert.equal(await run(`document.querySelector("dialog.ctl") === null`), true);
     // Signed out, a pill leads to the sign-in and nothing can be asked for.
     await run(controlsAct({ ...SIGNED, signed: false }));
-    // What the owner may say of it asks for the sign-in too, once.
-    assert.equal(await run(`document.querySelectorAll(".cu-controls a[href$='signin']").length`), 4);
+    assert.equal(await run(`document.querySelectorAll(".cu-controls a[href$='signin']").length`), 1);
     assert.equal(await run(`document.querySelectorAll(".cu-controls .action:not(a)").length`), 0);
     // With no password no control is shown: Settings says why.
     await run(controlsAct(NOPASSWORD));

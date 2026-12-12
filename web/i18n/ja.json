@@ -21,6 +21,19 @@
   "area.security": "セキュリティ",
   "area.no_checks": "チェックなし",
   "area.empty": "まだ何もありません",
+  "empty.servers": "サーバーを読み取るソースがまだありません",
+  "empty.servers_about": "このページには、ハイパーバイザー、コンテナエンジン、UPSの情報が表示されます。",
+  "empty.network": "ネットワークを読み取るソースがまだありません",
+  "empty.network_about": "このページには、ネットワークコントローラーやDNSリゾルバーの情報が表示されます。",
+  "empty.storage": "ストレージを読み取るソースがまだありません",
+  "empty.storage_about": "このページには、ハイパーバイザー、バックアップサーバー、同期ツールの情報が表示されます。",
+  "empty.apps": "アプリを読み取るソースがまだありません",
+  "empty.apps_about": "このページには、メディアサーバー、写真ライブラリなど、APIを持つアプリの情報が表示されます。",
+  "empty.security": "公開経路を読み取るソースがまだありません",
+  "empty.security_about": "このページには、リバースプロキシのルートと証明書が表示されます。",
+  "empty.reads": "Overlookが対応しているもの：",
+  "empty.copy": "追加用のYAMLをコピー",
+  "wait.sources": "{names:list}を待っています…",
   "area.checks_up": {
     "other": "{n}件のチェックが正常"
   },
@@ -244,7 +257,6 @@
   },
   "source.no_answer": "{names:list}から応答がありません",
   "source.no_answer_why": "{error}。詳しくはソースのページを確認してください。",
-  "status.reading": "チェックを読み込み中",
   "status.up": "すべて正常",
   "status.no_checks": "チェックなし",
   "status.no_engine": "障害を知らせるのはチェックエンジンだけですが、設定にありません。{engines:choice}などを追加してください",
@@ -375,6 +387,8 @@
   "signin.expired": "このページを開いたまま時間が経ちすぎました。再読み込みしてから、もう一度お試しください。",
   "setup.title": "Overlookのセットアップ",
   "setup.intro": "Overlookにはまだ設定がありません。ログに出力されたコードを入力し、ホームラボで動かしているツールを選んでそれぞれテストしてから、このページで作成される2つのファイルを保存してください。",
+  "setup.step": "ステップ {n}/{of}",
+  "setup.read": "読み取るものを選ぶ",
   "setup.code": "ログに出力されたコード",
   "setup.code_ask": "Overlookは起動時にログへコードを出力しています。ログを読める人だけがセットアップできるようにするためです。<code>docker compose logs overlook</code>で確認できます。",
   "setup.code_ask_unraid": "Overlookは起動時にログへコードを出力しています。ログを読める人だけがセットアップできるようにするためです。UnraidのDockerページでOverlookのアイコンをクリックし、<b>Logs</b>（ログ）を選んでください。",
@@ -403,7 +417,9 @@
   "setup.why.timeout": "10秒以内に応答がありません。{name:adapter}はOverlookから到達できるネットワーク上にありますか？",
   "setup.why.key": "{name:adapter}がキーまたはログイン情報を拒否しました。どちらを作成するかはREADMEの該当セクションに記載されています。",
   "setup.why.not_found": "応答はありますが、{name:adapter}ではありません。ポートと、サブパスで動かしている場合はそのパスを確認してください。",
-  "setup.answered": "応答あり",
+  "setup.reading": "読み取り成功",
+  "setup.didnt": "応答なし",
+  "setup.read_from": "{from}から{what:list}を読み取りました",
   "setup.answered_empty": "応答はありましたが、まだ表示するものがありません",
   "setup.found.checks": {
     "other": "チェック{n}件"
@@ -427,7 +443,7 @@
     "other": "やること{n}件"
   },
   "setup.files": "設定ファイル",
-  "setup.files_hint": "応答したソース",
+  "setup.files_hint": "応答したソースを、Overlookが読み込む2つのファイルにまとめました。",
   "setup.copy": "コピー",
   "setup.copied": "コピーしました",
   "setup.selected": "選択しました。⌘CまたはCtrl+Cでコピーしてください",
@@ -1139,7 +1155,8 @@
   "people.summary": {
     "other": "{n}人"
   },
-  "people.none": "まだ誰もいません。クライアントの詳細から人に割り当てるか、ここで追加してください。",
+  "people.none_title": "まだ誰もいません",
+  "people.none": "クライアントの詳細表示から人に割り当てるか、ここで追加してください。",
   "people.add": "人を追加",
   "people.add_title": "人を追加",
   "people.add_ask": "名前",

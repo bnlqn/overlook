@@ -5,7 +5,7 @@
 // of the chores (page.js) and decides nothing.
 
 import { ask, current, headControls, offersFor, runningOn } from "./controls.js";
-import { chip, choreRow, more, stateIcon, svg } from "./draw.js";
+import { chip, choreRow, more, quiet, stateIcon, svg } from "./draw.js";
 import { start } from "./shell.js";
 import { ago, day, esc, number, t } from "./text.js";
 
@@ -42,7 +42,6 @@ let kind = asked in KINDS ? asked : "";
 
 function draw({ chores, now }) {
   shown = { chores, now };
-  $("summary").textContent = chores.waiting ? t("chores.waiting", { n: chores.waiting }) : t("chores.nothing");
   const mark = stateIcon("chore");
   const due = (c) => row(mark, c, detail(c.note));
   const later = (c) => row(mark, c, detail(c.note, day(c.from)));
@@ -66,6 +65,12 @@ function draw({ chores, now }) {
   // One kind alone has nothing to keep to.
   $("kinds").innerHTML = options.length > 1 || kind ? chip({ id: "kind", label: "col.kind", options }, { kind }) : "";
   const groups = every.filter(([k]) => !kind || k === kind);
+  // With no chore to list, the tile says that nothing waits.
+  $("summary").textContent = chores.waiting
+    ? t("chores.waiting", { n: chores.waiting })
+    : every.length
+      ? t("chores.nothing")
+      : "";
   $("chores").innerHTML =
     groups
       .map(
@@ -74,8 +79,8 @@ function draw({ chores, now }) {
       )
       .join("") ||
     // With nothing due or this week, the screen says when the next one
-    // comes, if one does.
-    (chores.next ? `<p class="empty">${t("chores.next", { name: chores.next.name, at: chores.next.from })}</p>` : "");
+    // comes, if one does; with none of the kind the chip keeps to, only that.
+    `<section class="lst">${every.length ? `<p class="empty">${t("list.empty")}</p>` : quiet(chores.next ? t("chores.next", { name: chores.next.name, at: chores.next.from }) : t("chores.nothing"))}</section>`;
 }
 
 // What is offered, and what is running, changes the controls the rows hold.

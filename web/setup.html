@@ -29,10 +29,11 @@
     <p data-t="setup.intro"></p>
   </header>
 
-  <section class="block" id="code">
-    <h2 class="block-title" data-t="setup.code"></h2>
+  <section class="step squares" id="code">
+    <p class="eyebrow"></p>
+    <h2 data-t="setup.code"></h2>
     <p class="block-ask" id="code-ask" data-t="setup.code_ask"></p>
-    <form class="tile asks code" id="code-form">
+    <form class="asks code" id="code-form">
       <div class="asks-foot">
         <button class="action strong" type="submit"><span data-t="setup.code_go"></span></button>
         <p class="answer" role="status"></p>
@@ -40,10 +41,16 @@
     </form>
   </section>
 
-  <div id="groups" hidden></div>
+  <section class="step squares" id="read" hidden>
+    <p class="eyebrow"></p>
+    <h2 data-t="setup.read"></h2>
+    <div id="groups"></div>
+  </section>
 
-  <section class="block" id="files" hidden>
-    <h2 class="block-title"><span data-t="setup.files"></span><span class="hint" data-t="setup.files_hint"></span></h2>
+  <section class="step squares" id="files" hidden>
+    <p class="eyebrow"></p>
+    <h2 data-t="setup.files"></h2>
+    <p class="block-ask" data-t="setup.files_hint"></p>
     <div class="tile file">
       <div class="file-head">
         <code>overlook.yaml</code>

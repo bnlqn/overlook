@@ -21,6 +21,19 @@
   "area.security": "보안",
   "area.no_checks": "검사 없음",
   "area.empty": "아직 비어 있음",
+  "empty.servers": "아직 서버를 읽는 소스가 없습니다",
+  "empty.servers_about": "하이퍼바이저, 컨테이너 엔진 또는 UPS의 정보가 이 페이지에 표시됩니다.",
+  "empty.network": "아직 네트워크를 읽는 소스가 없습니다",
+  "empty.network_about": "네트워크 컨트롤러나 DNS 리졸버의 정보가 이 페이지에 표시됩니다.",
+  "empty.storage": "아직 스토리지를 읽는 소스가 없습니다",
+  "empty.storage_about": "하이퍼바이저, 백업 서버 또는 동기화 도구의 정보가 이 페이지에 표시됩니다.",
+  "empty.apps": "아직 앱을 읽는 소스가 없습니다",
+  "empty.apps_about": "미디어 서버, 사진 라이브러리 등 API가 있는 앱의 정보가 이 페이지에 표시됩니다.",
+  "empty.security": "아직 진입 경로를 읽는 소스가 없습니다",
+  "empty.security_about": "리버스 프록시의 라우트와 인증서가 이 페이지에 표시됩니다.",
+  "empty.reads": "Overlook이 읽을 수 있는 도구:",
+  "empty.copy": "추가할 YAML 복사",
+  "wait.sources": "{names:list} 응답 대기 중…",
   "area.checks_up": {
     "other": "검사 {n}개 정상"
   },
@@ -244,7 +257,6 @@
   },
   "source.no_answer": "{names:list} 응답 없음",
   "source.no_answer_why": "{error}. 소스 자체 페이지에 더 자세한 내용이 있을 수 있습니다.",
-  "status.reading": "검사 불러오는 중",
   "status.up": "모두 정상",
   "status.no_checks": "검사 없음",
   "status.no_engine": "문제는 검사 엔진에서만 나오는데, 설정에 검사 엔진이 없습니다. 하나를 추가하세요. 예: {engines:choice}",
@@ -375,6 +387,8 @@
   "signin.expired": "이 페이지가 너무 오래 열려 있었습니다. 새로 고친 뒤 다시 시도하세요.",
   "setup.title": "Overlook 설정",
   "setup.intro": "Overlook에 아직 설정이 없습니다. 로그에 있는 코드를 입력하고, 홈랩에서 실행 중인 도구를 고른 뒤 하나씩 테스트하고, 이 페이지가 만들어 주는 두 파일을 저장하세요.",
+  "setup.step": "{of}단계 중 {n}단계",
+  "setup.read": "읽을 대상 고르기",
   "setup.code": "로그에 있는 코드",
   "setup.code_ask": "Overlook은 시작할 때 로그에 코드를 남겼습니다. 로그를 읽을 수 있는 사람만 설정할 수 있게 하기 위해서입니다. <code>docker compose logs overlook</code> 명령으로 확인할 수 있습니다.",
   "setup.code_ask_unraid": "Overlook은 시작할 때 로그에 코드를 남겼습니다. 로그를 읽을 수 있는 사람만 설정할 수 있게 하기 위해서입니다. Unraid의 Docker 페이지에서 Overlook 아이콘을 클릭한 뒤 <b>Logs</b>(로그)를 클릭하세요.",
@@ -403,7 +417,9 @@
   "setup.why.timeout": "10초 안에 응답이 없습니다. Overlook에서 {name:adapter}에 연결할 수 있는 네트워크인지 확인하세요.",
   "setup.why.key": "{name:adapter}에서 키 또는 로그인을 거부했습니다. 어떤 것을 만들어야 하는지는 README의 해당 섹션에 나와 있습니다.",
   "setup.why.not_found": "그 주소에서 응답은 있지만 {name:adapter}의 응답이 아닙니다. 포트를 확인하고, 하위 경로에 있다면 경로도 확인하세요.",
-  "setup.answered": "응답함",
+  "setup.reading": "읽기 성공",
+  "setup.didnt": "응답 없음",
+  "setup.read_from": "{from}에서 읽음: {what:list}",
   "setup.answered_empty": "응답했지만 아직 보여 줄 것이 없음",
   "setup.found.checks": {
     "other": "검사 {n}개"
@@ -427,7 +443,7 @@
     "other": "할 일 {n}개"
   },
   "setup.files": "설정 파일",
-  "setup.files_hint": "응답한 소스",
+  "setup.files_hint": "응답한 소스를 Overlook이 읽는 두 파일에 담았습니다.",
   "setup.copy": "복사",
   "setup.copied": "복사됨",
   "setup.selected": "선택됨: ⌘C 또는 Ctrl+C로 복사하세요",
@@ -1139,7 +1155,8 @@
   "people.summary": {
     "other": "{n}명"
   },
-  "people.none": "아직 아무도 없습니다. 클라이언트 상세에서 사람에게 지정하거나 여기서 추가하세요.",
+  "people.none_title": "아직 아무도 없음",
+  "people.none": "클라이언트 상세 보기에서 사람에게 지정하거나 여기서 추가하세요.",
   "people.add": "사람 추가",
   "people.add_title": "사람 추가",
   "people.add_ask": "이름",

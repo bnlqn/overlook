@@ -90,6 +90,20 @@ func New(ctx context.Context, c config.Config, dir string) (http.Handler, error)
 			slog.Warn("sending the snapshot", "error", err)
 		}
 	})
+	// What the page needs where it has nothing to show: the sources a reading
+	// still waits on, and what each adapter asks, to say which of them would
+	// fill a screen and the config that adds one.
+	adapters, err := config.Adapters()
+	if err != nil {
+		return nil, err
+	}
+	mux.HandleFunc("GET /sources.json", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("Cache-Control", "no-store")
+		if err := json.NewEncoder(w).Encode(map[string]any{"waiting": reader.Waiting(), "adapters": adapters}); err != nil {
+			slog.Warn("sending the sources", "error", err)
+		}
+	})
 	mux.Handle("GET /i18n/{file}", words)
 	english, err := web.English()
 	if err != nil {

@@ -431,6 +431,13 @@ export function section(s, i, product = "") {
   return `<section class="lst${kind ? " kinds" : ""}" style="--i:${i}"><header class="lst-head"><div><h2>${say(s.title)}</h2><p>${esc(s.source ?? "")}</p></div></header>${more(rows, kept.size)}</section>`;
 }
 
+/** A section with nothing wrong or waiting in it: one line with the up mark (docs/design/pieces.md, All quiet). */
+export const quiet = (words) => `<p class="quiet">${stateIcon("up")}${words}</p>`;
+
+/** A list where nothing matches: one line, and the way out beside it. */
+export const noMatch = () =>
+  `<p class="empty no-match">${t("list.empty")}<button type="button" class="link" data-clear>${t("list.clear")}</button></p>`;
+
 /** How many rows a list draws before "N more" and "Show all". */
 export const LIMIT = 200;
 
@@ -511,8 +518,10 @@ const stateChip = (rows) => chipOf(rows, "state", "col.state", word, STATES);
 /**
  * The bar above a table: the search field, which / reaches (shell.js), a chip
  * for each column worth filtering by, with a menu of its values and their
- * counts, the count of rows shown, and Clear while anything is set. A phone
- * folds the chips not set behind one, Filter, which shell.js opens.
+ * counts, the count of rows shown, and Clear while anything is set
+ * and a row is left; with none, Clear is beside the line that says so
+ * (noMatch). A phone folds the chips not set behind one, Filter, which
+ * shell.js opens.
  */
 export function listBar({ label, chips, view, shown, total }) {
   const set = chips.some((c) => view[c.id]) || view.q || view.view;
@@ -520,7 +529,7 @@ export function listBar({ label, chips, view, shown, total }) {
   const fold = chips.length
     ? `<button type="button" class="chip fold" data-chips aria-expanded="false">${svg("filter")}${t("list.filter")}</button>`
     : "";
-  return `<div class="list-bar"><label class="search">${svg("search")}<input type="search" data-search value="${esc(view.q ?? "")}" placeholder="${search}" aria-label="${search}" autocomplete="off">${key("/")}</label>${fold}${chips.map((c) => chip(c, view)).join("")}<span class="list-end"><span class="list-count">${t("list.count", { shown, total })}</span>${set ? `<button type="button" class="link" data-clear>${t("list.clear")}</button>` : ""}</span></div>`;
+  return `<div class="list-bar"><label class="search">${svg("search")}<input type="search" data-search value="${esc(view.q ?? "")}" placeholder="${search}" aria-label="${search}" autocomplete="off">${key("/")}</label>${fold}${chips.map((c) => chip(c, view)).join("")}<span class="list-end"><span class="list-count">${t("list.count", { shown, total })}</span>${set && shown ? `<button type="button" class="link" data-clear>${t("list.clear")}</button>` : ""}</span></div>`;
 }
 
 /**
@@ -764,7 +773,7 @@ export const tiedThing = (kind, r) => ({
 
 /** A close-up's charts, each of its own source alone, over the hours shown. */
 const ownCharts = (charts, range, now) =>
-  charts.map((x) => chart({ ...x, lacking: [], by: undefined }, range, now)).join("");
+  charts.map((x) => chart({ ...x, lacking: [], silent: [], by: undefined }, range, now)).join("");
 
 /**
  * The close-up of a host, a guest, a stack, a resolver or a route. c is what
@@ -1149,7 +1158,7 @@ function listOf({ id, title, sources = [], sub, holds, columns, all, rows, cells
     head: `<div><h2 id="${id}-title">${title}</h2><p>${sub ?? esc(list(sources))}</p></div>`,
     holds: holds ?? sub ?? t("list.holds", { n, sources }),
     bar: `${views}${listBar({ label: title, chips: worth, view, shown: rows.length, total: n })}`,
-    body: `${table(columns, body, view, counted)}${rows.length ? "" : `<p class="empty">${t("list.empty")}</p>`}`,
+    body: `${table(columns, body, view, counted)}${rows.length ? "" : noMatch()}`,
     said: sortedBy(columns, view, counted),
   };
 }
@@ -1532,8 +1541,12 @@ export function resolversTable(all, view) {
     name: named(r.state, "dns", r.name, `href="${thingAddress("resolver", r.source, r.name, r.product)}"`),
     blocking: r.blocking ? say(r.blocking) : "",
     says: r.detail ? say(r.detail) : "",
-    lookups: r.lookups === null ? "" : number(r.lookups),
-    blocked: r.blocked === null ? "" : t("percent", { n: r.blocked }),
+    lookups: r.silent ? `<span class="gone">—</span>` : r.lookups === null ? "" : number(r.lookups),
+    blocked: r.silent
+      ? `<span class="gone">— ${t("setup.didnt")}</span>`
+      : r.blocked === null
+        ? ""
+        : t("percent", { n: r.blocked }),
   }));
   return listOf({
     id: "resolvers",
@@ -1931,6 +1944,7 @@ export function chart(c, range, now) {
   // Where its history began is as far back as it has hours, whatever range it shows.
   sums.push(t("chart.began", { at: +hourStart(0, all, now) }));
   if (c.lacking.length) sums.push(fromSources(c));
+  if (c.silent.length) sums.push(`<span class="gone">${t("source.no_answer", { names: c.silent })}</span>`);
   const pills =
     all > 24
       ? `<div class="pills">${[24, all]

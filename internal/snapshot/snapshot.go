@@ -12,6 +12,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/bnlqn/overlook/internal/fetch"
@@ -156,6 +157,8 @@ type Reader struct {
 
 	mu   sync.Mutex
 	last Snapshot
+	// waits says, of each source, whether a reading waits on it now.
+	waits []atomic.Bool
 	// warned are the links already warned of, so the log says it once.
 	warned map[string]bool
 	// said is what the config's `things:` says (ADR 0018 (ties)).
@@ -215,7 +218,20 @@ func (r *Reader) known() map[string]bool {
 // NewReader returns a Reader of sources whose snapshots carry apps and
 // tools.
 func NewReader(sources []Source, apps, tools []Link) *Reader {
-	return &Reader{sources: sources, apps: apps, tools: tools}
+	return &Reader{sources: sources, apps: apps, tools: tools, waits: make([]atomic.Bool, len(sources))}
+}
+
+// Waiting is the names of the sources the reading going on now still waits
+// on, which the page names while it has no snapshot yet. It never waits for
+// the reading itself.
+func (r *Reader) Waiting() []string {
+	names := []string{}
+	for i, s := range r.sources {
+		if r.waits[i].Load() {
+			names = append(names, s.Name)
+		}
+	}
+	return names
 }
 
 // Remember gives the reader its memory, or the reason it has none, in the
@@ -397,7 +413,9 @@ func (r *Reader) read() Snapshot {
 	took := make([]time.Duration, len(r.sources))
 	var wg sync.WaitGroup
 	for i, src := range r.sources {
+		r.waits[i].Store(true)
 		wg.Go(func() {
+			defer r.waits[i].Store(false)
 			// Not the request's context: a closed tab mustn't spoil the
 			// snapshot every other tab is waiting for.
 			ctx, cancel := context.WithTimeout(WithLookups(context.Background(), lookups), Timeout)

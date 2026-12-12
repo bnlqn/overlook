@@ -49,14 +49,10 @@ function names(adapters, sources) {
   });
 }
 
-/**
- * overlook.yaml for sources, each an adapter's key and its fields as typed,
- * in the order of adapters, each adapter with its section of the README at
- * base.
- */
-export function yaml(adapters, sources, base) {
+// The lines under `sources:` for sources, as yaml() has them.
+function entries(adapters, sources, base) {
   const vars = names(adapters, sources);
-  const lines = [`# ${t("setup.yaml.head")}`, "", "sources:"];
+  const lines = [];
   for (const a of adapters) {
     const mine = sources.flatMap((s, i) => (s.adapter === a.key ? [[s, vars[i]]] : []));
     if (!mine.length) continue;
@@ -77,6 +73,30 @@ export function yaml(adapters, sources, base) {
       }
     }
   }
+  return lines;
+}
+
+/**
+ * The YAML that adds a source of an adapter to a config: what it can't be
+ * read without, at the address the adapter gives as its example, its keys as
+ * the variables that hold them.
+ */
+export function example(adapter, base) {
+  const fields = Object.fromEntries(
+    adapter.asks
+      .filter((a) => !a.optional)
+      .map((a) => [a.field, a.list ? (a.example ?? "").split(" ") : (a.example ?? "")]),
+  );
+  return `${["sources:", ...entries([adapter], [{ adapter: adapter.key, fields }], base)].join("\n")}\n`;
+}
+
+/**
+ * overlook.yaml for sources, each an adapter's key and its fields as typed,
+ * in the order of adapters, each adapter with its section of the README at
+ * base.
+ */
+export function yaml(adapters, sources, base) {
+  const lines = [`# ${t("setup.yaml.head")}`, "", "sources:", ...entries(adapters, sources, base)];
   lines.push("", ...t("setup.yaml.links").split("\n"));
   return `${lines.join("\n")}\n`;
 }

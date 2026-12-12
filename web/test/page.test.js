@@ -225,6 +225,7 @@ test("the large homelab: a problem in every area makes every area degraded", () 
   const lookups = m.today.tiles.find((f) => f.label.key === "resolver.dns_lookups");
   assert.deepEqual(lookups.lacking, ["IoT DNS"], "a resolver that answered but gave no lookups");
   assert.deepEqual(area(m, "network").charts[0].lacking, ["IoT DNS"], "on its chart too");
+  assert.deepEqual(area(m, "network").charts[0].silent, [], "and all of them answered");
   assert.equal(m.apps.links.length, 25);
   assert.equal(m.apps.compact, true, "past twelve apps, the tiles go small");
   assert.equal(m.apps.columns, 4);
@@ -390,12 +391,12 @@ test("an area counts its checks by state, and its page says its problems or how 
   );
 });
 
-test("an empty area's page says so, then names the check engines and the silent sources", () => {
+test("an empty area's summary leaves that to its tile, and names the check engines and the silent sources", () => {
   const pihole = { name: "Pi-hole", adapter: "pihole", kind: "resolver", area: "network", answered: false };
   const m = page(snap([], { sources: [pihole], areas: areas({}, { network: ["Pi-hole"] }) }), NOW);
   assert.deepEqual(
     area(m, "network").summary.map((part) => part.map((s) => s.key)),
-    [["area.empty"], ["status.no_engine"], ["source.no_answer"]],
+    [["status.no_engine"], ["source.no_answer"]],
   );
 });
 

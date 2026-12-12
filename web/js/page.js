@@ -390,13 +390,10 @@ function areaOf(area, snap, checks, engines, told) {
     ms: times.length ? times[times.length >> 1] : null,
     strip,
     lately: lately(strip, true),
-    charts: joinCharts(snap.charts.filter((c) => c.area === area)).map((c) => ({
-      ...c,
-      lacking: missing(
-        snap,
-        c.sources.map((s) => s.name),
-      ),
-    })),
+    charts: joinCharts(snap.charts.filter((c) => c.area === area)).map((c) => {
+      const names = c.sources.map((s) => s.name);
+      return { ...c, lacking: missing(snap, names), silent: missing(snap, names, false) };
+    }),
     sections: snap.sections
       .filter((s) => s.area === area && !LISTED.has(s.title.key) && !s.rows.some((r) => r.thing))
       // A section of only routes is the routes list's.
@@ -426,21 +423,22 @@ function areaOf(area, snap, checks, engines, told) {
 
 /**
  * What an area's own page says of it after its state, as parts, each texts
- * said one after the other, as the homelab's summary is: with no checks, that
- * it has none, or nothing at all; with problems, their checks down; else how
+ * said one after the other, as the homelab's summary is: with nothing in the
+ * area, none, since its page's tile says so; with no checks, that it has
+ * none; with problems, their checks down; else how
  * many of its checks are up, of how many where some aren't. Then, with no
  * check engine, those Overlook reads, and the sources that didn't answer.
  */
 function areaSummary(shown, mine, problems, up, engines, silence) {
   const said = !mine.length
-    ? { key: shown ? "area.no_checks" : "area.empty" }
+    ? { key: "area.no_checks" }
     : problems.length
       ? { key: "status.checks_down", args: { names: problems.map((c) => c.name) } }
       : up === mine.length
         ? { key: "area.checks_up", args: { n: up } }
         : { key: "area.checks_up_of", args: { up, n: mine.length } };
   return [
-    [said],
+    ...(shown ? [[said]] : []),
     ...(engines.length ? [[{ key: "status.no_engine", args: { engines } }]] : []),
     ...(silence.length ? [[{ key: "source.no_answer", args: { names: silence } }]] : []),
   ];
@@ -512,12 +510,13 @@ const silent = (snap, names) =>
  * The sources of the same kind as those a part adds up that answered but gave
  * none of it, such as a Pi-hole that keeps its counts by the day beside
  * AdGuard Homes (ADR 0012). A part of sources with no kind, such as hosts'
- * guests, lacks none: each of its adapter's sources gives it.
+ * guests, lacks none: each of its adapter's sources gives it. Or, with
+ * answered false, those of its kind that didn't answer.
  */
-function missing(snap, names) {
+function missing(snap, names, answered = true) {
   const kind = snap.sources.find((s) => s.name === names[0])?.kind;
   return snap.sources
-    .filter((s) => kind && s.answered && s.kind === kind && !names.includes(s.name))
+    .filter((s) => kind && s.answered === answered && s.kind === kind && !names.includes(s.name))
     .map((s) => s.name);
 }
 
@@ -1240,6 +1239,7 @@ export function resolverList(sources, sections) {
         tone: noticed ? "orange" : null,
         icon: s.icon ?? null,
         detail: s.answered ? null : { name: s.error ?? "" },
+        silent: !s.answered,
         blocking: find("resolver.blocking")?.value ?? null,
         lookups: find("resolver.lookups")?.value?.args?.n ?? null,
         blocked: find("resolver.blocked")?.value?.args?.n ?? null,
