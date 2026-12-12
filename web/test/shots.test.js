@@ -902,6 +902,8 @@ test("a screen that loses a piece, or breaks a rule of the design, is found out"
   };
   try {
     await to("Page.enable");
+    const [width, height] = WIDTHS.desktop;
+    await to("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
     await to("Page.navigate", { url: `http://127.0.0.1:${server.address().port}/timeline` });
     await cdp.event("Page.loadEventFired", sessionId);
     for (let i = 0; !(await run(`!!document.querySelector("#record .feed li")`)); i++) {
