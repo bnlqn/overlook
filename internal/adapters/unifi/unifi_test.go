@@ -178,8 +178,14 @@ func TestReadTopology(t *testing.T) {
 		t.Errorf("and is tied to that port: %s", got)
 	}
 	want := []snapshot.Port{
-		{N: 1, ID: "switch-hall/1", Speed: 2500}, {N: 2, ID: "switch-hall/2", Speed: 1000, PoE: true}, {N: 3, ID: "switch-hall/3", Speed: 100}, {N: 4},
-		{N: 5, ID: "switch-hall/5", Speed: 1000}, {N: 6}, {N: 7}, {N: 8},
+		{N: 1, ID: "switch-hall/1", Speed: 2500},
+		{N: 2, ID: "switch-hall/2", Speed: 1000, PoE: true},
+		{N: 3, ID: "switch-hall/3", Speed: 100},
+		{N: 4},
+		{N: 5, ID: "switch-hall/5", Speed: 1000},
+		{N: 6},
+		{N: 7},
+		{N: 8},
 	}
 	if !slices.Equal(hall.Ports, want) {
 		t.Errorf("its eight ports, four with nothing in them: %+v", hall.Ports)
