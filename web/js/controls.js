@@ -36,13 +36,30 @@ let polling = false;
 export const wording = (o, part) => `${o.adapter}.control.${o.control ?? o.id}.${part}`;
 
 /** One part of a control's words, written. */
-const said = (o, part, args = {}) => t(wording(o, part), args);
+export const said = (o, part, args = {}) => t(wording(o, part), args);
 
 /** What a kind of thing is called in a list, where it isn't things.<kind>. */
 const KIND_WORD = { host: "section.hosts", guest: "page.guests", stack: "page.stacks" };
 
-/** The kinds' icons, for the rows of a reach. */
-const KIND_ICON = { guest: "box", host: "server", stack: "stack", client: "network", app: "apps", route: "plug" };
+/**
+ * Each control's own icon, by its id, which adapters share for what they share.
+ * One not here is drawn with the bolt, as any change is.
+ */
+const CONTROL_ICON = {
+  approve: "check",
+  block: "block",
+  pause: "clock",
+  reconnect: "refresh",
+  restart: "refresh",
+  resume: "play",
+  shutdown: "block",
+  start: "play",
+  stop: "block",
+  unblock: "check",
+};
+
+/** The icon of a control. */
+export const controlIcon = (id) => CONTROL_ICON[id] ?? "bolt";
 
 // ── What is offered, where ───────────────────────────────────────────────
 
@@ -62,15 +79,15 @@ export function headControls(offers, { signed, password }, busy = false) {
     const data = `data-control="${esc(o.id)}" data-source="${esc(o.source)}"`;
     if (!signed) return password ? `<a class="action" href="${to("signin")}">${said(o, "signin")}</a>` : "";
     const wait = busy ? `aria-disabled="true" title="${esc(t("control.busy"))}"` : "";
-    return `<button type="button" class="action" ${data} ${wait}>${svg("bolt")}${said(o, "pill")}</button>`;
+    return `<button type="button" class="action" ${data} ${wait}>${svg(controlIcon(o.id))}${said(o, "pill")}</button>`;
   };
   const pills = offers.map(pill).join("");
   return pills ? `<div class="cu-controls">${pills}</div>` : "";
 }
 
 /**
- * What a thing holds up, from its close-up's ties, as [{kind, n}]: the things
- * tied to it the other way. Empty where the ties don't say, which the
+ * What a thing holds up, from its close-up's ties, as [{kind, n, state}]: the
+ * things tied to it the other way, with how they are now. Empty where the ties don't say, which the
  * confirmation then says, never a guess.
  */
 export function reachRows(reach) {
@@ -78,7 +95,7 @@ export function reachRows(reach) {
   return `<ul class="reach">${reach
     .map(
       (r) =>
-        `<li>${svg(KIND_ICON[r.kind] ?? "pulse")}<span>${t("control.reach", { kind: t(KIND_WORD[r.kind] ?? `things.${r.kind}`), n: r.n })}</span></li>`,
+        `<li>${stateIcon(r.state, true, 12)}<span>${t("control.reach", { kind: t(KIND_WORD[r.kind] ?? `things.${r.kind}`), n: r.n })}</span></li>`,
     )
     .join("")}</ul>`;
 }
@@ -87,24 +104,25 @@ export function reachRows(reach) {
 
 /**
  * The confirmation's HTML. offer is what the server offers, items the things
- * it will change, [{name}], and reach what they hold up. A stopping control
- * also asks for the name typed, which is only offered for one thing.
+ * it will change, [{name, mark}], mark being the state icon its row has, and
+ * reach what they hold up. A stopping control also asks for the name typed, which is only
+ * offered for one thing.
  */
 export function dialog(offer, items, reach) {
   const name = items.length === 1 ? items[0].name : "";
   const list =
     items.length > 1
-      ? `<ul class="reach">${items.map((i) => `<li>${svg("bolt")}<span>${esc(i.name)}</span></li>`).join("")}</ul>`
+      ? `<ul class="reach">${items.map((i) => `<li>${i.mark ?? ""}<span>${esc(i.name)}</span></li>`).join("")}</ul>`
       : "";
   const typed =
     offer.level === "stopping"
       ? `<label class="ask"><span>${t("control.type", { name })}</span><input data-typed autocomplete="off" spellcheck="false"></label>`
       : "";
   const args = { name: name || t("control.these", { n: items.length }), n: items.length };
-  return `<div class="ctl-icon"><span class="ibox">${svg("bolt")}</span></div>
+  return `<div class="ctl-icon"><span class="ibox">${svg(controlIcon(offer.id))}</span></div>
     <h2 id="ctl-title">${said(offer, "title", args)}</h2>
     <p class="body" id="ctl-about">${said(offer, "about", args)}</p>
-    <h3 class="eyebrow">${t("control.touches")}</h3>${list}${reachRows(reach)}
+    ${list}${reachRows(reach)}
     ${typed}
     <p class="meta">${t("control.source", { source: offer.source })}</p>
     <div class="ctl-foot"><button type="button" class="action" data-cancel>${t("control.cancel")}</button><button type="button" class="action strong" data-go${typed ? " disabled" : ""}>${said(offer, "verb", args)}</button></div>`;
@@ -125,28 +143,38 @@ export function bandRows(running, now) {
 }
 
 /**
- * A toast: the outcome's icon (up's for done, down's for failed, not in the
- * colour of a problem, which a control that failed is not), what was asked, and
- * what the source said, with an Undo where the source can take it back.
+ * A toast: the outcome's icon, what came of it and, beneath, how long its
+ * source took to show it. One that is done goes by itself and offers Undo
+ * where the source can take it back. One that failed says what was asked, then
+ * what the source said, in the colour of a problem, since what the owner asked
+ * for did not happen, and stays until it is closed.
  */
 export function toast(r, undo = false) {
-  const icon = r.done ? stateIcon("up") : stateIcon("down").replace("tone-red", "tone-orange");
   const says = t(r.said, { name: r.name, ...r.args });
-  const asked = said(r, "verb", { name: r.name });
-  return `<div class="toast" role="${r.done ? "status" : "alert"}">${icon}<div><b>${asked}</b><p>${says} · ${age(r.took / 1e6)}</p></div>${undo ? `<button type="button" class="action" data-undo>${t("control.undo")}</button>` : ""}<button type="button" class="icon-btn" data-toast-close aria-label="${esc(t("closeup.close"))}">${svg("close")}</button></div>`;
+  const took = r.took / 1e6;
+  if (!r.done) {
+    // What was asked is words already, escaped once, so it takes its place after.
+    const asked = said(r, "verb", { name: r.name });
+    return failed(
+      t("control.event.failed", { name: "\0" }).replace("\0", () => asked),
+      `${says} · ${age(took)}`,
+    );
+  }
+  return `<div class="toast" role="status">${stateIcon("up", false, 12)}<div><b>${says}</b><p>${t("control.answered", { source: r.source, took })}</p></div>${undo ? `<button type="button" class="action" data-undo>${t("control.undo")}</button>` : ""}</div>`;
 }
 
+const failed = (head, says) =>
+  `<div class="toast" role="alert">${stateIcon("down", false, 12)}<div>${head ? `<b>${head}</b>` : ""}<p>${says}</p></div><button type="button" class="icon-btn" data-toast-close aria-label="${esc(t("closeup.close"))}">${svg("close")}</button></div>`;
+
 /** A toast for a request the server refused, or couldn't be asked. It stays until it is closed. */
-export function problem(key) {
-  return `<div class="toast" role="alert">${stateIcon("down").replace("tone-red", "tone-orange")}<div><p>${t(key)}</p></div><button type="button" class="icon-btn" data-toast-close aria-label="${esc(t("closeup.close"))}">${svg("close")}</button></div>`;
-}
+export const problem = (key) => failed("", t(key));
 
 /** The bar that replaces a list's own while rows are selected: how many, a pill for each control, and Clear. */
 export function selectionBar(n, offers) {
   const pills = offers
     .map(
       (o) =>
-        `<button type="button" class="action" data-many="${esc(o.id)}" data-source="${esc(o.source)}">${svg("bolt")}${said(o, "pill")}</button>`,
+        `<button type="button" class="action" data-many="${esc(o.id)}" data-source="${esc(o.source)}">${svg(controlIcon(o.id))}${said(o, "pill")}</button>`,
     )
     .join("");
   return `<div class="sel-bar"><b>${t("control.selected", { n })}</b>${pills}<button type="button" class="link" data-sel-clear>${t("list.clear")}</button></div>`;
@@ -255,7 +283,10 @@ async function send(offer, item, confirmed, typed = "") {
 
 const $ = (id) => document.getElementById(id);
 
-/** Shows a toast; a failure stays until it is closed, the rest for six seconds, ten with an Undo. */
+/**
+ * Shows a toast; a failure stays until it is closed, the rest for six seconds,
+ * ten with an Undo, and while the pointer or the keyboard is on it.
+ */
 export function show(r, undo = null, html = toast(r, !!undo && r.done)) {
   const box = $("toasts");
   if (!box) return;
@@ -271,7 +302,16 @@ export function show(r, undo = null, html = toast(r, !!undo && r.done)) {
       undo();
     }
   });
-  if (r.done) setTimeout(gone, undo ? UNDO_FOR : TOAST_FOR);
+  if (!r.done) return;
+  let timer = 0;
+  const stay = () => clearTimeout(timer);
+  const leave = () => {
+    stay();
+    timer = setTimeout(gone, undo ? UNDO_FOR : TOAST_FOR);
+  };
+  for (const on of ["pointerenter", "focusin"]) node.addEventListener(on, stay);
+  for (const off of ["pointerleave", "focusout"]) node.addEventListener(off, leave);
+  leave();
 }
 
 /** Says why a request was refused, in a toast that stays until it is closed. */
@@ -380,6 +420,7 @@ export function selectable(list, kind) {
     );
   }
   const names = new Map(rows.map((r) => [r.dataset.id, r.querySelector("a.name")?.textContent ?? ""]));
+  const mark = (id) => rows.find((r) => r.dataset.id === id)?.querySelector(".si")?.outerHTML;
   for (const id of [...selected]) if (!names.has(id)) selected.delete(id);
   const paint = () => {
     list.querySelector(".sel-bar")?.remove();
@@ -407,7 +448,7 @@ export function selectable(list, kind) {
     // The row's id is its source's name, then the thing's own identifier.
     const items = [...selected]
       .filter((id) => id.startsWith(`${offer.source}/`))
-      .map((id) => ({ id: id.slice(offer.source.length + 1), name: names.get(id) }));
+      .map((id) => ({ id: id.slice(offer.source.length + 1), name: names.get(id), mark: mark(id) }));
     ask(offer, items);
   };
 }

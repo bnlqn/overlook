@@ -60,14 +60,14 @@ kbd {
   align-items: center;
   justify-content: center;
   gap: 2px;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 4px;
-  border-radius: 4px;
-  background: var(--o-press);
-  box-shadow: inset 0 0 0 0.5px var(--o-line-1);
+  height: 20px;
+  padding: 0 6px;
+  border: 1px solid var(--o-line-2);
+  border-radius: var(--o-radius-2);
+  background: var(--o-sunk);
   font: var(--o-type-micro);
   color: var(--o-ink-3);
+  white-space: nowrap;
 }
 kbd .ic {
   width: 12px;
@@ -963,9 +963,26 @@ body.folded .nav[aria-current="page"]::before {
 .pal-in input::placeholder {
   color: var(--o-ink-3);
 }
+.pal-close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: var(--o-radius-2);
+  background: none;
+  color: var(--o-ink-3);
+  cursor: pointer;
+}
+.pal-close:focus-visible {
+  outline: 2px solid var(--o-focus);
+  outline-offset: 2px;
+}
+.pal-close > .ic {
+  display: none;
+}
 .pal-scope {
-  padding: var(--o-space-2) var(--o-space-4);
-  border-bottom: 1px solid var(--o-line-1);
+  padding: 10px var(--o-space-4) 0;
 }
 .pal-scope .switch {
   display: inline-flex;
@@ -1003,12 +1020,13 @@ body.folded .nav[aria-current="page"]::before {
   color: var(--o-ink-2);
 }
 .pal-kind {
-  margin-right: var(--o-space-2);
   font: var(--o-type-meta);
 }
 .pal-list {
+  position: relative;
   overflow-y: auto;
   padding: 6px 8px 8px;
+  scroll-padding: 8px;
 }
 .pal-group {
   margin: 12px 8px 6px;
@@ -1049,8 +1067,14 @@ body.folded .nav[aria-current="page"]::before {
   margin-left: auto;
   display: flex;
   align-items: center;
-  gap: 3px;
+  gap: var(--o-space-2);
   color: var(--o-ink-3);
+}
+.pal-hint .state {
+  display: flex;
+}
+.pal-hint kbd + kbd {
+  margin-left: -4px;
 }
 .pal-empty {
   padding: 24px;
@@ -1063,7 +1087,7 @@ body.folded .nav[aria-current="page"]::before {
   gap: 8px 18px;
   padding: 10px 16px;
   border-top: 1px solid var(--o-line-1);
-  font: var(--o-type-meta);
+  font: var(--o-type-small);
   color: var(--o-ink-3);
 }
 .palette footer span {
@@ -1085,6 +1109,185 @@ body.folded .nav[aria-current="page"]::before {
   .pal-list {
     flex: 1;
   }
+  /* There are no keys to hint at, and no Esc, so the field ends in a close icon. */
+  .palette footer,
+  .palette kbd {
+    display: none;
+  }
+  .pal-close {
+    width: 44px;
+    height: 44px;
+    margin-right: -12px;
+  }
+  .pal-close > .ic {
+    display: block;
+  }
+}
+
+/* ── Beside a name: the peek, the menu and the keys ─────────────────────── */
+
+.peek {
+  position: fixed;
+  z-index: var(--o-layer-peek);
+  display: grid;
+  gap: 10px;
+  width: 280px;
+  padding: var(--o-space-4);
+  border: 1px solid var(--o-line-2);
+  border-radius: var(--o-radius-4);
+  background: var(--o-raised);
+  box-shadow: var(--o-shadow-1);
+  animation: fade var(--o-time-2) var(--o-ease-out) both;
+}
+.peek[hidden] {
+  display: none;
+}
+.peek-name {
+  display: flex;
+  align-items: center;
+  gap: var(--o-space-2);
+  margin: 0;
+  font: var(--o-type-name);
+}
+.peek-name > span:first-of-type {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.peek-name > .ic {
+  flex: none;
+  color: var(--o-ink-3);
+}
+.peek-name > .pill {
+  flex: none;
+  margin-left: auto;
+}
+.peek dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--o-space-1) var(--o-space-3);
+  margin: 0;
+  font: var(--o-type-small);
+}
+.peek dt {
+  color: var(--o-ink-3);
+}
+.peek dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.peek-open {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 10px;
+  border-top: 1px solid var(--o-line-1);
+  color: var(--o-ink-1);
+  font: var(--o-type-label);
+  text-decoration: none;
+}
+/* A press on a name peeks, so the phone's own menu of a link stays away. */
+@media (pointer: coarse) {
+  a[href*="#"] {
+    -webkit-touch-callout: none;
+  }
+}
+/* A thing's menu. A filter chip's, which looks the same, is beside the chip. */
+.thing-menu {
+  position: fixed;
+  inset: auto;
+  width: 240px;
+  margin: 0;
+  padding: var(--o-space-1);
+  border: 1px solid var(--o-line-2);
+  border-radius: var(--o-radius-4);
+  background: var(--o-raised);
+  box-shadow: var(--o-shadow-1);
+  color: var(--o-ink-1);
+  font: var(--o-type-small);
+}
+.thing-menu:popover-open {
+  animation: fade var(--o-time-2) var(--o-ease-out) both;
+}
+.thing-menu [role="menuitem"] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 32px;
+  padding: 0 var(--o-space-2);
+  border: 0;
+  border-radius: var(--o-radius-3);
+  background: none;
+  color: var(--o-ink-1);
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+.thing-menu [role="menuitem"]:hover {
+  background: var(--o-hover);
+}
+.thing-menu [role="menuitem"]:focus {
+  background: var(--o-press);
+  outline: 0;
+}
+.thing-menu [role="menuitem"]:focus-visible {
+  outline: 2px solid var(--o-focus);
+  outline-offset: -2px;
+}
+.thing-menu [aria-disabled="true"] {
+  color: var(--o-ink-3);
+  cursor: default;
+}
+.thing-menu .ic {
+  flex: none;
+  color: var(--o-ink-3);
+}
+.thing-menu kbd {
+  margin-left: auto;
+}
+.thing-menu hr {
+  margin: var(--o-space-1) 0;
+  border: 0;
+  border-top: 1px solid var(--o-line-1);
+}
+@media (max-width: 719.98px) {
+  .thing-menu [role="menuitem"] {
+    height: 44px;
+  }
+  .thing-menu kbd,
+  .peek kbd {
+    display: none;
+  }
+}
+/* Opened, it is the sheet itself that has the keyboard, which needs no ring. */
+.keys:focus {
+  outline: 0;
+}
+.keys .eyebrow {
+  margin: 0;
+}
+.keys h3.eyebrow {
+  margin-top: var(--o-space-2);
+}
+.keys dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  margin: 0;
+  color: var(--o-ink-2);
+  font: var(--o-type-small);
+}
+.keys dt,
+.keys dd {
+  display: flex;
+  align-items: center;
+  gap: var(--o-space-1);
+  height: 34px;
+  margin: 0;
+  border-bottom: 1px solid var(--o-line-1);
+}
+.keys dd {
+  justify-content: flex-end;
 }
 
 /* An area's icon in its box: a line-1 edge and the icon in ink-2. An area
@@ -2891,7 +3094,7 @@ a.chore:hover {
 @keyframes pop {
   from {
     opacity: 0;
-    transform: scale(0.97) translateY(-6px);
+    transform: scale(0.98);
   }
 }
 /* In forced colours the page's colours give way to the few the owner picked,
@@ -3113,6 +3316,50 @@ a.chore:hover {
   height: 12px;
   color: var(--o-ink-ash);
   pointer-events: none;
+}
+/* A filter chip's choices as the design's menu, where the browser lets a page
+   draw them, the chosen one ticked.
+   ponytail: no menu of ours for a filter, so a browser that doesn't know
+   appearance: base-select shows its own choices, until it does. */
+@supports (appearance: base-select) {
+  .chip select,
+  .chip select::picker(select) {
+    appearance: base-select;
+  }
+  .chip select::picker-icon {
+    display: none;
+  }
+  .chip select::picker(select) {
+    min-width: 200px;
+    max-height: 360px;
+    margin-block: 6px;
+    padding: var(--o-space-1);
+    border: 1px solid var(--o-line-2);
+    border-radius: var(--o-radius-4);
+    background: var(--o-raised);
+    box-shadow: var(--o-shadow-1);
+    color: var(--o-ink-1);
+    font: var(--o-type-small);
+  }
+  .chip option {
+    min-height: 32px;
+    padding: 0 var(--o-space-2);
+    border-radius: var(--o-radius-3);
+  }
+  .chip option:hover,
+  .chip option:focus {
+    background: var(--o-hover);
+  }
+  .chip option::checkmark {
+    content: "";
+    order: 1;
+    width: 5px;
+    height: 9px;
+    margin: 0 4px 3px auto;
+    border: solid var(--o-ink-1);
+    border-width: 0 1.6px 1.6px 0;
+    transform: rotate(45deg);
+  }
 }
 .list-count {
   margin-left: auto;
@@ -4099,7 +4346,7 @@ a.name:hover {
 }
 .ctl[open] {
   display: grid;
-  gap: var(--o-space-3);
+  gap: 14px;
   animation: pop var(--o-time-3) var(--o-ease-out) both;
 }
 .ctl::backdrop {
@@ -4120,8 +4367,17 @@ a.name:hover {
   font: var(--o-type-meta);
   color: var(--o-ink-3);
 }
-.ctl-icon {
-  display: flex;
+.ctl-icon .ibox {
+  width: 28px;
+  height: 28px;
+}
+.ctl-icon .ic {
+  width: 16px;
+  height: 16px;
+}
+.ctl .detail {
+  margin: 0;
+  color: var(--o-ink-3);
 }
 .ctl .eyebrow {
   margin: var(--o-space-2) 0 0;
@@ -4131,25 +4387,32 @@ a.name:hover {
   color: var(--o-ink-3);
 }
 .reach {
-  display: grid;
-  gap: var(--o-space-1);
   margin: 0;
   padding: 0;
+  border: 1px solid var(--o-line-1);
+  border-radius: var(--o-radius-3);
   list-style: none;
   font: var(--o-type-small);
-  color: var(--o-ink-2);
+  color: var(--o-ink-1);
 }
 .reach li {
   display: flex;
   align-items: center;
-  gap: var(--o-space-2);
-  min-height: 24px;
+  gap: 10px;
+  padding: 10px var(--o-space-3);
+}
+.reach li + li {
+  border-top: 1px solid var(--o-line-1);
 }
 .ctl-foot {
   display: flex;
   justify-content: flex-end;
   gap: var(--o-space-2);
-  margin-top: var(--o-space-2);
+  margin-top: 6px;
+}
+/* ponytail: the design's 14 px either side, here alone until every button has it (#236). */
+.ctl-foot .action {
+  padding: 0 14px;
 }
 .ctl .action:disabled {
   background: none;
@@ -4160,8 +4423,8 @@ a.name:hover {
 /* A toast: bottom right, over everything; across the bottom, above the bar, on a phone. */
 .toasts {
   position: fixed;
-  right: var(--o-space-6);
-  bottom: var(--o-space-6);
+  right: var(--o-space-4);
+  bottom: var(--o-space-4);
   z-index: var(--o-layer-toast);
   display: grid;
   gap: var(--o-space-2);
@@ -4175,18 +4438,28 @@ a.name:hover {
 }
 .toast {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--o-space-3);
-  padding: var(--o-space-4);
+  padding: 14px var(--o-space-4);
   border: 1px solid var(--o-line-2);
   border-radius: var(--o-radius-4);
   background: var(--o-raised);
   box-shadow: var(--o-shadow-2);
   animation: lift var(--o-time-2) var(--o-ease-out) both;
 }
+.toast > .si {
+  flex: none;
+  margin-top: 4px;
+}
 .toast > div {
+  display: grid;
   flex: 1;
+  gap: 2px;
   min-width: 0;
+}
+.toast > .action {
+  height: 28px;
+  padding: 0 var(--o-space-3);
 }
 .toast b {
   font: var(--o-type-name);
@@ -4437,7 +4710,7 @@ a.name:hover {
 
 /* Sources and Settings: the list of parts at the left on a desktop and above
    the screen on a phone, where it scrolls sideways and never wraps. */
-.set {
+div.set {
   display: grid;
   grid-template-columns: 200px minmax(0, 1fr);
   column-gap: var(--o-space-6);
@@ -4474,7 +4747,7 @@ a.name:hover {
   color: var(--o-ink-1);
 }
 @media (max-width: 719.98px) {
-  .set {
+  div.set {
     grid-template-columns: minmax(0, 1fr);
   }
   .parts {

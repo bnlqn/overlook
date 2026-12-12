@@ -4,9 +4,21 @@
 
 import { choiceItems, choices, listen } from "./choices.js";
 import { REPO } from "./config.js";
-import { bandRows, current, load, signOut } from "./controls.js";
-import { badge, by, key, kindIcon, kindWords, MARK, stateIcon, svg, tabIcon, link as thingLink, word } from "./draw.js";
-import { asIfNow, everyThing, OPENED, PINNED, page, readOpened, readPins, searchThings } from "./page.js";
+import { ask, bandRows, controlIcon, current, load, said, signOut } from "./controls.js";
+import { badge, by, key, kindIcon, kindWord, MARK, stateIcon, svg, tabIcon, link as thingLink, word } from "./draw.js";
+import { listenOver } from "./over.js";
+import {
+  aboutThing,
+  asIfNow,
+  everyThing,
+  OPENED,
+  PINNED,
+  page,
+  reachOf,
+  readOpened,
+  readPins,
+  searchThings,
+} from "./page.js";
 import { HERE, PAGES, to } from "./pages.js";
 import { age, code, drawnAt, esc, loadWords, matches, number, t, tabTitle, translate, when } from "./text.js";
 
@@ -167,6 +179,7 @@ function shell() {
   });
   listen();
   palette();
+  listenOver(() => last, goTo, pageName);
   tooltips();
 }
 
@@ -304,11 +317,23 @@ setInterval(() => {
   if (!document.hidden) fresh();
 }, 1000);
 
-// The scopes of ⌘K, as chips: everything, the things, or the screens.
+/**
+ * The screens a key or ⌘K goes to. A page of Checks, such as Unwatched, is of
+ * no area, so it is always there.
+ */
+const goTo = () =>
+  PAGES.filter(
+    (p) =>
+      (p !== PEOPLE || last?.people.length) &&
+      (!(p.area ?? p.of) || (last?.areas.find((a) => a.area === (p.area ?? p.of))?.shown ?? !p.area)),
+  );
+
+// The scopes of ⌘K, as chips: everything, the things, the screens, or the controls.
 const SCOPES = [
   ["all", "views.all"],
   ["things", "palette.things"],
   ["screens", "palette.screens"],
+  ["controls", "settings.controls"],
 ];
 
 // How many things ⌘K lists among everything, and in the scope of things.
@@ -322,6 +347,13 @@ function lit(name, typed) {
   return [...name].map((ch) => (ch.toLowerCase() === want[i] && ++i ? `<b>${esc(ch)}</b>` : esc(ch))).join("");
 }
 
+/** A message's HTML as the plain words it says. */
+function plain(html) {
+  const el = document.createElement("template");
+  el.innerHTML = html;
+  return el.content.textContent;
+}
+
 // ⌘K (or /): go to a page, a thing, an app or a tool, or a check in its
 // check engine, or choose a look or a language, by typing a few letters of
 // it, or an address, a MAC address or a domain. G then a page's key jumps
@@ -331,20 +363,16 @@ function palette() {
   box.className = "palette";
   // The box is a combobox: the focus stays where the owner types, and a
   // screen reader is told which entry the arrows pick.
-  box.innerHTML = `<div class="pal-in">${svg("search")}<input id="palette-q" type="text" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" placeholder="${t("palette.placeholder")}" autocomplete="off" spellcheck="false"></div>
+  box.innerHTML = `<div class="pal-in">${svg("search")}<input id="palette-q" type="text" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" placeholder="${t("palette.placeholder")}" autocomplete="off" spellcheck="false"><button type="button" class="pal-close" aria-label="${esc(t("closeup.close"))}">${key("Esc")}${svg("close")}</button></div>
     <div class="pal-scope"><div class="switch" role="group" aria-label="${t("palette.scope")}">${SCOPES.map(([id, words]) => `<button type="button" data-scope="${id}" aria-pressed="${id === "all"}">${t(words)}</button>`).join("")}</div></div>
-    <div class="pal-list" id="palette-list" role="listbox"></div>
-    <footer><span>${key("up")}${key("down")} ${t("palette.move")}</span><span>${key("enter")} ${t("palette.open")}</span><span><kbd>esc</kbd> ${t("palette.close")}</span></footer>`;
+    <div class="pal-list" id="palette-list" role="listbox"></div><span class="spoken" role="status"></span>
+    <footer><span>${key("up", "down")}${t("palette.move")}</span><span>${key("Enter")}${t("palette.open")}</span><span>${key("command", " Enter")}${t("palette.open_source")}</span><span>${key("&gt;")}${t("palette.controls")}</span></footer>`;
   document.body.append(box);
   const input = box.querySelector("input");
   const results = box.querySelector(".pal-list");
-  // A page of Checks, such as Unwatched, is of no area, so it is always there.
-  const pages = () =>
-    PAGES.filter(
-      (p) =>
-        (p !== PEOPLE || last?.people.length) &&
-        (!(p.area ?? p.of) || (last?.areas.find((a) => a.area === (p.area ?? p.of))?.shown ?? !p.area)),
-    );
+  // ">" before the words narrows to the controls, whatever the scope.
+  const scoped = () => (input.value.trimStart().startsWith(">") ? "controls" : scope);
+  const typed = () => input.value.replace(/^\s*>\s*/, "");
   // Each entry as HTML, and the words it's found by, as written.
   const link =
     (group) =>
@@ -358,16 +386,18 @@ function palette() {
       out: true,
     });
   let scope = "all";
-  // A thing opens its close-up, and says its kind and state; what it holds
+  // A thing opens its close-up, and says its state and kind; what it holds
   // that matched what was typed is said in code where a machine wrote it, such
   // as an address or an image, and as a name where it is one, such as a host.
   const thing = (group, th) => ({
     group,
     name: lit(th.name, input.value.replace(/^\w+:/, "")),
-    what: /[:/]|^[\d.]+$/.test(th.matched) ? code(th.matched) : esc(th.matched || th.source),
+    what: /^\S*[:/]\S*$|^[\d.]+$/.test(th.matched) ? code(th.matched) : esc(th.matched || th.source),
     glyph: svg(kindIcon(th.kind)),
     href: thingLink(th.kind, th.source, th.ref, th.product),
-    hint: `<span class="pal-kind">${t(kindWords(th.kind))}</span><span class="state">${stateIcon(th.state, true, 12)}</span>`,
+    hint: `<span class="state">${stateIcon(th.state, true, 12)}</span><span class="pal-kind">${t(kindWord(th.kind))}</span>`,
+    // The app itself, or the page the thing's source has, for ⌘ Enter.
+    source: () => aboutThing(last, { kind: th.kind, source: th.source, name: th.ref })?.url,
     found: true,
   });
   // With nothing typed, the last five things opened, where they are still read.
@@ -385,16 +415,54 @@ function palette() {
           .map((th) => thing(t("palette.things"), th))
       : recent();
   const screens = () =>
-    pages().map((p) => ({
+    goTo().map((p) => ({
       group: t("palette.go"),
       name: lit(pageName(p), input.value),
       words: [pageName(p)],
       glyph: svg(p.icon),
       href: to(p.href),
-      hint: p.key ? `<kbd>G</kbd><kbd>${p.key.toUpperCase()}</kbd>` : "",
+      hint: p.key ? key("g") + key(p.key) : "",
     }));
+  // Each control offered, on each thing it acts on, a chore that waits for one
+  // among them. Picked, it asks as it would from the thing's close-up.
+  const controls = () => {
+    const { signed, offers, running } = current();
+    if (!signed || !last) return [];
+    const acted = [
+      ...everyThing(last.areas).map((th) => ({ kind: th.kind, source: th.source, id: th.ref, name: th.name })),
+      ...[...last.chores.due, ...last.chores.week]
+        .filter((c) => c.kind)
+        .map((c) => ({ kind: c.kind, source: c.source, id: c.thing, name: c.name })),
+    ];
+    // Each word typed is in what the control says: a few letters of it would find a control on nearly everything.
+    const words = typed().trim().toLowerCase();
+    const has = (verb) => words.split(/\s+/).every((w) => verb.toLowerCase().includes(w));
+    return offers
+      .flatMap((o) => acted.filter((x) => x.kind === o.kind && x.source === o.source).map((x) => [o, x]))
+      .filter(([, x]) => !running.some((r) => r.source === x.source && r.thing === x.id))
+      .map(([o, x]) => ({ o, x, verb: plain(said(o, "verb", { name: x.name })) }))
+      .filter(({ verb }) => has(verb))
+      .slice(0, scoped() === "controls" ? MANY : SOME)
+      .map(({ o, x, verb }) => ({
+        group: t("settings.controls"),
+        name: lit(verb, words),
+        glyph: svg(controlIcon(o.id)),
+        href: "#",
+        hint: `<span class="pal-kind">${t("kind.control")}</span>`,
+        act: () => {
+          const about = aboutThing(last, { kind: x.kind, source: x.source, name: x.id });
+          ask(o, [{ id: x.id, name: x.name }], about ? reachOf(about.c) : []);
+        },
+        found: true,
+      }));
+  };
+  // Once something is typed, so that the list opens on the homelab: an app is
+  // here only where it is not a thing already, the tools, the checks, and the
+  // look and the language.
   const elsewhere = () => [
-    ...(last ? last.apps.links : []).map(link(t("side.apps"))),
+    ...(last ? last.apps.links : [])
+      .filter((l) => !everyThing(last.areas).some((th) => th.kind === "app" && th.name === l.link.name))
+      .map(link(t("side.apps"))),
     ...(last ? last.tools : []).map(link(t("side.tools"))),
     ...(last ? last.checks : []).map((c) => {
       const area = c.area ? t(`area.${c.area}`) : "";
@@ -408,18 +476,30 @@ function palette() {
         out: true,
       };
     }),
-    // The look and the language, once something is typed, so that the list
-    // opens on the homelab.
-    ...(input.value.trim() ? choiceItems().map((i) => ({ ...i, href: "#" })) : []),
+    ...choiceItems().map((i) => ({ ...i, href: "#" })),
   ];
-  const everything = () => [
-    ...(scope === "screens" ? [] : things()),
-    ...(scope === "things" ? [] : screens()),
-    ...(scope === "all" ? elsewhere() : []),
-  ];
+  const everything = () => {
+    const only = scoped();
+    const all = only === "all";
+    return [
+      ...(all || only === "things" ? things() : []),
+      ...(all || only === "screens" ? screens() : []),
+      ...(only === "controls" || (all && input.value.trim()) ? controls() : []),
+      ...(all && input.value.trim() ? elsewhere() : []),
+    ];
+  };
   let items = [];
   let at = 0;
+  // The list ends on a whole row over the foot, never through the middle of one.
+  const whole = () => {
+    results.style.maxHeight = "";
+    if (results.scrollHeight <= results.clientHeight || !box.querySelector("footer").offsetHeight) return;
+    const room = results.getBoundingClientRect().top + results.clientHeight - 8;
+    const fits = [...results.querySelectorAll(".pal-item")].findLast((a) => a.getBoundingClientRect().bottom <= room);
+    if (fits) results.style.maxHeight = `${fits.offsetTop + fits.offsetHeight + 8}px`;
+  };
   const draw = () => {
+    for (const b of box.querySelectorAll("[data-scope]")) b.setAttribute("aria-pressed", b.dataset.scope === scoped());
     items = everything().filter((i) => i.found || matches(input.value, ...i.words));
     at = Math.max(0, Math.min(at, items.length - 1));
     const rows = items.map(
@@ -429,7 +509,11 @@ function palette() {
         ${i.glyph}<span class="title">${i.name}</span>${i.what ? `<span class="detail">${i.what}</span>` : ""}
         <span class="pal-hint">${i.hint || (i.out ? svg("out") : "")}</span></a>`,
     );
-    results.innerHTML = rows.join("") || `<p class="pal-empty">${t("palette.nothing")}</p>`;
+    const ungranted = scoped() === "controls" && !typed();
+    results.innerHTML =
+      rows.join("") || `<p class="pal-empty">${t(ungranted ? "palette.no_controls" : "palette.nothing")}</p>`;
+    box.querySelector("[role=status]").textContent = input.value.trim() ? t("palette.found", { n: items.length }) : "";
+    whole();
     results.querySelector(".on")?.scrollIntoView({ block: "nearest" });
     if (items.length) input.setAttribute("aria-activedescendant", `pal-${at}`);
     else input.removeAttribute("aria-activedescendant");
@@ -437,13 +521,16 @@ function palette() {
   const open = () => {
     input.value = "";
     at = 0;
-    draw();
     box.showModal();
+    draw();
     input.focus();
   };
-  const go = (i) => {
+  // In its source, where it has a page there, opens apart, as a source's links do.
+  const go = (i, inSource = false) => {
     box.close();
-    if (i.act) i.act();
+    const source = inSource && i.source?.();
+    if (source) window.open(source, "_blank", "noopener");
+    else if (i.act) i.act();
     else if (i.out) window.open(i.href, "_blank", "noopener");
     else location.href = i.href;
   };
@@ -459,7 +546,7 @@ function palette() {
     }
     if (e.key === "Enter" && items[at]) {
       e.preventDefault();
-      go(items[at]);
+      go(items[at], e.metaKey || e.ctrlKey);
     }
   });
   results.addEventListener("mousemove", (e) => {
@@ -477,11 +564,12 @@ function palette() {
     }
   });
   box.addEventListener("click", (e) => {
-    if (e.target === box) box.close();
+    if (e.target === box || e.target.closest(".pal-close")) box.close();
     const chip = e.target.closest("[data-scope]");
     if (chip) {
       scope = chip.dataset.scope;
-      for (const b of box.querySelectorAll("[data-scope]")) b.setAttribute("aria-pressed", b === chip);
+      // The ">" typed would hold the list to the controls, whatever was chosen.
+      input.value = typed();
       at = 0;
       draw();
       input.focus();
@@ -505,7 +593,7 @@ function palette() {
       open();
       return;
     }
-    const p = Date.now() - g < 800 && pages().find((p) => p.key === e.key.toLowerCase());
+    const p = Date.now() - g < 800 && goTo().find((p) => p.key === e.key.toLowerCase());
     if (p) location.href = to(p.href);
     g = e.key.toLowerCase() === "g" ? Date.now() : 0;
   });

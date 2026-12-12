@@ -27,6 +27,7 @@ import {
   thingView,
   word,
 } from "./draw.js";
+import { putMore } from "./over.js";
 import {
   nextSort,
   OPENED,
@@ -222,6 +223,7 @@ function drawCloseup(m) {
       },
       m,
     );
+  putMore(panel, location.hash);
   if (id === shown) panel.scrollTop = scrolled;
   if (wasHidden || (inside && id !== shown)) panel.querySelector("#cu-name").focus();
   else if (inside) controls()[at]?.focus();

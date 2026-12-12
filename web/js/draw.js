@@ -3,7 +3,7 @@
 // hour as bars or areas, and shares. Every value from the snapshot is escaped
 // here or by t().
 
-import { AREAS, factColumn, narrow, RECENT, STATES, thingAddress, VIEWS, WHATS } from "./page.js";
+import { AREAS, factColumn, MACHINE_FACTS, narrow, RECENT, STATES, thingAddress, VIEWS, WHATS } from "./page.js";
 import { PAGES, to } from "./pages.js";
 import { clock, code, compact, day, esc, list, ms, number, say, sayCode, span, t, weekday, when } from "./text.js";
 
@@ -14,6 +14,7 @@ import { clock, code, compact, day, esc, list, ms, number, say, sayCode, span, t
 const ICON = {
   apps: "apps",
   archive: "backup",
+  block: "block",
   bolt: "bolt",
   box: "guest",
   caret: "down",
@@ -535,6 +536,9 @@ export const kindIcon = (kind) => LISTED[kind]?.[2] ?? homeOf(kind).icon;
 /** What a kind of thing is called, as its list is. */
 export const kindWords = (kind) => LISTED[kind]?.[1] ?? (kind === "app" ? "kind.app" : `things.${kind}`);
 
+/** What one of a kind is called, as a peek and the palette say it. */
+export const kindWord = (kind) => `kind.${kind}`;
+
 /**
  * A close-up, in the design's order: its head, its jump row, its facts, its
  * ties and, for a host, its charts. kind is host, guest or stack, and c what
@@ -710,10 +714,6 @@ export function appCloseup(c) {
     ],
   });
 }
-
-// The facts whose values a machine wrote, in code. UniFi's own words are kept
-// for a Segment's VLAN and subnet, as the source names them.
-const MACHINE_FACTS = new Set(["unifi.fact.address", "unifi.fact.vlan", "unifi.fact.subnet"]);
 
 /**
  * What the owner said of a thing as facts of its close-up: what its source
