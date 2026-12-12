@@ -19,10 +19,7 @@ export const PROBLEMS = [
  * What breaks a rule today and is redrawn by a later ticket, which takes its
  * line out of here. The test fails on a line that nothing on the page needs.
  */
-export const LATER = [
-  // What a source says of a thing, such as exited, is not its state.
-  { ticket: 231, rule: "ember", at: "td .detail > .tone-red", why: "it is ember, with no icon, in a list" },
-];
+export const LATER = [];
 
 /**
  * What is wrong with the page as it stands: each piece of the screens that is

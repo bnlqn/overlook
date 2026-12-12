@@ -503,6 +503,17 @@ function palette() {
   document.addEventListener("click", (e) => {
     if (e.target.closest("[data-palette]")) open();
   });
+  // A list's bar, wherever it is drawn: a set chip's close lets its value go,
+  // and a phone's Filter chip shows the others.
+  document.addEventListener("click", (e) => {
+    const select = e.target.closest("[data-unset]")?.parentElement.querySelector("select");
+    if (select) {
+      select.value = "";
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    const fold = e.target.closest("[data-chips]");
+    if (fold) fold.setAttribute("aria-expanded", fold.getAttribute("aria-expanded") !== "true");
+  });
   let g = 0;
   document.addEventListener("keydown", (e) => {
     const typing = e.target.closest("input, textarea, [contenteditable]");
@@ -513,9 +524,12 @@ function palette() {
       return;
     }
     if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
+    // On a list's page / searches the list, as its field says, and elsewhere everything.
     if (e.key === "/") {
       e.preventDefault();
-      open();
+      const field = document.querySelector(".list-bar:not([hidden]) [data-search]");
+      if (field) field.focus();
+      else open();
       return;
     }
     const p = Date.now() - g < 800 && pages().find((p) => p.key === e.key.toLowerCase());

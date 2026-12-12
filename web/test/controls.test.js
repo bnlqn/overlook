@@ -40,7 +40,7 @@ setWords({
   "control.type": "Type {name} to confirm.",
   "control.cancel": "Cancel",
   "control.undo": "Undo",
-  "control.selected": "Selected: {n}",
+  "control.selected": "{n} selected",
   "control.error.other": "Overlook couldn't ask for that.",
   "list.clear": "Clear",
   "closeup.close": "Close",
@@ -176,7 +176,7 @@ test("a toast says what was asked, what the source said and how long it took, an
 
 test("the selection bar counts the rows and offers each control that works on many", () => {
   const html = selectionBar(3, [restart]);
-  assert.match(html, /Selected: 3/);
+  assert.match(html, /3 selected/);
   assert.match(html, /data-many="restart" data-source="Fixture"/);
   assert.match(html, /data-sel-clear>Clear<\/button>/);
 });

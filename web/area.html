@@ -34,7 +34,6 @@
 <body>
 <main>
   <header class="screen-head">
-    <p class="eyebrow" id="eyebrow" hidden></p>
     <h1 id="title"></h1>
     <p id="summary" data-t="loading"></p>
     <div id="range"></div>
@@ -46,27 +45,23 @@
     </header>
     <div class="checks"></div>
   </section>
-  <!-- An area's lists, as the design's list: its hosts, guests, stacks, or each
-       kind of thing it has behind a tab, and the Network area's resolvers and
-       routes (js/area.js). -->
-  <div id="hosts-kinds" hidden></div>
+  <!-- An area's lists, as the design's list: its hosts, guests, stacks or a
+       kind of thing it has, the Network area's resolvers and the Security
+       area's routes (js/area.js). -->
   <section class="lst list" id="hosts" hidden aria-labelledby="hosts-title">
     <header class="lst-head"></header>
-    <div id="hosts-views"></div>
     <div id="hosts-bar"></div>
     <div id="hosts-body"></div>
     <p class="spoken" id="hosts-status" role="status" aria-live="polite"></p>
   </section>
   <section class="lst list" id="resolvers" hidden aria-labelledby="resolvers-title">
     <header class="lst-head"></header>
-    <div id="resolvers-views"></div>
     <div id="resolvers-bar"></div>
     <div id="resolvers-body"></div>
     <p class="spoken" id="resolvers-status" role="status" aria-live="polite"></p>
   </section>
   <section class="lst list" id="routes" hidden aria-labelledby="routes-title">
     <header class="lst-head"></header>
-    <div id="routes-views"></div>
     <div id="routes-bar"></div>
     <div id="routes-body"></div>
     <p class="spoken" id="routes-status" role="status" aria-live="polite"></p>
