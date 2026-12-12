@@ -167,8 +167,14 @@ const second = (d) => new Date(d).toLocaleTimeString(locale, { hour: "2-digit", 
 /** A day of the week, short: "Tue". */
 export const weekday = (d) => new Date(d).toLocaleDateString(locale, { weekday: "short" });
 
-/** A day of the month: "28". */
-export const date = (d) => new Date(d).toLocaleDateString(locale, { day: "numeric" });
+// Today and now as the viewer's language says them by themselves.
+const said = (unit) => new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(0, unit);
+
+/** Today, beside the days of the week: "Today". */
+export const today = () => said("day").replace(/^./u, (c) => c.toLocaleUpperCase(locale));
+
+/** The end of a span that runs to this moment: "now". */
+export const rightNow = () => said("second");
 
 /** A day: "Tue 28 Oct", or "Tue, Oct 28". */
 export const day = (d) => new Date(d).toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "short" });
