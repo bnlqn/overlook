@@ -378,9 +378,11 @@ mockups' tile of one figure.
   - **Its figure** in `figure` `ink-1`, its unit smaller in `ink-3` ("**41** %"), its label in
     `small` `ink-3` beneath, and at the right, level with it, a sparkline of ticks: 12 bars, 4 px
     wide, 2 px apart, 32 px at most, in `series-whole`, the newest in `ink-1`.
-  - **Its foot**, under a line-1 rule: one line in `small` `ink-3` with a count or the change
-    ("3 new clients this week"), or a notice in one line with its icon.
-- **Behaves:** the whole tile opens the area; a figure opens the list it counts.
+  - **Its foot**, under a line-1 rule: one line in `small` `ink-3`, the worst there is to say:
+    its problem, its failing check, a source that didn't answer, its notice, or what is new
+    ("3 new clients this week"), each with its icon, or else how its checks are.
+- **Behaves:** the whole tile opens the area. With no reading of its hours it has no ticks, and
+  an area with nothing in it has no tile.
 - **Reads aloud:** "Network, degraded: 41 % of lookups blocked, 3 new clients this week".
 - **Phone:** the tiles stack, full width, their ticks kept.
 - **On:** the overview.

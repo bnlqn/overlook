@@ -7,7 +7,80 @@
 import { anchor, readme } from "./config.js";
 import { english, t } from "./text.js";
 
+const DAY = 864e5;
+
 export const AREAS = ["network", "servers", "storage", "apps", "security"];
+
+/**
+ * The one figure of each area's tile on the overview: the number that says
+ * most of the area, its label and, from the readings kept of it, what it was
+ * each hour. Each is null where no source gives what it is made of, and the
+ * tile then says the first figure the area's sources give, or its checks.
+ */
+const AREA_FIGURES = {
+  // The share of the lookups blocked today.
+  network: ({ figures }) => {
+    const f = figures.find(
+      (x) => x.label.key === "resolver.dns_lookups" && x.value > 0 && x.detail?.args?.blocked >= 0,
+    );
+    return (
+      f && {
+        value: percentage(f.detail.args.blocked / f.value),
+        label: { key: "tile.blocked" },
+        hours: f.within && f.hours.map((all, i) => (all ? f.within.hours[i] / all : 0)),
+      }
+    );
+  },
+  // How busy the hosts are.
+  // ponytail: the plain mean of the hosts, a small one counting as much as a
+  // large one; weigh them by their threads once every source gives those.
+  servers: ({ hosts, charts }) => {
+    const busy = (hosts?.rows ?? []).map((h) => h.cpu).filter((cpu) => cpu !== null);
+    const levels = charts.find((c) => c.measures && c.title.key === "chart.processor")?.series ?? [];
+    return (
+      busy.length && {
+        value: percentage(mean(busy)),
+        label: { key: "tile.processor" },
+        hours: levels[0]?.hours.map((_, i) => mean(levels.map((s) => s.hours[i]))),
+      }
+    );
+  },
+  // The fullest store.
+  storage: ({ lists }) => {
+    const share = ({ row: { meter } }) => meter.used / meter.total;
+    const [fullest] = (lists?.find((l) => l.kind === "store")?.rows ?? [])
+      .filter((r) => r.row.meter?.total > 0)
+      .sort((a, b) => share(b) - share(a));
+    return (
+      fullest && {
+        value: percentage(share(fullest)),
+        label: { key: "tile.room", args: { name: fullest.name } },
+        hours: fullest.charts[0]?.series[0].hours,
+      }
+    );
+  },
+  // The plays going on.
+  apps: ({ figures }) => {
+    const f = figures.find((x) => x.label.key === "mediaserver.plays");
+    return f && { value: count(f.detail?.args?.n ?? 0), label: { key: "tile.playing" }, hours: f.hours };
+  },
+  // The days until the next certificate ends. One that has ended is a notice.
+  security: ({ lists }) => {
+    const left = (lists?.find((l) => l.kind === "certificate")?.rows ?? [])
+      .filter((r) => r.value?.key === "certificate.expires")
+      .map((r) => r.value.args.ms);
+    return (
+      left.length && {
+        value: { key: "span.days", args: { n: Math.floor(Math.min(...left) / DAY) } },
+        label: { key: "tile.expiry" },
+      }
+    );
+  },
+};
+
+const count = (n) => ({ key: "number", args: { n } });
+const percentage = (share) => ({ key: "percent", args: { n: Math.round(100 * share) } });
+const mean = (values) => values.reduce((sum, v) => sum + v, 0) / values.length;
 
 /**
  * The check engines Overlook reads, by their adapters' keys, in the order
@@ -18,8 +91,6 @@ export const CHECK_ENGINES = ["gatus", "uptimekuma", "grafana", "prometheus", "c
 
 /** How many results a strip shows: as many as a check engine gives (snapshot.Recent). */
 export const RECENT = 30;
-
-const DAY = 864e5;
 
 /**
  * What the page says of the snapshot read, at now:
@@ -37,7 +108,9 @@ const DAY = 864e5;
  *   are up and how many are in each state, its summary, its middle response
  *   time, its strip and what it says in words, its charts, its sections and
  *   its silent sources;
- * - today: its tiles and how many columns they take;
+ * - tiles: the overview's tile of each area shown;
+ * - today: every figure the sources give for today, as tiles, each with its
+ *   area, on whose page it is;
  * - events: this week's, newest first, and what to say with none;
  * - week: its seven days and each area's lane along them;
  * - timeline: everything the sources remember of the week, newest first,
@@ -77,6 +150,7 @@ export function page(read, now) {
   const waits = chores(snap, now);
   const owns = owned(snap, areas);
   const links = [...apps.links, ...tools];
+  const figures = today(snap);
   return {
     now,
     // When the snapshot was read, for the bar's freshness, and the sources
@@ -92,7 +166,8 @@ export function page(read, now) {
     notices: noticed,
     checks,
     areas,
-    today: today(snap),
+    tiles: areas.filter((a) => a.shown).map((a) => areaTile(a, figures.tiles, noticed, now)),
+    today: figures,
     events: events(snap, checks, silence, now),
     week: lanesOf(areaLanes(areas), snap.events, now),
     timeline: timeline(snap, checks, areas, now),
@@ -468,6 +543,8 @@ function areaOf(area, snap, checks, engines, told) {
     routes: routeList(own),
     // Every chart as its source gave it, before added up, for a close-up's own.
     own: snap.charts.filter((c) => c.area === area),
+    // The sources that say what it has, or with none its check engines.
+    sources: own.length ? [...new Set(own.map((s) => s.source))] : decided.sources,
     silent: silence,
   };
 }
@@ -546,6 +623,106 @@ function pace(recent) {
   return gaps.length ? gaps[gaps.length >> 1] : Number.POSITIVE_INFINITY;
 }
 
+/** How many hours of its readings an area's tile shows, a tick each. */
+const TICKS = 12;
+
+/**
+ * An area's tile on the overview: its state, null while it is up or no check
+ * judges it; what it holds, as texts; its one figure (AREA_FIGURES), with its
+ * unit and label; its last hours, oldest first, null with no readings; and
+ * the one line at its foot, as texts said side by side, with the state whose
+ * mark it has, or null.
+ */
+function areaTile(area, tiles, notices, now) {
+  const { rows = [] } = area.lists?.find((l) => l.kind === "client") ?? {};
+  const figures = tiles.filter((f) => f.area === area.area);
+  const own = AREA_FIGURES[area.area]({ ...area, figures });
+  const [first] = figures;
+  const hours = own?.hours ?? [];
+  const checked = !own && !first;
+  return {
+    area: area.area,
+    state: area.judged && area.state !== "up" ? area.state : null,
+    holds: heldBy(area, rows),
+    figure: own
+      ? { value: own.value, label: own.label }
+      : first
+        ? { value: count(first.value), ...(first.unit && { unit: first.unit }), label: first.label }
+        : area.checks.length
+          ? {
+              value: count(area.up),
+              unit: { key: "tile.of", args: { n: area.checks.length } },
+              label: { key: "tile.checks" },
+            }
+          : null,
+    ticks: hours.length >= TICKS ? hours.slice(-TICKS) : null,
+    foot: tileFoot(
+      area,
+      notices.filter((n) => n.area === area.area),
+      rows.filter((r) => r.seen?.new).length,
+      checked,
+      now,
+    ),
+  };
+}
+
+/** What an area holds, in counts: at most two, or with none to count, its sources' names. */
+function heldBy({ lists, guests, hosts, apps, routes, sources }, clients) {
+  const listed = (kind) => lists?.find((l) => l.kind === kind)?.rows.length;
+  const segments = new Set(clients.map((r) => r.segment).filter(Boolean)).size;
+  const held = Object.entries({
+    clients: clients.length,
+    segments,
+    guests: guests?.rows.length,
+    hosts: hosts?.rows.length,
+    stores: listed("store"),
+    backups: listed("backup"),
+    apps: apps?.rows.length,
+    ways_in: routes?.rows.length,
+    certificates: listed("certificate"),
+  })
+    .filter(([, n]) => n)
+    .map(([what, n]) => ({ key: `holds.${what}`, args: { n } }));
+  return held.length ? held.slice(0, 2) : sources.map((name) => ({ name }));
+}
+
+/**
+ * The line at the foot of an area's tile, the worst there is to say: its
+ * first problem, its first failing check, its sources that didn't answer, its
+ * worst notice, how many clients are new, and with none of them how its
+ * checks are or, where the figure says that already, how long they have been
+ * quiet.
+ */
+function tileFoot(area, notices, fresh, checked, now) {
+  const { problems, checks, up, silent } = area;
+  if (problems.length) {
+    const since = problems.length === 1 && problems[0].since;
+    const down = { key: "status.checks_down", args: { names: someOf(problems) } };
+    return { mark: "down", text: [down, ...(since ? [{ key: "needs.since", args: { at: since } }] : [])] };
+  }
+  const failing = checks.find((c) => c.state === "failing");
+  if (failing) {
+    const { name, run, threshold } = failing;
+    const how = threshold ? { key: "needs.failing_of", args: { run, threshold } } : { key: "state.failing" };
+    return { mark: "failing", text: [{ name }, how] };
+  }
+  if (silent.length) return { mark: "notice", text: [{ key: "source.no_answer", args: { names: silent } }] };
+  const worst = notices.find((n) => n.row.tone === "red") ?? notices[0];
+  if (worst) return { mark: "notice", text: [worst.row.title, ...(worst.row.value ? [worst.row.value] : [])] };
+  if (fresh) return { mark: "new", text: [{ key: "tile.new_clients", args: { n: fresh } }] };
+  if (!checks.length) return { mark: null, text: [{ key: "area.no_checks" }] };
+  const since = checked && quietSince(checks);
+  if (since) return { mark: null, text: [{ key: "status.quiet_for", args: { ms: now - since } }] };
+  return {
+    mark: null,
+    text: [
+      up === checks.length
+        ? { key: "area.checks_up", args: { n: up } }
+        : { key: "area.checks_up_of", args: { up, n: checks.length } },
+    ],
+  };
+}
+
 /** A check's states (CONTEXT.md, Check), in the order an area counts them. */
 const CHECK_STATES = ["up", "failing", "down", "unknown"];
 
@@ -572,7 +749,7 @@ function missing(snap, names) {
 // ── Today: the figures, added up and joined into tiles ───────────────────
 
 /**
- * Today's tiles and how many columns they take. Each tile is a figure, added
+ * Today's tiles, each drawn on its area's page. Each tile is a figure, added
  * up and joined, and says whether it's wide, which colour its parts start
  * from, and the sources of its kind that gave none of it.
  */
@@ -588,9 +765,7 @@ function today(snap) {
     start: f.shares?.some((s) => !s.tone) ? 2 * coloured++ : 0,
     lacking: f.sources ? missing(snap, f.sources) : [],
   }));
-  // As many columns as make the rows even, a wide tile counting two.
-  const slots = tiles.reduce((n, f) => n + (f.wide ? 2 : 1), 0);
-  return { tiles, columns: evenColumns(slots, 6) };
+  return { tiles };
 }
 
 /**
@@ -681,7 +856,7 @@ function addHours(a, b) {
  * How many columns n tiles take so their rows come out even, at most most
  * to a row: 8 tiles in rows of 4, not 6 and 2.
  */
-function evenColumns(n, most) {
+export function evenColumns(n, most) {
   return n ? Math.ceil(n / Math.ceil(n / most)) : 1;
 }
 

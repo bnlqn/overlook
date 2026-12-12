@@ -96,14 +96,19 @@ The specimen's invented homelab is not the demo's, so other names, other numbers
 
 | Id | Screen | Where | The picture | The page | Fixed by | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| T1 | overview | all | five tiles, one an area: its icon in a box, its name, a line on what it holds, one figure, its ticks, and a line at the foot with its one problem, notice or new thing | none | #228 | open |
-| T2 | overview | all | no tile for a source | fifteen under "Today": Photos, Backups, Guests, Hosts, Containers, Library, Torrents, Transcoding, Plays, Listened, Documents, Files, UPS, Clients, DNS lookups | #228; each figure must stay reachable on its area's page or a close-up | open |
-| T3 | overview | all | an area that isn't up has a state pill at its tile's right: "Degraded" | a tile that isn't well turns its title and icon yellow, with no word | #228 | open |
-| T4 | overview | all | an area's checks are a line in its tile | an Areas table: Health, a Checks ring, Response, and a strip of results in two colours | #228 | open |
-| T5 | overview | desktop | three tiles, then two | five across, three rows | #228 | open |
-| T6 | overview | rail | two across, Security alone on the last row at full width | four across | #228, #230 | open |
-| T7 | overview | phone | one under another, each the width of the screen | two across, their words wrapping to three lines | #228, #230 | open |
-| T8 | overview | all | ticks by the hour, grey with the newest in ink | blocks, meters, sparklines and share bars, up to three in a tile | #228 | open |
+| T1 | overview | all | five tiles, one an area: its icon in a box, its name, a line on what it holds, one figure, its ticks, and a line at the foot with its one problem, notice or new thing | none | #228 | fixed |
+| T2 | overview | all | no tile for a source | fifteen under "Today": Photos, Backups, Guests, Hosts, Containers, Library, Torrents, Transcoding, Plays, Listened, Documents, Files, UPS, Clients, DNS lookups | #228. Each figure, with its hours, shares and meters, is in the Today strip on its area's page | fixed |
+| T3 | overview | all | an area that isn't up has a state pill at its tile's right: "Degraded" | a tile that isn't well turns its title and icon yellow, with no word | #228 | fixed |
+| T4 | overview | all | an area's checks are a line in its tile | an Areas table: Health, a Checks ring, Response, and a strip of results in two colours | #228. The count in each state, the middle response and the strip of them all head the checks on the area's page | fixed |
+| T5 | overview | desktop | three tiles, then two | five across, three rows | #228 | fixed |
+| T6 | overview | rail | two across, Security alone on the last row at full width | four across | #228, #230 | fixed |
+| T7 | overview | phone | one under another, each the width of the screen | two across, their words wrapping to three lines | #228, #230 | fixed |
+| T8 | overview | all | ticks by the hour, grey with the newest in ink | blocks, meters, sparklines and share bars, up to three in a tile | #228 | fixed |
+| T9 | overview | all | five figures: lookups blocked, processor, room on tank, people using the apps, days to the next renewal | the same five, worded as what the sources say: "playing now" counts plays, not people, and "until a certificate expires" is what a certificate says, not when it is renewed | stays: the plan's words for Apps and Security | deliberate |
+| T10 | overview | all | Security has twelve ticks, all alike | none | stays: nothing keeps how a certificate's days went, and no reading is invented | deliberate |
+| T11 | overview | all | Security, with no new thing, says "No new ways in this week", and Servers "37 of 38 guests running" | a quiet area's foot says how its checks are, "5 checks up" | stays: only a client is known to be new, and the checks are there for every area | deliberate |
+| T12 | overview, fewer than five areas | all | not drawn | only the areas that hold something, filling their rows: one, or two and two, or three | stays: the sidebar leaves an empty area out too | deliberate |
+| T13 | overview | all | pieces.md had a tile's figure open the list it counts | the whole tile opens its area | stays: the figures are shares, which count no list, and a link in a link is none; pieces.md now says so | deliberate |
 
 ### Today, notices, chores and the rest
 
@@ -335,6 +340,7 @@ Each is written down so that the ticket it touches says what it did. The right-h
 | P6 | README.md: ember is for a problem, which is a check that alerts; pieces.md: a failed control has the down icon | a failed toast in ember | the picture and pieces.md: the control the owner asked for did not happen |
 | P7 | the plan: Checks, People, Sources and Settings are in a menu at the top right of the overview on a phone | the phone's bar ends in the search | the plan, since it says where they are reached from |
 | P8 | the plan of screens: `/` is search, from anywhere | `/` is a key hint in a list's own search | the picture: `/` goes to the list's search where the screen is a list, and to the palette everywhere else; ⌘K is the palette on both |
+| P9 | the plan gives each area four lines, chosen by a rule | one figure and one line at the foot | the picture; the other three are on the area's page, which the tile opens |
 
 ## Levelled in the specimen
 

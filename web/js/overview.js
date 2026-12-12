@@ -1,38 +1,29 @@
-// The overview: how everything is, what needs the owner, today's figures, each area
-// and its checks, today by the hour, what happened, the week, the apps, and
+// The overview: how everything is, what needs the owner, a tile for each area,
+// today by the hour, what happened, the week, the apps, and
 // the chores. It writes what page() says (page.js) and decides nothing.
 
 import { answer, show } from "./closeup.js";
 import {
-  also,
+  areaTile,
   badge,
   bars,
   by,
   choreRow,
   eventMark,
-  figureMeter,
-  fromSources,
-  GREEN,
-  hourStart,
-  hourTip,
   INK,
   judgedCloseup,
   lastDay,
   legend,
   more,
   needRows,
-  rise,
   seriesColours,
-  shares,
+  seriesOf,
   sparkline,
   stateIcon,
-  strip,
   summary,
   svg,
-  TONE,
   TONE_COLOUR,
   tip,
-  word,
 } from "./draw.js";
 import { lanes } from "./lanes.js";
 import {
@@ -47,11 +38,10 @@ import {
   togglePin,
   visit,
 } from "./page.js";
-import { PAGES, to } from "./pages.js";
-import { pageName, start } from "./shell.js";
-import { ago, clock, day, esc, list, ms, number, say, sideBySide, stamp, t, when } from "./text.js";
+import { to } from "./pages.js";
+import { start } from "./shell.js";
+import { ago, clock, day, esc, ms, number, say, sideBySide, stamp, t, when } from "./text.js";
 
-const page = (area) => PAGES.find((p) => p.area === area);
 const where = (area) => (area ? t(`area.${area}`) : "");
 const $ = (id) => document.getElementById(id);
 
@@ -94,38 +84,11 @@ function renderCloseup(m) {
   show($("closeup"), $("cu-scrim"), c ? judgedCloseup(c, m.now) : "");
 }
 
-// ── Today: each figure, opening its area's page ──────────────────────────
+// ── The areas: a tile each, opening its page ─────────────────────────────
 
-// A figure's hours as series: its own, then the part within them, if any.
-const seriesOf = (f) => [{ label: f.label, hours: f.hours }, ...(f.within ? [f.within] : [])];
-
-function renderToday({ tiles, columns }, now) {
-  $("today-block").hidden = !tiles.length;
-  $("today").style.setProperty("--cols", columns);
-  $("today").innerHTML = tiles
-    .map((f, i) => {
-      const hours = f.hours || [];
-      const series = seriesOf(f);
-      const colours = seriesColours(series.length);
-      const tips = hours.map((_, k) =>
-        hourTip(series, colours, k, hourStart(k, hours.length, now), { last: k === hours.length - 1 }),
-      );
-      // A tile's label has no room for its source, so the line under the
-      // number starts with it. A tile several figures share is none of their
-      // sources': each of the others is named after its number, and every one
-      // in the bar. One added up from some of its sources says so.
-      const sub = f.wide
-        ? ""
-        : f.also
-          ? list(f.also.map(also))
-          : [f.by && esc(f.by), f.detail && say(f.detail), fromSources(f)].filter(Boolean).join(" · ");
-      return `<a class="figure-tile${f.wide ? " wide" : ""}${f.tone ? ` tone-${f.tone}` : ""}" href="${to(f.area)}" style="--i:${i}">
-      <span class="head"><span class="ibox">${svg(f.icon)}</span><span class="label">${say(f.label)}</span></span>
-      <span class="figure">${num(`${f.area}.${i}`, f.value)}${f.unit ? `<small> ${say(f.unit)}</small>` : ""}</span>
-      <span class="sub">${rise(sub)}</span>
-      <span class="viz">${sparkline(hours, INK, tips)}${f.shares?.length || f.wide ? shares(f, f.start) : ""}${(f.meters || []).map((m) => figureMeter(m)).join("")}</span></a>`;
-    })
-    .join("");
+function renderAreas(tiles) {
+  $("areas-block").hidden = !tiles.length;
+  $("areas").innerHTML = tiles.map(areaTile).join("");
 }
 
 // ── Today by the hour: each figure with hours, as bars, beside the events.
@@ -144,59 +107,6 @@ function renderHours(tiles, now) {
       <div class="chart-head"><span class="label">${svg(f.icon)}${say(f.label)}${by(f)}</span>${legend(series, colours)}</div>
       <div class="chart-top"><span class="figure">${num(`hours.${f.area}.${i}`, f.value)}</span><span class="detail">${f.detail ? say(f.detail) : ""}</span></div>
       ${bars(series, colours, now)}</div>`;
-    })
-    .join("");
-}
-
-// ── The areas, as a table that unfolds into their checks ─────────────────
-
-const unfolded = new Set();
-
-// An area's moment: yellow when any check failed then, ember when one had alerted, each named in its tooltip.
-const moment = (r) =>
-  r && {
-    ...r,
-    tip: tip(
-      clock(r.at),
-      r.failed.length
-        ? r.failed.map(({ check, alerted }) => [
-            TONE_COLOUR[alerted ? "red" : "orange"],
-            esc(check.name) + by(check),
-            t("areas.failed"),
-          ])
-        : [[GREEN, t("areas.all_passed", { n: r.n }), ""]],
-      r.failed.length === 1 ? esc(r.failed[0].why || "") : "",
-    ),
-  };
-
-function renderAreas(areas) {
-  $("areas-block").hidden = !areas.length;
-  $("areas").innerHTML = areas
-    .map((a, i) => {
-      const p = page(a.area);
-      const ring = `<svg class="pie" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5"/><circle cx="7" cy="7" r="5.5" pathLength="1" style="stroke-dasharray:${(a.up / a.checks.length).toFixed(3)} 1"/></svg>`;
-      const count = tip(
-        t("areas.checks_of", { area: a.area }),
-        a.counts.map(({ state, n }) => [TONE_COLOUR[TONE[state]], word(state), number(n)]),
-        a.problems.length ? esc(list(a.problems.map((c) => c.name))) : "",
-      );
-      const kids = a.checks.map(
-        (c) => `<a class="trow kid" href="${esc(c.url)}" target="_blank" rel="noopener">
-        <span class="tname">${stateIcon(c.state, Boolean(c.health))}<span>${esc(c.name)}${by(c)}</span></span>
-        <span class="health tone-${TONE[c.state]}">${c.health ? say(c.health) : word(c.state)}</span>
-        <span class="tcount detail">${c.failing ? esc(c.why || "") : ""}</span>
-        <span class="tms">${c.failing ? "" : ms(c.ms)}</span>${strip(c.recent, c.lately)}</a>`,
-      );
-      return `<details class="area" data-area="${a.area}" style="--i:${i}"${unfolded.has(a.area) ? " open" : ""}>
-      <summary class="trow">
-        <span class="tname">${svg("chevron", "ic twist")}<span class="badge">${svg(p.icon)}</span><a href="${to(p.href)}">${pageName(p)}</a></span>
-        <span class="health tone-${TONE[a.state]}">${stateIcon(a.state, false, 12)}${word(a.state)}</span>
-        <span class="tcount" data-tip="${count}">${ring}<span aria-hidden="true">${number(a.up)} / ${number(a.checks.length)}</span><span class="spoken">${t("area.checks_up_of", { up: a.up, n: a.checks.length })}</span></span>
-        <span class="tms">${ms(a.ms)}</span>
-        ${strip(a.strip.map(moment), a.lately)}
-      </summary>
-      <div class="tkids">${kids.join("")}</div>
-    </details>`;
     })
     .join("");
 }
@@ -378,24 +288,14 @@ $("apps").addEventListener("click", (e) => {
     ?.focus();
 });
 
-$("areas").addEventListener(
-  "toggle",
-  (e) => {
-    if (e.target.open) unfolded.add(e.target.dataset.area);
-    else unfolded.delete(e.target.dataset.area);
-  },
-  true,
-);
-
 let last = null;
 
 start((m) => {
   last = m;
   renderStatus(m.homelab, m.read);
   renderNeeds(m.needs, m.now);
-  renderToday(m.today, m.now);
+  renderAreas(m.tiles);
   renderHours(m.today.tiles, m.now);
-  renderAreas(m.areas.filter((a) => a.judged));
   renderSince(m.timeline.items, m.now);
   renderEvents(m.events, m.now);
   renderWeek(m.week);

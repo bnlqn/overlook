@@ -158,6 +158,33 @@
   "list.holds": "{n} по данным {sources:list}",
   "holds.clients": { "one": "{n} клиент", "few": "{n} клиента", "many": "{n} клиентов", "other": "{n} клиента" },
   "holds.segments": { "one": "{n} сегмент", "few": "{n} сегмента", "many": "{n} сегментов", "other": "{n} сегмента" },
+  "holds.guests": {
+    "one": "{n} гостевая система",
+    "few": "{n} гостевые системы",
+    "many": "{n} гостевых систем",
+    "other": "{n} гостевой системы"
+  },
+  "holds.hosts": { "one": "{n} хост", "few": "{n} хоста", "many": "{n} хостов", "other": "{n} хоста" },
+  "holds.stores": { "one": "{n} хранилище", "few": "{n} хранилища", "many": "{n} хранилищ", "other": "{n} хранилища" },
+  "holds.backups": { "one": "{n} бэкап", "few": "{n} бэкапа", "many": "{n} бэкапов", "other": "{n} бэкапа" },
+  "holds.apps": {
+    "one": "{n} приложение",
+    "few": "{n} приложения",
+    "many": "{n} приложений",
+    "other": "{n} приложения"
+  },
+  "holds.ways_in": {
+    "one": "{n} точка входа",
+    "few": "{n} точки входа",
+    "many": "{n} точек входа",
+    "other": "{n} точки входа"
+  },
+  "holds.certificates": {
+    "one": "{n} сертификат",
+    "few": "{n} сертификата",
+    "many": "{n} сертификатов",
+    "other": "{n} сертификата"
+  },
   "holds.new": {
     "one": "{n} новый за неделю",
     "few": "{n} новых за неделю",
@@ -376,14 +403,21 @@
   "section.resolvers": "DNS",
   "section.routes": "Точки входа",
   "section.certificates": "Сертификаты",
+  "tile.blocked": "запросов заблокировано",
+  "tile.processor": "процессор, все хосты",
+  "tile.room": "занято на {name}",
+  "tile.playing": "сейчас играет",
+  "tile.expiry": "до истечения срока сертификата",
+  "tile.checks": "проверок работает",
+  "tile.of": "из {n}",
+  "tile.new_clients": {
+    "one": "{n} новый клиент за неделю",
+    "few": "{n} новых клиента за неделю",
+    "many": "{n} новых клиентов за неделю",
+    "other": "{n} нового клиента за неделю"
+  },
   "areas.title": "Области",
-  "areas.hint": "их проверки, последние 30 результатов",
-  "areas.name": "Название",
-  "areas.health": "Состояние",
-  "areas.checks": "Проверки",
   "areas.response": "Отклик",
-  "areas.results": "Результаты",
-  "areas.checks_of": "{area:area}: проверки",
   "areas.failed": "сбой",
   "areas.all_passed": {
     "one": "{n} проверка пройдена",

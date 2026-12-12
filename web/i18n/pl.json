@@ -158,6 +158,28 @@
   "list.holds": "{n} według {sources:list}",
   "holds.clients": { "one": "{n} klient", "few": "{n} klientów", "many": "{n} klientów", "other": "{n} klienta" },
   "holds.segments": { "one": "{n} segment", "few": "{n} segmenty", "many": "{n} segmentów", "other": "{n} segmentu" },
+  "holds.guests": { "one": "{n} gość", "few": "{n} gości", "many": "{n} gości", "other": "{n} gościa" },
+  "holds.hosts": { "one": "{n} host", "few": "{n} hosty", "many": "{n} hostów", "other": "{n} hosta" },
+  "holds.stores": { "one": "{n} magazyn", "few": "{n} magazyny", "many": "{n} magazynów", "other": "{n} magazynu" },
+  "holds.backups": {
+    "one": "{n} kopia zapasowa",
+    "few": "{n} kopie zapasowe",
+    "many": "{n} kopii zapasowych",
+    "other": "{n} kopii zapasowej"
+  },
+  "holds.apps": { "one": "{n} aplikacja", "few": "{n} aplikacje", "many": "{n} aplikacji", "other": "{n} aplikacji" },
+  "holds.ways_in": {
+    "one": "{n} dostęp z zewnątrz",
+    "few": "{n} dostępy z zewnątrz",
+    "many": "{n} dostępów z zewnątrz",
+    "other": "{n} dostępu z zewnątrz"
+  },
+  "holds.certificates": {
+    "one": "{n} certyfikat",
+    "few": "{n} certyfikaty",
+    "many": "{n} certyfikatów",
+    "other": "{n} certyfikatu"
+  },
   "holds.new": {
     "one": "{n} nowy w tym tygodniu",
     "few": "{n} nowych w tym tygodniu",
@@ -371,14 +393,21 @@
   "section.resolvers": "DNS",
   "section.routes": "Dostęp z zewnątrz",
   "section.certificates": "Certyfikaty",
+  "tile.blocked": "zablokowanych zapytań",
+  "tile.processor": "procesor, wszystkie hosty",
+  "tile.room": "zajęte na {name}",
+  "tile.playing": "teraz odtwarzane",
+  "tile.expiry": "do wygaśnięcia certyfikatu",
+  "tile.checks": "testów działa",
+  "tile.of": "z {n}",
+  "tile.new_clients": {
+    "one": "{n} nowy klient w tym tygodniu",
+    "few": "{n} nowych klientów w tym tygodniu",
+    "many": "{n} nowych klientów w tym tygodniu",
+    "other": "{n} nowego klienta w tym tygodniu"
+  },
   "areas.title": "Obszary",
-  "areas.hint": "ich testy, ostatnie 30 wyników",
-  "areas.name": "Nazwa",
-  "areas.health": "Stan",
-  "areas.checks": "Testy",
   "areas.response": "Odpowiedź",
-  "areas.results": "Wyniki",
-  "areas.checks_of": "Testy: {area:area}",
   "areas.failed": "błąd",
   "areas.all_passed": {
     "one": "{n} test OK",

@@ -12,6 +12,7 @@ import {
   checkCloseup,
   checkList,
   cutTrail,
+  evenColumns,
   followTrail,
   guestCloseup,
   hostCloseup,
@@ -174,7 +175,7 @@ test("the small homelab: two checks up in Apps, quiet since its engine started w
     m.areas.filter((a) => a.shown).map((a) => a.area),
     ["apps"],
   );
-  assert.deepEqual(m.today, { tiles: [], columns: 1 });
+  assert.deepEqual(m.today, { tiles: [] });
   assert.deepEqual(m.events, { items: [], empty: { key: "events.quiet" } });
   assert.deepEqual(
     m.week.rows.map((r) => r.area),
@@ -1018,14 +1019,12 @@ test("figures that share a join key are one tile, the first's number first; alon
   assert.equal(wide.wide, true, "three figures make a tile two columns wide");
 });
 
-test("tiles take as many columns as make their rows even, a wide one counting two", () => {
-  const figure = (i) => ({ area: "apps", label: { key: `f${i}` }, value: i });
-  const columns = (n) => page(snap([], { figures: Array.from({ length: n }, (_, i) => figure(i)) }), NOW).today.columns;
-  assert.equal(columns(8), 4, "8 tiles in rows of 4, not 6 and 2");
-  assert.equal(columns(6), 6);
-  assert.equal(columns(7), 4);
-  assert.equal(columns(25), 5);
-  assert.equal(columns(0), 1);
+test("figures take as many columns as make their rows even", () => {
+  assert.equal(evenColumns(8, 6), 4, "8 in rows of 4, not 6 and 2");
+  assert.equal(evenColumns(6, 6), 6);
+  assert.equal(evenColumns(7, 6), 4);
+  assert.equal(evenColumns(25, 6), 5);
+  assert.equal(evenColumns(0, 6), 1);
 });
 
 test("tiles whose parts take the colours each start two on from the one before", () => {
@@ -2065,4 +2064,158 @@ test("the last five things opened are kept, newest first, once each", () => {
   );
   assert.deepEqual(readOpened("nonsense"), []);
   assert.deepEqual(readOpened(JSON.stringify([...kept, { kind: 1 }])), kept);
+});
+
+// ── The area tiles ───────────────────────────────────────────────────────
+
+const tileOf = (m, area) => m.tiles.find((x) => x.area === area);
+
+test("the busy homelab has a tile an area, each with what it holds, its one figure and what waits at its foot", () => {
+  const m = homelab("snapshot");
+  assert.deepEqual(
+    m.tiles.map((x) => [x.area, x.state]),
+    [
+      ["network", "degraded"],
+      ["servers", null],
+      ["storage", null],
+      ["apps", null],
+      ["security", null],
+    ],
+    "in the page's order, with a state only where one isn't up",
+  );
+  assert.deepEqual(
+    m.tiles.map((x) => x.figure),
+    [
+      { value: { key: "percent", args: { n: 31 } }, label: { key: "tile.blocked" } },
+      { value: { key: "percent", args: { n: 5 } }, label: { key: "tile.processor" } },
+      { value: { key: "percent", args: { n: 77 } }, label: { key: "tile.room", args: { name: "tank" } } },
+      { value: { key: "number", args: { n: 4 } }, label: { key: "tile.playing" } },
+      { value: { key: "span.days", args: { n: 9 } }, label: { key: "tile.expiry" } },
+    ],
+  );
+  assert.deepEqual(tileOf(m, "network").holds, [
+    { key: "holds.clients", args: { n: 40 } },
+    { key: "holds.segments", args: { n: 3 } },
+  ]);
+  assert.deepEqual(
+    m.tiles.map((x) => x.foot.mark),
+    ["down", "notice", "notice", "failing", "notice"],
+  );
+  assert.deepEqual(
+    m.tiles.map((x) => x.ticks?.length ?? null),
+    [12, 12, 12, 12, null],
+    "no reading says how a certificate's days went",
+  );
+});
+
+test("an area with nothing to count holds its sources by name, not its check engines", () => {
+  assert.deepEqual(tileOf(homelab("large"), "network").holds, [
+    { name: "Primary DNS" },
+    { name: "Secondary DNS" },
+    { name: "IoT DNS" },
+  ]);
+});
+
+test("a small homelab has the one tile of the one area it has, and its checks are the figure", () => {
+  const m = homelab("small");
+  assert.deepEqual(m.tiles, [
+    {
+      area: "apps",
+      state: null,
+      holds: [{ key: "holds.apps", args: { n: 2 } }],
+      figure: {
+        value: { key: "number", args: { n: 2 } },
+        unit: { key: "tile.of", args: { n: 2 } },
+        label: { key: "tile.checks" },
+      },
+      ticks: null,
+      foot: { mark: null, text: [m.homelab.headline] },
+    },
+  ]);
+});
+
+test("a tile's foot says the worst there is: a problem, a failing check, a silent source, a notice, a new client, its checks", () => {
+  const since = new Date("2026-10-28T09:00:00Z");
+  const bad = check("dns", "network", "down", { since });
+  const slow = check("wan", "network", "failing");
+  const rows = [
+    { title: { name: "ap" }, value: { name: "Slow" }, tone: "orange" },
+    { title: { name: "gateway" }, value: { name: "Offline" }, tone: "red" },
+  ];
+  const devices = { area: "network", source: "UniFi", title: { key: "unifi.devices" }, rows };
+  const client = { title: { name: "tv" }, thing: { kind: "client", id: "a", seen: { new: true, last: since } } };
+  const clients = { area: "network", source: "UniFi", title: { key: "unifi.clients" }, rows: [client] };
+  const quiet = { source: "UniFi", name: "UniFi", adapter: "unifi", kind: null, area: "network", answered: false };
+  const foot = (checks, sections = [], sources = []) =>
+    page(snap(checks, { sections, sources, areas: areas({}, { network: ["UniFi", "Gatus"] }) }), NOW).tiles.find(
+      (x) => x.area === "network",
+    ).foot;
+  assert.deepEqual(foot([slow, bad], [devices]), {
+    mark: "down",
+    text: [
+      { key: "status.checks_down", args: { names: ["dns"] } },
+      { key: "needs.since", args: { at: since } },
+    ],
+  });
+  assert.deepEqual(foot([slow], [devices]).mark, "failing");
+  assert.deepEqual(foot([slow], [devices]).text, [
+    { name: "wan" },
+    { key: "needs.failing_of", args: { run: 1, threshold: 3 } },
+  ]);
+  const up = check("dns", "network", "up");
+  assert.deepEqual(foot([up], [devices], [quiet]).text, [{ key: "source.no_answer", args: { names: ["UniFi"] } }]);
+  assert.deepEqual(foot([up], [devices, clients]), {
+    mark: "notice",
+    text: [{ name: "gateway" }, { name: "Offline" }],
+  });
+  assert.deepEqual(foot([up], [clients]), { mark: "new", text: [{ key: "tile.new_clients", args: { n: 1 } }] });
+  assert.deepEqual(
+    foot([up, slow].slice(0, 1), [{ ...clients, rows: [{ ...client, thing: { kind: "client", id: "a" } }] }]),
+    {
+      mark: null,
+      text: [{ key: "area.checks_up", args: { n: 1 } }],
+    },
+  );
+});
+
+test("an area without the reading its figure is made of says the first figure its sources give", () => {
+  const containers = {
+    area: "servers",
+    source: "Docker",
+    label: { key: "docker.containers" },
+    value: 7,
+    unit: { key: "docker.of_running", args: { n: 9 } },
+    adds: true,
+  };
+  const [tile] = page(snap([], { figures: [containers] }), NOW).tiles;
+  assert.deepEqual(tile.figure, {
+    value: { key: "number", args: { n: 7 } },
+    unit: { key: "docker.of_running", args: { n: 9 } },
+    label: { key: "docker.containers" },
+  });
+  assert.equal(tile.ticks, null);
+  assert.deepEqual(tile.foot, { mark: null, text: [{ key: "area.no_checks" }] });
+  const lookups = {
+    area: "network",
+    source: "DNS",
+    label: { key: "resolver.dns_lookups" },
+    value: 200,
+    detail: { key: "resolver.lookups_blocked", args: { blocked: 50 } },
+    hours: Array.from({ length: 24 }, () => 10),
+    within: { label: { key: "resolver.blocked" }, hours: Array.from({ length: 24 }, (_, i) => (i === 23 ? 5 : 0)) },
+    adds: true,
+  };
+  const [dns] = page(snap([], { figures: [lookups] }), NOW).tiles;
+  assert.deepEqual(dns.figure.value, { key: "percent", args: { n: 25 } });
+  assert.deepEqual(dns.ticks, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.5], "each hour's share blocked, the newest last");
+  const none = page(snap([], { figures: [{ ...lookups, value: 0 }] }), NOW).tiles[0];
+  assert.equal(none.figure.label.key, "resolver.dns_lookups", "no share of no lookups");
+});
+
+test("every figure a source gives is on its area's page", () => {
+  for (const name of ["snapshot", "small", "large"]) {
+    const m = homelab(name);
+    const shown = m.areas.filter((a) => a.shown).flatMap((a) => m.today.tiles.filter((f) => f.area === a.area));
+    assert.equal(shown.length, m.today.tiles.length, name);
+  }
 });
