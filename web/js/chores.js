@@ -5,7 +5,7 @@
 // of the chores (page.js) and decides nothing.
 
 import { answerChores, choreControls } from "./controls.js";
-import { chip, choreRow, more, quiet, stateIcon, svg } from "./draw.js";
+import { chip, choreName, choreNote, choreRow, more, quiet, stateIcon, svg } from "./draw.js";
 import { start } from "./shell.js";
 import { ago, day, esc, number, t } from "./text.js";
 
@@ -24,9 +24,9 @@ const detail = (...parts) => parts.filter(Boolean).map(esc).join(" · ");
  * ask for it, the controls stand where "Do it in" would; otherwise the row is
  * as it was, and the chore is still done where it waits.
  */
-function row(mark, c, detail) {
+function row(mark, c, name, detail) {
   const { acts, data } = choreControls(c);
-  return choreRow(mark, esc(c.name), detail, where(c.source, c.url), c.url, acts, data);
+  return choreRow(mark, name, detail, where(c.source, c.url), c.url, acts, data);
 }
 
 let shown;
@@ -39,9 +39,11 @@ let kind = asked in KINDS ? asked : "";
 function draw({ chores, now }) {
   shown = { chores, now };
   const mark = stateIcon("chore");
-  const due = (c) => row(mark, c, detail(c.note));
-  const later = (c) => row(mark, c, detail(c.note, day(c.from)));
+  const due = (c) => row(mark, c, name(c), detail(...choreNote(c)));
+  const later = (c) => row(mark, c, name(c), detail(...choreNote(c), day(c.from)));
   const asks = (c) => c.kind === "request";
+  // Under Requests, a request's name says enough.
+  const name = (c) => (asks(c) ? esc(c.name) : choreName(c, now));
   const rest = (c) => !asks(c);
   const every = [
     [

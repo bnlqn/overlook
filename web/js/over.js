@@ -5,6 +5,7 @@
 // (controls.js), and decides nothing.
 
 import { ask, controlIcon, current, offersFor, said } from "./controls.js";
+import { copy } from "./copy.js";
 import { key, kindIcon, kindWord, statePill, svg } from "./draw.js";
 import { aboutThing, parseThing, reachOf, timelineQuery } from "./page.js";
 import { to } from "./pages.js";
@@ -312,7 +313,7 @@ function menus(last) {
     if (i.href) return box.hidePopover();
     if (i.copy) {
       await copy(address, box);
-      row.querySelector("span").innerHTML = t("ties.copied");
+      row.querySelector("span").innerHTML = t("copied");
       setTimeout(() => box.matches(":popover-open") && close(), 1000);
       return;
     }
@@ -363,21 +364,4 @@ function menus(last) {
   });
   // A control starting or ending changes what the menu may offer, so it closes rather than say what was.
   document.addEventListener("overlook:controls", () => box.matches(":popover-open") && box.hidePopover());
-}
-
-/** Copies an address, with a field within to select it in. A browser lets a page at an address without HTTPS, as many homelabs are, copy only what is selected. */
-export async function copy(text, within) {
-  try {
-    await navigator.clipboard.writeText(text);
-  } catch {
-    const field = document.createElement("textarea");
-    field.value = text;
-    field.className = "spoken";
-    const was = document.activeElement;
-    within.append(field);
-    field.select();
-    document.execCommand("copy");
-    field.remove();
-    was?.focus();
-  }
 }

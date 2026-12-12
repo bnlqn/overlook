@@ -331,7 +331,7 @@ const goTo = () =>
 
 // The scopes of ⌘K, as chips: everything, the things, the screens, or the controls.
 const SCOPES = [
-  ["all", "views.all"],
+  ["all", "palette.all"],
   ["things", "palette.things"],
   ["screens", "palette.screens"],
   ["controls", "settings.controls"],
@@ -776,7 +776,12 @@ export async function start(draw) {
       const place = whereFocused();
       paintShell(m);
       waits.done();
+      // What the owner unfolded stays so when the page is read again, where it has as many to unfold.
+      const folds = () => [...document.querySelectorAll("details")];
+      const open = folds().map((d) => d.open);
       draw(m);
+      const after = folds();
+      if (after.length === open.length) for (const [i, d] of after.entries()) d.open ||= open[i];
       place?.();
     } finally {
       document.body.classList.remove("loading");

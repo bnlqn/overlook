@@ -91,7 +91,7 @@ func TestRead(t *testing.T) {
 	if photos.Title.Name != "photos.example.com" || photos.Tone != "" {
 		t.Errorf("photos' is good for a year: %+v", photos)
 	}
-	if len(p.Chores) != 1 || p.Chores[0] != (snapshot.Chore{Name: "films.example.com", From: "2026-10-20", Note: "2026-11-19", URL: src.URL}) {
+	if len(p.Chores) != 1 || p.Chores[0] != (snapshot.Chore{Kind: "certificate", Name: "films.example.com", From: "2026-10-20", Until: "2026-11-19", URL: src.URL}) {
 		t.Errorf("films' certificate is a chore, from 30 days before it expires: %+v", p.Chores)
 	}
 }

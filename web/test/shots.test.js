@@ -61,8 +61,13 @@ const PAGES = {
   "network-ports": "network/ports",
   "network-clients": "network/clients",
   "network-devices": "network/devices",
+  "network-wifi": "network/wifi",
+  "network-segments": "network/segments",
   "network-dns": "network/dns",
   "storage-stores": "storage/stores",
+  "storage-backups": "storage/backups",
+  "storage-runs": "storage/runs",
+  "storage-sync": "storage/sync",
   "security-certificates": "security/certificates",
   "security-ways-in": "security/ways-in",
   "checks-unwatched": "checks/unwatched",
@@ -100,8 +105,7 @@ const CLOSEUPS = {
   "nolookups-resolver": "nolookups/network#resolver/AdGuard%20Home/Primary%20DNS",
   "demo-lookups-resolver": "network#resolver/AdGuard%20Home/Primary%20DNS",
   "demo-devices": "network/devices",
-  "demo-resolver": "network#resolver/Primary%20DNS",
-  "large-resolver": "large/network#resolver/Primary%20DNS",
+  "large-resolver": "large/network#resolver/Pi-hole/Secondary%20DNS",
   "demo-route": "security#route/Nginx%20Proxy%20Manager/photos.example.com",
   "large-route": "large/security#route/Nginx%20Proxy%20Manager/books.example.com",
   // Storage's: a store, the unwell one of the large homelab, a backup, a backup run and a sync folder.
@@ -112,8 +116,8 @@ const CLOSEUPS = {
   "large-store": "large/storage#store/Vault/tank",
   // A store's room by the hour from the memory: 30 days of it, and a week, which says when its history began.
   "demo-store-week": "storage#store/Proxmox/rpool",
-  "demo-backup": "storage#backup/Backup%20Server/vm%2F100",
-  "demo-run": "storage#run/Backup%20Server/last",
+  "demo-backup": "storage#backup/Backup%20Server/backups%2Fvm%2F100",
+  "demo-run": "storage#backuprun/Backup%20Server/UPID:last:1A2B01:vzdump::root%40pam:",
   "demo-folder": "storage#folder/Syncthing/Documents",
   "demo-app": "apps#app/Films",
   // What the owner says of things: a client named and given to a person, a guest watched by a failing check
@@ -158,20 +162,36 @@ async function connect(url) {
   socket.onmessage = ({ data }) => {
     const m = JSON.parse(data);
     if (m.id) {
-      const { resolve, reject } = waiting.get(m.id);
+      const asked = waiting.get(m.id);
       waiting.delete(m.id);
-      if (m.error) reject(new Error(m.error.message));
-      else resolve(m.result);
+      // One answered after its minute has nobody waiting for it.
+      if (m.error) asked?.reject(new Error(m.error.message));
+      else asked?.resolve(m.result);
     } else {
       events.push(m);
       listeners.get(m.sessionId)?.(m);
     }
   };
+  // A browser that went away answers nothing more, so nothing waits for it.
+  socket.onclose = () => {
+    for (const { reject } of waiting.values()) reject(new Error("the browser closed its DevTools"));
+    waiting.clear();
+  };
   return {
     send: (method, params = {}, sessionId) =>
       new Promise((resolve, reject) => {
-        waiting.set(++id, { resolve, reject });
-        socket.send(JSON.stringify({ id, method, params, sessionId }));
+        const mine = ++id;
+        // A minute: a tab that answers nothing fails its visit by name, and never holds up the run.
+        const late = setTimeout(() => {
+          waiting.delete(mine);
+          reject(new TimedOut(`no answer to ${method}`));
+        }, 60e3);
+        const done = (end) => (said) => {
+          clearTimeout(late);
+          end(said);
+        };
+        waiting.set(mine, { resolve: done(resolve), reject: done(reject) });
+        socket.send(JSON.stringify({ id: mine, method, params, sessionId }));
       }),
     // Waits for an event, among those that came already too.
     event: async (name, sessionId) => {
@@ -538,6 +558,7 @@ async function visit(name, path, [width, height], theme, whole = true, before = 
       images: [...document.images].every((img) => img.complete && img.naturalWidth > 0),
       heading: (document.querySelector("h1")?.textContent ?? "").trim() !== "",
       nav: ${path === "/signin" || path.startsWith("http")} || document.querySelector('.nav[aria-current="page"]') !== null,
+      opened: !!document.querySelector("#closeup:not([hidden]) h2"),
       wide: document.documentElement.scrollWidth,
     }))`;
     const look = async () =>
@@ -575,6 +596,8 @@ async function visit(name, path, [width, height], theme, whole = true, before = 
     writeFileSync(join(SHOTS, `${name}.png`), Buffer.from(data, "base64"));
     const why = `${name} (${path})`;
     assert.deepEqual(troubles, [], `${why} went wrong`);
+    // An address that names nothing opens nothing, and a shot of nothing says nothing.
+    if (path.includes("#")) assert.ok(seen.opened, `${why} opened no close-up`);
     const { result, exceptionDetails } = await to("Runtime.evaluate", {
       expression: inspecting(screensOf(name)),
       returnByValue: true,
@@ -944,7 +967,7 @@ for (const name of ["demo-client", "demo-lookups-resolver", "nolookups-client", 
 // A visit is a test of its own; a few run at once, each in a tab of its own,
 // as many as the machine has cores to draw them, so that a small one is not
 // swamped into timeouts.
-describe("the page's visits", { concurrency: Math.min(8, availableParallelism()) }, () => {
+describe("the page's visits", { concurrency: Math.min(8, availableParallelism()), timeout: 45 * 60e3 }, () => {
   for (const [name, path, size, theme, whole, before, act, scale] of list)
     test(`${name} draws without trouble`, { skip }, () =>
       visitWithOneRetry(`${name} (${theme}, ${size[0]} px)`, () =>

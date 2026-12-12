@@ -3,8 +3,8 @@
 // of its ties, its jump row, and the ways it closes. draw.js writes what it
 // says; this file only moves it.
 
+import { copy } from "./copy.js";
 import { judgedCloseup, svg } from "./draw.js";
-import { copy } from "./over.js";
 import { checkCloseup, cutTrail, followTrail, parseThing } from "./page.js";
 import { HERE } from "./pages.js";
 import { esc, t } from "./text.js";
@@ -148,7 +148,7 @@ export function judging() {
 /** Copies the address of the close-up, and says so on its button. */
 async function copyAddress(panel, button) {
   await copy(location.href, panel);
-  button.innerHTML = `${svg("check")}<span class="spoken" role="status">${t("ties.copied")}</span>`;
+  button.innerHTML = `${svg("check")}<span class="spoken" role="status">${t("copied")}</span>`;
 }
 
 /** What a close-up answers to, set once on the panel it is drawn in. */

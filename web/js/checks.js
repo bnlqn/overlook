@@ -3,6 +3,7 @@
 // page() says (page.js) and decides nothing.
 
 import { judging } from "./closeup.js";
+import { copyFrom } from "./copy.js";
 import { checksTable, findingsTable, listTabs, quiet, summary, unwatchedTable } from "./draw.js";
 import { drawList, drawTabs, listen, walk } from "./lists.js";
 import { checkList, parseView } from "./page.js";
@@ -67,25 +68,10 @@ listen([LIST], show);
 
 const list = $("list");
 
-// Copies a finding's address, which an engine is given to run, or, where the
-// browser won't let a page copy, as on an address without HTTPS, selects it
-// for the owner to copy.
-list.addEventListener("click", async (e) => {
+// Copies a finding's address, which an engine is given to run.
+list.addEventListener("click", (e) => {
   const button = e.target.closest("[data-copy]");
-  if (!button) return;
-  const label = button.querySelector("span");
-  const address = new URL(button.dataset.copy, location.href).href;
-  try {
-    await navigator.clipboard.writeText(address);
-    label.innerHTML = t("finding.copied");
-  } catch {
-    getSelection().selectAllChildren(button.closest("tr").querySelector("code"));
-    label.innerHTML = t("finding.selected");
-  }
-  $("list-status").textContent = label.textContent;
-  setTimeout(() => {
-    label.innerHTML = t("finding.copy");
-  }, 2000);
+  if (button) copyFrom(button, new URL(button.dataset.copy, location.href).href);
 });
 
 document.addEventListener("keydown", (e) => walk(e));

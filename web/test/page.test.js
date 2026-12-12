@@ -1040,29 +1040,6 @@ test("figures take as many columns as make their rows even", () => {
   assert.equal(evenColumns(0, 6), 1);
 });
 
-test("tiles whose parts take the colours each start two on from the one before", () => {
-  const part = (key, value) => ({
-    area: "apps",
-    label: { key },
-    value,
-    join: { key },
-    part: { label: { key }, value },
-  });
-  const toned = {
-    area: "apps",
-    label: { key: "pbs" },
-    value: 1,
-    shares: [{ label: { name: "a" }, value: 1, tone: "green" }],
-  };
-  const tiles = page(snap([], { figures: [part("a", 1), part("a", 2), toned, part("b", 1), part("b", 2)] }), NOW).today
-    .tiles;
-  assert.deepEqual(
-    tiles.map((f) => f.start),
-    [0, 0, 2],
-    "a tile whose shares all have a tone takes none",
-  );
-});
-
 // ── The areas' charts ────────────────────────────────────────────────────
 
 test("charts that add up and share a title key are one, over the hours they all have", () => {
@@ -2213,12 +2190,8 @@ test("the busy homelab has a tile an area, each with what it holds, its one figu
   );
 });
 
-test("an area with nothing to count holds its sources by name, not its check engines", () => {
-  assert.deepEqual(tileOf(homelab("large"), "network").holds, [
-    { name: "Primary DNS" },
-    { name: "Secondary DNS" },
-    { name: "IoT DNS" },
-  ]);
+test("an area whose sources are resolvers alone holds them in a count, short enough for its tile", () => {
+  assert.deepEqual(tileOf(homelab("large"), "network").holds, [{ key: "holds.resolvers", args: { n: 3 } }]);
 });
 
 test("a small homelab has the one tile of the one area it has, and its checks are the figure", () => {

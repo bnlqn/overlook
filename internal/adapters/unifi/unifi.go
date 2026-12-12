@@ -434,7 +434,7 @@ func parts(all []read, waiting []pending, app *sysinfo, link string, now time.Ti
 			wrong = wrong || row.Tone == "red" || row.Tone == "orange"
 			rows = append(rows, row)
 			if d.Updatable {
-				chores = append(chores, snapshot.Chore{Name: row.Title.Name, Note: d.Firmware + " →", URL: link + "/network/" + r.site.Ref + "/devices"})
+				chores = append(chores, snapshot.Chore{Kind: "update", Name: row.Title.Name, Note: d.Firmware + " →", URL: link + "/network/" + r.site.Ref + "/devices"})
 			}
 		}
 		sections = append(sections, snapshot.Section{Area: Area, Title: title("unifi.devices"), Rows: rows})
@@ -448,10 +448,10 @@ func parts(all []read, waiting []pending, app *sysinfo, link string, now time.Ti
 	if len(all) > 0 {
 		ref := all[0].site.Ref
 		for _, p := range waiting {
-			chores = append(chores, snapshot.Chore{Name: p.Model, Note: p.MAC, URL: link + "/network/" + ref + "/devices"})
+			chores = append(chores, snapshot.Chore{Kind: "adopt", Name: p.Model, Note: p.MAC, URL: link + "/network/" + ref + "/devices"})
 		}
 		if app != nil && len(app.Data) > 0 && app.Data[0].Update {
-			chores = append(chores, snapshot.Chore{Name: "Network", Note: app.Data[0].Version + " →", URL: link + "/network/" + ref + "/settings/updates"})
+			chores = append(chores, snapshot.Chore{Kind: "update", Name: "Network", Note: app.Data[0].Version + " →", URL: link + "/network/" + ref + "/settings/updates"})
 		}
 	}
 	slices.SortStableFunc(chores, func(a, b snapshot.Chore) int { return cmp.Compare(a.Name, b.Name) })

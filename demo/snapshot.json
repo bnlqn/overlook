@@ -15076,14 +15076,16 @@
       "from": "2026-10-27",
       "note": "laptop",
       "url": "https://sync.example.com",
-      "source": "Syncthing"
+      "source": "Syncthing",
+      "kind": "accept"
     },
     {
       "name": "tablet",
       "from": "2026-10-28",
       "note": "192.0.2.44:22000",
       "url": "https://sync.example.com",
-      "source": "Syncthing"
+      "source": "Syncthing",
+      "kind": "accept"
     },
     {
       "name": "Zigbee2MQTT update",
@@ -15092,12 +15094,17 @@
       "url": "https://home.example.com/config/updates",
       "source": "Home Assistant"
     },
-    { "name": "Hall motion battery", "note": "12%", "source": "Home Assistant" },
+    {
+      "name": "Hall motion battery",
+      "note": "12%",
+      "source": "Home Assistant"
+    },
     {
       "name": "calendar",
       "note": "→ 6.2.1",
       "url": "https://cloud.example.com/settings/apps/updates",
-      "source": "Nextcloud"
+      "source": "Nextcloud",
+      "kind": "update"
     },
     {
       "name": "The General (1926)",
@@ -15121,27 +15128,31 @@
       "name": "U7 Lite",
       "note": "00:00:5e:00:53:21",
       "url": "https://unifi.example.com/network/default/devices",
-      "source": "UniFi"
+      "source": "UniFi",
+      "kind": "adopt"
     },
     {
       "name": "ap-hall",
       "note": "7.1.68 →",
       "url": "https://unifi.example.com/network/default/devices",
-      "source": "UniFi"
+      "source": "UniFi",
+      "kind": "update"
     },
     {
       "name": "*.example.com, example.com",
       "from": "2026-10-16",
-      "note": "2026-11-15",
       "url": "https://npm.example.com/certificates",
-      "source": "Nginx Proxy Manager"
+      "source": "Nginx Proxy Manager",
+      "kind": "certificate",
+      "until": "2026-11-15"
     },
     {
       "name": "nas.example.com",
       "from": "2026-10-07",
-      "note": "2026-11-06",
       "url": "https://traefik.example.com/dashboard/",
-      "source": "Traefik"
+      "source": "Traefik",
+      "kind": "certificate",
+      "until": "2026-11-06"
     },
     {
       "name": "Clean the NAS's dust filters",
@@ -15155,7 +15166,11 @@
       "from": "2026-10-31",
       "note": "The one at the office comes home."
     },
-    { "name": "Label the cables in the rack", "source": "Chores", "note": "No day set: due whenever there's an hour." }
+    {
+      "name": "Label the cables in the rack",
+      "source": "Chores",
+      "note": "No day set: due whenever there's an hour."
+    }
   ],
   "areas": [
     {

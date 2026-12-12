@@ -24,7 +24,7 @@ The specimen's invented homelab is not the demo's, so other names, other numbers
 | A2 | lists, area pages, Settings | all | a section's head is its title and a line beneath, with no box | a 40 px icon box beside every title | #231 | fixed |
 | A3 | all | all | ember marks a problem, and nothing else | ember on counts of failing checks and missing sources (both gone with #225), failing reasons, failing results, and what a source says of its own things (F6, F7, R9, R10, L20, C6) | #231, #232, #233; each of those rows is closed | fixed |
 | A4 | lists, close-ups | all | up is the green icon alone, its word in `ink-2` | the word Up is green too | #231 | fixed |
-| A5 | overview | all | blue means new, and nothing else | the Backups tile's bars are blue | #228, with the tile; what is left of blue on the overview is the mark of a new thing | fixed |
+| A5 | overview | all | blue means new, and nothing else | the Backups tile's bars are blue | #228, with the tile, and #238 on the area pages (R28); what is left of blue is the mark of a new thing | fixed |
 | A6 | all | all | Geist Mono for what a machine wrote: an address, a MAC, an image | list cells set addresses in Geist; a palette result sets an app's plain words in Mono | #231 set the lists'; #235 the palette's | fixed |
 
 ### The frame
@@ -170,12 +170,15 @@ The specimen draws Clients in full, and a blocked list, guests and people as row
 | L24 | lists | phone | tabs scroll sideways and fade at the edge | they scroll, but are cut hard at the edge, and the chosen one can lie beyond it: Segments shows as "Seg" | #231 | fixed |
 | L25 | Guests with three chosen | all | the selection bar takes the list bar's place: "3 chosen", its controls, Clear | "Selected: 3", and every control has the same bolt for an icon | #231 | fixed |
 | L26 | Chores | all | one section a kind, the count in its head, one button a row where Overlook can do it | the count is a line under the title, and each row ends in a link, "Do it in GitHub" | #231. A chore Overlook can't do keeps its link, as the plan has | fixed |
+| L26a | Chores, overview | all | a row says what to do and by when: "Renew books.example.com, 9 days left" | a certificate's was its host and a raw date, an update's the thing's name alone | #238: a chore's kind and its last day are in the snapshot, and the page words them | fixed |
 | L27 | Chores | all | filter chips for the kind | none | #231 | fixed |
 | L28 | People | all | a row says what the person is doing now, with chips for their things | "3 things" | stays in part: a row says which clients the person is on now, with chips for their things (#231). What they watch is left out, since a media server's name for them is only a guess (ADR 0028) | deliberate |
 | L29 | People | all | two letters on the avatar | one | #231 | fixed |
 | L30 | Sources | all | a tile a source: its logo, name and kind, a state pill, a line on what it gives, chips for its areas, and Read in, Every, Since | one table of rows, state icon first, Standby DNS in ember | stays in part: the tile is drawn (#231), with Read in, and the controls granted of those it could have. The snapshot has no Every and no Since | deliberate |
 | L31 | Checks | all | the state in front of the name, then the engine, the area, the strip, the response | a State column, the engine and the area as plain cells, and a strip that leaves the table on a phone | #231 | fixed |
+| L31a | Checks | rail | every column readable | the last column was cut short | #238: on the rail the area and the check engine leave the table, and are in a check's close-up | fixed |
 | L32 | Findings | phone | the address to copy in Mono, kept whole | `/checks/notices/servers` breaks inside "servers" | #231 | fixed |
+| L32a | Findings | rail | every column in view | what a finding says ran off the side, and the button that copies its address with it | #238: its words wrap, since a finding has no close-up to hold the rest | fixed |
 | L33 | Settings | all | no picture. [docs/screens](../screens/settings.md) has a list of parts | parts in a column at the left, as a row of chips on a phone, with the chosen one on `press` | stays, in the design's pieces, but for its icon boxes (A2) | deliberate |
 | L34 | lists | all | tabs over the title | under the title | stays: pieces.md puts list tabs under the screen head, and the specimen's plate shows the piece alone | deliberate |
 | L35 | lists | all | "105 more" and "Show all" at the foot | nothing in the demo, whose longest list has 40 rows | stays: the piece appears past 200 rows, as pieces.md says | deliberate |
@@ -237,14 +240,16 @@ Looked at for a client, a guest, a host, a store, a certificate, a route, a segm
 | R16 | Stores | all | a tick bar in the Room column | "55%" | #233 | fixed |
 | R17 | a store's close-up | all | a gauge: ticks around the share, the figure in the middle | a room meter | #233 | fixed |
 | R18 | Storage, Backups | all | a grid, a guest a row and a night a cell, over 14 nights | a list with the last run | the snapshot keeps each guest's last backup, not its nights, so a grid would be invented | deliberate |
-| R19 | Checks, Apps | all | a bar from the least to the most response, a tick at the typical | one number | #233; over the last thirty results, which is what the snapshot keeps | fixed |
+| R19 | Checks, Apps | all | a bar from the least to the most response, a tick at the typical | one number | #233; over the last thirty results, which is what the snapshot keeps. One slow check squeezed every other bar to a tick, so the scale is a square root (#238): a bar twice as long is four times the time | fixed |
 | R20 | Storage | all | a ring of what fills a store, three kinds and Other | none on the screen | no source says what fills a store | deliberate |
 | R21 | a client's close-up, busiest hours | all | squares on six greys, "Less" to "More", hours 00, 06, 12, 18 | presence in one grey, 12 px tiles, times as 12:00 AM | #233; the busiest hours are in the six greys, and presence in one, since online is yes or no | fixed |
 | R22 | every chart | desktop | the moment: a line, and the values in a small raised box | the same: a line, the hour and each series; vps has no mark there either (R3) | #233 | fixed |
 | R23 | a close-up's charts | desktop | the same moment on every chart | only on the chart under the pointer | #233 | fixed |
 | R24 | every chart | all | one range switch at the screen's head moves every chart | a switch on every chart | #233 | fixed |
 | R25 | no screen | all | a stem a day with a dot, "Photos added" | Photos shows its week as a number and blocks | #233; a count over more than two days, such as a resolver's week of lookups, is drawn so | fixed |
-| R26 | every chart | all | a table of the chart's values one click away (README section 10; the specimen draws none) | the sentence and the moment, no table | none yet | open |
+| R26 | every chart | all | a table of the chart's values one click away (README section 10; the specimen draws none) | the sentence and the moment, no table | #238: Values, under every chart, unfolds its table, the newest first. The specimen draws none, so it stays folded | fixed |
+| R27 | Servers | all | a series keeps its colour from chart to chart | pve was azure over the processor and rose over the memory, since each chart dealt the colours afresh | #238: a screen's charts share one deal | fixed |
+| R28 | Storage | all | the parts of a share are greys, and colour says a state | the newest backups were azure, which is for new things | #238: greys, with ember and yellow where the part is down or a notice | fixed |
 
 ## The network
 
@@ -338,14 +343,18 @@ The phone chapter of the specimen draws the overview and a close-up again. Its d
 | --- | --- | --- | --- | --- | --- | --- |
 | M1 | all | phone | every target is 44 px | pills are 32 px tall, the saved views and the language 28, the icon buttons 28, the look's switch 24 | #236. What the picture draws smaller, such as a small pill or a name in a list, answers over 44 px without being drawn so; a link in a line of words is as tall as its line. The smoke test presses each | fixed |
 
-## Left for the last comparison
+## The last comparison
 
-Nothing above needs #238 alone. It takes whatever row its ticket left open, and these.
+#238 drew every screen and every kind of list and close-up again in the three homelabs, at the three widths, dark and light, and looked at each beside the specimen. What it found and changed beyond the rows above:
 
 | Id | Screen | Where | The picture | The page | Fixed by | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| Z1 | small and large | all | every piece holds in a homelab of two checks, and in one of ninety | the tables above were made on the busy demo, with small and large looked at on the overview and where a row says so | #238 | open |
-| Z2 | all | all | right to left, 200 % zoom, forced colours and 320 px | not compared: the specimen draws none of them | #238 | open |
+| Z1 | small and large | all | every piece holds in a homelab of two checks, and in one of ninety | the tables above were made on the busy demo | #238 looked at both on every screen they have | fixed |
+| Z2 | all | all | 200 % zoom, forced colours and 320 px: the specimen draws none of them | nothing runs off the side at 320 or 720 px, which is 200 % of a desktop's 1440, and every state reads in forced colours by its icon. At 320 px the Timeline's last two days ran together | #238 | fixed |
+| Z3 | all | all | right to left: not drawn | not laid out, and not compared | stays: no translation reads from right to left. The first that does brings it | deliberate |
+| Z4 | all but the overview | all | a screen's head is 24 px over what follows, and sections 16 px apart, 12 on a phone | between 8 and 40 px, from a margin on each piece | #238: one distance, `--between` in style.css, and one under the head | fixed |
+| Z5 | overview | desktop, rail | an area tile's line, whole | cut short beside the state pill: "40 clients, 3 se…" | #238: it takes a second line | fixed |
+| Z6 | palette | all | the first scope is All | it read `views.all`, the name of a word that had gone | #238, and a test now finds any such name in the page's code | fixed |
 
 ## Where the plan and the pictures disagree
 
@@ -356,12 +365,16 @@ Each is written down so that the ticket it touches says what it did. The right-h
 | P1 | #227 puts notices inside Needs you and drops the Notices section; #229 draws Notices beside Chores; the overview's plan counts notices under what needs the owner | the overview has Notices beside Chores and only problems and failing checks in Needs you; the specimen's chapter on Needs you shows every kind of row in one section | the overview's own picture: Notices beside Chores, once, and never in both places |
 | P2 | the plan for Clients has six saved views for every homelab, Gone 30 days and Blocked among them | four, in one switch | the plan's views where the snapshot fills them, as filter chips past four, as pieces.md says |
 | P3 | the plan keeps Ports as a list of its own | ports are drawn on their switch | the front on a switch's close-up and over the Ports list, which stays, since a map has a list beside it |
-| P4 | pieces.md: on the rail a count stands beneath its icon | the rail shows one mark, at the corner | the picture, and the words in pieces.md follow it in #238 |
+| P4 | pieces.md: on the rail a count stands beneath its icon | the rail shows one mark, at the corner | the picture, and pieces.md now says the same |
 | P5 | the plan for Clients and pieces.md's table: two lines a row on a phone, the name, then how it joins and when it was seen | one line, with the name and one column | the picture |
 | P6 | README.md: ember is for a problem, which is a check that alerts; pieces.md: a failed control has the down icon | a failed toast in ember | the picture and pieces.md: the control the owner asked for did not happen |
 | P7 | the plan: Checks, People, Sources and Settings are in a menu at the top right of the overview on a phone | the phone's bar ends in the search | the plan, since it says where they are reached from |
 | P8 | the plan of screens: `/` is search, from anywhere | `/` is a key hint in a list's own search | the picture: `/` goes to the list's search where the screen is a list, and to the palette everywhere else; ⌘K is the palette on both |
 | P9 | the plan gives each area four lines, chosen by a rule | one figure and one line at the foot | the picture; the other three are on the area's page, which the tile opens |
+| P10 | the overview's plan counts the chores by kind under Needs you | a Chores section of rows, beside Notices | the picture; [Chores](../screens/overview.md#chores) has a chip with the count of each kind |
+| P11 | the overview's plan has no figures but the areas', and ends in the last seven days | a strip of today's figures with the lookups by the hour, and no week | the picture; the week is the Timeline's |
+| P12 | the overview's plan gives a problem's row the thing it watches, what began near it and its controls | since when, the check engine, what it holds up, the way to the Timeline and a chevron | the picture; the rest is the close-up's, which the row opens (N14) |
+| P13 | the overview's plan puts Since you looked beside the notices, or under the areas while there are problems | it stands after Notices and Chores, always | the picture, whose order is O10's |
 
 ## Levelled in the specimen
 

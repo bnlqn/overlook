@@ -11,6 +11,7 @@ import {
   chart,
   checkRows,
   checksTable,
+  choreName,
   closeup,
   figureMeter,
   fold,
@@ -55,6 +56,9 @@ setWords(
   {
     "response.range": "{low:ms} to {high:ms}, middle {mid:ms}",
     "shares.others": { one: "{n} other", other: "{n} others" },
+    "chore.certificate": "Renew {name}, {n} days left",
+    "chore.expired": "Renew {name}, expired",
+    "chore.update": "Update {name}",
     "chart.day": "24 hours",
     "chart.all": "{ms:span}",
     "chart.says_busiest": "Busiest {at}, with {n}",
@@ -278,7 +282,7 @@ test("a check's response times are a bar from its least to its most, with a tick
   const times = [310, 42, 88, null].map((ms) => ({ ok: true, ms }));
   const html = responses({ recent: [...times, { ok: false, ms: 5000 }] }, 1000);
   assert.match(html, /aria-label="42 ms to 310 ms, middle 88 ms"/);
-  assert.match(html, /<i style="left:4\.2%;width:26\.8%"><\/i><b style="left:8\.8%">/);
+  assert.match(html, /<i style="left:20\.5%;width:35\.2%"><\/i><b style="left:29\.7%">/);
   assert.equal(responses({ recent: [{ ok: true, ms: null }] }, 1000), "", "a check with no times has no bar");
 });
 
@@ -414,16 +418,13 @@ test("shares are as wide as their values, in their tone or the next colour, thei
   assert.match(shares(many), /class="shares many"/, "many guests, each backed up or not, sit closer");
 });
 
-test("a tile's shares may start further on in the colours, and go round", () => {
-  const two = {
-    label: { name: "Library" },
-    shares: [
-      { label: { name: "Films" }, value: 1 },
-      { label: { name: "Shows" }, value: 1 },
-    ],
+test("a share is grey, whatever it counts, and coloured only where something is wrong", () => {
+  const all = {
+    label: { name: "Backups" },
+    shares: ["blue", "gray", "orange"].map((tone) => ({ label: { name: tone }, value: 1, tone })),
   };
-  assert.match(shares(two, 2), /--c:var\(--o-seq-2\).*--c:var\(--o-series-other\)/);
-  assert.match(shares(two, 7), /--c:var\(--o-series-other\).*--c:var\(--o-series-other\)/, "after the third, grey");
+  const colours = [...shares(all).matchAll(/flex:1;--c:var\((--o-[a-z0-9-]+)\)/g)].map((m) => m[1]);
+  assert.deepEqual(colours, ["--o-seq-6", "--o-unknown", "--o-between"], "blue means new, and nothing else");
 });
 
 test("levels are lines from 0 to 100%, three coloured and named at their ends, the rest ash", () => {
@@ -483,6 +484,43 @@ test("a chart's legend is in its colours over the hours picked, those past three
   assert.equal(rangeSwitch([lookups], 24), "", "a day has no other range");
 });
 
+test("a chart's values are in a table, the newest first, folded until asked for", () => {
+  const two = {
+    title: { name: "Processor" },
+    measures: true,
+    silent: [],
+    sources: [],
+    series: [
+      { label: { name: "alder" }, hours: [10, 20] },
+      { label: { name: "<b>birch</b>" }, hours: [30, 40.4] },
+    ],
+  };
+  const html = chart(two, 24, now);
+  assert.match(html, /<details class="values"><summary>chart\.values<\/summary>/);
+  assert.deepEqual(
+    [...html.matchAll(/<td>([^<]*)/g)].map((m) => m[1]),
+    ["20%", "40%", "10%", "30%"],
+  );
+  assert.doesNotMatch(html, /<b>birch/);
+});
+
+test("a host past the three colours has the same one in every chart of a screen", () => {
+  const of = (...hours) => ({ series: hours.map((v, k) => ({ label: { name: `h${k}` }, hours: [v] })) });
+  const cpu = of(1, 5, 6, 7);
+  const ram = of(90, 5, 6, 7);
+  assert.deepEqual(lineColours(cpu.series, [cpu, ram]), lineColours(ram.series, [cpu, ram]));
+  assert.equal(lineColours(cpu.series, [cpu, ram])[1], "var(--o-series-other)", "the lowest over both");
+});
+
+test("a chore says what to do, and a certificate's how long is left", () => {
+  const at = new Date(2026, 9, 28, 23, 50);
+  const renew = { kind: "certificate", name: "nas.example.com", until: "2026-11-06" };
+  assert.equal(choreName(renew, at), "Renew nas.example.com, 9 days left");
+  assert.equal(choreName({ ...renew, until: "2026-10-27" }, at), "Renew nas.example.com, expired");
+  assert.equal(choreName({ kind: "update", name: "calendar" }, at), "Update calendar");
+  assert.equal(choreName({ name: "Dust <it>" }, at), "Dust &lt;it&gt;", "the owner's own words say it already");
+});
+
 test("a store's close-up draws the room the memory kept, under Charts", () => {
   const store = { kind: "store", source: "Proxmox", facts: [], row: {}, charts: [] };
   const base = { thing: store, ties: [], held: [], memory: { kept: true } };
@@ -499,31 +537,28 @@ test("a store's close-up draws the room the memory kept, under Charts", () => {
 });
 
 test("a wide tile names each figure under its bar, in its part's colour", () => {
-  const html = shares(
-    {
-      label: { name: "Library" },
-      wide: true,
-      value: 412,
-      unit: { name: "films" },
-      also: [
-        { value: 38, unit: { name: "shows" } },
-        { value: 7, unit: { name: "albums" } },
-      ],
-      shares: [
-        { label: { name: "Films" }, value: 2, tone: "orange", slot: 0 },
-        { label: { name: "Shows" }, value: 1, slot: 1 },
-      ],
-    },
-    1,
-  );
+  const html = shares({
+    label: { name: "Library" },
+    wide: true,
+    value: 412,
+    unit: { name: "films" },
+    also: [
+      { value: 38, unit: { name: "shows" } },
+      { value: 7, unit: { name: "albums" } },
+    ],
+    shares: [
+      { label: { name: "Films" }, value: 2, tone: "orange", slot: 0 },
+      { label: { name: "Shows" }, value: 1, slot: 1 },
+    ],
+  });
   assert.deepEqual(
     [...html.matchAll(/<span><i style="--c:([^"]+)"><\/i>([^<]*)/g)].map((m) => [m[1], m[2]]),
     [
       ["var(--o-between)", "412 films"],
-      ["var(--o-seq-2)", "38 shows"],
+      ["var(--o-seq-4)", "38 shows"],
       ["var(--o-series-other)", "7 albums"],
     ],
-    "a part's tone, its slot's colour from where the tile starts, or grey with no part",
+    "a part's tone, its slot's grey, or the last one grey with no part",
   );
 });
 

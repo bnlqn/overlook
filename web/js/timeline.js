@@ -75,11 +75,11 @@ function draw(m, { all = true } = {}) {
   const inRange = narrowTimeline(m.timeline.items, { range }, m.now);
   const items = narrowTimeline(m.timeline.items, view, m.now);
   $("summary").innerHTML = t(`timeline.summary_${range}`, { n: inRange.length });
-  $("range").innerHTML = ["24h", "7d"]
-    .map(
-      (r) =>
-        `<button type="button" data-range="${r}" aria-pressed="${r === range}">${t(`timeline.range_${r}`)}</button>`,
-    )
+  $("range").innerHTML = [
+    ["24h", t("timeline.range_24h")],
+    ["7d", t("chart.days", { n: 7 })],
+  ]
+    .map(([r, words]) => `<button type="button" data-range="${r}" aria-pressed="${r === range}">${words}</button>`)
     .join("");
   const by = view.lanes ?? "areas";
   const lane = m.timeline.lanes[range][by];

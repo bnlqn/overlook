@@ -635,6 +635,14 @@ main {
   max-width: var(--o-content-max);
   margin: 0 auto;
   padding: 28px var(--o-gutter) var(--o-space-16);
+  /* What parts a screen's sections and tiles, on every screen; its head and
+     its tabs stand 24 px over the first of them. */
+  --between: var(--o-gap);
+}
+@media (max-width: 719.98px) {
+  main {
+    --between: var(--o-space-3);
+  }
 }
 /* At the panel's foot, however short the page, under a hairline as wide as
    the page's column: which Overlook this is, and the look and the language
@@ -1278,24 +1286,6 @@ main {
   justify-content: flex-end;
 }
 
-/* An area's icon in its box: a line-1 edge and the icon in ink-2. An area
-   has no colour of its own. */
-.badge {
-  --size: 24px;
-  display: inline-grid;
-  place-items: center;
-  width: var(--size);
-  height: var(--size);
-  flex: none;
-  border-radius: var(--o-radius-3);
-  color: var(--o-ink-2);
-  box-shadow: inset 0 0 0 1px var(--o-line-1);
-}
-.badge .ic {
-  width: 16px;
-  height: 16px;
-}
-
 /* An app's or a tool's own logo, on a dark tile, on the light page too,
    since the logos are chosen to show on dark (CONTRIBUTING.md), and so are
    an owner's own. */
@@ -1407,21 +1397,21 @@ main {
   overflow-wrap: anywhere;
 }
 
-/* ── The overview ───────────────────────────────────────────────────────── */
-
+/* A block's title on the setup page, its hint under it where both don't fit. */
 .block-title {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: var(--o-space-2);
   margin: 0 0 var(--o-space-3);
   font: var(--o-type-title);
   letter-spacing: var(--o-track-title);
 }
-/* The overview's sections follow one another at the tiles' gap, their heads
-   with no line under them. Two side by side are each as tall as their rows. */
-.overview > :is(.lst, .pair) {
-  margin-top: var(--o-gap);
-}
+
+/* ── The overview ───────────────────────────────────────────────────────── */
+
+/* The overview's sections have no line under their heads. Two side by side are
+   each as tall as their rows. */
 .overview .lst-head {
   padding-bottom: var(--o-space-3);
   border-bottom: 0;
@@ -1429,7 +1419,8 @@ main {
 .pair {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--o-gap);
+  gap: var(--between);
+  margin-top: var(--between);
   align-items: start;
 }
 .pair > .lst {
@@ -1569,16 +1560,14 @@ main {
 }
 /* A link in the summary, such as each check engine's where there is none,
    underlined, since it sits among words. */
-.status .about a,
-.head p a {
+.status .about a {
   color: var(--o-ink-2);
   text-decoration: underline;
   text-decoration-color: var(--o-ink-3);
   text-underline-offset: 3px;
   transition: text-decoration-color var(--o-time-1);
 }
-.status .about a:hover,
-.head p a:hover {
+.status .about a:hover {
   text-decoration-color: currentColor;
 }
 /* Every control but the one to press is an outlined pill. */
@@ -1730,13 +1719,7 @@ a.chore:hover,
 /* An area's tile on the overview: three to a row, then two, each row full
    however many areas the homelab has. */
 #areas-block {
-  margin-top: var(--o-gap);
-}
-/* A phone's sections stand a little closer. */
-@media (max-width: 719.98px) {
-  .overview > :is(.lst, .pair, #areas-block) {
-    margin-top: var(--o-space-3);
-  }
+  margin-top: var(--between);
 }
 .area-tiles {
   display: grid;
@@ -1804,9 +1787,6 @@ a.chore:hover,
 .tile-h .nm > span {
   font: var(--o-type-small);
   color: var(--o-ink-3);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .area-tile .tv {
   grid-area: v;
@@ -1891,10 +1871,6 @@ a.chore:hover,
 /* Figures side by side in one section, parted by lines: each its label, its
    number, a line on it, and its hours, shares and meters at its foot. The
    lines are the gaps between them, so that they part rows too. */
-#figures {
-  margin-top: var(--o-gap);
-  margin-bottom: var(--o-gap);
-}
 #today .fstrip {
   border-block: 1px solid var(--o-line-1);
 }
@@ -2059,7 +2035,7 @@ a.chore:hover,
 /* A chart by the hour, in a tile: a head with its title and what its range
    sums to, or its figure, then the chart, then its legend. */
 #charts .chart {
-  margin-top: 16px;
+  margin-top: var(--between);
 }
 .tile.chart {
   padding: var(--o-space-5);
@@ -2085,6 +2061,54 @@ a.chore:hover,
   margin: var(--o-space-3) 0 0;
   font: var(--o-type-small);
   color: var(--o-ink-3);
+}
+/* The chart's values, folded: the table scrolls in a box as tall as the chart. */
+.values {
+  margin-top: var(--o-space-1);
+  font: var(--o-type-small);
+}
+.values > summary {
+  width: fit-content;
+  padding: 4px 0;
+  color: var(--o-ink-2);
+  text-decoration: underline;
+  text-decoration-color: var(--o-line-3);
+  text-underline-offset: 3px;
+}
+.values > summary:hover {
+  color: var(--o-ink-1);
+}
+.values > div {
+  max-height: 200px;
+  overflow: auto;
+}
+.values table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.values :is(th, td) {
+  padding: 6px 12px 6px 0;
+  border-top: 1px solid var(--o-line-1);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  white-space: nowrap;
+}
+.values thead th {
+  position: sticky;
+  top: 0;
+  border-top: 0;
+  background: var(--o-section);
+  color: var(--o-ink-3);
+}
+.closeup .values thead th {
+  background: var(--o-raised);
+}
+.values :is(th, td):first-child {
+  text-align: start;
+}
+.values tbody th {
+  color: var(--o-ink-2);
 }
 /* A chart in a close-up stands under an eyebrow of its own, with no tile. */
 .chart.bare {
@@ -2378,6 +2402,10 @@ a.chore:hover,
   border-radius: 1px;
   background: var(--o-line-1);
 }
+/* In a close-up it stands under its eyebrow, at the left like the rest. */
+.closeup .strip {
+  justify-content: flex-start;
+}
 .strip i.ok {
   background: var(--o-line-2);
 }
@@ -2487,6 +2515,7 @@ a.chore:hover,
 @media (max-width: 720px) {
   .feed li {
     flex-wrap: wrap;
+    row-gap: 2px;
   }
   .feed .at {
     width: 76px;
@@ -2594,6 +2623,12 @@ a.chore:hover,
     display: none;
   }
 }
+/* Nor does the day before today, on the narrowest. */
+@media (max-width: 359.98px) {
+  .lane-times > span > :nth-last-child(2) {
+    display: none;
+  }
+}
 
 /* The button that pins an app, on its row of the Apps screen. */
 .pin[aria-pressed="true"] {
@@ -2647,14 +2682,9 @@ a.chore:hover,
   color: var(--o-ink-1);
 }
 
-/* The chores, a section each kind, under the chip that keeps to one. */
+/* The chip that keeps the chores to one kind, over a section for each. */
 .kind-bar:not(:empty) {
-  margin-top: var(--o-space-4);
-}
-.chores {
-  display: flex;
-  flex-direction: column;
-  gap: var(--o-gap);
+  margin-bottom: var(--o-space-6);
 }
 .chore .detail {
   font: var(--o-type-meta);
@@ -2687,6 +2717,16 @@ a.chore:hover,
   .overview .chore :is(.meta, .cu-controls) {
     display: none;
   }
+  /* On their own screen, what is to be done has a phone's whole width, and
+     where it is done a line beneath. */
+  .chores .chore {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+  .chores .chore :is(.meta, .cu-controls) {
+    flex-basis: 100%;
+    padding-left: 28px;
+  }
 }
 .copy {
   min-width: 0;
@@ -2704,18 +2744,13 @@ a.chore:hover,
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   column-gap: var(--o-space-4);
-  margin: 0;
+  margin: 0 0 var(--o-space-6);
+}
+.screen-head:has(+ :is(#tabs, #kinds):not(:empty)) {
+  margin-bottom: var(--o-space-4);
 }
 .screen-head > * {
   grid-column: 1;
-}
-.screen-head .eyebrow {
-  grid-row: 1;
-  margin: 0;
-  font: var(--o-type-eyebrow);
-  letter-spacing: var(--o-track-eyebrow);
-  text-transform: uppercase;
-  color: var(--o-ink-3);
 }
 .screen-head h1 {
   grid-row: 2;
@@ -2723,7 +2758,7 @@ a.chore:hover,
   font: var(--o-type-heading);
   letter-spacing: var(--o-track-heading);
 }
-.screen-head p:not(.eyebrow) {
+.screen-head p {
   grid-row: 3;
   margin: 4px 0 0;
   font: var(--o-type-small);
@@ -2735,18 +2770,12 @@ a.chore:hover,
   gap: 6px;
   vertical-align: top;
 }
-.screen-head p a {
-  color: var(--o-ink-2);
-  text-decoration: underline;
-  text-decoration-color: var(--o-ink-3);
-  text-underline-offset: 3px;
-}
 /* The list tabs: the pages of one screen, under its head, the one in view
    underlined. Phone: they scroll sideways and never wrap. */
 .tabs {
   display: flex;
   gap: var(--o-space-6);
-  margin-top: var(--o-space-4);
+  margin-bottom: var(--o-space-6);
   overflow-x: auto;
   border-bottom: 1px solid var(--o-line-1);
 }
@@ -2772,9 +2801,10 @@ a.chore:hover,
   font: var(--o-type-meta);
   color: var(--o-ink-3);
 }
-/* Where the tabs scroll, they fade at the edge, so one cut off is seen to go on. */
+/* Where the tabs and the parts of Settings scroll, they fade at the edge, so
+   one cut off is seen to go on. */
 @media (max-width: 719.98px) {
-  .tabs {
+  :is(.tabs, .parts) {
     padding-right: var(--o-space-6);
     scrollbar-width: none;
     mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent);
@@ -2794,13 +2824,22 @@ a.chore:hover,
   flex: none;
   margin-top: 0;
 }
-/* Where a list is narrow only the newest results fit, so that the words keep
-   their room. */
+/* Where a list is narrow its results are, so that the words keep their room;
+   on the rail a check's area is its icon alone, and its check engine a filter
+   and a line of its close-up. */
 @media (max-width: 1199.98px) {
   .tbl .c-recent .strip {
-    justify-content: flex-end;
-    width: 88px;
-    min-width: 0;
+    gap: 1px;
+    min-width: 89px;
+  }
+  .tbl .c-recent .strip i {
+    width: 2px;
+  }
+}
+@media (max-width: 1099.98px) {
+  .tbl .c-area,
+  .tbl tr:has(> .c-area) > .c-source {
+    display: none;
   }
 }
 /* Phone: a store's number goes under its ticks. */
@@ -2830,17 +2869,14 @@ a.chore:hover,
 @media (min-width: 1000px) {
   .columns {
     columns: 2;
-    column-gap: 24px;
+    column-gap: var(--between);
   }
 }
 .columns section {
   break-inside: avoid;
 }
 .columns {
-  margin-top: var(--o-space-6);
-}
-#checks {
-  margin-bottom: var(--o-space-4);
+  margin-top: var(--between);
 }
 /* How the checks are together: the count in each state, and the worst of them
    all at the head's far end, over their own, or under the words on a phone. */
@@ -2861,13 +2897,13 @@ a.chore:hover,
   gap: 6px;
 }
 .columns .lst {
-  margin: 0 0 var(--o-space-6);
+  margin: 0 0 var(--between);
 }
 /* The design's section: a head with its title and its source, then rows
    edge to edge, with hairlines that start at the rows' text. */
 .lst {
   min-width: 0;
-  margin-top: var(--o-space-6);
+  margin-top: var(--between);
   overflow: hidden;
   background: var(--o-section);
   border: 1px solid var(--o-line-1);
@@ -2935,6 +2971,10 @@ a.chore:hover,
   right: 0;
   left: calc(var(--o-space-5) + var(--lead));
   border-top: 1px solid var(--o-line-1);
+}
+/* The first row's line is its section's head's own. */
+.lst-head + .row::before {
+  display: none;
 }
 .kinds .row > .meter,
 .kinds .row > .under {
@@ -3025,7 +3065,6 @@ a.chore:hover,
   display: grid;
   gap: 14px;
   justify-items: start;
-  margin-top: var(--o-space-6);
   padding: var(--o-space-8);
 }
 .nothing h2 {
@@ -3045,16 +3084,6 @@ a.chore:hover,
 }
 .nothing a:hover {
   background: var(--o-hover);
-}
-/* The YAML itself, shown only where the browser won't let the page copy it. */
-.nothing pre {
-  width: 100%;
-  margin: 0;
-  padding: var(--o-space-4);
-  overflow-x: auto;
-  border-radius: var(--o-radius-3);
-  background: var(--o-sunk);
-  box-shadow: inset 0 0 0 1px var(--o-line-1);
 }
 /* Until the first snapshot comes, the screen's shape in grey, which is still,
    in place of what it will show. */
@@ -3614,6 +3643,11 @@ a.chore:hover,
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* A finding has no close-up to read the rest in, so its words wrap. */
+.tbl td.c-fails,
+.tbl .c-fails ~ td.c-says {
+  white-space: normal;
+}
 .tbl .state {
   font: inherit;
   vertical-align: bottom;
@@ -3641,6 +3675,7 @@ a.chore:hover,
   text-decoration: underline;
 }
 @media (max-width: 719.98px) {
+  .list > .lst-head,
   .views,
   .list-bar {
     padding-right: var(--o-space-4);
@@ -3892,10 +3927,6 @@ body.signin .tile {
 }
 body.signin .action {
   width: 100%;
-}
-/* The files' hint goes under their title where both don't fit. */
-.setup .block-title {
-  flex-wrap: wrap;
 }
 /* One step of setting up: its number, its title, then what it asks. */
 .step {
@@ -4198,9 +4229,6 @@ body.signin .action {
     margin-top: var(--o-space-3);
   }
 }
-#lanes-block {
-  margin-top: var(--o-space-6);
-}
 #lanes .lane i {
   cursor: crosshair;
 }
@@ -4218,9 +4246,6 @@ body.signin .action {
   margin: var(--o-space-2) 0 0;
   font: var(--o-type-small);
   color: var(--o-ink-3);
-}
-#record {
-  margin-top: var(--o-space-6);
 }
 #record .eyebrow {
   margin: 0;
@@ -4756,7 +4781,6 @@ a.tn:hover {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--o-space-4);
-  margin: 0 0 var(--o-space-4);
   padding: var(--o-space-6);
 }
 .plate .eyebrow {
@@ -4776,25 +4800,18 @@ a.tn:hover {
 .plate .eyebrow a:hover {
   color: var(--o-ink-1);
 }
-.plate .detail {
-  margin: 0;
-  font: var(--o-type-small);
-  color: var(--o-ink-3);
-}
 #map {
-  margin-top: var(--o-space-6);
+  margin-top: var(--between);
 }
-#drawn {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr));
-  gap: var(--o-space-4);
-  align-items: start;
+/* Empty, a grid would still keep the margins either side of it apart. */
+#drawn:empty {
+  display: none;
 }
 #drawn:not(:empty) {
-  margin-top: var(--o-space-6);
-}
-#drawn .plate {
-  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr));
+  gap: var(--between);
+  align-items: start;
 }
 /* The map: what joins through a thing stands at its right, one stem and one
    branch away, each 28 px. A thing alone there is at the stem's end. */
@@ -5463,12 +5480,12 @@ a.tn:hover {
 
 /* A screen's own buttons, at the right of its head, level with the name; under
    the line on a phone. */
-.screen-head .head-end {
+.screen-head .head-end:not(:empty) {
   grid-column: 2;
   grid-row: 2;
 }
 @media (max-width: 600px) {
-  .screen-head .head-end {
+  .screen-head .head-end:not(:empty) {
     grid-column: 1;
     grid-row: 4;
     justify-self: start;
@@ -5630,10 +5647,12 @@ pre .k {
 .set-body {
   min-width: 0;
 }
+.set-body > :first-child {
+  margin-top: 0;
+}
 .parts {
   display: grid;
   gap: var(--o-space-1);
-  margin-top: var(--o-space-6);
 }
 .parts a {
   display: flex;
@@ -5660,6 +5679,7 @@ pre .k {
 @media (max-width: 719.98px) {
   .set {
     grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--o-space-6);
   }
   .parts {
     display: flex;
@@ -5704,7 +5724,7 @@ pre .k {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
   gap: var(--o-gap);
-  margin: var(--o-space-6) 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -5804,6 +5824,9 @@ pre .k {
 /* Under a finger all that is pressed answers over 44 px, however small it is
    drawn (docs/design/README.md, On a phone). Last, so that it has the final word. */
 @media (pointer: coarse) {
+  .values > summary {
+    padding: 14px 0;
+  }
   :is(.icon-btn, .action, .link, .cu-out, .toggle, .kbd-btn, .fresh, .chip.fold, .tn, .pinned-app)::after,
   :is(
     .tied a,

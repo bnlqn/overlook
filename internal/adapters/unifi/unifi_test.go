@@ -270,9 +270,9 @@ func TestReadChores(t *testing.T) {
 		"\"update_available\": false", "\"update_available\": true",
 	)
 	want := []snapshot.Chore{
-		{Name: "Network", Note: "10.6.109 →", URL: "https://unifi.example.com/network/default/settings/updates"},
-		{Name: "U7 Pro", Note: "00:00:5e:00:53:10", URL: "https://unifi.example.com/network/default/devices"},
-		{Name: "ap-study", Note: "6.7.57 →", URL: "https://unifi.example.com/network/default/devices"},
+		{Kind: "update", Name: "Network", Note: "10.6.109 →", URL: "https://unifi.example.com/network/default/settings/updates"},
+		{Kind: "adopt", Name: "U7 Pro", Note: "00:00:5e:00:53:10", URL: "https://unifi.example.com/network/default/devices"},
+		{Kind: "update", Name: "ap-study", Note: "6.7.57 →", URL: "https://unifi.example.com/network/default/devices"},
 	}
 	if len(p.Chores) != len(want) {
 		t.Fatalf("the application's update, a device to adopt and one to update: %+v", p.Chores)

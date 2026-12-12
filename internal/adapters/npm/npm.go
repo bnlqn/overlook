@@ -241,14 +241,13 @@ func parts(r read, link string, now time.Time) snapshot.Parts {
 		}
 		certs = append(certs, snapshot.Certificate{Name: name, Names: c.DomainNames, Issuer: *issuer, Until: ends})
 		if ends.Sub(now) <= soon {
-			// Its note is the day it ends, after its domains when its name
-			// isn't them.
-			note := day(ends)
-			if names != name {
-				note = names + " · " + note
+			// Its note is its domains, when its name isn't them.
+			note := names
+			if names == name {
+				note = ""
 			}
 			chores = append(chores, snapshot.Chore{
-				Name: name, Note: note, From: day(ends.Add(-soon)),
+				Kind: "certificate", Name: name, Note: note, From: day(ends.Add(-soon)), Until: day(ends),
 				URL: strings.TrimSuffix(link, "/") + "/certificates",
 			})
 		}

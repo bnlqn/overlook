@@ -113,13 +113,17 @@ export function walk(e, from = -1) {
   return row;
 }
 
+/** Scrolls a row of links, where it scrolls, so that the one in view is in the middle of it. */
+export function inSight(nav) {
+  const here = nav?.querySelector("[aria-current]");
+  if (here) nav.scrollLeft = here.offsetLeft - nav.offsetLeft - (nav.clientWidth - here.offsetWidth) / 2;
+}
+
 /** Writes the tabs of a screen's lists where they changed, the one in view in sight where they scroll. */
 export function drawTabs(html) {
   const tabs = $("tabs");
   if (tabs.dataset.html === html) return;
   tabs.dataset.html = html;
   tabs.innerHTML = html;
-  const nav = tabs.firstElementChild;
-  const here = nav?.querySelector("[aria-current]");
-  if (here) nav.scrollLeft = here.offsetLeft - nav.offsetLeft - (nav.clientWidth - here.offsetWidth) / 2;
+  inSight(tabs.firstElementChild);
 }

@@ -74,7 +74,8 @@ Dark, and any of its languages, which your browser keeps for your next
 visit. On a phone, your browser's Add to Home Screen, or Install app, puts
 it there as an app of its own.
 
-It reads without colour or a mouse too. In forced colours, a failed result
+It reads without colour or a mouse too: each chart says its range and its
+highest in words, and unfolds a table of its values. In forced colours, a failed result
 stands taller than a passed one. A screen reader says each state
 that its icon shows, and a check's last results in words, such as
 28 of 30 passed and the last one failed at 14:02, which the keyboard shows

@@ -3,6 +3,7 @@
 // sources that would (docs/design/pieces.md, Screens in waiting).
 
 import { anchor, example, readme } from "./config.js";
+import { copyFrom } from "./copy.js";
 import { stateIcon, svg } from "./draw.js";
 import { to } from "./pages.js";
 import { english, esc, t } from "./text.js";
@@ -80,26 +81,9 @@ export async function nothing(el, what, version) {
         return `<a class="fact-chip" href="${esc(`${base}#${anchor(english(name))}`)}" target="_blank" rel="noopener">${t(name)}</a>`;
       })
       .join("")}</div>
-    <button type="button" class="action" data-copy-yaml>${svg("copy")}<span role="status">${t("empty.copy")}</span></button>`,
+    <button type="button" class="action" data-copy-yaml>${svg("copy")}<span>${t("empty.copy")}</span></button>`,
   );
-  el.querySelector("[data-copy-yaml]").addEventListener("click", (e) => copy(e.currentTarget, example(mine[0], base)));
-}
-
-// Copies the YAML, or, where the browser won't let a page copy, as on an
-// address without HTTPS, shows it selected for the owner to copy.
-async function copy(button, yaml) {
-  const said = button.querySelector("span");
-  try {
-    await navigator.clipboard.writeText(yaml);
-    said.innerHTML = t("setup.copied");
-  } catch {
-    if (!button.nextElementSibling) button.insertAdjacentHTML("afterend", `<pre><code></code></pre>`);
-    const shown = button.nextElementSibling.firstElementChild;
-    shown.textContent = yaml;
-    getSelection().selectAllChildren(shown);
-    said.innerHTML = t("setup.selected");
-  }
-  setTimeout(() => {
-    said.innerHTML = t("empty.copy");
-  }, 2000);
+  el.querySelector("[data-copy-yaml]").addEventListener("click", (e) =>
+    copyFrom(e.currentTarget, example(mine[0], base)),
+  );
 }

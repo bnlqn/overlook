@@ -514,7 +514,7 @@ Charts follow the mockups: grey until they have something to say.
 - **A legend for two or more series,** as the mockups set theirs: a dot, the name, the value and
   its share, one per line. Up to three are also named at their ends.
 - **Every chart says itself in words:** its range, its highest and its last value, for a screen
-  reader and as a caption; a table is one click away.
+  reader and as a caption. Its values are a table one click away, under Values.
 - **Every chart answers a hover:** a crosshair and the values at that moment, and on a close-up,
   the same moment on every chart.
 
@@ -577,7 +577,9 @@ homelabs, at desktop and phone width, light and dark.
 2. [x] Draw the state icons, the mark and the icons.
 3. [x] Rebuild the screens that exist: the overview, the area pages, the setup page and the
    frame (sidebar, bars, palette, footer).
-4. [ ] Build the screens the screens plan proposes: a list and a close-up, then the rest.
+4. [x] Draw every list, close-up, chart, map, dialog and waiting screen as the specimen does, and
+   compare each with it: [conformance.md](conformance.md) has what differs, and why.
+5. [ ] Build the screens the [screens plan](../screens/README.md) proposes that no source fills yet.
 
 ## 14. Where it comes from
 

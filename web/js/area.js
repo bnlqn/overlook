@@ -299,7 +299,9 @@ function draw(m) {
         ? frontTiles(a.fronts)
         : "";
   $("range").innerHTML = alone ? "" : rangeSwitch(a.charts, range);
-  document.getElementById("charts").innerHTML = alone ? "" : a.charts.map((c) => chart(c, range, m.now)).join("");
+  document.getElementById("charts").innerHTML = alone
+    ? ""
+    : a.charts.map((c) => chart(c, range, m.now, { beside: a.charts })).join("");
   // The sections in the order their sources gave them, each source's
   // together, flowing down two columns of about the same height.
   const product = (s) => a.resolvers?.rows.find((r) => r.source === s.source)?.product;

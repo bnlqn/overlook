@@ -61,8 +61,8 @@ named by the state: `down`, `down-text`, `down-tint`, `down-line`.
 - **Reads aloud:** a navigation landmark, "Overlook"; each entry its name, its state and its
   count: "Network, degraded, 1 failing"; the current one "current page".
 - **Phone:** becomes the bottom bar. From 720 to 1100 px it folds to a 64 px rail: the mark,
-  then each entry's icon with its state icon at its corner and its count beneath, the names in
-  a tooltip.
+  then each entry's icon with its state alone at its corner, and no count, the names in a
+  tooltip.
 - **On:** every screen.
 
 ### Top bar
@@ -347,8 +347,8 @@ filter.
 
 **For** something the owner does while nothing is broken.
 
-- **Looks:** `row`. The chore icon; what to do in `body` `ink-1` ("Update Jellyfin to 10.11.2");
-  where it waits in `meta` `ink-3`; at the right, the granted control as an outlined pill
+- **Looks:** `row`. The chore icon; what to do in `body` `ink-1` ("Update Jellyfin to 10.11.2",
+  "Renew books.example.com, 9 days left"); where it waits in `meta` `ink-3`; at the right, the granted control as an outlined pill
   ("Update"), or "Open in Portainer" with a drawn arrow leaving the corner.
 - **Behaves:** a done chore leaves with its row closing over `time-3`, after the toast.
 - **On:** Chores, the overview's chore count, a close-up's Now.
@@ -637,7 +637,9 @@ now.
 ## Charts
 
 All charts follow README §10: grey for one series, problems washed behind, chart colours only
-when series share a chart, one axis, a sentence and a table for each.
+when series share a chart, one axis, a sentence and a table for each. A thing keeps its colour on
+every chart of a screen. The table is under the sentence, folded behind "Values", the newest first,
+and stays unfolded while the page reads again.
 
 ### Sparkline
 
@@ -748,7 +750,8 @@ Drawn from the mockups' fastest-to-slowest bars.
 
 - **Looks:** a row per thing: its name, then a 6 px bar, `radius-round`, in `series-whole` from
   its least to its most on a shared scale, with its middle as a 2 px `ink-1` tick; the least and
-  most in `meta` `ink-3` at its ends.
+  most in `meta` `ink-3` at its ends, or in a table's column the middle alone. The scale is a
+  square root, so that one slow thing doesn't squeeze the others to a tick.
 - **Reads aloud:** "Photos: 42 to 310 ms, middle 88".
 - **On:** Checks, a disk's close-up.
 

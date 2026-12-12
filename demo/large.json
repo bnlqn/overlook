@@ -11089,25 +11089,36 @@
       "url": "https://home.example.com/config/updates",
       "source": "Home Assistant"
     },
-    { "name": "Front door lock battery", "note": "9%", "source": "Home Assistant" },
-    { "name": "Hall motion battery", "note": "14%", "source": "Home Assistant" },
+    {
+      "name": "Front door lock battery",
+      "note": "9%",
+      "source": "Home Assistant"
+    },
+    {
+      "name": "Hall motion battery",
+      "note": "14%",
+      "source": "Home Assistant"
+    },
     {
       "name": "calendar",
       "note": "→ 6.2.1",
       "url": "https://files.example.com/settings/apps/updates",
-      "source": "Nextcloud"
+      "source": "Nextcloud",
+      "kind": "update"
     },
     {
       "name": "deck",
       "note": "→ 1.17.2",
       "url": "https://files.example.com/settings/apps/updates",
-      "source": "Nextcloud"
+      "source": "Nextcloud",
+      "kind": "update"
     },
     {
       "name": "notes",
       "note": "→ 4.13.0",
       "url": "https://files.example.com/settings/apps/updates",
-      "source": "Nextcloud"
+      "source": "Nextcloud",
+      "kind": "update"
     },
     {
       "name": "Sherlock Jr. (1924)",
@@ -11148,30 +11159,36 @@
     {
       "name": "printer.example.com",
       "from": "2026-09-26",
-      "note": "2026-10-26",
       "url": "https://traefik.example.com/dashboard/",
-      "source": "Traefik"
+      "source": "Traefik",
+      "kind": "certificate",
+      "until": "2026-10-26"
     },
     {
       "name": "*.home.example.com",
       "from": "2026-10-10",
-      "note": "2026-11-09",
       "url": "https://traefik.example.com/dashboard/",
-      "source": "Traefik"
+      "source": "Traefik",
+      "kind": "certificate",
+      "until": "2026-11-09"
     },
     {
       "name": "Old VPN",
       "from": "2026-09-16",
-      "note": "vpn.example.com · 2026-10-16",
+      "note": "vpn.example.com",
       "url": "https://npm.example.com/certificates",
-      "source": "Nginx Proxy Manager"
+      "source": "Nginx Proxy Manager",
+      "kind": "certificate",
+      "until": "2026-10-16"
     },
     {
       "name": "Printer",
       "from": "2026-10-04",
-      "note": "printer.example.com · 2026-11-03",
+      "note": "printer.example.com",
       "url": "https://npm.example.com/certificates",
-      "source": "Nginx Proxy Manager"
+      "source": "Nginx Proxy Manager",
+      "kind": "certificate",
+      "until": "2026-11-03"
     },
     {
       "name": "Replace the faulted disk in tank",
@@ -11185,7 +11202,11 @@
       "from": "2026-10-28",
       "note": "The power brick, probably. Check the fan too."
     },
-    { "name": "Renew the mail certificate", "source": "Chores", "from": "2026-10-29" },
+    {
+      "name": "Renew the mail certificate",
+      "source": "Chores",
+      "from": "2026-10-29"
+    },
     {
       "name": "Swap the offsite backup disk",
       "source": "Chores",
@@ -11204,17 +11225,37 @@
       "from": "2026-11-02",
       "note": "Pick a guest at random."
     },
-    { "name": "Update the router's firmware", "source": "Chores", "from": "2026-11-01" },
-    { "name": "Rotate the Wi-Fi guest password", "source": "Chores", "from": "2026-11-03" },
-    { "name": "Label the cables in the rack", "source": "Rack", "note": "No day set: due whenever there's an hour." },
+    {
+      "name": "Update the router's firmware",
+      "source": "Chores",
+      "from": "2026-11-01"
+    },
+    {
+      "name": "Rotate the Wi-Fi guest password",
+      "source": "Chores",
+      "from": "2026-11-03"
+    },
+    {
+      "name": "Label the cables in the rack",
+      "source": "Rack",
+      "note": "No day set: due whenever there's an hour."
+    },
     {
       "name": "Replace the UPS batteries",
       "source": "Rack",
       "from": "2026-11-18",
       "note": "Rack UPS first; it's four years old."
     },
-    { "name": "Check the rack's fans", "source": "Rack", "from": "2026-11-09" },
-    { "name": "Tidy the patch panel", "source": "Rack", "note": "Rack list: whenever." }
+    {
+      "name": "Check the rack's fans",
+      "source": "Rack",
+      "from": "2026-11-09"
+    },
+    {
+      "name": "Tidy the patch panel",
+      "source": "Rack",
+      "note": "Rack list: whenever."
+    }
   ],
   "areas": [
     {

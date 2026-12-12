@@ -123,7 +123,7 @@ func TestRead(t *testing.T) {
 	if len(p.Chores) != 1 {
 		t.Fatalf("one chore, Films: %+v", p.Chores)
 	}
-	if c := p.Chores[0]; c.Name != "Films" || c.Note != "films.example.com · 2026-11-21" || c.From != "2026-10-22" ||
+	if c := p.Chores[0]; c.Name != "Films" || c.Kind != "certificate" || c.Note != "films.example.com" || c.Until != "2026-11-21" || c.From != "2026-10-22" ||
 		c.URL != "https://npm.example.com/certificates" {
 		t.Errorf("Films, due since 30 days before it ends, renewed in Nginx Proxy Manager: %+v", c)
 	}
@@ -171,8 +171,8 @@ func TestParts(t *testing.T) {
 		c.Value.Args["ms"] != (3*24*time.Hour).Milliseconds() || c.Detail.Key != "npm.letsencrypt" {
 		t.Errorf("ended three days ago, named after its domain, from Let's Encrypt: %+v", c)
 	}
-	if len(p.Chores) != 1 || p.Chores[0].Name != "git.example.com" || p.Chores[0].Note != "2026-11-06" {
-		t.Errorf("a chore, its note the day it ended, since its name is its domain: %+v", p.Chores)
+	if len(p.Chores) != 1 || p.Chores[0].Name != "git.example.com" || p.Chores[0].Note != "" || p.Chores[0].Until != "2026-11-06" {
+		t.Errorf("a chore, with no note, since its name is its domain: %+v", p.Chores)
 	}
 }
 

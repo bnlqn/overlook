@@ -152,7 +152,7 @@ func Read(ctx context.Context, c Config, _ time.Time) (snapshot.Parts, error) {
 	}
 	var chores []snapshot.Chore
 	for _, app := range slices.Sorted(maps.Keys(updates)) {
-		chores = append(chores, snapshot.Chore{Name: app, Note: "→ " + updates[app], URL: strings.TrimSuffix(c.Link, "/") + "/settings/apps/updates"})
+		chores = append(chores, snapshot.Chore{Kind: "update", Name: app, Note: "→ " + updates[app], URL: strings.TrimSuffix(c.Link, "/") + "/settings/apps/updates"})
 	}
 
 	// Today: the files, and the people who used Nextcloud since yesterday.

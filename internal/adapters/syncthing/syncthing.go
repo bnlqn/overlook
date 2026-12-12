@@ -336,7 +336,7 @@ func parts(r read, link string, now time.Time) snapshot.Parts {
 	day := func(t time.Time) string { return t.In(now.Location()).Format(time.DateOnly) }
 	chores := []snapshot.Chore{}
 	for id, p := range r.pendingDevices {
-		chores = append(chores, snapshot.Chore{Name: cmp.Or(p.Name, name(id)), Note: p.Address, From: day(p.Time), URL: link})
+		chores = append(chores, snapshot.Chore{Kind: "accept", Name: cmp.Or(p.Name, name(id)), Note: p.Address, From: day(p.Time), URL: link})
 	}
 	for id, p := range r.pendingFolders {
 		var by []string
@@ -349,7 +349,7 @@ func parts(r read, link string, now time.Time) snapshot.Parts {
 			}
 		}
 		slices.Sort(by)
-		chores = append(chores, snapshot.Chore{Name: label, Note: strings.Join(by, ", "), From: day(first), URL: link})
+		chores = append(chores, snapshot.Chore{Kind: "accept", Name: label, Note: strings.Join(by, ", "), From: day(first), URL: link})
 	}
 	slices.SortFunc(chores, func(a, b snapshot.Chore) int { return cmp.Or(cmp.Compare(a.From, b.From), cmp.Compare(a.Name, b.Name)) })
 

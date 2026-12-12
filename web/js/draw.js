@@ -240,8 +240,8 @@ export const SERIES = ["var(--o-series-1)", "var(--o-series-2)", "var(--o-series
 
 /**
  * What a bar of shares is told apart by: greys, from the most to the least
- * ink, so that a well homelab shows almost no colour. A share with a tone
- * takes the tone's colour instead.
+ * ink, so that a well homelab shows almost no colour. A share that is wrong
+ * takes its tone's colour instead.
  */
 const SHARES = ["var(--o-seq-6)", "var(--o-seq-4)", "var(--o-seq-2)"];
 
@@ -255,16 +255,16 @@ export const TONE_COLOUR = {
 };
 
 /**
- * A share's colour: its tone, which means something, or else its slot's,
- * from where its figure starts in the greys. The parts folded into
- * "others", and any past the three, are the last grey.
+ * A share's colour: its slot's grey, or what is wrong with it, orange or red.
+ * The parts folded into "others", any past the three, and one its source
+ * leaves out, are the last grey. One it counts is ink, not blue, which means
+ * new and nothing else.
  */
-export const shareColour = (s, i, start = 0) =>
-  s.tone
-    ? TONE_COLOUR[s.tone]
-    : s.others
-      ? "var(--o-series-other)"
-      : (SHARES[(s.slot ?? i) + start] ?? "var(--o-series-other)");
+export function shareColour(s, i) {
+  if (s.tone === "orange" || s.tone === "red") return TONE_COLOUR[s.tone];
+  if (s.tone) return s.tone === "gray" ? "var(--o-unknown)" : SHARES[0];
+  return (!s.others && SHARES[s.slot ?? i]) || "var(--o-series-other)";
+}
 
 /** An icon's address: a URL as given, or a file the server has in icons/. */
 const iconSrc = (icon) => (/^(https?:)?\/\//.test(icon) ? icon : to(`icons/${icon}`));
@@ -362,8 +362,10 @@ export function responses(check, top) {
     .sort((a, b) => a - b);
   if (!times.length) return "";
   const [low, mid, high] = [times[0], times[times.length >> 1], times.at(-1)];
-  const x = (v) => `${((100 * v) / top).toFixed(1)}%`;
-  return `<span class="responses" role="img" aria-label="${t("response.range", { low, mid, high })}"><i style="left:${x(low)};width:${x(high - low)}"></i><b style="left:${x(mid)}"></b><span style="left:${x(high)}">${ms(high)}</span></span>`;
+  // By the square root, so that one slow check doesn't squeeze the rest to ticks.
+  const part = (v) => 100 * Math.sqrt(v / top);
+  const x = (v) => `${part(v).toFixed(1)}%`;
+  return `<span class="responses" role="img" aria-label="${t("response.range", { low, mid, high })}"><i style="left:${x(low)};width:${(part(high) - part(low)).toFixed(1)}%"></i><b style="left:${x(mid)}"></b><span style="left:${x(high)}">${ms(high)}</span></span>`;
 }
 
 /**
@@ -863,7 +865,7 @@ export const tiedThing = (kind, r) => ({
 function ownCharts(charts, h, range, now) {
   const week = charts.find((c) => !c.measures && c.series[0].hours.length >= 168);
   const drawn = charts.map((c) =>
-    chart({ ...c, lacking: [], silent: [], stretches: h.told?.stretches }, range, now, { bare: true }),
+    chart({ ...c, lacking: [], silent: [], stretches: h.told?.stretches }, range, now, { bare: true, beside: charts }),
   );
   return rangeSwitch(charts, range) + drawn.join("") + (week ? busiestHours(week.series[0].hours, now) : "");
 }
@@ -1059,6 +1061,21 @@ export const noticeRows = (notices) =>
   );
 
 /**
+ * What a chore asks of the owner, as HTML: what its kind has them do, with the
+ * days a certificate has left, or its name where that says it already, as a
+ * to-do list's does.
+ */
+export function choreName({ kind, name, until }, now) {
+  if (!kind) return esc(name);
+  if (kind !== "certificate") return t(`chore.${kind}`, { name });
+  const n = Math.round((new Date(`${until}T00:00`) - new Date(now).setHours(0, 0, 0, 0)) / 864e5);
+  return n < 0 ? t("chore.expired", { name }) : t("chore.certificate", { name, n });
+}
+
+/** What else is known of a chore: its note, and the day its certificate ends. */
+export const choreNote = (c) => [c.note, c.until && day(`${c.until}T00:00`)].filter(Boolean);
+
+/**
  * The first WAITING chores that wait now, the updates first, as rows: where
  * each waits and the rest of what is known of it, and at the right its one
  * button, the first control the owner may ask for, or the way to where it is
@@ -1068,10 +1085,10 @@ export function waitingRows({ updates, due }, now, controls) {
   const open = `<span class="open">${t("peek.open")}${svg("out")}</span>`;
   const row = (c, said) => {
     const { acts, data } = controls(c, 1);
-    const detail = [c.source, said].filter(Boolean).map(esc).join(" · ");
-    return choreRow(stateIcon("chore"), esc(c.name), detail, c.url ? open : "", c.url, acts, data);
+    const detail = [c.source, ...said].filter(Boolean).map(esc).join(" · ");
+    return choreRow(stateIcon("chore"), choreName(c, now), detail, c.url ? open : "", c.url, acts, data);
   };
-  return [...updates.map((u) => [u, ago(new Date(u.at), now)]), ...due.map((c) => [c, c.note])]
+  return [...updates.map((u) => [u, [ago(new Date(u.at), now)]]), ...due.map((c) => [c, choreNote(c)])]
     .slice(0, WAITING)
     .map(([c, said]) => row(c, said))
     .join("");
@@ -1799,7 +1816,7 @@ export function thingsTable(of, view, now) {
       `href="${thingAddress(r.kind, r.source, r.id)}"`,
       r.seen?.new ? newMark() : "",
     ),
-    person: esc(r.person ?? ""),
+    person: r.person ? esc(r.person) : `<span class="gone">—</span>`,
     source: esc(r.source),
     value: said(r),
     up: r.up === null ? "" : span(r.up),
@@ -2107,7 +2124,7 @@ export const figureStrip = (tiles, now) =>
           : [f.change && onYesterday(f.change), f.by && esc(f.by), f.detail && say(f.detail), fromSources(f)]
               .filter(Boolean)
               .join(" · ");
-      const drawn = `${hours.length ? hourTicks(hours, tips) : ""}${f.shares?.length || f.wide ? shares(f, f.start) : ""}${(f.meters || []).map((m) => figureMeter(m)).join("")}`;
+      const drawn = `${hours.length ? hourTicks(hours, tips) : ""}${f.shares?.length || f.wide ? shares(f) : ""}${(f.meters || []).map((m) => figureMeter(m)).join("")}`;
       const wrong = f.tone === "orange" || f.tone === "red";
       return `<div class="fig${f.wide ? " wide" : ""}"><span class="fl">${wrong ? stateIcon("notice", true, 12) : ""}<span>${say(f.label)}</span></span>
       <span class="fv">${typeof f.value === "number" ? number(f.value) : figured(f.value)}${f.unit ? `<small> ${say(f.unit)}</small>` : ""}</span>
@@ -2293,10 +2310,15 @@ const OTHER = "var(--o-series-other)";
 /**
  * Each level's colour: alone, a thin line in grey ink; up to three, their
  * slot's; past three, the highest over the hours theirs and the rest ash.
+ * charts are a screen's: those of the same things as these choose together,
+ * so that a host has one colour in all of them.
  */
-export function lineColours(series) {
+export function lineColours(series, charts = []) {
   if (series.length === 1) return ["var(--o-series-line)"];
-  const kept = new Set(busiest(series, SERIES.length));
+  const names = (all) => all.map((s) => say(s.label)).join();
+  const alike = charts.map((c) => c.series).filter((all) => names(all) === names(series));
+  const over = alike.length ? series.map((_, k) => ({ hours: alike.flatMap((all) => all[k].hours) })) : series;
+  const kept = new Set(busiest(over, SERIES.length));
   let slot = 0;
   return series.map((_, k) => (kept.has(k) ? SERIES[slot++] : OTHER));
 }
@@ -2391,7 +2413,7 @@ export function rangeSwitch(charts, range) {
   return `<div class="pills">${[24, all]
     .map(
       (h) =>
-        `<button type="button" data-hours="${h === all ? "all" : h}" aria-pressed="${h === 24 ? range === 24 : range !== 24}">${h === all ? t("chart.all", { ms: all * 3600e3 }) : t("chart.day")}</button>`,
+        `<button type="button" data-hours="${h === all ? "all" : h}" aria-pressed="${h === 24 ? range === 24 : range !== 24}">${h === all ? t("chart.days", { n: Math.round(all / 24) }) : t("timeline.range_24h")}</button>`,
     )
     .join("")}</div>`;
 }
@@ -2458,14 +2480,15 @@ export const todayChart = (series, now) =>
 /**
  * A chart over its last range hours or all it has: its title and the range,
  * its legend where it has several series, the chart, and what it says in
- * words. bare is a close-up's, its title an eyebrow and no tile round it.
+ * words, with its values in a table one press away. bare is a close-up's, its
+ * title an eyebrow and no tile round it; beside is the charts it stands among.
  */
-export function chart(c, range, now, { bare = false } = {}) {
+export function chart(c, range, now, { bare = false, beside = [c] } = {}) {
   const all = c.series[0].hours.length;
   const n = Math.min(range, all);
   const last = (x) => ({ ...x, hours: x.hours.slice(all - n) });
   const series = c.series.map(last);
-  const colours = c.measures ? lineColours(series) : seriesColours(series.length);
+  const colours = c.measures ? lineColours(series, beside) : seriesColours(series.length);
   const stretches = c.stretches ?? [];
   const over = n <= 24 ? t("chart.day") : t("chart.all", { ms: n * 3600e3 });
   const gone = c.silent.length ? `<span class="gone">${t("source.no_answer", { names: c.silent })}</span>` : "";
@@ -2475,7 +2498,27 @@ export function chart(c, range, now, { bare = false } = {}) {
   return `<section class="${bare ? "chart bare" : "tile chart"}">
     <div class="chart-head">${head}${series.length > 1 ? legend(series, colours) : ""}</div>
     ${c.measures ? lines(series, colours, now, { stretches }) : bars(series, colours, now, { stretches, sources: c.sources.map(last) })}
-    <p class="says">${says(c, series, stretches, now)}</p></section>`;
+    <p class="says">${says(c, series, stretches, now)}</p>${values(c, series, now)}</section>`;
+}
+
+/**
+ * A chart's values as a table, folded until it is asked for: a row for each
+ * hour or, as the bars have it, each day, the newest first, and a column for
+ * each series.
+ */
+function values(c, series, now) {
+  const n = series[0].hours.length;
+  if (n < 2) return "";
+  const by = c.measures ? null : byDay(n, now);
+  const shown = by ? series.map(by.sum) : series;
+  const said = (v) => (c.measures ? t("percent", { n: Math.round(v) }) : number(v));
+  const rows = shown[0].hours.map((_, i) => {
+    const from = by ? by.starts[i] : hourStart(i, n, now);
+    return `<tr><th scope="row">${by ? day(from) : n > 24 ? `${day(from)}, ${clock(from)}` : clock(from)}</th>${shown.map((s) => `<td>${said(s.hours[i])}</td>`).join("")}</tr>`;
+  });
+  return `<details class="values"><summary>${t("chart.values")}</summary><div tabindex="0"><table>
+    <thead><tr><th scope="col">${t("col.when")}</th>${shown.map((s) => `<th scope="col">${say(s.label)}</th>`).join("")}</tr></thead>
+    <tbody>${rows.reverse().join("")}</tbody></table></div></details>`;
 }
 
 /**
@@ -2506,9 +2549,9 @@ export function fold(shares, most = 8) {
  * label over its rows, or over its value and share. A wide tile's figures
  * are named under it.
  */
-export function shares(f, start = 0) {
+export function shares(f) {
   const all = fold(f.shares || []);
-  const colours = all.map((s, i) => shareColour(s, i, start));
+  const colours = all.map((s, i) => shareColour(s, i));
   const whole = all.reduce((sum, s) => sum + s.value, 0);
   const parts = all.map((s, i) => {
     const c = colours[i];

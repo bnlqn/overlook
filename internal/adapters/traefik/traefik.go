@@ -215,7 +215,7 @@ func parts(r read, link string, now time.Time) snapshot.Parts {
 	for _, c := range certs {
 		served = append(served, snapshot.Certificate{Name: c.name(), Names: c.SANs, Issuer: snapshot.Text{Name: c.Issuer}, Until: c.NotAfter})
 		if c.NotAfter.Sub(now) < renew {
-			chores = append(chores, snapshot.Chore{Name: c.name(), From: day(c.NotAfter.Add(-renew)), Note: day(c.NotAfter), URL: link})
+			chores = append(chores, snapshot.Chore{Kind: "certificate", Name: c.name(), From: day(c.NotAfter.Add(-renew)), Until: day(c.NotAfter), URL: link})
 		}
 	}
 

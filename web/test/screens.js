@@ -249,11 +249,95 @@ export const SCREENS = {
       ["its name", "#hosts td .nm > .name"],
     ],
     without: [
-      ["the area's name over the title", ".screen-head .eyebrow"],
       ["a head repeating the title", "#hosts .lst-head"],
       ["a State column", "#hosts .c-state"],
       ["a second line in a row", "#hosts td .detail"],
     ],
+  },
+  // Every kind of list, which are all one table.
+  everyList: {
+    visits:
+      /^demo-(servers-(hosts|guests|stacks)|network-(clients|devices|ports|wifi|segments|dns)|storage-(stores|backups|runs|sync)|security-(certificates|ways-in)|checks|checks-unwatched)-(desktop|phone)-/,
+    shows: [
+      ["the screen's title", "main h1"],
+      ["the list tabs", "#tabs .tabs"],
+      ["the tab in view", "#tabs [aria-current=page]", 1],
+      ["the count line", ".list .list-count"],
+      ["the table's head", ".list thead th"],
+      ["a row's state", ".list td .nm > .si"],
+      ["its name", ".list td .nm > .name"],
+    ],
+    without: [["a head repeating the title", ".list .lst-head"]],
+  },
+  // Overlook's own findings, the few checks there are to copy.
+  findings: {
+    visits: /^demo-checks-findings-/,
+    shows: [
+      ["the screen's title", "main h1"],
+      ["the tab in view", "#tabs [aria-current=page]", 1],
+      ["the table's head", ".list thead th"],
+      ["the button that copies a check's address", ".list [data-copy]"],
+    ],
+    without: [],
+  },
+  checks: {
+    visits: /^(demo|large)-checks-desktop-/,
+    shows: [
+      ["a check's last results", "#list .c-recent .strip"],
+      ["its response times, from the least to the most", "#list .responses"],
+    ],
+    without: [],
+  },
+  chores: {
+    visits: /^(demo|large)-chores-/,
+    shows: [
+      ["the screen's title", "main h1"],
+      ["the chip that keeps to a kind", "#kinds .chip"],
+      ["a kind's head", "#chores .lst-head h2"],
+      ["its count", "#chores .lst-head .n"],
+      ["a chore", "#chores .chore .title"],
+      ["where it is done", "#chores .chore .meta"],
+    ],
+    without: [],
+  },
+  charts: {
+    visits: /^(demo|large)-servers-(desktop|phone)-/,
+    shows: [
+      ["the range switch", "#range .pills"],
+      ["a chart's title", "#charts .tile-title"],
+      ["its legend", "#charts .legend"],
+      ["its lines", "#charts .stroke"],
+      ["what it says in words", "#charts .says"],
+      ["its values, folded", "#charts .values > summary"],
+    ],
+    without: [["a table nobody asked for", "#charts .values table"]],
+  },
+  people: {
+    visits: /^demo-people-/,
+    shows: [
+      ["the screen's title", "main h1"],
+      ["a person", "#people .name"],
+    ],
+    without: [],
+  },
+  sources: {
+    visits: /^demo-sources-/,
+    shows: [
+      ["the screen's title", "main h1"],
+      ["a source's logo", ".src .app-icon"],
+      ["its name", ".src .name"],
+      ["its state", ".src .pill"],
+    ],
+    without: [],
+  },
+  settings: {
+    visits: /^demo-settings-/,
+    shows: [
+      ["the screen's title", "main h1"],
+      ["the parts of Settings", ".parts a", 6],
+      ["a section of the part", ".set-body .lst-head"],
+    ],
+    without: [],
   },
 
   // A close-up over its list (#232).
@@ -275,6 +359,29 @@ export const SCREENS = {
     ],
     // No data gives it a chain or two sources' facts side by side yet.
     without: [["a word on passwords", "#closeup .cu-controls .detail"]],
+  },
+  // Every kind of close-up, which are all one frame, and a person's, who has no state.
+  everyCloseup: {
+    visits:
+      /^demo-(client|wired|new-client|named|guest|watched|host|stack|wifi|segment|switch|lookups-resolver|route|certificate|store|store-week|backup|run|folder|app|person)-(desktop|phone)-/,
+    shows: [
+      ["the trail", "#closeup .trail"],
+      ["its name", "#closeup h2"],
+      ["the jump row", "#closeup .cu-jump"],
+      ["Now", "#cu-now"],
+      ["the foot", "#closeup .cu-foot"],
+      ["its address", "#closeup .cu-foot code"],
+    ],
+    without: [],
+  },
+  store: {
+    visits: /^demo-store(-week)?-(desktop|phone)-/,
+    shows: [
+      ["how full it is, large", "#closeup .gauge", 1],
+      ["its chart", "#closeup .chart.bare"],
+      ["the chart's values, folded", "#closeup .values > summary"],
+    ],
+    without: [],
   },
   closeupWide: {
     visits: /^(demo-client|demo-guest|demo-host|demo-certificate)-desktop-/,

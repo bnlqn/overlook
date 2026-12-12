@@ -6,6 +6,7 @@
 
 import { choices, listen } from "./choices.js";
 import { anchor, dotenv, readme, yaml } from "./config.js";
+import { copyFrom } from "./copy.js";
 import { badge, MARK, stateIcon, svg } from "./draw.js";
 import { refuse } from "./field.js";
 import { AREAS } from "./page.js";
@@ -213,23 +214,6 @@ function draw() {
   $("env").textContent = dotenv(adapters, added);
 }
 
-// Copies a file's text, or, where the browser won't let a page copy, as on
-// an address without HTTPS, selects it for the owner to copy.
-async function copy(button) {
-  const pre = $(button.dataset.copy);
-  const label = button.querySelector("span");
-  try {
-    await navigator.clipboard.writeText(pre.textContent);
-    label.innerHTML = t("setup.copied");
-  } catch {
-    getSelection().selectAllChildren(pre);
-    label.innerHTML = t("setup.selected");
-  }
-  setTimeout(() => {
-    label.innerHTML = t("setup.copy");
-  }, 2000);
-}
-
 // Saves a file under the name its button gives. Its type isn't text, since a
 // browser adds .txt to a text file whose name has none, such as env.
 function download(button) {
@@ -281,7 +265,7 @@ async function start() {
     if (b?.dataset.drop) {
       added.splice(+b.dataset.drop, 1);
       draw();
-    } else if (b?.dataset.copy) copy(b);
+    } else if (b?.dataset.copy) copyFrom(b, $(b.dataset.copy).textContent);
     else if (b?.dataset.save) download(b);
   });
   draw();

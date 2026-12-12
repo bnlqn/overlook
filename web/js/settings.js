@@ -6,7 +6,9 @@
 // page() says (page.js) and decides nothing.
 
 import { current } from "./controls.js";
+import { copyFrom } from "./copy.js";
 import { keptIn, kindWords, link, stateIcon, TONE } from "./draw.js";
+import { inSight } from "./lists.js";
 import { HERE, to } from "./pages.js";
 import { partsNav } from "./parts.js";
 import { start } from "./shell.js";
@@ -62,9 +64,10 @@ let last = null;
 async function draw(m) {
   last = m;
   // The list of Settings' parts, drawn once, since it doesn't change.
-  $("parts")?.replaceWith(
-    Object.assign(document.createElement("div"), { innerHTML: partsNav(HERE) }).firstElementChild,
-  );
+  if ($("parts")) {
+    $("parts").outerHTML = partsNav(HERE);
+    inSight(document.querySelector(".parts"));
+  }
   const may = can(m);
   const asked = m.suggestions.length;
   $("summary").textContent = t("ties.summary", { n: asked, made: m.made.length });
@@ -100,21 +103,7 @@ document.querySelector("main").addEventListener("click", async (e) => {
   if (b.dataset.same) return report(await say("say", b.dataset.same, "same", b.dataset.with));
   if (b.dataset.not) return report(await say("add", b.dataset.not, "not", b.dataset.with));
   if (b.dataset.forget) return report(await say("forget", b.dataset.forget, b.dataset.fact));
-  if (b.matches("[data-copy]")) {
-    const label = b.querySelector("span");
-    try {
-      await navigator.clipboard.writeText($("kept-body").dataset.text);
-      label.innerHTML = t("ties.copied");
-    } catch {
-      // Where the browser won't let a page copy, as on an address without HTTPS, the text is selected for the owner to copy.
-      getSelection().selectAllChildren(b.parentElement.querySelector("pre"));
-      label.innerHTML = t("ties.selected");
-    }
-    $("status").textContent = label.textContent;
-    setTimeout(() => {
-      label.innerHTML = t("ties.copy");
-    }, 2000);
-  }
+  if (b.matches("[data-copy]")) return copyFrom(b, $("kept-body").dataset.text);
 });
 
 // What is offered, and whether the owner is signed in, changes what may be set.

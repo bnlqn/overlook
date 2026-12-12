@@ -434,9 +434,13 @@ type Chore struct {
 	// Source is the name of the source it waits in, such as a to-do list or
 	// Seerr, which the reader fills in, as the config gives it.
 	Source string `json:"source"`
-	// Kind and Thing say what the source calls it, such as a request and its
-	// number, where the source has a control for it (ADR 0021): the page offers
-	// the control only on a chore whose kind that control acts on.
+	// Until is the day a certificate to renew ends, as From is written.
+	Until string `json:"until,omitempty"`
+	// Kind says what there is to do, for the page to put in words: a
+	// certificate to renew, an update to install, a device to adopt or accept,
+	// or a request to answer; with none, the name says it. Thing is the
+	// source's own id of it, such as a request's number, where the source has a
+	// control that acts on that kind (ADR 0021).
 	Kind  string `json:"kind,omitempty"`
 	Thing string `json:"thing,omitempty"`
 }

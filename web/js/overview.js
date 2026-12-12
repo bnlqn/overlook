@@ -78,10 +78,7 @@ function renderToday({ strip, chart }, now) {
 function renderNotices(notices) {
   $("notices").hidden = !notices.length;
   $("notices-n").textContent = t("notices.from", { n: notices.length });
-  // What the owner unfolded stays so when the page is read again.
-  const open = $("notices-list").querySelector("details")?.open;
   $("notices-list").innerHTML = noticeRows(notices);
-  if (open) $("notices-list").querySelector("details")?.setAttribute("open", "");
 }
 
 // The chores waiting now. With none, the section says so, and which comes

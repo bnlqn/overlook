@@ -672,7 +672,7 @@ function areaTile(area, tiles, notices, now) {
 }
 
 /** What an area holds, in counts: at most two, or with none to count, its sources' names. */
-function heldBy({ lists, guests, hosts, apps, routes, sources }, clients) {
+function heldBy({ lists, guests, hosts, apps, routes, resolvers, sources }, clients) {
   const listed = (kind) => lists?.find((l) => l.kind === kind)?.rows.length;
   const segments = new Set(clients.map((r) => r.segment).filter(Boolean)).size;
   const held = Object.entries({
@@ -685,6 +685,7 @@ function heldBy({ lists, guests, hosts, apps, routes, sources }, clients) {
     apps: apps?.rows.length,
     ways_in: routes?.rows.length,
     certificates: listed("certificate"),
+    resolvers: resolvers?.rows.length,
   })
     .filter(([, n]) => n)
     .map(([what, n]) => ({ key: `holds.${what}`, args: { n } }));
@@ -804,20 +805,15 @@ function onYesterday({ sources = [] }, charts, now) {
  * Today's tiles, each drawn on its area's page, and what the overview shows
  * of today: the strip's figures, and the series of its chart, the lookups and
  * the blocked ones, an hour each since midnight, or null before there are two.
- * Each tile is a figure, added up and joined, and says whether it's wide,
- * which colour its parts start from, and the sources of its kind that gave
- * none of it.
+ * Each tile is a figure, added up and joined, and says whether it's wide, and
+ * the sources of its kind that gave none of it.
  */
 function today(snap, now) {
-  // Each tile whose parts take the colours starts two on from the one
-  // before, so tiles side by side differ, and the page stays colourful.
-  let coloured = 0;
   const tiles = joinFigures(together(snap.figures)).map((f) => ({
     ...f,
     // A tile three or more figures share, such as two Radarrs' films and
     // two Sonarrs' shows, is two columns wide.
     wide: f.also?.length > 1,
-    start: f.shares?.some((s) => !s.tone) ? 2 * coloured++ : 0,
     lacking: f.sources ? missing(snap, f.sources) : [],
   }));
   const lookups = tiles.find(isLookups);

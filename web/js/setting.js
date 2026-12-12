@@ -11,6 +11,7 @@
 import { REPO, readme } from "./config.js";
 import { current, wording } from "./controls.js";
 import { badge, stateIcon, svg } from "./draw.js";
+import { inSight } from "./lists.js";
 import { productOf } from "./page.js";
 import { HERE, PAGES, to } from "./pages.js";
 import { gives, grants, PARTS, partName, partsNav } from "./parts.js";
@@ -289,6 +290,7 @@ async function draw(m) {
   $("setting").innerHTML =
     `${parts ? partsNav(HERE.page === "settings" ? null : HERE) : ""}<div class="set-body">${body}</div>`;
   $("setting").classList.toggle("set", parts);
+  inSight($("setting").querySelector(".parts"));
 }
 
 document.querySelector("main").addEventListener("click", async (e) => {
