@@ -12,6 +12,7 @@
   "seerr.control.approve.about": "Seerr approves the request and hands it on to be fetched.",
   "seerr.control.approve.verb": "Approve {name}",
   "seerr.control.approve.running": "Approving {name}",
+  "seerr.control.approve.busy": "Approving…",
   "seerr.control.approve.done": "{name} is approved",
   "seerr.control.approve.declined": "{name} was declined in Seerr"
 }

@@ -30,7 +30,8 @@ export const LATER = [
  * What is wrong with the page as it stands: each piece of the screens that is
  * missing, out of order or should have gone, and each use of ember, of a raw
  * colour, of Mono and of an icon's size that the design doesn't have. `later`
- * gives the places in LATER that were needed.
+ * gives the places in LATER that were needed. Under a finger, each thing to
+ * press that is smaller than 44 px is wrong too.
  */
 export function inspect({ screens, problems, later }) {
   const wrong = new Set();
@@ -94,10 +95,12 @@ export function inspect({ screens, problems, later }) {
   };
   const DOWN = 'use[href$="#s-down"]';
   const isProblem = (el) => {
-    if (el.closest("button, input, select, textarea")) return false;
+    // A field is ember only where its value was refused.
+    if (el.closest("button, input, select, textarea")) return el.ariaInvalid === "true";
     if (problems.some(([, at]) => el.closest(at))) return true;
     return (
-      !!(el.closest("svg") ?? el).querySelector(DOWN) || !!el.closest("li, tr, dd, a, .row, .pill")?.querySelector(DOWN)
+      !!(el.closest("svg") ?? el).querySelector(DOWN) ||
+      !!el.closest("li, tr, dd, a, .row, .pill, .refused")?.querySelector(DOWN)
     );
   };
   const SHAPES = "path, line, rect, circle, ellipse, polyline, polygon, text, tspan";
@@ -150,5 +153,23 @@ export function inspect({ screens, problems, later }) {
         fault("icon", el, `${icon.split("#")[1]} at ${width} by ${height}`);
     }
   }
+
+  // ── What a finger presses ──
+  if (matchMedia("(pointer: coarse)").matches)
+    for (const el of document.querySelectorAll("a[href], button, input, select, summary")) {
+      // A link in a line of words is as tall as its line.
+      if (!seen(el) || getComputedStyle(el).display === "inline") continue;
+      el.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
+      const r = el.getBoundingClientRect();
+      const [x, y] = [r.x + r.width / 2, r.y + r.height / 2];
+      // It answers where it is, or its label is, whatever is drawn over it.
+      const at = (dx, dy) =>
+        document.elementsFromPoint(x + dx, y + dy).some((e) => el.contains(e) || e === el.closest("label"));
+      // Behind a dialog nothing can be pressed.
+      if (!at(0, 0)) continue;
+      const tall = at(0, -21) && at(0, 21);
+      const wide = !el.matches("button, a") || el.textContent.trim() || (at(-21, 0) && at(21, 0));
+      if (!tall || !wide) wrong.add(`target: less than 44 px ${tall ? "wide" : "tall"} at ${where(el)}`);
+    }
   return { wrong: [...wrong], later: [...needed] };
 }

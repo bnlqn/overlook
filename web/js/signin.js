@@ -4,14 +4,15 @@
 
 import { choices, listen } from "./choices.js";
 import { MARK } from "./draw.js";
+import { refuse } from "./field.js";
 import { loadWords, t, translate } from "./text.js";
 
 const $ = (id) => document.getElementById(id);
 
 async function signIn(form) {
   const button = form.querySelector("button");
-  const answer = $("signin-answer");
   button.disabled = true;
+  $("signin-answer").textContent = "";
   let r;
   try {
     r = await fetch("signin", {
@@ -28,13 +29,14 @@ async function signIn(form) {
     button.disabled = false;
   }
   if (r?.ok) return location.assign("./");
-  form.elements.password.value = "";
-  form.elements.password.focus();
+  const { password } = form.elements;
+  password.value = "";
+  password.focus();
   const wait = Number(r?.headers.get("Retry-After"));
-  if (r?.status === 429) answer.innerHTML = t("signin.wait", { n: wait });
-  else if (r?.status === 401) answer.innerHTML = t("signin.wrong");
-  else if (r?.status === 403) answer.innerHTML = t("signin.expired");
-  else answer.innerHTML = t("overlook.no_answer");
+  if (r?.status === 429) refuse(password, t("signin.wait", { n: wait }));
+  else if (r?.status === 401) refuse(password, t("signin.wrong"));
+  else if (r?.status === 403) $("signin-answer").innerHTML = t("signin.expired");
+  else $("signin-answer").innerHTML = t("overlook.no_answer");
 }
 
 async function start() {

@@ -11,6 +11,7 @@ import {
   offersFor,
   problem,
   reachRows,
+  runningOn,
   selectionBar,
   signOut,
   toast,
@@ -27,6 +28,7 @@ setWords({
   "fixture.control.restart.about": "Fixture restarts it. It is usually back in 20 seconds.",
   "fixture.control.restart.verb": "Restart {name}",
   "fixture.control.restart.running": "Restarting {name}…",
+  "fixture.control.restart.busy": "Restarting…",
   "fixture.control.stop.title": "Stop {name}?",
   "fixture.control.stop.about": "It stays stopped until it is started.",
   "fixture.control.stop.verb": "Stop {name}",
@@ -75,8 +77,16 @@ test("nothing is offered, nothing is drawn; signed out it is a way to sign in; s
 });
 
 test("a control on a thing that has one running is greyed, with its reason, and still there to focus", () => {
-  const busy = headControls([restart], { signed: true, password: true }, true);
+  const busy = headControls([restart], { signed: true, password: true }, "stop");
   assert.match(busy, /aria-disabled="true" title="Something is running on this already\."/);
+});
+
+test("the control that runs says so in its own pill, and can't be pressed", () => {
+  const running = [{ source: "Fixture", control: "restart", thing: "jellyfin" }];
+  assert.equal(runningOn({ running }, "Fixture", "jellyfin"), "restart");
+  assert.equal(runningOn({ running }, "Fixture", "sonarr"), "");
+  const pill = headControls([restart], { signed: true, password: true }, "restart");
+  assert.match(pill, /aria-disabled="true" aria-busy="true">Restarting…<\/button>/);
 });
 
 test("the reach says what it knows, and says plainly when it knows nothing", () => {
@@ -106,7 +116,7 @@ test("the confirmation names what it will do and touch, and the source it goes t
   assert.match(html, /What it will touch/);
   assert.match(html, /Goes through Fixture\./);
   assert.match(html, /data-cancel>Cancel<\/button>/);
-  assert.match(html, /data-go>Restart jellyfin<\/button>/);
+  assert.match(html, /data-go><svg[^>]*><use href="[^"]*#i-restart"\/><\/svg>Restart jellyfin<\/button>/);
   assert.doesNotMatch(html, /data-typed/, "a disruptive control asks one confirmation");
 });
 

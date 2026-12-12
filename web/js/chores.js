@@ -4,7 +4,7 @@
 // chip keeps to one kind, which the address keeps. It writes what page() says
 // of the chores (page.js) and decides nothing.
 
-import { ask, current, headControls, offersFor } from "./controls.js";
+import { ask, current, headControls, offersFor, runningOn } from "./controls.js";
 import { chip, choreRow, more, stateIcon, svg } from "./draw.js";
 import { start } from "./shell.js";
 import { ago, day, esc, number, t } from "./text.js";
@@ -27,8 +27,7 @@ const detail = (...parts) => parts.filter(Boolean).map(esc).join(" · ");
 function row(mark, c, detail) {
   const state = current();
   const offers = c.kind ? offersFor(state.offers, c.kind, c.source) : [];
-  const busy = state.running.some((r) => r.source === c.source && r.thing === c.thing);
-  const pills = headControls(offers, state, busy);
+  const pills = headControls(offers, state, runningOn(state, c.source, c.thing));
   const acts = pills && `<div class="cu-controls">${pills}</div>`;
   const data = `data-source="${esc(c.source)}" data-thing="${esc(c.thing)}" data-name="${esc(c.name)}" data-kind="${esc(c.kind)}"`;
   return choreRow(mark, esc(c.name), detail, where(c.source, c.url), c.url, acts, data);

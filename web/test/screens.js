@@ -230,6 +230,16 @@ export const SCREENS = {
     shows: [],
     without: [],
   },
+  // A value that was refused, in either (#236).
+  refused: {
+    visits: /^(signin|setup)-refused-/,
+    shows: [
+      ["the field refused", '[aria-invalid="true"]', 1],
+      ["why, beneath it", ".ask + .refused", 1],
+      ["its mark", ".refused .si"],
+    ],
+    without: [],
+  },
   setup: {
     visits: /^setup-/,
     shows: [],

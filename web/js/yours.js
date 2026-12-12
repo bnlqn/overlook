@@ -8,6 +8,7 @@
 
 import { current, problem, show } from "./controls.js";
 import { svg } from "./draw.js";
+import { refuse } from "./field.js";
 import { to } from "./pages.js";
 import { esc, t } from "./text.js";
 
@@ -130,7 +131,7 @@ function field(id, thing, m) {
           .filter((x) => MACHINES.has(x.kind) && keyOf(x) !== keyOf(thing))
           .map((x) => [keyOf(x), `${x.name} · ${x.source}`])
       : m.checks.map((c) => [`${c.source}/${c.name}`, `${c.name} · ${c.source}`]);
-  return `<select data-value><option value="">${t("yours.none")}</option>${options.map(([v, label]) => `<option value="${esc(v)}"${v === now ? " selected" : ""}>${esc(label)}</option>`).join("")}</select>`;
+  return `<select data-value><option value="">${t("yours.none")}</option>${options.map(([v, label]) => `<option value="${esc(v)}"${v === now ? " selected" : ""}>${esc(label)}</option>`).join("")}</select>${svg("caret")}`;
 }
 
 /**
@@ -146,7 +147,6 @@ export function question({ icon, title, ask, field: answer, save }) {
   box.innerHTML = `<div class="ctl-icon"><span class="ibox">${svg(icon)}</span></div>
     <h2 id="yours-title">${title}</h2>
     <label class="ask"><span>${ask}</span>${answer}</label>
-    <p class="meta tone-orange" role="alert" hidden></p>
     <div class="ctl-foot"><button type="button" class="action" data-cancel>${t("control.cancel")}</button><button type="button" class="action strong" data-go>${t("yours.save")}</button></div>`;
   document.body.append(box);
   const close = () => {
@@ -156,11 +156,10 @@ export function question({ icon, title, ask, field: answer, save }) {
   box.addEventListener("cancel", () => setTimeout(() => box.remove()));
   box.querySelector("[data-cancel]").addEventListener("click", close);
   box.querySelector("[data-go]").addEventListener("click", async () => {
-    const why = await save(box.querySelector("[data-value]").value.trim());
+    const value = box.querySelector("[data-value]");
+    const why = await save(value.value.trim());
     if (!why) return close();
-    const says = box.querySelector("[role=alert]");
-    says.textContent = t(why);
-    says.hidden = false;
+    refuse(value, t(why));
   });
   // Return saves, as it does in any field.
   box.addEventListener("keydown", (e) => {

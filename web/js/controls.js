@@ -54,14 +54,17 @@ export const offersFor = (offers, kind, source) => offers.filter((o) => o.kind =
  * outlined pill for each, or, where
  * the owner isn't signed in, "Sign in to …" for each, which leads to the
  * sign-in. Ungranted controls are not shown at all. A control on a thing
- * that has one running is greyed, with its reason, and still focusable.
- * busy says whether one runs on this thing.
+ * that has one running is greyed, with its reason, and still focusable, and
+ * the one that runs says so. running is the id of the one running on this
+ * thing, or nothing.
  */
-export function headControls(offers, { signed, password }, busy = false) {
+export function headControls(offers, { signed, password }, running = "") {
   const pill = (o) => {
     const data = `data-control="${esc(o.id)}" data-source="${esc(o.source)}"`;
     if (!signed) return password ? `<a class="action" href="${to("signin")}">${said(o, "signin")}</a>` : "";
-    const wait = busy ? `aria-disabled="true" title="${esc(t("control.busy"))}"` : "";
+    if (running === o.id)
+      return `<button type="button" class="action" ${data} aria-disabled="true" aria-busy="true">${said(o, "busy")}</button>`;
+    const wait = running ? `aria-disabled="true" title="${esc(t("control.busy"))}"` : "";
     return `<button type="button" class="action" ${data} ${wait}>${CONTROL_ICON[o.id] ? svg(CONTROL_ICON[o.id]) : ""}${said(o, "pill")}</button>`;
   };
   return offers.map(pill).join("");
@@ -81,6 +84,10 @@ export function reachRows(reach) {
     )
     .join("")}</ul>`;
 }
+
+/** The id of the control running on a thing of source, or nothing. */
+export const runningOn = ({ running }, source, id) =>
+  running.find((r) => r.source === source && r.thing === id)?.control ?? "";
 
 // ── The confirmation ─────────────────────────────────────────────────────
 
@@ -106,7 +113,7 @@ export function dialog(offer, items, reach) {
     <h3 class="eyebrow">${t("control.touches")}</h3>${list}${reachRows(reach)}
     ${typed}
     <p class="meta">${t("control.source", { source: offer.source })}</p>
-    <div class="ctl-foot"><button type="button" class="action" data-cancel>${t("control.cancel")}</button><button type="button" class="action strong" data-go${typed ? " disabled" : ""}>${said(offer, "verb", args)}</button></div>`;
+    <div class="ctl-foot"><button type="button" class="action" data-cancel>${t("control.cancel")}</button><button type="button" class="action strong" data-go${typed ? " disabled" : ""}>${CONTROL_ICON[offer.id] ? svg(CONTROL_ICON[offer.id]) : ""}${said(offer, "verb", args)}</button></div>`;
 }
 
 // ── The band and the toast ───────────────────────────────────────────────
@@ -337,8 +344,7 @@ const pending = new Map();
  */
 export function decorate(panel, thing) {
   const offers = offersFor(state.offers, thing.kind, thing.source);
-  const busy = state.running.some((r) => r.source === thing.source && r.thing === thing.id);
-  const html = headControls(offers, state, busy);
+  const html = headControls(offers, state, runningOn(state, thing.source, thing.id));
   if (!html) return;
   const box = panel.querySelector(".cu-controls");
   box.insertAdjacentHTML("afterbegin", html);

@@ -7,8 +7,9 @@
 import { choices, listen } from "./choices.js";
 import { anchor, dotenv, readme, yaml } from "./config.js";
 import { badge, MARK, stateIcon, svg } from "./draw.js";
+import { refuse } from "./field.js";
 import { AREAS } from "./page.js";
-import { english, esc, list, loadWords, say, t, translate } from "./text.js";
+import { english, esc, list, loadWords, say, t, translate, yamlCode } from "./text.js";
 
 const GROUPS = ["checkengines", ...AREAS, "chores"];
 const group = (a) => (a.kind === "checkengine" ? "checkengines" : a.area || "chores");
@@ -27,13 +28,15 @@ let code = "";
 const post = (body) =>
   fetch("setup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 
-// Shows the code's form, saying why, in place of the adapters; or, with no
-// reason, the adapters, once Overlook has taken the code.
-function ask(why) {
+// Shows the code's form, saying why, in place of the adapters, under the code
+// where it is the code that was refused; or, with no reason, the adapters,
+// once Overlook has taken the code.
+function ask(why, refused = false) {
   const form = $("code-form");
   const answer = form.querySelector(".answer");
   answer.className = "answer bad";
-  answer.innerHTML = why ?? "";
+  answer.innerHTML = refused ? "" : (why ?? "");
+  refuse(form.elements.code, refused ? why : "");
   $("code").hidden = why === undefined;
   $("groups").hidden = why !== undefined;
   if (why === undefined) $("groups").querySelector("summary").focus();
@@ -59,7 +62,8 @@ async function takeCode(form) {
     form.reset();
     return ask();
   }
-  ask(r?.status === 401 ? t("setup.code_wrong") : r ? esc((await r.text()).trim()) : t("overlook.no_answer"));
+  if (r?.status === 401) return ask(t("setup.code_wrong"), true);
+  ask(r ? esc((await r.text()).trim()) : t("overlook.no_answer"));
 }
 
 // The fields that hold what a machine wrote, which are set in Mono.
@@ -113,6 +117,28 @@ function found(got) {
 // tells apart.
 const why = (got) => (got.why ? `${say(got.why)}<span class="detail">${esc(got.error)}</span>` : esc(got.error));
 
+// The field each kind of failure is about, the first of them an adapter asks
+// for; a kind not here is about no one field.
+const ADDRESS = ["url", "host", "alertmanager"];
+const ABOUT = {
+  certificate: ["ca"],
+  certificate_name: ["server_name"],
+  plain: ADDRESS,
+  refused: ADDRESS,
+  localhost: ADDRESS,
+  no_host: ADDRESS,
+  local: ADDRESS,
+  timeout: ADDRESS,
+  not_found: ADDRESS,
+};
+
+/** The name of the field that a try's answer is about, or undefined. */
+function about(got, asks) {
+  const kind = got.why?.key.replace("setup.why.", "");
+  if (kind === "key") return asks.find((a) => a.key)?.field;
+  return ABOUT[kind]?.find((f) => asks.some((a) => a.field === f));
+}
+
 async function tryOne(form) {
   const a = adapters.find((x) => x.key === form.dataset.key);
   const answer = form.querySelector(".answer");
@@ -126,6 +152,7 @@ async function tryOne(form) {
     answer.className = `answer ${tone}`;
     answer.innerHTML = tone === "bad" ? `${stateIcon("down", false, 12)}<span>${html}</span>` : html;
   };
+  for (const ask of a.asks) refuse(form.elements[ask.field]);
   button.disabled = true;
   tell("", t("setup.trying"));
   let got;
@@ -140,9 +167,15 @@ async function tryOne(form) {
   }
   if (got.code === false) {
     tell("", "");
-    return ask(t("setup.code_again"));
+    return ask(t("setup.code_again"), true);
   }
   if (!got.name && !got.error) return tell("bad", t("overlook.no_answer"));
+  const wrong = got.error && about(got, a.asks);
+  if (wrong) {
+    tell("", "");
+    refuse(form.elements[wrong], why(got));
+    return form.elements[wrong].focus();
+  }
   if (got.error) return tell("bad", why(got));
   if (added.some((s) => s.name === got.name)) return tell("bad", t("setup.same_name", { name: got.name }));
   added.push({ adapter: a.key, name: got.name, fields });
@@ -161,12 +194,12 @@ function draw() {
       .map(
         (s) =>
           `<li>${stateIcon("up")}<b>${esc(s.name)}</b><span class="where">${esc(s.fields.url ?? s.fields.host ?? [s.fields.repos].flat().join(" "))}</span>
-          <button class="icon-btn" type="button" data-drop="${added.indexOf(s)}" aria-label="${t("setup.drop")}">×</button></li>`,
+          <button class="icon-btn" type="button" data-drop="${added.indexOf(s)}" aria-label="${t("setup.drop")}">${svg("close")}</button></li>`,
       )
       .join("");
   }
   $("files").hidden = !added.length;
-  $("yaml").textContent = yaml(adapters, added, base);
+  $("yaml").innerHTML = yamlCode(yaml(adapters, added, base));
   $("env").textContent = dotenv(adapters, added);
 }
 

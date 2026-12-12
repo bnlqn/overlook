@@ -41,9 +41,8 @@ code {
   font: var(--o-type-code-small);
 }
 :focus-visible {
-  outline: 2px solid var(--o-ink-1);
-  outline-offset: 1px;
-  border-radius: 6px;
+  outline: 2px solid var(--o-focus);
+  outline-offset: 2px;
 }
 /* Words a screen reader says that the page shows another way, such as by a
    glyph's shape or a strip of results: out of sight, never out of the page. */
@@ -191,20 +190,22 @@ span[class^="tone-"] {
   width: 20px;
   height: 20px;
 }
+/* A well-known icon to press: close, copy, more, fold. */
 .icon-btn {
+  position: relative;
   display: inline-grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   flex: none;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--o-radius-3);
   background: none;
-  color: var(--o-ink-3);
+  color: var(--o-ink-2);
   cursor: pointer;
   transition:
-    background-color var(--o-time-2),
-    color var(--o-time-2);
+    background-color var(--o-time-1),
+    color var(--o-time-1);
 }
 .icon-btn:hover {
   background: var(--o-hover);
@@ -488,7 +489,7 @@ span[class^="tone-"] {
   align-items: center;
   gap: var(--o-space-4);
 }
-/* The owner, signed in: a 28 px circle that opens sign-out. */
+/* The owner, signed in: a 32 px circle that opens sign-out. */
 .icon-btn.who {
   border-radius: var(--o-radius-round);
   box-shadow: inset 0 0 0 1px var(--o-line-2);
@@ -497,6 +498,7 @@ span[class^="tone-"] {
   display: none;
 }
 .kbd-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: var(--o-space-2);
@@ -664,14 +666,11 @@ main {
   align-items: center;
   gap: 8px;
 }
-/* The looks: the page's pills, each an icon, in the middle of a round
-   button. .pills.looks outweighs .pills button, which comes later and pads
-   its words. */
-.pills.looks button {
-  width: 28px;
+/* The looks: a switch of icons. */
+.looks button {
+  justify-content: center;
+  width: max(32px, var(--o-target));
   padding: 0;
-  display: grid;
-  place-items: center;
 }
 .looks .ic {
   width: 16px;
@@ -686,7 +685,7 @@ main {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 28px;
+  height: var(--o-control);
   padding: 0 9px 0 10px;
   border-radius: var(--o-radius-round);
   box-shadow: inset 0 0 0 1px var(--o-line-2);
@@ -698,8 +697,8 @@ main {
   color: var(--o-ink-1);
 }
 .language:focus-within {
-  outline: 2px solid var(--o-ink-1);
-  outline-offset: 1px;
+  outline: 2px solid var(--o-focus);
+  outline-offset: 2px;
 }
 .language .ic {
   width: 16px;
@@ -992,34 +991,6 @@ main {
 .pal-scope {
   padding: var(--o-space-2) var(--o-space-4);
   border-bottom: 1px solid var(--o-line-1);
-}
-.pal-scope .switch {
-  display: inline-flex;
-  gap: 2px;
-  padding: 2px;
-  border-radius: var(--o-radius-round);
-  box-shadow: inset 0 0 0 1px var(--o-line-2);
-}
-.pal-scope button {
-  height: 28px;
-  padding: 0 var(--o-space-3);
-  border: 0;
-  border-radius: var(--o-radius-round);
-  background: none;
-  color: var(--o-ink-3);
-  font: var(--o-type-label);
-  cursor: pointer;
-}
-.pal-scope button:hover {
-  color: var(--o-ink-1);
-}
-.pal-scope button[aria-pressed="true"] {
-  background: var(--o-chosen);
-  color: var(--o-ink-1);
-}
-.pal-scope button:focus-visible {
-  outline: 2px solid var(--o-focus);
-  outline-offset: 2px;
 }
 .pal-item .title b {
   font-weight: inherit;
@@ -1401,28 +1372,39 @@ main {
   text-decoration-color: currentColor;
 }
 /* Every control but the one to press is an outlined pill. */
+/* A button: an outlined pill, small where it stands in a section, a close-up's
+   head or a toast. */
 .action {
+  position: relative;
   display: inline-flex;
+  flex: none;
   align-items: center;
+  justify-content: center;
   gap: var(--o-space-2);
   height: var(--o-control);
-  padding: 0 var(--o-space-3) 0 var(--o-space-2);
+  padding: 0 14px;
   border: 0;
   border-radius: var(--o-radius-round);
   cursor: pointer;
   background: none;
   box-shadow: inset 0 0 0 1px var(--o-line-2);
-  font: var(--o-type-label);
+  font: var(--o-type-name);
+  white-space: nowrap;
   color: var(--o-ink-1);
   transition:
     background-color var(--o-time-1),
     color var(--o-time-1);
 }
-.action > .ic {
-  color: var(--o-ink-3);
+:is(.lst, .cu-head, .file-head, .toast) .action {
+  height: 28px;
+  padding: 0 var(--o-space-3);
+  font: var(--o-type-label);
 }
 .action:hover {
   background: var(--o-hover);
+}
+.action:active {
+  background: var(--o-press);
 }
 /* The one to press: paper on carbon, or carbon on paper. */
 .action.strong {
@@ -1432,6 +1414,14 @@ main {
 }
 .action.strong:hover {
   background: var(--o-act-fill-hover);
+}
+/* What can't be pressed now is grey, the one to press too. */
+.action:is(:disabled, [aria-disabled="true"]),
+.action:is(:disabled, [aria-disabled="true"]):hover {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--o-line-2);
+  color: var(--o-ink-3);
+  cursor: not-allowed;
 }
 .action kbd {
   margin-left: 2px;
@@ -1776,32 +1766,58 @@ main {
 .tile.chart > .legend {
   margin-top: 8px;
 }
-.pills {
+/* The segmented switch: a well with a choice in each part, the chosen one
+   raised. Wider than its place, it scrolls inside its own ends: its edge is an
+   outline, which is drawn over the part that the end cuts. */
+.pills,
+.switch {
   display: inline-flex;
+  max-width: 100%;
+  height: var(--o-control);
   gap: 2px;
-  padding: 2px;
+  padding: 3px;
+  overflow-x: auto;
+  scrollbar-width: none;
   border-radius: var(--o-radius-round);
-  box-shadow: inset 0 0 0 1px var(--o-line-2);
+  outline: 1px solid var(--o-line-1);
+  outline-offset: -1px;
+  background: var(--o-sunk);
 }
-.pills button {
-  height: 24px;
+:is(.pills, .switch) button {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
   padding: 0 var(--o-space-3);
   border: 0;
   border-radius: var(--o-radius-round);
   cursor: pointer;
   background: none;
-  font: var(--o-type-meta);
+  font: var(--o-type-label);
+  white-space: nowrap;
   color: var(--o-ink-3);
   transition:
     background-color var(--o-time-1),
     color var(--o-time-1);
 }
-.pills button:hover {
+:is(.pills, .switch) button:hover {
   color: var(--o-ink-1);
 }
-.pills button[aria-pressed="true"] {
-  background: var(--o-chosen);
+:is(.pills, .switch) button[aria-pressed="true"] {
+  background: var(--o-raised);
+  box-shadow: inset 0 0 0 1px var(--o-line-2);
   color: var(--o-ink-1);
+}
+/* Inside its part, since the switch's ends would cut it. */
+:is(.pills, .switch) button:focus-visible {
+  outline-offset: -2px;
+}
+/* A part answers over all the switch's height. */
+:is(.pills, .switch) button::after {
+  content: "";
+  position: absolute;
+  inset: -3px 0;
 }
 /* The chart itself: dashed lines at its scale's steps, their numbers on the
    right, the hours or days underneath, and the bars or areas between. */
@@ -2418,7 +2434,7 @@ main {
   flex: 1;
 }
 .app-cell .app-top {
-  padding-right: 28px;
+  padding-right: 32px;
 }
 .pin {
   position: absolute;
@@ -2995,7 +3011,7 @@ a.chore:hover {
   /* What is picked, the page showing or a chart's hours, is outlined, as
      its shade is gone. */
   .nav[aria-current="page"]:not(:focus-visible),
-  .pills button[aria-pressed="true"]:not(:focus-visible) {
+  :is(.pills, .switch) button[aria-pressed="true"]:not(:focus-visible) {
     outline: 1px solid CanvasText;
     outline-offset: -1px;
   }
@@ -3038,47 +3054,9 @@ a.chore:hover {
 .views:has(+ .list-bar[hidden]) {
   padding-bottom: 14px;
 }
-.views .switch {
-  display: inline-flex;
-  max-width: 100%;
-  height: 32px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  gap: 2px;
-  padding: 2px;
-  border: 1px solid var(--o-line-1);
-  border-radius: var(--o-radius-round);
-  background: var(--o-sunk);
-}
-.views .switch button {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-  padding: 0 var(--o-space-3);
-  border: 1px solid transparent;
-  border-radius: var(--o-radius-round);
-  background: none;
-  color: var(--o-ink-3);
-  font: var(--o-type-label);
-  cursor: pointer;
-}
-.views button:hover {
-  color: var(--o-ink-1);
-}
-.views button[aria-pressed="true"] {
-  background: var(--o-raised);
-  border-color: var(--o-line-2);
-  color: var(--o-ink-1);
-}
 .views .count {
   font: var(--o-type-meta);
   color: var(--o-ink-3);
-}
-.views button:focus-visible {
-  outline: 2px solid var(--o-focus);
-  outline-offset: -2px;
 }
 .search {
   display: flex;
@@ -3200,6 +3178,7 @@ a.chore:hover {
   color: var(--o-ink-3);
 }
 .link {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -3564,7 +3543,6 @@ body.signin .tile {
 }
 body.signin .action {
   width: 100%;
-  justify-content: center;
 }
 /* The files' hint goes under their title where both don't fit. */
 .setup .block-title {
@@ -3644,12 +3622,13 @@ body.signin .action {
   border-top: 1px solid var(--o-line-1);
 }
 .ask {
+  position: relative;
   display: grid;
-  gap: 4px;
+  gap: 6px;
 }
 .ask > span {
   font: var(--o-type-label);
-  color: var(--o-ink-3);
+  color: var(--o-ink-2);
 }
 .ask i {
   margin-left: 6px;
@@ -3657,7 +3636,8 @@ body.signin .action {
   font-weight: 400;
   color: var(--o-ink-3);
 }
-.ask input {
+.ask :is(input, select) {
+  width: 100%;
   height: var(--o-field);
   min-width: 0;
   padding: 0 var(--o-space-3);
@@ -3666,10 +3646,59 @@ body.signin .action {
   background: var(--o-sunk);
   box-shadow: inset 0 0 0 1px var(--o-line-3);
   color: var(--o-ink-1);
-  font: var(--o-type-cell);
+  font: var(--o-type-body);
 }
 .ask input.machine {
   font: var(--o-type-code);
+}
+/* Its known answers open as it is typed in, with no arrow of the browser's. */
+.ask input::-webkit-calendar-picker-indicator {
+  display: none;
+}
+/* A choice of many is a field with a chevron at its end. */
+.ask select {
+  appearance: none;
+  padding-right: 32px;
+  text-overflow: ellipsis;
+}
+.ask > .ic {
+  position: absolute;
+  right: 12px;
+  bottom: calc((var(--o-field) - 12px) / 2);
+  width: 12px;
+  height: 12px;
+  color: var(--o-ink-ash);
+  pointer-events: none;
+}
+/* A phone zooms in on a field with smaller words than 16 px. */
+@media (pointer: coarse) {
+  .ask :is(input, input.machine, select),
+  .search input,
+  .pal-in input {
+    font-size: 16px;
+  }
+}
+/* A value that was refused: a problem's edge, and why beneath the field. */
+.ask [aria-invalid="true"] {
+  box-shadow: inset 0 0 0 1px var(--o-down);
+}
+.refused {
+  display: flex;
+  gap: 6px;
+  margin: -4px 0 0;
+  font: var(--o-type-small);
+  color: var(--o-down-text);
+  overflow-wrap: anywhere;
+}
+.refused > .si {
+  margin-top: 3px;
+}
+.refused > span {
+  min-width: 0;
+}
+.refused .detail {
+  display: block;
+  color: var(--o-ink-3);
 }
 .ask input::placeholder {
   color: var(--o-ink-3);
@@ -3680,13 +3709,6 @@ body.signin .action {
   align-items: center;
   gap: 8px 14px;
   margin-top: 2px;
-}
-.asks-foot .action {
-  padding: 0 14px;
-}
-.action:disabled {
-  opacity: 0.5;
-  cursor: default;
 }
 .readme {
   display: inline-flex;
@@ -3754,10 +3776,6 @@ body.signin .action {
 .file-head code {
   margin-right: auto;
   font: var(--o-type-code-small);
-}
-.file-head .action {
-  height: 26px;
-  padding: 0 10px;
 }
 .file-note {
   margin: 10px 14px 0;
@@ -3911,13 +3929,6 @@ a.name:hover {
   display: flex;
   align-items: center;
 }
-.cu-top .icon-btn {
-  width: var(--o-control);
-  height: var(--o-control);
-  border-radius: var(--o-radius-3);
-  color: var(--o-ink-2);
-}
-.cu-top .icon-btn:hover,
 .cu-top .icon-btn[aria-pressed="true"] {
   color: var(--o-ink-1);
 }
@@ -4083,6 +4094,7 @@ a.name:hover {
 }
 /* The way out to its source: plain words and an arrow, always at the right. */
 .cu-out {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: var(--o-space-1);
@@ -4430,14 +4442,6 @@ a.tn:hover {
   .cu-top [data-fill] {
     display: none;
   }
-  .cu-top .icon-btn {
-    width: 44px;
-    height: 44px;
-    margin-block: -6px;
-  }
-  .cu-top .icon-btn:last-child {
-    margin-right: -14px;
-  }
   .cu-foot {
     padding-bottom: calc(var(--o-space-3) + env(safe-area-inset-bottom));
   }
@@ -4469,10 +4473,6 @@ a.tn:hover {
   }
 }
 
-/* A pill in a table's row, such as Findings' copy, stays on one line. */
-.tbl .action {
-  white-space: nowrap;
-}
 /* On a phone the pill is its icon alone, so that the address keeps its room;
    its words stay for a screen reader. */
 @media (max-width: 600px) {
@@ -4512,10 +4512,6 @@ a.tn:hover {
 .cu-controls:empty {
   display: none;
 }
-.cu-head .action {
-  height: 28px;
-  padding: 0 var(--o-space-3);
-}
 .cu-head .cu-controls {
   align-items: center;
 }
@@ -4534,19 +4530,13 @@ a.tn:hover {
 }
 .cu-menu .action {
   display: flex;
+  justify-content: flex-start;
   width: 100%;
   height: var(--o-control);
   padding: 0 var(--o-space-2);
   border-radius: var(--o-radius-3);
   box-shadow: none;
   font: var(--o-type-small);
-}
-.cu-controls .action[aria-disabled="true"] {
-  color: var(--o-ink-3);
-  cursor: default;
-}
-.cu-controls .action[aria-disabled="true"]:hover {
-  background: none;
 }
 /* The control dialog: raised, 440 px, over a scrim; on a phone a sheet from the bottom. */
 .ctl {
@@ -4615,12 +4605,6 @@ a.tn:hover {
   gap: var(--o-space-2);
   margin-top: var(--o-space-2);
 }
-.ctl .action:disabled {
-  background: none;
-  box-shadow: inset 0 0 0 1px var(--o-line-2);
-  color: var(--o-ink-3);
-  cursor: default;
-}
 /* A toast: bottom right, over everything; across the bottom, above the bar, on a phone. */
 .toasts {
   position: fixed;
@@ -4673,10 +4657,6 @@ a.tn:hover {
 .sel-bar b {
   margin-right: var(--o-space-2);
   font: var(--o-type-name);
-}
-.sel-bar .action {
-  height: 28px;
-  padding: 0 var(--o-space-3);
 }
 .sel-bar .link {
   margin-left: auto;
@@ -4738,7 +4718,6 @@ a.tn:hover {
     flex-direction: column-reverse;
   }
   .ctl-foot .action {
-    justify-content: center;
     width: 100%;
   }
   .toasts {
@@ -4767,17 +4746,6 @@ a.tn:hover {
     justify-self: start;
     margin-top: var(--o-space-3);
   }
-}
-.ask select {
-  height: var(--o-field);
-  min-width: 0;
-  padding: 0 var(--o-space-3);
-  border: 0;
-  border-radius: var(--o-radius-3);
-  background: var(--o-sunk);
-  box-shadow: inset 0 0 0 1px var(--o-line-3);
-  color: var(--o-ink-1);
-  font: var(--o-type-cell);
 }
 /* A person's row: a circle as tall as the two lines beside it, with their
    initials, then their name and how much is theirs, then the first of their
@@ -4885,6 +4853,7 @@ a.tn:hover {
   .made > .detail {
     grid-column: 1;
     grid-row: auto;
+    justify-self: start;
   }
 }
 .pad {
@@ -4906,10 +4875,20 @@ a.tn:hover {
 .copy-block code {
   font: var(--o-type-code);
 }
+/* YAML, its names quieter than what they hold. */
+pre .k {
+  color: var(--o-ink-3);
+}
 .copy-block .action {
   position: absolute;
-  top: var(--o-space-2);
-  right: var(--o-space-2);
+  top: 10px;
+  right: 10px;
+}
+/* A phone's lines reach under Copy, so they begin beneath it. */
+@media (max-width: 719.98px) {
+  .copy-block pre {
+    padding-top: 48px;
+  }
 }
 
 /* Sources and Settings: the list of parts at the left on a desktop and above
@@ -4988,7 +4967,7 @@ a.tn:hover {
 .links {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--o-space-2);
+  gap: var(--o-space-2) var(--o-space-5);
   margin-top: var(--o-space-4);
 }
 /* The sources, a tile each: its logo, its name and what it is, whether it
@@ -5092,4 +5071,37 @@ a.tn:hover {
 .toggle:focus-visible {
   outline: 2px solid var(--o-focus);
   outline-offset: 2px;
+}
+
+/* Under a finger all that is pressed answers over 44 px, however small it is
+   drawn (docs/design/README.md, On a phone). Last, so that it has the final word. */
+@media (pointer: coarse) {
+  :is(.icon-btn, .action, .link, .cu-out, .toggle, .kbd-btn, .fresh, .chip.fold, .tn, .pinned-app)::after,
+  :is(.tied a, .trail a, .demo-band a, .trow a, .feed .more a, .tbl th button, .readme)::after,
+  .c-sel input::before {
+    content: "";
+    position: absolute;
+    inset: min(0px, (100% - var(--o-target)) / 2);
+  }
+  :is(.tied a, .trail a, .demo-band a, .trow a, .feed .more a, .tbl th button, .readme, .fresh, .tn, .pinned-app) {
+    position: relative;
+  }
+  /* A name that is cut short cuts what reaches past it too, so it grows itself. */
+  a.name {
+    padding-block: 12px;
+    margin-block: -12px;
+  }
+  .chip select {
+    top: -6px;
+    height: var(--o-target);
+  }
+  .search,
+  .check,
+  .more > summary,
+  .cu-jump button {
+    min-height: var(--o-target);
+  }
+  .tbl th {
+    height: var(--o-target);
+  }
 }

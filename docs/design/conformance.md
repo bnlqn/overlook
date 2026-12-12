@@ -265,21 +265,22 @@ Looked at for a client, a guest, a host, a store, a certificate, a route, a segm
 
 | Id | Screen | Where | The picture | The page | Fixed by | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| K1 | any | all | a button has 14 px either side of its words, 12 px when small | 8 px at the left and 12 at the right, with or without an icon, so a button with no icon stands off centre: Cancel, Open in Proxmox | #236 | open |
-| K2 | any | all | the primary button carries the control's icon | Merge 4 updates has one; a dialog's has none | #236 | open |
-| K3 | any | all | a running button is grey and says "Restarting…"; one that can't be pressed is grey too | only the band says it is running | #236 | open |
-| K4 | any | all | plain links, "Show all", "Open in UniFi" with its arrow, have no edge | links out are outlined pills in a close-up, plain elsewhere | #236, #232 | open |
-| K5 | saved views, ranges, scopes, the look | light | the chosen part is white, raised, with an edge | a grey fill with no edge | #236 | open |
-| K6 | the same | all | the switch is a `sunk` well with a line around it | no well in either look, only a line | #236 | open |
-| K7 | the same | phone | a switch wider than the screen scrolls inside its own ends | it is cut through a word, "Resta", with no fade | #236 | open |
+| K1 | any | all | a button has 14 px either side of its words, 12 px when small | 8 px at the left and 12 at the right, with or without an icon, so a button with no icon stands off centre: Cancel, Open in Proxmox | #236. Small in a section, a close-up's head and a toast, as the picture's Update | fixed |
+| K2 | any | all | the primary button carries the control's icon | Merge 4 updates has one; a dialog's has none | #236. A control with no icon of its own goes without | fixed |
+| K3 | any | all | a running button is grey and says "Restarting…"; one that can't be pressed is grey too | only the band says it is running | #236 | fixed |
+| K4 | any | all | plain links, "Show all", "Open in UniFi" with its arrow, have no edge | links out are outlined pills in a close-up, plain elsewhere | #236, #232. Show all under a list stays a small pill, as the picture of a list has it | fixed |
+| K5 | saved views, ranges, scopes, the look | light | the chosen part is white, raised, with an edge | a grey fill with no edge | #236 | fixed |
+| K6 | the same | all | the switch is a `sunk` well with a line around it | no well in either look, only a line | #236 | fixed |
+| K7 | the same | phone | a switch wider than the screen scrolls inside its own ends | it is cut through a word, "Resta", with no fade | #236. Its ends cut the part, under the well's own line, with no fade, as in the picture | fixed |
 | K8 | Settings, Lookups | all | a toggle 36 by 20 px, ink when on | the same | matches; here so that it stays | fixed |
 | K9 | lists, signed in | all | a 16 px checkbox, ink with a drawn tick | the same | matches; here so that it stays | fixed |
 | K10 | sign-in, set-up, a close-up's forms | all | a 36 px field in `sunk` with a line-3 edge, its label over it, its help under it | the same | matches; the wrong value is K11 | fixed |
-| K11 | sign-in, set-up | all | a wrong value: an ember edge, the down icon and the reason under the field | not seen: the demo has no server to refuse one | #236 looks at it against a running Overlook | open |
+| K11 | sign-in, set-up | all | a wrong value: an ember edge, the down icon and the reason under the field | not seen: the demo has no server to refuse one | #236, seen against a running Overlook with a wrong code, a wrong address and a refused key. The reason is under the field it is about; one about no field stays by the button | fixed |
 | K12 | lists | all | a choice opens a menu in the design's look | the browser's own | #236, with V10 | open |
-| K13 | Settings, Ties | all | a copy block: `sunk`, names in `ink-3`, values in `ink-1`, Copy at the top right | the same on a desktop; on a phone Copy covers the first line and long lines are cut | #236 | open |
+| K13 | Settings, Ties | all | a copy block: `sunk`, names in `ink-3`, values in `ink-1`, Copy at the top right | the same on a desktop; on a phone Copy covers the first line and long lines are cut | #236. On a phone the lines begin under Copy, and scroll sideways inside the block | fixed |
 | K14 | a guest's close-up | all | a log: the time, a notice's mark, the line, and a Follow toggle | none | stays: no adapter reads a log, and new data is outside #222 | deliberate |
-| K15 | any | all | an icon button is 32 px with `radius-3`, 44 on a phone | 28 px for fold, refresh and pin, at every width; a close-up's close is 32 px and round | #236 | open |
+| K15 | any | all | an icon button is 32 px with `radius-3`, 44 on a phone | 28 px for fold, refresh and pin, at every width; a close-up's close is 32 px and round | #236. On a phone 32 px are drawn, as in the picture, and 44 answer | fixed |
+| K16 | any | all | a switch reads aloud as a radio group (pieces.md) | a group of buttons, the chosen one pressed | stays: each part is reached with Tab as every other button is, and the arrow keys walk the list | deliberate |
 
 ## Waiting and setting up
 
@@ -304,7 +305,7 @@ The phone chapter of the specimen draws the overview and a close-up again. Its d
 
 | Id | Screen | Where | The picture | The page | Fixed by | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| M1 | all | phone | every target is 44 px | pills are 32 px tall, the saved views and the language 28, the icon buttons 28, the look's switch 24 | #236 | open |
+| M1 | all | phone | every target is 44 px | pills are 32 px tall, the saved views and the language 28, the icon buttons 28, the look's switch 24 | #236. What the picture draws smaller, such as a small pill or a name in a list, answers over 44 px without being drawn so; a link in a line of words is as tall as its line. The smoke test presses each | fixed |
 
 ## Left for the last comparison
 

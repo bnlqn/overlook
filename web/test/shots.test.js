@@ -488,6 +488,8 @@ async function visit(name, path, [width, height], theme, whole = true, before = 
   try {
     await Promise.all([to("Page.enable"), to("Network.enable"), to("Runtime.enable"), to("Log.enable")]);
     await to("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width < 500 });
+    // A phone is pressed with a finger, so its targets are a finger's.
+    if (width < 500) await to("Emulation.setTouchEmulationEnabled", { enabled: true });
     await to("Emulation.setEmulatedMedia", {
       features: [
         { name: "prefers-color-scheme", value: theme },
@@ -591,7 +593,41 @@ for (const [width, size] of Object.entries(WIDTHS)) {
 }
 // The sign-in page has no sidebar, so it has no place in it to find.
 for (const [width, size] of Object.entries(WIDTHS)) {
-  for (const theme of THEMES) list.push([`signin-${width}-${theme}`, "/signin", size, theme, true]);
+  for (const theme of THEMES) {
+    list.push([`signin-${width}-${theme}`, "/signin", size, theme, true]);
+    // A password the server refuses, and, in setting up, a key its source does: the server is played here.
+    list.push([
+      `signin-refused-${width}-${theme}`,
+      "/signin",
+      size,
+      theme,
+      true,
+      "",
+      `globalThis.fetch = async () => new Response("", { status: 401 });
+       const form = document.getElementById("signin-form");
+       form.elements.password.value = "wrong"; form.requestSubmit();`,
+    ]);
+    list.push([
+      `setup-refused-${width}-${theme}`,
+      () => `${setupAt}/`,
+      size,
+      theme,
+      true,
+      "",
+      `(async () => {
+        const said = [{}, { error: "401 Unauthorized", why: { key: "setup.why.key", args: { name: "proxmox" } } }];
+        globalThis.fetch = async () => new Response(JSON.stringify(said.shift() ?? {}), { status: 200 });
+        const code = document.getElementById("code-form");
+        code.elements.code.value = "AAAA"; code.requestSubmit();
+        await new Promise((r) => setTimeout(r, 100));
+        const adapter = document.getElementById("adapter-proxmox");
+        adapter.open = true;
+        const form = adapter.querySelector("form");
+        for (const i of form.querySelectorAll("input[required]")) i.value = "overlook@pve!read";
+        form.requestSubmit();
+      })()`,
+    ]);
+  }
 }
 // The palette open, with its key hints, over the overview and a list; the
 // setup page; the rail the sidebar folds to at 900 px; and the phone's bottom
