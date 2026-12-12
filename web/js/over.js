@@ -36,9 +36,11 @@ export function peekHtml(a, href) {
 /**
  * What a thing's menu holds, in its two groups: its controls and its address,
  * then the timeline around its trouble and its source. A control that can't be
- * asked for now is there, greyed. state is what controls.js says is offered.
+ * asked for now is there, greyed. state is what controls.js says is offered,
+ * and folded the buttons its close-up has no room for, such as what the owner
+ * may say of it, each pressed from here.
  */
-export function menuItems(a, state) {
+export function menuItems(a, state, folded = []) {
   const busy = state.running.some((r) => r.source === a.source && r.thing === a.ref);
   const controls = state.signed
     ? offersFor(state.offers, a.kind, a.source).map((offer) => ({
@@ -50,7 +52,7 @@ export function menuItems(a, state) {
       }))
     : [];
   return [
-    [...controls, { icon: "copy", words: t("menu.copy"), key: "c", copy: true }],
+    [...controls, ...folded, { icon: "copy", words: t("closeup.copy"), key: "c", copy: true }],
     [
       a.since && {
         icon: "clock",
@@ -71,7 +73,7 @@ export function menuItems(a, state) {
 export function menuHtml(groups) {
   let n = 0;
   const row = (i) => {
-    const inner = `${svg(i.icon)}<span>${i.words}</span>${i.key ? key(i.key) : ""}`;
+    const inner = `${i.svg ?? svg(i.icon)}<span>${i.words}</span>${i.key ? key(i.key) : ""}`;
     const is = `role="menuitem" tabindex="-1" data-n="${n++}"`;
     return i.href
       ? `<a ${is} href="${esc(i.href)}"${i.out ? ' target="_blank" rel="noopener"' : ""}>${inner}</a>`
@@ -283,7 +285,14 @@ function menus(last) {
   const open = (hash, under) => {
     about = last() && aboutThing(last(), parseThing(hash));
     if (!about) return;
-    const groups = menuItems(about, current());
+    const folded = [...document.querySelectorAll(".cu-controls > .action[hidden]:not([data-control])")]
+      .filter(() => under.matches("[data-more]"))
+      .map((press) => ({
+        svg: press.querySelector("svg")?.outerHTML ?? "",
+        words: esc(press.textContent.trim()),
+        press,
+      }));
+    const groups = menuItems(about, current(), folded);
     items = groups.flat();
     opener = document.activeElement === document.body ? under : document.activeElement;
     address = new URL(hash, location.href).href;
@@ -307,6 +316,7 @@ function menus(last) {
       return;
     }
     close();
+    if (i.press) return i.press.click();
     ask(i.offer, [{ id: about.ref, name: about.name }], reachOf(about.c));
   };
 
@@ -354,8 +364,8 @@ function menus(last) {
   document.addEventListener("overlook:controls", () => box.matches(":popover-open") && box.hidePopover());
 }
 
-/** Copies an address. A browser lets a page at an address without HTTPS, as many homelabs are, copy only what is selected. */
-async function copy(text, within) {
+/** Copies an address, with a field within to select it in. A browser lets a page at an address without HTTPS, as many homelabs are, copy only what is selected. */
+export async function copy(text, within) {
   try {
     await navigator.clipboard.writeText(text);
   } catch {
@@ -369,16 +379,4 @@ async function copy(text, within) {
     field.remove();
     was?.focus();
   }
-}
-
-/** Puts the button that opens a thing's menu at the end of its close-up's controls. hash is the thing's address. */
-export function putMore(panel, hash) {
-  if (!panel.querySelector(".cu-controls"))
-    panel.querySelector(".cu-title").insertAdjacentHTML("afterend", `<div class="cu-controls"></div>`);
-  panel
-    .querySelector(".cu-controls")
-    .insertAdjacentHTML(
-      "beforeend",
-      `<button type="button" class="icon-btn" data-more="${esc(hash)}" aria-haspopup="menu" aria-label="${esc(t("bar.more"))}">${svg("more")}</button>`,
-    );
 }

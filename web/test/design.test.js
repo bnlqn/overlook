@@ -142,8 +142,8 @@ test("a screen's head is its words and its buttons, with no box beside them", ()
   }
 });
 
-test("a close-up has radius-5 at its left corners only, and is a phone's under 720 px", () => {
-  assert.match(code(stylesheet), /\.closeup \{[^}]*border-radius: var\(--o-radius-5\) 0 0 var\(--o-radius-5\);/);
+test("a close-up has radius-5 at its corners, and is a phone's under 720 px", () => {
+  assert.match(code(stylesheet), /\.closeup \{[^}]*border-radius: var\(--o-radius-5\);/);
   assert.match(stylesheet, /@media \(max-width: 719\.98px\) \{\s*\/\* A phone: the whole screen/);
 });
 
@@ -220,7 +220,8 @@ test("every icon the page or an adapter names is in the sprite, drawn by its own
   for (const js of sources("../js/", ".js")) {
     for (const m of js.matchAll(/\bsvg\("(\w+)"/g)) names.add(m[1]);
     for (const m of js.matchAll(/\bicon: "(\w+)"/g)) names.add(m[1]);
-    for (const m of js.matchAll(/\bkey\(([^)]*)\)/g)) for (const n of m[1].matchAll(/"(\w{2,})"/g)) names.add(n[1]);
+    // A key's name, as Enter, is written out; an icon's is in lower case.
+    for (const m of js.matchAll(/\bkey\(([^)]*)\)/g)) for (const n of m[1].matchAll(/"([a-z]\w+)"/g)) names.add(n[1]);
   }
   // What an adapter reports as an icon is the page's name for it too.
   for (const go of sources("../../internal/", ".go")) for (const m of go.matchAll(/\bIcon: +"(\w+)"/g)) names.add(m[1]);
@@ -235,7 +236,7 @@ test("every icon the page or an adapter names is in the sprite, drawn by its own
     assert.ok(sprite.has(stateIcon(state).match(/#(s-\w+)"/)[1]), state);
 });
 
-test("no icon is drawn inline: the scripts hold no path but a chart's", () => {
+test("no icon is drawn inline: the scripts hold no path but a chart's and a tie's", () => {
   for (const js of sources("../js/", ".js")) {
     assert.deepEqual(js.match(/<path(?! class=")/g) ?? [], [], "an icon is a use of the sprite");
     assert.doesNotMatch(js, /stroke-width="/, "a stroke comes from the stylesheet or the sprite");

@@ -35,6 +35,7 @@ import {
   table,
   thingsTable,
   thingView,
+  tiesDrawing,
   tip,
   unwatchedTable,
   viewsBar,
@@ -663,10 +664,15 @@ test("the Network's lists are tabbed by kind, and each client opens a close-up w
     ["Wi-Fi", "Home"],
     ["Segment", "LAN"],
   ])
-    assert.match(view, new RegExp(`class="title" href="#[a-z]+/UniFi/[^"]+">${name}</a><span class="detail">${role}<`));
+    assert.match(
+      view,
+      new RegExp(`<a class="tn" href="[^"]*#[a-z]+/UniFi/[^"]+"><svg.*?</svg><span class="title">${name}</span>`),
+      role,
+    );
   const guest = thingView(thingCloseup(network, "segment", "UniFi", one("segment", "Guest").id));
-  assert.match(guest, /<h4 class="eyebrow">Clients<\/h4>/);
-  assert.match(guest, /<h4 class="eyebrow">Wi-Fi<\/h4>/);
+  assert.match(guest, /<h4 class="eyebrow">Serves<\/h4>/);
+  assert.match(guest, /href="[^"]*#client\/UniFi/);
+  assert.match(guest, /href="[^"]*#wifi\/UniFi/);
 });
 
 function demoNetwork(edit = (read) => read) {
@@ -687,8 +693,8 @@ test("a client's close-up says when it was first and last seen, whether it is ne
   const view = html(fresh);
   assert.match(view, /<dt>First seen<\/dt><dd>[^<]+<\/dd>/);
   assert.match(view, /<dt>Last seen<\/dt><dd>[^<]+<\/dd>/);
-  assert.match(view, /<dt>New or known<\/dt><dd>[^<]*<svg[^>]*>.*New<\/dd>/s);
-  assert.match(html(known), /<dt>New or known<\/dt><dd>Known<\/dd>/);
+  assert.match(view, /<\/h2><span class="new">/, "the new mark follows its name");
+  assert.doesNotMatch(html(known), /class="new"/);
 
   // The design's order: Now, Charts, Ties, and the jump row says the same.
   const heads = [...view.matchAll(/<h3 class="eyebrow" id="cu-(\w+)">/g)].map((m) => m[1]);
@@ -709,11 +715,8 @@ test("a client's close-up and its resolver's tie each other by lookups, only whi
   const on = demoNetwork();
   const kim = on.lists.find((l) => l.kind === "client").rows.find((r) => r.name === "phone-kim");
   const view = thingView(thingCloseup(on, "client", kim.source, kim.id));
-  assert.match(view, /<h4 class="eyebrow">Looked up through<\/h4>/);
-  assert.match(
-    view,
-    /<a class="title" href="[^"]*#resolver\/AdGuard%20Home\/Primary%20DNS">Primary DNS<\/a><span class="detail">71,904 lookups over the last 24 h/,
-  );
+  assert.match(view, /<dt>Looked up through<\/dt><dd>Primary DNS · 71,904 lookups over the last 24 h/);
+  assert.match(view, /<a class="tn" href="[^"]*#resolver\/AdGuard%20Home\/Primary%20DNS">/);
   assert.match(view, /Tied by the address the client holds now/);
 
   const resolver = closeup("resolver", thingCloseup(on, "resolver", "Primary DNS", "Primary DNS"));
@@ -791,7 +794,52 @@ test("a close-up's sections come in the design's order, Now, Charts, Ties, and t
   assert.deepEqual(heads, ["now", "charts", "ties"]);
   const jumps = [...html.matchAll(/data-jump="cu-(\w+)"/g)].map((m) => m[1]);
   assert.deepEqual(jumps, heads);
-  assert.doesNotMatch(html, /cu-facts|cu-busiest/);
+});
+
+test("a close-up says what it is in its head, the rest in Now, and where it was read at its foot", () => {
+  const network = demoNetwork();
+  const one = (name) => network.lists.find((l) => l.kind === "client").rows.find((r) => r.name === name);
+  const c = thingCloseup(network, "client", "UniFi", one("phone-kim").id);
+  c.read = Date.parse("2026-10-28T10:02:31Z");
+  const view = thingView(c);
+  const [head, body] = view.split('<nav class="cu-jump"');
+  const names = (html) => [...html.matchAll(/<dt>([^<]+)<\/dt>/g)].map((m) => m[1]);
+  assert.deepEqual(names(head), ["Belongs to", "Wi-Fi", "Address"]);
+  assert.deepEqual(names(body).slice(0, 5), ["First seen", "Last seen", "Joins through", "Segment", "MAC"]);
+  assert.doesNotMatch(view, /<dt>(State|Source|Watched by|Up for|More)<\/dt><dd>(Unknown|UniFi|No check)/);
+  assert.match(head, /is-unknown.*Unknown<\/span><span><a href="[^"]*checks\/unwatched">No check watches it<\/a>/s);
+  assert.match(
+    view,
+    /<footer class="cu-foot">Read from UniFi and Primary DNS at \d\d:02:31 · <code>#client\/UniFi\/00:/,
+  );
+});
+
+test("a close-up keeps a fact for Now where Now would hold nothing else", () => {
+  const read = JSON.parse(readFileSync(new URL("../../demo/snapshot.json", import.meta.url), "utf8"));
+  const area = page(read, Date.parse(read.at)).areas.find((a) => a.area === "security");
+  const row = area.lists.find((l) => l.kind === "certificate").rows[0];
+  const [head, body] = thingView(thingCloseup(area, "certificate", row.source, row.id)).split('<nav class="cu-jump"');
+  assert.equal(head.match(/<dt>/g).length, 2);
+  assert.equal(body.match(/<dt>/g).length, 1);
+});
+
+test("the ties group what a thing is tied to round it, and are nothing with none", () => {
+  const me = { kind: "guest", name: "immich-server", state: "down" };
+  assert.equal(tiesDrawing(me, { left: [{ head: "tie.runs_on", items: [] }] }), "");
+  const html = tiesDrawing(me, {
+    left: [{ head: "tie.runs_on", items: [{ kind: "host", name: "pve <1>", state: "up", href: "#host/a/b" }] }],
+    right: [{ head: "tie.serves", items: [{ kind: "app", name: "Photos" }], rest: ["3 more"] }],
+  });
+  assert.match(html, /tie-side.*Runs on.*pve &lt;1&gt;.*class="tn me".*immich-server.*Serves.*Photos.*3 more/s);
+  assert.match(html, /class="spoken">Down</, "each state is said, not only drawn");
+});
+
+test("a source's word for its own thing is plain in a close-up, and its Docker guest's says it", () => {
+  const read = JSON.parse(readFileSync(new URL("../../demo/snapshot.json", import.meta.url), "utf8"));
+  const area = page(read, Date.parse(read.at)).areas.find((a) => a.area === "servers");
+  const html = closeup("guest", guestCloseup(area, "Docker", "bazarr"), null, 0, 24);
+  assert.match(html, /<dd>Exited \(1\)<\/dd>/);
+  assert.doesNotMatch(html, /tone-red/);
 });
 
 test("a route's close-up says where it sends traffic, and a resolver's list links to its close-up", () => {
@@ -812,7 +860,6 @@ test("a route's close-up says where it sends traffic, and a resolver's list link
       "closeup.details": "Details",
       "closeup.jump": "Parts",
       "closeup.close": "Close",
-      "closeup.others_routes": "Other routes",
       "closeup.ties": "Ties",
       "npm.proxy": "Proxy",
       "state.up": "Up",
@@ -837,20 +884,10 @@ test("a route's close-up says where it sends traffic, and a resolver's list link
     row: {},
   });
   const photos = row("photos.example.com", "http://10.0.20.11:2283");
-  const html = closeup(
-    "route",
-    { route: photos, others: [row("old.example.com", null)], charts: [], guests: [] },
-    null,
-    0,
-    24,
-  );
+  const html = closeup("route", { route: photos, charts: [] }, null, 0, 24);
   assert.match(html, /<dt>Sends to<\/dt><dd><code>http:\/\/10.0.20.11:2283<\/code><\/dd>/);
-  assert.match(
-    html,
-    /href="security#route\/Nginx%20Proxy%20Manager\/old.example.com"/,
-    "the other routes are close-ups too",
-  );
-  const lone = closeup("route", { route: row("x", null), others: [], charts: [], guests: [] }, null, 0, 24);
+  assert.doesNotMatch(html, /cu-ties/, "nothing is tied to it, so it has no Ties");
+  const lone = closeup("route", { route: row("x", null), charts: [] }, null, 0, 24);
   assert.doesNotMatch(lone, /Sends to/);
   const list = resolversTable(
     {

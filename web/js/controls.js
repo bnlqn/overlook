@@ -43,7 +43,7 @@ const KIND_WORD = { host: "section.hosts", guest: "page.guests", stack: "page.st
 
 /**
  * Each control's own icon, by its id, which adapters share for what they share.
- * One not here is drawn with the bolt, as any change is.
+ * One not here has the bolt, as any change does, where every row has an icon.
  */
 const CONTROL_ICON = {
   approve: "check",
@@ -61,28 +61,30 @@ const CONTROL_ICON = {
 /** The icon of a control. */
 export const controlIcon = (id) => CONTROL_ICON[id] ?? "bolt";
 
+/** A pill's icon, which one with no icon of its own goes without: its word is enough there. */
+const pillIcon = (id) => (CONTROL_ICON[id] ? svg(CONTROL_ICON[id]) : "");
+
 // ── What is offered, where ───────────────────────────────────────────────
 
 /** The offers that act on a thing of kind, in source, as the server says. */
 export const offersFor = (offers, kind, source) => offers.filter((o) => o.kind === kind && o.source === source);
 
 /**
- * The controls in a close-up's head: an outlined pill for each, or, where
+ * The controls of a thing, for its close-up's head or its chore's row: an
+ * outlined pill for each, or, where
  * the owner isn't signed in, "Sign in to …" for each, which leads to the
  * sign-in. Ungranted controls are not shown at all. A control on a thing
  * that has one running is greyed, with its reason, and still focusable.
  * busy says whether one runs on this thing.
  */
 export function headControls(offers, { signed, password }, busy = false) {
-  if (!offers.length) return "";
   const pill = (o) => {
     const data = `data-control="${esc(o.id)}" data-source="${esc(o.source)}"`;
     if (!signed) return password ? `<a class="action" href="${to("signin")}">${said(o, "signin")}</a>` : "";
     const wait = busy ? `aria-disabled="true" title="${esc(t("control.busy"))}"` : "";
-    return `<button type="button" class="action" ${data} ${wait}>${svg(controlIcon(o.id))}${said(o, "pill")}</button>`;
+    return `<button type="button" class="action" ${data} ${wait}>${pillIcon(o.id)}${said(o, "pill")}</button>`;
   };
-  const pills = offers.map(pill).join("");
-  return pills ? `<div class="cu-controls">${pills}</div>` : "";
+  return offers.map(pill).join("");
 }
 
 /**
@@ -174,7 +176,7 @@ export function selectionBar(n, offers) {
   const pills = offers
     .map(
       (o) =>
-        `<button type="button" class="action" data-many="${esc(o.id)}" data-source="${esc(o.source)}">${svg(controlIcon(o.id))}${said(o, "pill")}</button>`,
+        `<button type="button" class="action" data-many="${esc(o.id)}" data-source="${esc(o.source)}">${pillIcon(o.id)}${said(o, "pill")}</button>`,
     )
     .join("");
   return `<div class="sel-bar"><b>${t("control.selected", { n })}</b>${pills}<button type="button" class="link" data-sel-clear>${t("list.clear")}</button></div>`;
@@ -372,18 +374,18 @@ const pending = new Map();
 // ── Where controls sit ───────────────────────────────────────────────────
 
 /**
- * Puts the controls of a thing into the close-up panel's head: where it
- * says "Open in …", or at the end of the title row. thing is {kind, source,
+ * Puts the controls of a thing into its close-up's head, before its way out
+ * to its source, "Open in …". thing is {kind, source,
  * id, name, reach}.
  */
 export function decorate(panel, thing) {
-  panel.querySelector(".cu-controls")?.remove();
   const offers = offersFor(state.offers, thing.kind, thing.source);
   const busy = state.running.some((r) => r.source === thing.source && r.thing === thing.id);
   const html = headControls(offers, state, busy);
   if (!html) return;
-  panel.querySelector(".cu-title").insertAdjacentHTML("afterend", html);
-  panel.querySelector(".cu-controls").addEventListener("click", (e) => {
+  const box = panel.querySelector(".cu-controls");
+  box.insertAdjacentHTML("afterbegin", html);
+  box.addEventListener("click", (e) => {
     const b = e.target.closest("[data-control]");
     if (!b || b.getAttribute("aria-disabled") === "true") return;
     const offer = offers.find((o) => o.id === b.dataset.control);

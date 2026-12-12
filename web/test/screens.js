@@ -76,8 +76,42 @@ export const SCREENS = {
   // A close-up over its list (#232).
   closeup: {
     visits: /^(demo-client|demo-guest|demo-host|demo-certificate)-(desktop|phone)-/,
-    shows: [],
+    shows: [
+      ["the trail", "#closeup .trail"],
+      ["the button that copies its address", "#closeup [data-copy-address]"],
+      ["the close button", "#closeup button[data-close]"],
+      ["its kind's icon on a square", "#closeup .cu-logo svg"],
+      ["its name", "#closeup h2"],
+      ["the state pill", "#closeup .cu-status .pill", 1],
+      ["the facts that tell it apart", "#closeup .cu-facts"],
+      ["the jump row", "#closeup .cu-jump"],
+      ["Now", "#cu-now"],
+      ["its facts", "#closeup .facts"],
+      ["the foot", "#closeup .cu-foot"],
+      ["its address", "#closeup .cu-foot code"],
+    ],
+    // No data gives it a chain or two sources' facts side by side yet.
+    without: [["a word on passwords", "#closeup .cu-controls .detail"]],
+  },
+  closeupWide: {
+    visits: /^(demo-client|demo-guest|demo-host|demo-certificate)-desktop-/,
+    shows: [["the button that fills the screen", "#closeup [data-fill]"]],
     without: [],
+  },
+  closeupTies: {
+    visits: /^(demo-client|demo-guest|demo-host)-(desktop|phone)-/,
+    shows: [
+      ["the jump row", "#closeup .cu-jump"],
+      ["Ties", "#cu-ties"],
+      ["the drawing of its ties", "#closeup .tie"],
+      ["the thing in the middle", "#closeup .tn.me", 1],
+    ],
+    without: [],
+  },
+  closeupUntied: {
+    visits: /^demo-certificate-(desktop|phone)-/,
+    shows: [],
+    without: [["a drawing of ties it doesn't have", "#closeup .tie"]],
   },
 
   // The timeline, the worked example.
@@ -105,13 +139,65 @@ export const SCREENS = {
 
   // What opens over the page: the palette, and a control's dialog (#235).
   palette: {
-    visits: /^palette-(desktop|phone)-/,
-    shows: [],
+    visits: /^palette(-servers)?-(desktop|phone)-/,
+    shows: [
+      ["the field", ".palette #palette-q"],
+      ["the way out of it", ".palette .pal-close"],
+      ["the scopes", ".palette [data-scope]", 4],
+      ["a group's eyebrow", ".palette .pal-group"],
+      ["a result", ".palette [role=option]"],
+    ],
+    without: [],
+  },
+  paletteFoot: {
+    visits: /^palette(-servers)?-desktop-/,
+    shows: [["the foot's keys", ".palette footer span > kbd:first-of-type", 4]],
+    without: [],
+  },
+  peek: {
+    visits: /^peek-(desktop|phone)-/,
+    shows: [
+      ["the kind's icon", ".peek .peek-name > svg"],
+      ["the state pill", ".peek .state.pill", 1],
+      ["three facts", ".peek dt", 3],
+      ["the way in", ".peek .peek-open"],
+    ],
+    without: [],
+  },
+  menu: {
+    visits: /^menu-(desktop|phone)-/,
+    shows: [
+      ["the menu", ".thing-menu", 1],
+      ["a row with its icon", ".thing-menu [role=menuitem] svg", 3],
+      ["the line between its groups", ".thing-menu hr", 1],
+    ],
     without: [],
   },
   dialog: {
-    visits: /^controls-(confirm|stopping)-/,
-    shows: [],
+    visits: /^controls-(confirm|stopping)-(desktop|phone)-/,
+    shows: [
+      ["the control's icon", "dialog.ctl .ibox svg"],
+      ["the question", "dialog.ctl h2"],
+      ["the source it goes through", "dialog.ctl .meta"],
+      ["its buttons", "dialog.ctl .ctl-foot button", 2],
+    ],
+    without: [["a heading over what it touches", "dialog.ctl .eyebrow"]],
+  },
+  toast: {
+    visits: /^controls-(toast|failed)-(desktop|phone)-/,
+    shows: [
+      ["the outcome's icon", ".toast svg"],
+      ["what came of it", ".toast b"],
+    ],
+    without: [],
+  },
+  keys: {
+    visits: /^keys-(desktop|phone)-/,
+    shows: [
+      ["the sheet's eyebrow", "dialog.keys h2.eyebrow"],
+      ["the groups", "dialog.keys h3.eyebrow", 4],
+      ["a key's hint", "dialog.keys dd kbd"],
+    ],
     without: [],
   },
 

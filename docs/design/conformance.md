@@ -25,7 +25,7 @@ The specimen's invented homelab is not the demo's, so other names, other numbers
 | A3 | all | all | ember marks a problem, and nothing else | ember on counts of failing checks and missing sources, failing reasons, failing results, and what a source says of its own things (F6, F7, R9, R10, L20, C6) | #225, #231, #232, #233 | open |
 | A4 | lists, close-ups | all | up is the green icon alone, its word in `ink-2` | the word Up is green too | #231 | open |
 | A5 | overview | all | blue means new, and nothing else | the Backups tile's bars are blue | #228 | open |
-| A6 | all | all | Geist Mono for what a machine wrote: an address, a MAC, an image | list cells set addresses in Geist; a palette result sets an app's plain words in Mono | #231, #235 | open |
+| A6 | all | all | Geist Mono for what a machine wrote: an address, a MAC, an image | list cells set addresses in Geist; a palette result sets an app's plain words in Mono | #231 for the cells; #235 fixed the palette | open |
 
 ### The frame
 
@@ -164,32 +164,33 @@ Looked at for a client, a guest, a host, a store, a certificate, a route, a segm
 
 | Id | Screen | Where | The picture | The page | Fixed by | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| C1 | close-up | all | three icon buttons: fill the screen, copy the address, close | close alone | #232 | open |
-| C2 | close-up | all | the square at the head holds the thing's kind icon, or an app's logo | the source's logo: a phone, a guest and a certificate all show a tool | #232 | open |
-| C3 | close-up | light | the head's square is `hover` grey with a dark icon | a black square | #232 | open |
-| C4 | close-up | all | the state pill, then in `ink-3` the check that gives it and since when | one pill, "Unknown · UniFi", naming the source and not a check | #232 | open |
-| C5 | close-up | all | the new mark after the name | not in the head; "New or known" is a row of facts | #232 | open |
-| C6 | a guest's close-up | all | what a source says of its own thing is plain | "Exited (1)" in ember | #232 | open |
-| C7 | close-up | all | three to five facts in one line under the name | none; they are in the list beneath | #232 | open |
-| C8 | close-up | all | one or two controls, the rest behind ⋯ | up to seven pills over three rows, in from the left edge, each with a bolt | #232 | open |
-| C9 | close-up | all | "Open in UniFi" at the right of the controls, plain words and an arrow | an outlined pill beside the name; on a phone under it, at the right; a client's and a guest's have none | #232 | open |
-| C10 | close-up with no password set | all | no control is shown | a paragraph on passwords and YAML stands between the head and the jump row | #232, #237; the reason belongs in Settings | open |
-| C11 | close-up | all | the facts begin with what this kind of thing is known by | State, Source and Watched by come first on every kind, repeating the head | #232 | open |
-| C12 | close-up | all | a MAC is called MAC | the row is called More | #232 | open |
-| C13 | a client's close-up | all | signal bars beside the access point, its band and its strength | "ap-hall · Home" | #232 | open |
-| C14 | close-up | all | a chart under its own eyebrow, "Traffic · 24 h", with no frame | a framed tile inside the close-up, with its own range switch, under a second eyebrow | #232, #233 | open |
-| C15 | close-up | all | a foot that stays: when it was read, from what, and its address in Mono | none | #232 | open |
-| C16 | close-up | all | ties drawn one step out: the thing in the middle, what it runs on, what it serves | rows of names with a question mark in front of each | #232 | open |
-| C17 | a route's close-up | all | ties only of this thing | Other routes lists every other route of the proxy, none of them tied to it | #232 | open |
+| C1 | close-up | all | three icon buttons: fill the screen, copy the address, close | close alone | #232 | fixed |
+| C2 | close-up | all | the square at the head holds the thing's kind icon, or an app's logo | the source's logo: a phone, a guest and a certificate all show a tool | #232. Every client has the phone's icon, as no source says what kind of device one is | fixed |
+| C3 | close-up | light | the head's square is `hover` grey with a dark icon | a black square | #232 | fixed |
+| C4 | close-up | all | the state pill, then in `ink-3` the check that gives it and since when | one pill, "Unknown · UniFi", naming the source and not a check | #232 | fixed |
+| C5 | close-up | all | the new mark after the name | not in the head; "New or known" is a row of facts | #232 | fixed |
+| C6 | a guest's close-up | all | what a source says of its own thing is plain | "Exited (1)" in ember | #232 | fixed |
+| C7 | close-up | all | three to five facts in one line under the name | none; they are in the list beneath | #232 | fixed |
+| C8 | close-up | all | one or two controls, the rest behind ⋯ | up to seven pills over three rows, in from the left edge, each with a bolt | #232. Two stand in the head; only a control with a well-known icon has one | fixed |
+| C9 | close-up | all | "Open in UniFi" at the right of the controls, plain words and an arrow | an outlined pill beside the name; on a phone under it, at the right; a client's and a guest's have none | #232. Only a source the config links has a way out, so a client's has none in the demo | fixed |
+| C10 | close-up with no password set | all | no control is shown | a paragraph on passwords and YAML stands between the head and the jump row | #232; Settings gives the reason | fixed |
+| C11 | close-up | all | the facts begin with what this kind of thing is known by | State, Source and Watched by come first on every kind, repeating the head | #232 | fixed |
+| C12 | close-up | all | a MAC is called MAC | the row is called More | #232 | fixed |
+| C13 | a client's close-up | all | signal bars beside the access point, its band and its strength | "ap-hall · Home" | stays: no adapter reads a client's signal or band, and new data is outside #222 | deliberate |
+| C14 | close-up | all | a chart under its own eyebrow, "Traffic · 24 h", with no frame | a framed tile inside the close-up, with its own range switch, under a second eyebrow | #232 took the frame and the second eyebrow; one range switch stays for all its charts, as docs/screens gives a close-up's charts 24 h, 7 d and 30 d | fixed |
+| C15 | close-up | all | a foot that stays: when it was read, from what, and its address in Mono | none | #232 | fixed |
+| C16 | close-up | all | ties drawn one step out: the thing in the middle, what it runs on, what it serves | rows of names with a question mark in front of each | #232. Beside the four groups, "Same machine as" and "Watched by" are drawn, which the plan has | fixed |
+| C17 | a route's close-up | all | ties only of this thing | Other routes lists every other route of the proxy, none of them tied to it | #232 | fixed |
 | C18 | close-up of a thing two sources read | all | their facts side by side, each under its source | one list, from the source that was opened | stays: "From each source" is outside #222, and the snapshot doesn't hold each source's own facts. #232 draws the piece only if that changes | deliberate |
 | C19 | close-up | all | Timeline in the jump row, and the thing's events | none | stays: outside #222, as events aren't tied to a thing yet | deliberate |
 | C20 | an app's close-up | all | the chain, from the person to the backup | none | stays: a chain worked out from ties is outside #222, and #232 leaves the piece out where the data is missing | deliberate |
-| C21 | an app's close-up | all | its ties and its check's strip | Now alone, with four rows | #232 | open |
+| C21 | an app's close-up | all | its ties and its check's strip | Now alone, with four rows | #232 | fixed |
 | C22 | close-up | desktop | the list stays in view, with no scrim | the same | matches; here so that it stays | fixed |
 | C23 | close-up | rail | 600 px over a scrim | the same width and scrim | matches; here so that it stays | fixed |
-| C24 | close-up | phone | fills the screen; controls wrap under the facts | fills the screen; controls are indented 20 px from everything else | #232 | open |
-| C25 | close-up | all | the trail shows the last five things opened, and the arrow keys walk the list behind it | j and k walk the list and the close-up follows; the arrow keys don't, and the trail names only the area and the list | #232 | open |
-| C26 | close-up | phone | a swipe from the left edge closes it | closed by its icon, or by going back | #232 | open |
+| C24 | close-up | phone | fills the screen; controls wrap under the facts | fills the screen; controls are indented 20 px from everything else | #232 | fixed |
+| C25 | close-up | all | the trail shows the last five things opened, and the arrow keys walk the list behind it | j and k walk the list and the close-up follows; the arrow keys don't, and the trail names only the area and the list | #232 | fixed |
+| C26 | close-up | phone | a swipe from the left edge closes it | closed by its icon, or by going back | #232 | fixed |
+| C27 | close-up | desktop, rail | all four corners are rounded, 8 px in from the edge | rounded at the left only | #232; pieces.md said left only, and the picture wins for look | fixed |
 
 ## Charts and figures
 
@@ -238,24 +239,24 @@ Looked at for a client, a guest, a host, a store, a certificate, a route, a segm
 
 | Id | Screen | Where | The picture | The page | Fixed by | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| V1 | palette | all | scopes All, Things, Screens and Controls | no Controls, and no control in the results | #235 | open |
-| V2 | palette | all | Esc as a key hint in the field | in the foot: "esc close" | #235 | open |
-| V3 | palette | all | the foot: the arrows move, Enter opens, ⌘ Enter opens in its source, `>` controls | move, open, close | #235 | open |
-| V4 | palette | all | the state icon, then the kind: "Guest" | the kind, then the icon, and a question mark on most rows; Films is listed twice, as a thing and as an app | #235 | open |
-| V5 | palette | all | key hints as outlined boxes, "g o" in lower case | filled boxes, G O, which vanish into the chosen row | #235 | open |
-| V6 | palette | all | the list scrolls under the foot with a whole last row | the last row is cut through its middle by the foot | #235 | open |
-| V7 | palette | phone | the field, the scopes and the results fill the screen | the same; key hints at the right and the foot still show, with no keyboard to use them | #235 | open |
-| V8 | lists, any name | desktop, rail | a peek after a short rest: the state pill, three facts, Open | nothing opens | #235 | open |
-| V9 | lists, any name | phone | a long press peeks | nothing | #235 | open |
-| V10 | a close-up's ⋯, a row, a filter chip | all | a menu of rows with icons and key hints, the chosen value ticked | no menu; a filter is the browser's own list of choices | #235 | open |
-| V11 | dialog | all | the control's own icon in the box | a bolt, whatever the control | #235 | open |
-| V12 | dialog | all | what it touches as rows with state icons in an outlined box, with no heading | an eyebrow, "What it will touch", and a line: "Overlook doesn't know what else depends on this." | #235; the sentence stays where nothing is known | open |
-| V13 | dialog | all | 24 px around each part, buttons of 32 px with 16 px inside | the parts stand further apart, and the button's words sit against its edge | #235 | open |
+| V1 | palette | all | scopes All, Things, Screens and Controls | no Controls, and no control in the results | #235. Controls are there once the owner is signed in and has granted one | fixed |
+| V2 | palette | all | Esc as a key hint in the field | in the foot: "esc close" | #235 | fixed |
+| V3 | palette | all | the foot: the arrows move, Enter opens, ⌘ Enter opens in its source, `>` controls | move, open, close | #235 | fixed |
+| V4 | palette | all | the state icon, then the kind: "Guest" | the kind, then the icon, and a question mark on most rows; Films is listed twice, as a thing and as an app | #235. The question mark stays, as the picture's printer has it: no check watches that thing | fixed |
+| V5 | palette | all | key hints as outlined boxes, "g o" in lower case | filled boxes, G O, which vanish into the chosen row | #235 | fixed |
+| V6 | palette | all | the list scrolls under the foot with a whole last row | the last row is cut through its middle by the foot | #235 | fixed |
+| V7 | palette | phone | the field, the scopes and the results fill the screen | the same; key hints at the right and the foot still show, with no keyboard to use them | #235, which hides the hints and the foot on a phone | fixed |
+| V8 | lists, any name | desktop, rail | a peek after a short rest: the state pill, three facts, Open | nothing opens | #235 | fixed |
+| V9 | lists, any name | phone | a long press peeks | nothing | #235 | fixed |
+| V10 | a close-up's ⋯, a row, a filter chip | all | a menu of rows with icons and key hints, the chosen value ticked | no menu; a filter is the browser's own list of choices | #235. A filter's menu is drawn by the browser from the page's styles; one that doesn't know `appearance: base-select` shows its own list, which works. A row's menu opens with `.`, as a ⋯ on every row would be a column of them | deliberate |
+| V11 | dialog | all | the control's own icon in the box | a bolt, whatever the control | #235. A control whose icon isn't known keeps the bolt | fixed |
+| V12 | dialog | all | what it touches as rows with state icons in an outlined box, with no heading | an eyebrow, "What it will touch", and a line: "Overlook doesn't know what else depends on this." | #235; the sentence stays where nothing is known | fixed |
+| V13 | dialog | all | 24 px around each part, buttons of 32 px with 16 px inside | the parts stand further apart, and the button's words sit against its edge | #235 | fixed |
 | V14 | dialog | phone | a sheet from the bottom, the primary on top | the same | matches; here so that it stays | fixed |
-| V15 | toast | all | says what came of it: "immich-server restarted" and "Portainer answered in 3.1 s" | says what was asked, "Restart jellyfin", then "jellyfin is running again · 14 s" | #235 | open |
-| V16 | toast, failed | all | the down icon in ember | the same octagon in yellow | #235 (see P6) | open |
-| V17 | toast, done | all | Undo alone; it goes by itself | Undo and a close icon | #235 | open |
-| V18 | any | all | `?` opens every key, in groups | nothing opens | #235 | open |
+| V15 | toast | all | says what came of it: "immich-server restarted" and "Portainer answered in 3.1 s" | says what was asked, "Restart jellyfin", then "jellyfin is running again · 14 s" | #235 | fixed |
+| V16 | toast, failed | all | the down icon in ember | the same octagon in yellow | #235, in ember as P6 asks | fixed |
+| V17 | toast, done | all | Undo alone; it goes by itself | Undo and a close icon | #235 | fixed |
+| V18 | any | all | `?` opens every key, in groups | nothing opens | #235. `/` is under Anywhere, as it opens the palette on every screen; the picture has it search the list | fixed |
 | V19 | any, while a control runs | all | a band that says "Restarting immich-server", with a line that moves along its foot | the same, over the band for a missing source | matches; on a phone it covers the missing source's band instead of standing over it, which is #225's (F15) | open |
 
 ## Controls and fields

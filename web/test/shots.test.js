@@ -591,6 +591,11 @@ for (const [width, size] of Object.entries(WIDTHS)) {
 // setup page; the rail the sidebar folds to at 900 px; and the phone's bottom
 // bar at three times the size, to judge its icons by.
 const PALETTE = `document.querySelector("[data-palette]").click()`;
+const click = (selector) => `document.querySelector(${JSON.stringify(selector)}).click()`;
+const keyed = (key, on) =>
+  `${on}.dispatchEvent(new KeyboardEvent("keydown", { key: ${JSON.stringify(key)}, bubbles: true, cancelable: true }))`;
+// Space held on a name, with its row in view, as the peek goes when the page scrolls.
+const PEEK = keyed(" ", `document.querySelector("tbody a.name")`);
 const typed = (words, scope = "") =>
   `${PALETTE}; ${scope ? `document.querySelector('[data-scope="${scope}"]').click();` : ""}
   const q = document.getElementById("palette-q"); q.value = ${JSON.stringify(words)}; q.dispatchEvent(new Event("input"))`;
@@ -614,6 +619,19 @@ for (const [width, size] of Object.entries(WIDTHS)) {
       "",
       PALETTE,
     ]);
+    // What else opens over the page: a peek, a thing's menu and every key.
+    list.push([`peek-${width}-${theme}`, "/network/clients", size, theme, false, "", PEEK]);
+    list.push([`menu-${width}-${theme}`, "/apps#app/Films", size, theme, false, "", click("[data-more]")]);
+    list.push([`keys-${width}-${theme}`, "/", size, theme, false, "", keyed("?", "document.body")]);
+    list.push([
+      `palette-controls-${width}-${theme}`,
+      "/",
+      size,
+      theme,
+      false,
+      "",
+      controlsAct(SIGNED, typed(">re ba")),
+    ]);
     list.push([`setup-${width}-${theme}`, () => `${setupAt}/`, size, theme, true]);
   }
 }
@@ -627,7 +645,6 @@ for (const theme of THEMES) {
 // that answers; rows selected, with the bar that works on them; and the
 // Timeline's Controls.
 const GUEST = "/servers#guest/Docker/bazarr";
-const click = (selector) => `document.querySelector(${JSON.stringify(selector)}).click()`;
 for (const [width, size] of Object.entries(WIDTHS)) {
   for (const theme of THEMES) {
     const at = (name) => `controls-${name}-${width}-${theme}`;
@@ -1100,7 +1117,10 @@ test("a host's close-up opens with Return, follows j and k, and closes with Esca
   const to = (method, params) => cdp.send(method, params, sessionId);
   const run = async (expression) => (await to("Runtime.evaluate", { expression, awaitPromise: true })).result.value;
   const press = async (key) => {
-    const code = key.length === 1 ? { key, text: key } : { key, windowsVirtualKeyCode: { Enter: 13, Escape: 27 }[key] };
+    const code =
+      key.length === 1
+        ? { key, text: key }
+        : { key, windowsVirtualKeyCode: { Enter: 13, Escape: 27, ArrowUp: 38, ArrowDown: 40 }[key] };
     await to("Input.dispatchKeyEvent", { type: code.text ? "keyDown" : "rawKeyDown", ...code });
     await to("Input.dispatchKeyEvent", { type: "keyUp", key });
     await new Promise((r) => setTimeout(r, 150));
@@ -1124,6 +1144,10 @@ test("a host's close-up opens with Return, follows j and k, and closes with Esca
     assert.match(second, /^#host\//);
     assert.notEqual(second, first);
     await press("k");
+    assert.equal(await open(), first);
+    await press("ArrowDown");
+    assert.equal(await open(), second, "the arrow keys walk the list as j and k do");
+    await press("ArrowUp");
     assert.equal(await open(), first);
     await press("Escape");
     assert.equal(await open(), "");
@@ -1159,11 +1183,8 @@ test("controls: none shown until offered; then pills, a band while one runs, a t
     await to("Page.navigate", { url: `http://127.0.0.1:${server.address().port}${GUEST}` });
     await cdp.event("Page.loadEventFired", sessionId);
     await wait(`!!document.querySelector("#closeup .cu-title")`, "the close-up never drew");
-    // Nothing offered, so nothing: no pill, no checkbox, and no request for them; only why no fact can be set.
-    assert.equal(
-      await run(`document.querySelector(".cu-controls button, .cu-controls a, [data-select], .sel-bar") === null`),
-      true,
-    );
+    // Nothing offered, so nothing: no pill, no checkbox, and no request for them.
+    assert.equal(await run(`document.querySelector(".cu-controls .action, [data-select], .sel-bar") === null`), true);
     await run(controlsAct(SIGNED));
     // Each control as a pill in the head, the stopping one asking for the name typed.
     assert.deepEqual(
@@ -1175,6 +1196,20 @@ test("controls: none shown until offered; then pills, a band while one runs, a t
       await run(`[...document.querySelectorAll(".cu-controls [data-yours]")].map((b) => b.textContent.trim())`),
       ["Same machine as", "Watched by"],
     );
+    // Two stand in the head and the rest open from its three dots.
+    assert.equal(await run(`document.querySelectorAll(".cu-controls > .action:not([hidden])").length`), 2);
+    await run(click("[data-more]"));
+    assert.deepEqual(
+      await run(
+        `[...document.querySelectorAll(".thing-menu:popover-open [role=menuitem] > span")].map((x) => x.textContent)`,
+      ),
+      ["Restart", "Stop", "Pause", "Same machine as", "Watched by", "Copy its address"],
+    );
+    // What the close-up has no room for is pressed from the menu, which closes.
+    await run(`[...document.querySelectorAll(".thing-menu [role=menuitem]")][4].click()`);
+    assert.equal(await run(`document.querySelector(".thing-menu:popover-open") === null`), true);
+    assert.match(await run(`document.querySelector("dialog[open]").textContent`), /watch/i);
+    await run(`document.querySelector("dialog[open]").close()`);
     await run(click('[data-control="stop"]'));
     assert.equal(await run(`document.querySelector("dialog.ctl[open]") !== null`), true);
     assert.equal(await run(`document.activeElement.matches("[data-cancel]")`), true, "focus starts on Cancel");
@@ -1187,14 +1222,12 @@ test("controls: none shown until offered; then pills, a band while one runs, a t
     assert.equal(await run(`document.querySelector("dialog.ctl") === null`), true);
     // Signed out, a pill leads to the sign-in and nothing can be asked for.
     await run(controlsAct({ ...SIGNED, signed: false }));
-    assert.equal(await run(`document.querySelectorAll(".cu-controls > a[href$='signin']").length`), 3);
     // What the owner may say of it asks for the sign-in too, once.
-    assert.equal(await run(`document.querySelectorAll(".cu-yours a[href$='signin']").length`), 1);
-    assert.equal(await run(`document.querySelectorAll(".cu-controls button").length`), 0);
-    // With no password it says why nothing can be set, and offers no button.
+    assert.equal(await run(`document.querySelectorAll(".cu-controls a[href$='signin']").length`), 4);
+    assert.equal(await run(`document.querySelectorAll(".cu-controls .action:not(a)").length`), 0);
+    // With no password no control is shown: Settings says why.
     await run(controlsAct(NOPASSWORD));
-    assert.match(await run(`document.querySelector(".cu-yours .detail").textContent`), /Without a password/);
-    assert.equal(await run(`document.querySelectorAll(".cu-yours button, .cu-yours a").length`), 0);
+    assert.equal(await run(`document.querySelectorAll(".cu-controls .action").length`), 0);
     // A control running is in the band, above the source that didn't answer, and greys the thing's own controls.
     await run(controlsAct(RUNNING));
     assert.match(await run(`document.querySelector("#band .run").textContent`), /Restarting bazarr/);
@@ -1231,7 +1264,7 @@ test("an app's close-up opens from its row and says its state", { skip }, async 
     await run(`document.querySelector("#hosts tbody tr a.name").click()`);
     assert.match(await run(`location.hash`), /^#app\//);
     assert.equal(await run(`document.getElementById("closeup").hidden`), false);
-    assert.match(await run(`document.querySelector("#closeup .facts").textContent`), /Failing/);
+    assert.match(await run(`document.querySelector("#closeup .cu-status").textContent`), /Failing/);
   } finally {
     await cdp.send("Target.closeTarget", { targetId });
   }
@@ -1274,7 +1307,27 @@ test("the Network's tabs show a list each, and a client's close-up opens with Re
     await press("Enter");
     assert.match(await run(`location.hash`), /^#client\/UniFi\//);
     assert.equal(await run(`document.getElementById("closeup").hidden`), false);
-    assert.match(await run(`document.querySelector("#closeup .tied").textContent`), /Wi-Fi|Port/);
+    // It fills the screen and goes back, and the trail names what a link in it came from, until the owner goes back to it.
+    const wide = `document.getElementById("closeup").offsetWidth`;
+    const before = await run(wide);
+    await run(`document.querySelector("[data-fill]").click()`);
+    assert.ok((await run(wide)) > before);
+    await run(`document.querySelector("[data-fill]").click()`);
+    assert.equal(await run(wide), before);
+    const name = await run(`document.querySelector("#cu-name").textContent`);
+    const trail = `[...document.querySelectorAll("#closeup [data-trail]")].map((a) => a.textContent).join()`;
+    assert.equal(await run(trail), "");
+    await run(`document.querySelector('#closeup .tie a[href*="#device/"], #closeup .tie a[href*="#port/"]').click()`);
+    await cdp.event("Page.loadEventFired", sessionId);
+    for (let i = 0; i < 200 && (await run(trail)) !== name; i++) await new Promise((r) => setTimeout(r, 50));
+    assert.equal(await run(trail), name);
+    await run(`document.querySelector("#closeup [data-trail]").click()`);
+    await cdp.event("Page.loadEventFired", sessionId);
+    const back = `document.querySelector("#cu-name")?.textContent`;
+    for (let i = 0; i < 200 && (await run(back)) !== name; i++) await new Promise((r) => setTimeout(r, 50));
+    assert.equal(await run(back), name);
+    assert.equal(await run(trail), "");
+    assert.match(await run(`document.querySelector("#closeup .tie").textContent`), /Connects through/);
     await press("Escape");
     assert.equal(await run(`location.hash`), "");
     assert.equal(await run(`document.getElementById("closeup").hidden`), true);
