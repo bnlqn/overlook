@@ -269,7 +269,7 @@ export function shareColour(s, i) {
 /** An icon's address: a URL as given, or a file the server has in icons/. */
 const iconSrc = (icon) => (/^(https?:)?\/\//.test(icon) ? icon : to(`icons/${icon}`));
 
-/** An app's or a tool's logo on its tile; size is xs, sm, md, lg or xl. */
+/** An app's or a tool's logo on its tile; size is xs, sm, md or xl. */
 export const badge = (s, size = "md") =>
   `<span class="app-icon ${size}">${
     s.icon ? `<img src="${esc(iconSrc(s.icon))}" alt="" decoding="async">` : svg("apps")
@@ -279,26 +279,25 @@ export const badge = (s, size = "md") =>
  * A meter's tone. It stays grey however full, since Overlook draws no line of
  * its own for too full; it is orange or red only where a source says so.
  */
-const meterTone = (m) => (m.tone === "orange" || m.tone === "red" ? m.tone : "ink");
+const meterTone = (tone, state) =>
+  ({ failing: "orange", down: "red" })[state] ?? (tone === "orange" || tone === "red" ? "orange" : "ink");
 
 /**
  * A bar of ticks for how full something is, n of them, filled to the share in
- * its meter's tone: forty on their own, twenty where they share a line.
+ * its meter's tone: forty on their own, twenty where they share a line. state
+ * is its thing's, where a check may watch it.
  */
-export function meter(used, total, tone, n = 40) {
+export function meter({ used, total, tone }, n = 40, state = "") {
   const on = Math.round(Math.min(1, used / total) * n);
-  return `<span class="meter tone-${meterTone({ used, total, tone })}" style="--n:${n}"><span style="--on:${on}"></span></span>`;
+  return `<span class="meter tone-${meterTone(tone, state)}" style="--n:${n}"><span style="--on:${on}"></span></span>`;
 }
-
-/** The tone a check that watches a thing gives its meter: none while it is up or nothing watches it. */
-const watchedTone = (state, tone) => ({ failing: "orange", down: "red" })[state] ?? tone;
 
 /**
  * One share on its own, large: 48 ticks round three quarters of a circle,
  * filled to it, with the share in the middle and what it is of, said, under
  * it. name is the thing's, for a screen reader.
  */
-export function gauge({ used, total, tone }, name, said) {
+export function gauge({ used, total, tone }, name, said, state = "") {
   const share = Math.min(1, used / total);
   const percent = t("percent", { n: Math.round(100 * share) });
   const ticks = Array.from({ length: 48 }, (_, i) => {
@@ -306,7 +305,7 @@ export function gauge({ used, total, tone }, name, said) {
     const at = (r, k) => `x${k}="${(90 + r * Math.cos(a)).toFixed(1)}" y${k}="${(82 + r * Math.sin(a)).toFixed(1)}"`;
     return `<line${i < Math.round(48 * share) ? ' class="on"' : ""} ${at(66, 1)} ${at(78, 2)}/>`;
   });
-  return `<div class="gauge tone-${meterTone({ tone })}" role="img" aria-label="${esc(name)}, ${percent}, ${said}"><svg viewBox="0 0 180 160" aria-hidden="true">${ticks.join("")}</svg><b>${percent.replace(/(\D+)$/, "<small>$1</small>")}</b><span>${said}</span></div>`;
+  return `<div class="gauge tone-${meterTone(tone, state)}" role="img" aria-label="${esc(name)}, ${percent}, ${said}"><svg viewBox="0 0 180 160" aria-hidden="true">${ticks.join("")}</svg><b>${percent.replace(/(\D+)$/, "<small>$1</small>")}</b><span>${said}</span></div>`;
 }
 
 /**
@@ -386,7 +385,7 @@ export function checkRows(checks) {
 
 /** A figure's meter: its label and how full it is, over its bar of n ticks. */
 export const figureMeter = (m, n = 20) =>
-  `<span class="figure-meter"><span>${m.label ? say(m.label) : ""}</span><b>${t("percent", { n: Math.round((100 * m.used) / m.total) })}</b>${meter(m.used, m.total, m.tone, n)}</span>`;
+  `<span class="figure-meter"><span>${m.label ? say(m.label) : ""}</span><b>${t("percent", { n: Math.round((100 * m.used) / m.total) })}</b>${meter(m, n)}</span>`;
 
 /**
  * The kind of thing each section lists, by its title's key, as the icon its
@@ -476,8 +475,7 @@ export function section(s, i, product = "") {
   // Past twelve rows, a section shows those with a tone that says something
   // is wrong, a nearly full disk's meter too, then its first rows up to
   // twelve; the rest wait behind "Show N more", in their order.
-  const wrong = (r) =>
-    ["red", "orange", "gray"].includes(r.tone) || (r.meter && ["red", "orange"].includes(meterTone(r.meter)));
+  const wrong = (r) => ["red", "orange", "gray"].includes(r.tone) || (r.meter && meterTone(r.meter.tone) !== "ink");
   const kept = new Set(s.rows.length > LONG ? s.rows.filter(wrong) : s.rows);
   for (const r of s.rows) if (kept.size < LONG) kept.add(r);
   const order = [...s.rows.filter((r) => kept.has(r)), ...s.rows.filter((r) => !kept.has(r))];
@@ -488,7 +486,7 @@ export function section(s, i, product = "") {
     const value = r.value ? toned(r.tone, say(r.value)) : "";
     const detail = r.detail ? say(r.detail) : "";
     if (r.meter) {
-      return `<div class="row">${lead}<span class="copy">${title}</span><span class="value">${value}</span>${meter(r.meter.used, r.meter.total, r.meter.tone)}${detail ? `<span class="detail under">${detail}</span>` : ""}</div>`;
+      return `<div class="row">${lead}<span class="copy">${title}</span><span class="value">${value}</span>${meter(r.meter)}${detail ? `<span class="detail under">${detail}</span>` : ""}</div>`;
     }
     // Several meters, such as a host's processor and memory, sit side by side
     // under the row, each with its label.
@@ -1327,11 +1325,7 @@ export function thingView(c, tool, now = Date.now(), range = Number.POSITIVE_INF
   // A store's room is the one share it has, so it is drawn large.
   const room = h.kind === "store" && h.row.meter;
   const meters = room
-    ? gauge(
-        { ...room, tone: watchedTone(h.state, room.tone) },
-        h.name,
-        t("store.room", { used: room.used, size: room.total }),
-      )
+    ? gauge(room, h.name, t("store.room", { used: room.used, size: room.total }), h.state)
     : h.row.meters?.length
       ? `<div class="meters">${h.row.meters.map((m) => figureMeter(m, 40)).join("")}</div>`
       : "";
@@ -1830,7 +1824,7 @@ export function thingsTable(of, view, now) {
     // A store's room is a share, so it is drawn as one beside its number.
     ...(kind === "store" && r.row.meter
       ? {
-          room: `<span class="room">${meter(r.row.meter.used, r.row.meter.total, watchedTone(r.state, r.row.meter.tone), 20)}${percent(r.row.meter.used / r.row.meter.total)}</span>`,
+          room: `<span class="room">${meter(r.row.meter, 20, r.state)}${percent(r.row.meter.used / r.row.meter.total)}</span>`,
         }
       : {}),
   }));
@@ -2151,8 +2145,8 @@ function niceMax(v) {
 // A number on a chart's scale, short once it's long: "5K".
 const scaleNumber = (v) => (v >= 1000 ? compact(v) : number(v));
 
-/** The colours of a chart's series: the whole, then each part within it. */
-export const seriesColours = (n) => [HOURS, PART, GREEN, RED].slice(0, n);
+/** The colours of a chart's series: the whole, then its part, then any more, all greys, since a colour says a state. */
+export const seriesColours = (n) => Array.from({ length: n }, (_, i) => [HOURS, PART][i] ?? OTHER);
 
 // What an hour or a day of a count says: each series' count, a part's with its
 // share of the whole and before it, then each source's own whole where several
@@ -2231,12 +2225,23 @@ function plot(kind, { body, marks, moments, ends = 0 }) {
       `<span class="${[lastly && "last", (marks.length - 1 - i) % 2 && "alt"].filter(Boolean).join(" ")}" style="left:${at.toFixed(2)}%">${text}</span>`,
   );
   return `<div class="hour-chart ${kind}" aria-hidden="true"${ends ? ` style="--ends:${ends}ch"` : ""} data-moments="${esc(JSON.stringify(moments))}"><div class="plot">${body}<i class="cur"></i><div class="moment"></div></div><div class="axis">${names.join("")}</div></div>`;
+/**
+ * How many bars before the newest its number, centred over it, reaches over, in
+ * a chart of n bars wide px across. A narrow one has the width of a phone's.
+ * ponytail: a character counts as 6 px, since nothing here measures text; a
+ * larger type would need that number changed with it.
+ */
+function reached(text, n, wide) {
+  const step = wide / n;
+  return Math.min(n - 1, Math.max(0, Math.ceil((text.length * 6) / 2 / step + 0.5) - 1));
+}
+
 }
 
 /**
  * A count as bars, oldest first, ending with this hour: the whole of each in a
  * quiet grey, and each part within it in front, from its foot, the newest the
- * brightest with its number above. Over more than two days it counts by the
+ * brightest with its number above, clear of the bars it reaches over. Over more than two days it counts by the
  * day, a stem with a dot for each, from the first whole day it has.
  * stretches are washed behind it, and sources are each source's own whole
  * where several add up.
@@ -2257,7 +2262,9 @@ export function bars(series, colours, now, { stretches = [], sources = [] } = {}
       .slice(1)
       .map((s, k) => `<i style="height:${pct(s.hours[i])};--c:${colours[k + 1]}"></i>`)
       .join("");
-    const top = i === last ? `<b class="newest" style="bottom:${pct(v)}">${number(v)}</b>` : "";
+    const clear = (wide) => pct(Math.max(...shown[0].hours.slice(last - reached(number(v), steps.length, wide))));
+    const top =
+      i === last ? `<b class="newest" style="--wide:${clear(800)};--narrow:${clear(280)}">${number(v)}</b>` : "";
     return `<span class="hour">${top}<i class="whole" style="height:${pct(v)};--c:${HOURS}"></i>${parts}</span>`;
   });
   const moments = steps.map((from, i) => [

@@ -1326,10 +1326,6 @@ main {
   --size: 18px;
   border-radius: var(--o-radius-1);
 }
-.app-icon.lg {
-  --size: 36px;
-  border-radius: var(--o-radius-3);
-}
 .app-icon.xl {
   --size: 40px;
 }
@@ -2277,8 +2273,15 @@ a.chore:hover,
   white-space: nowrap;
 }
 .hour-chart .hour .newest {
+  bottom: var(--wide);
   left: 50%;
   transform: translateX(-50%);
+}
+/* Where the bars are thin, it clears the taller ones beside its own. */
+@container (max-width: 800px) {
+  .hour-chart .hour .newest {
+    bottom: var(--narrow);
+  }
 }
 .hour-chart .plot > .newest {
   right: 10px;

@@ -191,7 +191,7 @@ test("a section draws its place, each row, its value in its tone and its meter",
     /class="state tone-orange"><svg class="si s12 tone-orange"[^>]*><use href="[^"]*#s-notice"\/><\/svg>Full/,
     "what a source says is wrong of its own things is a notice, never a problem",
   );
-  assert.match(html, /class="meter tone-red"/);
+  assert.match(html, /class="meter tone-orange"/, "and its meter with it");
 });
 
 test("a section of a kind of thing leads each row with its icon", () => {
@@ -203,13 +203,28 @@ test("a section of a kind of thing leads each row with its icon", () => {
   assert.doesNotMatch(other, /class="kind"/);
 });
 
-test("a meter stays grey however full, unless a source says it is a problem", () => {
-  const grey = (tone) => meter(99, 100, tone);
-  assert.match(grey(), /class="meter tone-ink"/);
-  assert.match(grey("blue"), /class="meter tone-ink"/);
-  assert.match(grey("green"), /class="meter tone-ink"/);
-  assert.match(grey("orange"), /class="meter tone-orange"/);
-  assert.match(grey("red"), /class="meter tone-red"/);
+test("a meter stays grey however full, a notice where a source says so, and ember only while a check is down", () => {
+  const toned = (tone, state) => meter({ used: 99, total: 100, tone }, 40, state).match(/meter (tone-\w+)/)[1];
+  assert.equal(toned(), "tone-ink");
+  assert.equal(toned("blue"), "tone-ink");
+  assert.equal(toned("green"), "tone-ink");
+  assert.equal(toned("orange"), "tone-orange");
+  assert.equal(toned("red"), "tone-orange", "a source's red is a notice");
+  assert.equal(toned("red", "up"), "tone-orange");
+  assert.equal(toned("", "failing"), "tone-orange");
+  assert.equal(toned("", "down"), "tone-red");
+  const dial = (state) =>
+    gauge({ used: 9, total: 10, tone: "red" }, "tank", "9 of 10", state).match(/gauge (tone-\w+)/)[1];
+  assert.deepEqual([dial("unknown"), dial("down")], ["tone-orange", "tone-red"]);
+});
+
+test("a chart of three counts or more takes greys alone, since a colour says a state", () => {
+  assert.deepEqual(seriesColours(4), [
+    "var(--o-series-whole)",
+    "var(--o-series-part)",
+    "var(--o-series-other)",
+    "var(--o-series-other)",
+  ]);
 });
 
 test("a long section keeps a row with a problem in sight", () => {
@@ -248,7 +263,7 @@ test("a figure's meter names itself and says how full it is", () => {
   const html = figureMeter({ label: { name: "<b>Battery</b>" }, used: 96.6, total: 100, tone: "red" });
   assert.match(
     html,
-    /^<span class="figure-meter"><span>&lt;b&gt;Battery&lt;\/b&gt;<\/span><b>97%<\/b><span class="meter tone-red"/,
+    /^<span class="figure-meter"><span>&lt;b&gt;Battery&lt;\/b&gt;<\/span><b>97%<\/b><span class="meter tone-orange"/,
   );
 });
 
@@ -264,9 +279,9 @@ test("a lane's cell says who was down in it, also while the problem lasts", () =
 });
 
 test("a meter is ticks, filled to the share", () => {
-  assert.match(meter(45, 100), /--n:40"><span style="--on:18"/);
-  assert.match(meter(45, 100, null, 20), /--n:20"><span style="--on:9"/);
-  assert.match(meter(5, 4), /--on:40"/, "more than full is full");
+  assert.match(meter({ used: 45, total: 100 }), /--n:40"><span style="--on:18"/);
+  assert.match(meter({ used: 45, total: 100 }, 20), /--n:20"><span style="--on:9"/);
+  assert.match(meter({ used: 5, total: 4 }), /--on:40"/, "more than full is full");
 });
 
 test("a gauge has 48 ticks, those up to its share in ink, and says its share and what it is of", () => {
@@ -324,6 +339,17 @@ test("a day as bars: each hour's whole with its part in front, the scale at roun
   assert.equal(said.length, 24);
   assert.match(said[0][1], /Blocked.*Lookups/, "the part before the whole");
   assert.equal(bars([lookups(1)], seriesColours(1), now), "");
+});
+
+test("the newest bar's number clears the taller bars it reaches over, more of them where they are thin", () => {
+  const at = (n, hours) =>
+    bars([{ label: { name: "Lookups" }, hours: [...Array(n - hours.length).fill(1), ...hours] }], seriesColours(1), now)
+      .match(/--wide:([\d.]+)%;--narrow:([\d.]+)%/)
+      .slice(1)
+      .map(Number);
+  assert.deepEqual(at(24, [9000, 9000, 6000, 2960]), [29.6, 60], "one bar beside it on a phone, none on a wide chart");
+  assert.deepEqual(at(48, [9000, 9000, 6000, 2960]), [60, 90], "thinner bars, so more of them");
+  assert.deepEqual(at(24, [2960, 8000]), [80, 80], "the tallest clears itself");
 });
 
 test("over more than two days a count is by the day, from the first whole day, today last", () => {
