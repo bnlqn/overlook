@@ -220,7 +220,8 @@ test("every icon the page or an adapter names is in the sprite, drawn by its own
   for (const js of sources("../js/", ".js")) {
     for (const m of js.matchAll(/\bsvg\("(\w+)"/g)) names.add(m[1]);
     for (const m of js.matchAll(/\bicon: "(\w+)"/g)) names.add(m[1]);
-    for (const m of js.matchAll(/\bkey\(([^)]*)\)/g)) for (const n of m[1].matchAll(/"(\w{2,})"/g)) names.add(n[1]);
+    // A key's name, as Enter, is written out; an icon's is in lower case.
+    for (const m of js.matchAll(/\bkey\(([^)]*)\)/g)) for (const n of m[1].matchAll(/"([a-z]\w+)"/g)) names.add(n[1]);
   }
   // What an adapter reports as an icon is the page's name for it too.
   for (const go of sources("../../internal/", ".go")) for (const m of go.matchAll(/\bIcon: +"(\w+)"/g)) names.add(m[1]);

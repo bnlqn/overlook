@@ -25,7 +25,7 @@ The specimen's invented homelab is not the demo's, so other names, other numbers
 | A3 | all | all | ember marks a problem, and nothing else | ember on counts of failing checks and missing sources (both gone with #225), failing reasons, failing results, and what a source says of its own things (F6, F7, R9, R10, L20, C6) | #231, #232, #233 | open |
 | A4 | lists, close-ups | all | up is the green icon alone, its word in `ink-2` | the word Up is green too | #231 | fixed |
 | A5 | overview | all | blue means new, and nothing else | the Backups tile's bars are blue | #228 | open |
-| A6 | all | all | Geist Mono for what a machine wrote: an address, a MAC, an image | list cells set addresses in Geist; a palette result sets an app's plain words in Mono | #231 set the lists'; #235 | open |
+| A6 | all | all | Geist Mono for what a machine wrote: an address, a MAC, an image | list cells set addresses in Geist; a palette result sets an app's plain words in Mono | #231 set the lists'; #235 the palette's | fixed |
 
 ### The frame
 
@@ -241,24 +241,24 @@ Looked at for a client, a guest, a host, a store, a certificate, a route, a segm
 
 | Id | Screen | Where | The picture | The page | Fixed by | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| V1 | palette | all | scopes All, Things, Screens and Controls | no Controls, and no control in the results | #235 | open |
-| V2 | palette | all | Esc as a key hint in the field | in the foot: "esc close" | #235 | open |
-| V3 | palette | all | the foot: the arrows move, Enter opens, ⌘ Enter opens in its source, `>` controls | move, open, close | #235 | open |
-| V4 | palette | all | the state icon, then the kind: "Guest" | the kind, then the icon, and a question mark on most rows; Films is listed twice, as a thing and as an app | #235 | open |
-| V5 | palette | all | key hints as outlined boxes, "g o" in lower case | filled boxes, G O, which vanish into the chosen row | #235 | open |
-| V6 | palette | all | the list scrolls under the foot with a whole last row | the last row is cut through its middle by the foot | #235 | open |
-| V7 | palette | phone | the field, the scopes and the results fill the screen | the same; key hints at the right and the foot still show, with no keyboard to use them | #235 | open |
-| V8 | lists, any name | desktop, rail | a peek after a short rest: the state pill, three facts, Open | nothing opens | #235 | open |
-| V9 | lists, any name | phone | a long press peeks | nothing | #235 | open |
-| V10 | a close-up's ⋯, a row, a filter chip | all | a menu of rows with icons and key hints, the chosen value ticked | no menu; a filter is the browser's own list of choices | #235 | open |
-| V11 | dialog | all | the control's own icon in the box | a bolt, whatever the control | #235 | open |
-| V12 | dialog | all | what it touches as rows with state icons in an outlined box, with no heading | an eyebrow, "What it will touch", and a line: "Overlook doesn't know what else depends on this." | #235; the sentence stays where nothing is known | open |
-| V13 | dialog | all | 24 px around each part, buttons of 32 px with 16 px inside | the parts stand further apart, and the button's words sit against its edge | #235 | open |
+| V1 | palette | all | scopes All, Things, Screens and Controls | no Controls, and no control in the results | #235. Controls are there once the owner is signed in and has granted one | fixed |
+| V2 | palette | all | Esc as a key hint in the field | in the foot: "esc close" | #235 | fixed |
+| V3 | palette | all | the foot: the arrows move, Enter opens, ⌘ Enter opens in its source, `>` controls | move, open, close | #235 | fixed |
+| V4 | palette | all | the state icon, then the kind: "Guest" | the kind, then the icon, and a question mark on most rows; Films is listed twice, as a thing and as an app | #235. The question mark stays, as the picture's printer has it: no check watches that thing | fixed |
+| V5 | palette | all | key hints as outlined boxes, "g o" in lower case | filled boxes, G O, which vanish into the chosen row | #235 | fixed |
+| V6 | palette | all | the list scrolls under the foot with a whole last row | the last row is cut through its middle by the foot | #235 | fixed |
+| V7 | palette | phone | the field, the scopes and the results fill the screen | the same; key hints at the right and the foot still show, with no keyboard to use them | #235, which hides the hints and the foot on a phone | fixed |
+| V8 | lists, any name | desktop, rail | a peek after a short rest: the state pill, three facts, Open | nothing opens | #235 | fixed |
+| V9 | lists, any name | phone | a long press peeks | nothing | #235 | fixed |
+| V10 | a close-up's ⋯, a row, a filter chip | all | a menu of rows with icons and key hints, the chosen value ticked | no menu; a filter is the browser's own list of choices | #235. A filter's menu is drawn by the browser from the page's styles; one that doesn't know `appearance: base-select` shows its own list, which works. A row's menu opens with `.`, as a ⋯ on every row would be a column of them | deliberate |
+| V11 | dialog | all | the control's own icon in the box | a bolt, whatever the control | #235. A control whose icon isn't known keeps the bolt | fixed |
+| V12 | dialog | all | what it touches as rows with state icons in an outlined box, with no heading | an eyebrow, "What it will touch", and a line: "Overlook doesn't know what else depends on this." | #235; the sentence stays where nothing is known | fixed |
+| V13 | dialog | all | 24 px around each part, buttons of 32 px with 16 px inside | the parts stand further apart, and the button's words sit against its edge | #235 | fixed |
 | V14 | dialog | phone | a sheet from the bottom, the primary on top | the same | matches; here so that it stays | fixed |
-| V15 | toast | all | says what came of it: "immich-server restarted" and "Portainer answered in 3.1 s" | says what was asked, "Restart jellyfin", then "jellyfin is running again · 14 s" | #235 | open |
-| V16 | toast, failed | all | the down icon in ember | the same octagon in yellow | #235 (see P6) | open |
-| V17 | toast, done | all | Undo alone; it goes by itself | Undo and a close icon | #235 | open |
-| V18 | any | all | `?` opens every key, in groups | nothing opens | #235 | open |
+| V15 | toast | all | says what came of it: "immich-server restarted" and "Portainer answered in 3.1 s" | says what was asked, "Restart jellyfin", then "jellyfin is running again · 14 s" | #235 | fixed |
+| V16 | toast, failed | all | the down icon in ember | the same octagon in yellow | #235, in ember as P6 asks | fixed |
+| V17 | toast, done | all | Undo alone; it goes by itself | Undo and a close icon | #235 | fixed |
+| V18 | any | all | `?` opens every key, in groups | nothing opens | #235 | fixed |
 | V19 | any, while a control runs | all | a band that says "Restarting immich-server", with a line that moves along its foot | the same, over the band for a missing source, each a line of its own on a phone too | #225 (F15) | fixed |
 
 ## Controls and fields
@@ -276,7 +276,7 @@ Looked at for a client, a guest, a host, a store, a certificate, a route, a segm
 | K9 | lists, signed in | all | a 16 px checkbox, ink with a drawn tick | the same | matches; here so that it stays | fixed |
 | K10 | sign-in, set-up, a close-up's forms | all | a 36 px field in `sunk` with a line-3 edge, its label over it, its help under it | the same | matches; the wrong value is K11 | fixed |
 | K11 | sign-in, set-up | all | a wrong value: an ember edge, the down icon and the reason under the field | not seen: the demo has no server to refuse one | #236, seen against a running Overlook with a wrong code, a wrong address and a refused key. The reason is under the field it is about; one about no field stays by the button | fixed |
-| K12 | lists | all | a choice opens a menu in the design's look | the browser's own | #236, with V10 | open |
+| K12 | lists | all | a choice opens a menu in the design's look | the browser's own | #235 for a chip's, #236 for a field's and the language's; a browser that can't be given a menu's look shows its own | fixed |
 | K13 | Settings, Ties | all | a copy block: `sunk`, names in `ink-3`, values in `ink-1`, Copy at the top right | the same on a desktop; on a phone Copy covers the first line and long lines are cut | #236. On a phone the lines begin under Copy, and scroll sideways inside the block | fixed |
 | K14 | a guest's close-up | all | a log: the time, a notice's mark, the line, and a Follow toggle | none | stays: no adapter reads a log, and new data is outside #222 | deliberate |
 | K15 | any | all | an icon button is 32 px with `radius-3`, 44 on a phone | 28 px for fold, refresh and pin, at every width; a close-up's close is 32 px and round | #236. On a phone 32 px are drawn, as in the picture, and 44 answer | fixed |

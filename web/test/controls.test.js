@@ -37,11 +37,13 @@ setWords({
   "control.reach_unknown": "Overlook doesn't know what else depends on this.",
   "control.reach": "{kind}: {n}",
   "page.guests": "Guests",
-  "control.touches": "What it will touch",
   "control.source": "Goes through {source}.",
   "control.type": "Type {name} to confirm.",
   "control.cancel": "Cancel",
   "control.undo": "Undo",
+  "control.answered": "{source} answered in {took:age}",
+  "control.event.failed": "{name}: failed.",
+  "state.degraded": "Degraded",
   "control.selected": "{n} selected",
   "control.error.other": "Overlook couldn't ask for that.",
   "list.clear": "Clear",
@@ -72,7 +74,11 @@ test("nothing is offered, nothing is drawn; signed out it is a way to sign in; s
   const on = headControls([restart], { signed: true, password: true });
   assert.match(on, /<button type="button" class="action" data-control="restart" data-source="Fixture"/);
   assert.match(on, /#i-restart"\/><\/svg>Restart<\/button>/, "a control with a well-known icon has it");
-  assert.doesNotMatch(headControls([stop], { signed: true, password: true }), /<svg/, "any other is its word alone");
+  assert.doesNotMatch(
+    headControls([{ ...stop, id: "other" }], { signed: true, password: true }),
+    /<svg/,
+    "any other is its word alone",
+  );
   assert.doesNotMatch(on, /aria-disabled/);
 });
 
@@ -91,16 +97,24 @@ test("the control that runs says so in its own pill, and can't be pressed", () =
 
 test("the reach says what it knows, and says plainly when it knows nothing", () => {
   assert.match(reachRows([]), /Overlook doesn't know what else depends on this\./);
-  const rows = reachRows([{ kind: "guest", n: 4 }]);
+  const rows = reachRows([{ kind: "guest", n: 4, state: "failing" }]);
   assert.match(rows, /Guests: 4/);
+  assert.match(rows, /#s-failing/, "with how they are now");
   assert.doesNotMatch(rows, /doesn't know/);
 });
 
 test("a host and a stack hold up their guests, a thing what its close-up says is held, and no ties say nothing", () => {
-  assert.deepEqual(reachOf({ host: {}, guests: [{}, {}] }), [{ kind: "guest", n: 2 }]);
+  const up = { state: "up" };
+  assert.deepEqual(
+    reachOf({ host: {}, guests: [up, { state: "down" }] }),
+    [{ kind: "guest", n: 2, state: "down" }],
+    "the worst of them",
+  );
   assert.deepEqual(reachOf({ host: {}, guests: [] }), []);
-  assert.deepEqual(reachOf({ stack: { guests: [{}] } }), [{ kind: "guest", n: 1 }]);
-  assert.deepEqual(reachOf({ thing: {}, held: [{ kind: "client", rows: [1, 2, 3] }] }), [{ kind: "client", n: 3 }]);
+  assert.deepEqual(reachOf({ stack: { guests: [up] } }), [{ kind: "guest", n: 1, state: "up" }]);
+  assert.deepEqual(reachOf({ thing: {}, held: [{ kind: "client", rows: [up, up, up] }] }), [
+    { kind: "client", n: 3, state: "up" },
+  ]);
   assert.deepEqual(
     reachOf({ guest: {}, host: {}, stack: { guests: [{}] } }),
     [],
@@ -110,10 +124,11 @@ test("a host and a stack hold up their guests, a thing what its close-up says is
 });
 
 test("the confirmation names what it will do and touch, and the source it goes through", () => {
-  const html = dialog(restart, [{ name: "jellyfin" }], [{ kind: "guest", n: 1 }]);
+  const html = dialog(restart, [{ name: "jellyfin" }], [{ kind: "guest", n: 1, state: "up" }]);
   assert.match(html, /<h2 id="ctl-title">Restart jellyfin\?<\/h2>/);
   assert.match(html, /It is usually back in 20 seconds\./);
-  assert.match(html, /What it will touch/);
+  assert.match(html, /#i-restart/, "the control's own icon");
+  assert.match(html, /<ul class="reach"><li>.*Guests: 1/);
   assert.match(html, /Goes through Fixture\./);
   assert.match(html, /data-cancel>Cancel<\/button>/);
   assert.match(html, /data-go><svg[^>]*><use href="[^"]*#i-restart"\/><\/svg>Restart jellyfin<\/button>/);
@@ -162,8 +177,9 @@ test("the band says what runs, with a still bar as full as the time given has ru
   );
 });
 
-test("a toast says what was asked, what the source said and how long it took, and offers Undo only where there is one", () => {
+test("a toast says what came of it and how long its source took; a failure says what was asked and stays", () => {
   const done = {
+    source: "Fixture",
     adapter: "fixture",
     control: "restart",
     done: true,
@@ -174,13 +190,18 @@ test("a toast says what was asked, what the source said and how long it took, an
   };
   const html = toast(done, true);
   assert.match(html, /role="status"/);
-  assert.match(html, /<b>Restart jellyfin<\/b>/);
-  assert.match(html, /jellyfin is running again · 14 s/);
+  assert.match(html, /<b>jellyfin is running again<\/b>/);
+  assert.match(html, /Fixture answered in 14 s/);
   assert.match(html, /data-undo/);
+  assert.doesNotMatch(html, /data-toast-close/, "it goes by itself");
   assert.doesNotMatch(toast(done, false), /data-undo/);
-  const failed = toast({ ...done, done: false }, true);
+  const failed = toast({ ...done, done: false, said: "control.error.other", name: "a<b" }, true);
   assert.match(failed, /role="alert"/);
-  assert.doesNotMatch(failed, /tone-red/, "a control that failed is not a problem, so it is not ember");
+  assert.match(failed, /<b>Restart a&lt;b: failed\.<\/b>/, "escaped once");
+  assert.match(failed, /Overlook couldn't ask for that\. · 14 s/);
+  assert.match(failed, /tone-red.*#s-down/, "what the owner asked for did not happen");
+  assert.match(failed, /data-toast-close/);
+  assert.doesNotMatch(failed, /data-undo/);
   assert.match(problem("control.error.other"), /role="alert"/);
 });
 

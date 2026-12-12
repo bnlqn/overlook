@@ -4,8 +4,10 @@
 // says; this file only moves it.
 
 import { svg } from "./draw.js";
-import { cutTrail, followTrail } from "./page.js";
+import { copy } from "./over.js";
+import { cutTrail, followTrail, parseThing } from "./page.js";
 import { esc, t } from "./text.js";
+import { place } from "./yours.js";
 
 // Where this tab keeps the trail, since a link in a close-up may lead to
 // another page. A browser that keeps nothing has no trail.
@@ -25,40 +27,19 @@ const keepTrail = (trail) => {
 
 /** How many controls stand in the head before the rest go behind ⋯. */
 const IN_VIEW = 2;
-/** How wide the menu is, as the stylesheet has it. */
-const MENU = 240;
 
 const close = () => {
   location.hash = "";
 };
 
-/** Puts the controls past the first two in a menu behind ⋯, open again if it was before the redraw. */
-function foldControls(panel, open) {
-  const box = panel.querySelector(".cu-controls");
-  const rest = [...box.querySelectorAll(".action")].slice(IN_VIEW);
-  if (!rest.length) return;
-  rest[0].insertAdjacentHTML(
-    "beforebegin",
-    `<button type="button" class="icon-btn" popovertarget="cu-menu" aria-haspopup="true" aria-label="${esc(t("closeup.more"))}">${svg("more")}</button><div class="cu-menu" id="cu-menu" popover></div>`,
+/** Leaves the first two controls in the head, the rest to the menu ⋯ opens (over.js), which a person, who has no controls but one, doesn't have. */
+function foldControls(panel) {
+  if (parseThing(location.hash)?.kind === "person") return;
+  for (const b of [...panel.querySelectorAll(".cu-controls > .action")].slice(IN_VIEW)) b.hidden = true;
+  place(
+    panel,
+    `<button type="button" class="icon-btn" data-more="${esc(location.hash)}" aria-haspopup="menu" aria-label="${esc(t("closeup.more"))}">${svg("more")}</button>`,
   );
-  const menu = box.querySelector(".cu-menu");
-  const button = menu.previousElementSibling;
-  menu.append(...rest);
-  menu.addEventListener("beforetoggle", () => {
-    const at = button.getBoundingClientRect();
-    menu.style.top = `${at.bottom + 4}px`;
-    menu.style.left = `${Math.max(8, Math.min(at.left, innerWidth - MENU - 8))}px`;
-  });
-  menu.addEventListener("click", (e) => {
-    if (e.target.closest(".action:not([aria-disabled])")) menu.hidePopover();
-  });
-  menu.addEventListener("keydown", (e) => {
-    const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
-    if (!step) return;
-    e.preventDefault();
-    rest[(rest.indexOf(document.activeElement) + step + rest.length) % rest.length].focus();
-  });
-  if (open) menu.showPopover();
 }
 
 /** Draws a line from the thing in the middle to each thing tied to it, where they are now. */
@@ -91,10 +72,9 @@ function fill(panel, on) {
 
 /**
  * Finishes a close-up after its HTML and its controls are in place: the trail
- * of what the owner came through, the menu, the lines. open says whether its
- * menu was open before it was drawn again.
+ * of what the owner came through, the menu, the lines.
  */
-export function dress(panel, open = false) {
+export function dress(panel) {
   const was = cutTrail(readTrail(), location.hash);
   keepTrail({ to: location.hash, items: was });
   panel
@@ -104,22 +84,16 @@ export function dress(panel, open = false) {
       was.map((x) => `${svg("chevron")}<a href="${esc(x.href)}" data-trail>${esc(x.name)}</a>`).join(""),
     );
   fill(panel, panel.classList.contains("full"));
-  foldControls(panel, open);
+  foldControls(panel);
   resized.disconnect();
   const ties = panel.querySelector(".tie");
   if (ties) resized.observe(ties);
 }
 
-/** Copies the address of the close-up. Where the browser won't, as on a page without HTTPS, it is selected at the foot. */
-async function copy(panel, button) {
-  let said = "ties.copied";
-  try {
-    await navigator.clipboard.writeText(location.href);
-  } catch {
-    getSelection().selectAllChildren(panel.querySelector(".cu-foot code"));
-    said = "ties.selected";
-  }
-  button.innerHTML = `${svg("check")}<span class="spoken" role="status">${t(said)}</span>`;
+/** Copies the address of the close-up, and says so on its button. */
+async function copyAddress(panel, button) {
+  await copy(location.href, panel);
+  button.innerHTML = `${svg("check")}<span class="spoken" role="status">${t("ties.copied")}</span>`;
 }
 
 /** What a close-up answers to, set once on the panel it is drawn in. */
@@ -134,7 +108,7 @@ export function answer(panel, scrim) {
       close();
     } else if (b.matches("[data-jump]")) document.getElementById(b.dataset.jump).scrollIntoView({ block: "start" });
     else if (b.matches("[data-fill]")) fill(panel, !panel.classList.contains("full"));
-    else if (b.matches("[data-copy-address]")) copy(panel, b);
+    else if (b.matches("[data-copy-address]")) copyAddress(panel, b);
     // A link to another thing adds this one to the trail it leaves.
     else if (b.hash && !b.target && !b.matches("[data-trail]"))
       keepTrail(
@@ -178,8 +152,8 @@ export function answer(panel, scrim) {
     from = null;
   });
 
-  // Escape closes the menu before the close-up it is in.
+  // Escape in what is open over it closes that alone (over.js).
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !panel.hidden && !e.defaultPrevented && !panel.querySelector(":popover-open")) close();
+    if (e.key === "Escape" && !panel.hidden && !e.defaultPrevented) close();
   });
 }

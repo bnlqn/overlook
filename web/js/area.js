@@ -149,7 +149,6 @@ function drawCloseup(m) {
   const inside = panel.contains(document.activeElement);
   const at = controls().indexOf(document.activeElement);
   const scrolled = panel.scrollTop;
-  const menu = !!panel.querySelector(":popover-open");
   const id = `${want.source}/${want.name}`;
   const tool = want.kind !== "app" && m.tools.find((x) => x.link.name === want.source)?.link;
   // What the owner says of things, for the ties a close-up draws.
@@ -183,7 +182,7 @@ function drawCloseup(m) {
       },
       m,
     );
-  dress(panel, menu && id === shown);
+  dress(panel);
   if (id === shown) panel.scrollTop = scrolled;
   if (wasHidden || (inside && id !== shown)) panel.querySelector("#cu-name").focus();
   else if (inside) controls()[at]?.focus();

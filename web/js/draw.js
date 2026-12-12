@@ -3,7 +3,18 @@
 // hour as bars or areas, and shares. Every value from the snapshot is escaped
 // here or by t().
 
-import { AREAS, factColumn, NOT_WELL, narrow, RECENT, STATES, thingAddress, VIEWS, WHATS } from "./page.js";
+import {
+  AREAS,
+  factColumn,
+  MACHINE_FACTS,
+  NOT_WELL,
+  narrow,
+  RECENT,
+  STATES,
+  thingAddress,
+  VIEWS,
+  WHATS,
+} from "./page.js";
 import { PAGES, to } from "./pages.js";
 import {
   ago,
@@ -612,6 +623,13 @@ export const kindIcon = (kind) => LISTED[kind]?.[2] ?? (kind === "person" ? "peo
 /** What a kind of thing is called, as its list is. */
 export const kindWords = (kind) => LISTED[kind]?.[1] ?? (kind === "app" ? "kind.app" : `things.${kind}`);
 
+/** What one of a kind is called, as a peek and the palette say it. */
+export const kindWord = (kind) => `kind.${kind}`;
+
+/** A state as a pill, where the state is the subject: a close-up's head and a peek. */
+export const statePill = (state) =>
+  `<span class="pill is-${STATE_ICON[state]}">${stateIcon(state, false, 12)}${word(state)}</span>`;
+
 // ── The close-up ─────────────────────────────────────────────────────────
 
 /** A fact as a name and a value, in a list so that one with no value is none. */
@@ -674,7 +692,7 @@ export function frame({
     `<button type="button" class="icon-btn" ${data} aria-label="${esc(t(words))}">${svg(icon)}</button>`;
   return `<header class="cu-head">
     <div class="cu-top"><p class="trail">${area ? `<span>${t(`area.${area}`)}</span>${svg("chevron")}` : ""}<a href="#" data-close>${t(list)}</a></p>${button("data-fill", "expand", "closeup.fill")}${button("data-copy-address", "copy", "closeup.copy")}${button("data-close", "close", "closeup.close")}</div>
-    <div class="cu-title"><span class="cu-logo">${logo ?? svg(kindIcon(kind))}</span><div><div class="cu-name"><h2 id="cu-name" tabindex="-1">${esc(h.name)}</h2>${h.seen?.new ? newMark() : ""}</div><p class="cu-status">${h.state ? `<span class="pill is-${STATE_ICON[h.state]}">${stateIcon(h.state, false, 12)}${word(h.state)}</span>` : ""}${status ? `<span>${status}</span>` : ""}</p></div></div>
+    <div class="cu-title"><span class="cu-logo">${logo ?? svg(kindIcon(kind))}</span><div><div class="cu-name"><h2 id="cu-name" tabindex="-1">${esc(h.name)}</h2>${h.seen?.new ? newMark() : ""}</div><p class="cu-status">${h.state ? statePill(h.state) : ""}${status ? `<span>${status}</span>` : ""}</p></div></div>
     ${head.length ? `<dl class="cu-facts">${head.map((f) => `<div>${factRows([f])}</div>`).join("")}</dl>` : ""}
     <div class="cu-controls">${tool ? `<a class="cu-out" href="${esc(tool.url)}" target="_blank" rel="noopener">${t("closeup.open", { source: h.source })}${svg("out")}</a>` : ""}</div>
   </header>
@@ -880,9 +898,6 @@ export function appCloseup(c) {
     address: thingAddress("app", "", app_.name),
   });
 }
-
-// The facts whose values a machine wrote, in code. A VLAN is a plain number.
-const MACHINE_FACTS = new Set(["unifi.fact.address", "unifi.fact.subnet"]);
 
 /** Where a fact the owner's is kept, said: the config's, which can't be changed on the page, or set on it. */
 export const keptIn = (from) => (from === "config" ? t("tie.config") : t("tie.set"));

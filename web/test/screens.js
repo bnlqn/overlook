@@ -214,13 +214,65 @@ export const SCREENS = {
 
   // What opens over the page: the palette, and a control's dialog (#235).
   palette: {
-    visits: /^palette-(desktop|phone)-/,
-    shows: [],
+    visits: /^palette(-servers)?-(desktop|phone)-/,
+    shows: [
+      ["the field", ".palette #palette-q"],
+      ["the way out of it", ".palette .pal-close"],
+      ["the scopes", ".palette [data-scope]", 4],
+      ["a group's eyebrow", ".palette .pal-group"],
+      ["a result", ".palette [role=option]"],
+    ],
+    without: [],
+  },
+  paletteFoot: {
+    visits: /^palette(-servers)?-desktop-/,
+    shows: [["the foot's keys", ".palette footer span > kbd:first-of-type", 4]],
+    without: [],
+  },
+  peek: {
+    visits: /^peek-(desktop|phone)-/,
+    shows: [
+      ["the kind's icon", ".peek .peek-name > svg"],
+      ["the state pill", ".peek .pill", 1],
+      ["three facts", ".peek dt", 3],
+      ["the way in", ".peek .peek-open"],
+    ],
+    without: [],
+  },
+  menu: {
+    visits: /^menu-(desktop|phone)-/,
+    shows: [
+      ["the menu", ".thing-menu", 1],
+      ["a row with its icon", ".thing-menu [role=menuitem] svg", 3],
+      ["the line between its groups", ".thing-menu hr", 1],
+    ],
     without: [],
   },
   dialog: {
-    visits: /^controls-(confirm|stopping)-/,
-    shows: [],
+    visits: /^controls-(confirm|stopping)-(desktop|phone)-/,
+    shows: [
+      ["the control's icon", "dialog.ctl .ibox svg"],
+      ["the question", "dialog.ctl h2"],
+      ["the source it goes through", "dialog.ctl .meta"],
+      ["its buttons", "dialog.ctl .ctl-foot button", 2],
+    ],
+    without: [["a heading over what it touches", "dialog.ctl .eyebrow"]],
+  },
+  toast: {
+    visits: /^controls-(toast|failed)-(desktop|phone)-/,
+    shows: [
+      ["the outcome's icon", ".toast svg"],
+      ["what came of it", ".toast b"],
+    ],
+    without: [],
+  },
+  keys: {
+    visits: /^keys-(desktop|phone)-/,
+    shows: [
+      ["the sheet's eyebrow", "dialog.keys h2.eyebrow"],
+      ["the groups", "dialog.keys h3.eyebrow", 4],
+      ["a key's hint", "dialog.keys dd kbd"],
+    ],
     without: [],
   },
 

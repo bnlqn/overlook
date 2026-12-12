@@ -633,6 +633,11 @@ for (const [width, size] of Object.entries(WIDTHS)) {
 // setup page; the rail the sidebar folds to at 900 px; and the phone's bottom
 // bar at three times the size, to judge its icons by.
 const PALETTE = `document.querySelector("[data-palette]").click()`;
+const click = (selector) => `document.querySelector(${JSON.stringify(selector)}).click()`;
+const keyed = (key, on) =>
+  `${on}.dispatchEvent(new KeyboardEvent("keydown", { key: ${JSON.stringify(key)}, bubbles: true, cancelable: true }))`;
+// Space held on a name, with its row in view, as the peek goes when the page scrolls.
+const PEEK = keyed(" ", `document.querySelector("tbody a.name")`);
 const typed = (words, scope = "") =>
   `${PALETTE}; ${scope ? `document.querySelector('[data-scope="${scope}"]').click();` : ""}
   const q = document.getElementById("palette-q"); q.value = ${JSON.stringify(words)}; q.dispatchEvent(new Event("input"))`;
@@ -656,6 +661,19 @@ for (const [width, size] of Object.entries(WIDTHS)) {
       "",
       PALETTE,
     ]);
+    // What else opens over the page: a peek, a thing's menu and every key.
+    list.push([`peek-${width}-${theme}`, "/network/clients", size, theme, false, "", PEEK]);
+    list.push([`menu-${width}-${theme}`, "/apps#app/Films", size, theme, false, "", click("[data-more]")]);
+    list.push([`keys-${width}-${theme}`, "/", size, theme, false, "", keyed("?", "document.body")]);
+    list.push([
+      `palette-controls-${width}-${theme}`,
+      "/",
+      size,
+      theme,
+      false,
+      "",
+      controlsAct(SIGNED, typed(">re ba")),
+    ]);
     list.push([`setup-${width}-${theme}`, () => `${setupAt}/`, size, theme, true]);
   }
 }
@@ -669,7 +687,6 @@ for (const theme of THEMES) {
 // that answers; rows selected, with the bar that works on them; and the
 // Timeline's Controls.
 const GUEST = "/servers#guest/Docker/bazarr";
-const click = (selector) => `document.querySelector(${JSON.stringify(selector)}).click()`;
 for (const [width, size] of Object.entries(WIDTHS)) {
   for (const theme of THEMES) {
     const at = (name) => `controls-${name}-${width}-${theme}`;
@@ -1319,10 +1336,7 @@ test("controls: none shown until offered; then pills, a band while one runs, a t
     await cdp.event("Page.loadEventFired", sessionId);
     await wait(`!!document.querySelector("#closeup .cu-title")`, "the close-up never drew");
     // Nothing offered, so nothing: no pill, no checkbox, and no request for them.
-    assert.equal(
-      await run(`document.querySelector(".cu-controls button, .cu-controls a, [data-select], .sel-bar") === null`),
-      true,
-    );
+    assert.equal(await run(`document.querySelector(".cu-controls .action, [data-select], .sel-bar") === null`), true);
     await run(controlsAct(SIGNED));
     // Each control as a pill in the head, the stopping one asking for the name typed.
     assert.deepEqual(
@@ -1335,9 +1349,19 @@ test("controls: none shown until offered; then pills, a band while one runs, a t
       ["Same machine as", "Watched by"],
     );
     // Two stand in the head and the rest open from its three dots.
-    assert.equal(await run(`document.querySelectorAll(".cu-controls > .action").length`), 2);
-    await run(click("[popovertarget]"));
-    assert.equal(await run(`document.querySelectorAll(".cu-menu:popover-open .action").length`), 3);
+    assert.equal(await run(`document.querySelectorAll(".cu-controls > .action:not([hidden])").length`), 2);
+    await run(click("[data-more]"));
+    assert.deepEqual(
+      await run(
+        `[...document.querySelectorAll(".thing-menu:popover-open [role=menuitem] > span")].map((x) => x.textContent)`,
+      ),
+      ["Restart", "Stop", "Pause", "Same machine as", "Watched by", "Copy its address"],
+    );
+    // What the close-up has no room for is pressed from the menu, which closes.
+    await run(`[...document.querySelectorAll(".thing-menu [role=menuitem]")][4].click()`);
+    assert.equal(await run(`document.querySelector(".thing-menu:popover-open") === null`), true);
+    assert.match(await run(`document.querySelector("dialog[open]").textContent`), /watch/i);
+    await run(`document.querySelector("dialog[open]").close()`);
     await run(click('[data-control="stop"]'));
     assert.equal(await run(`document.querySelector("dialog.ctl[open]") !== null`), true);
     assert.equal(await run(`document.activeElement.matches("[data-cancel]")`), true, "focus starts on Cancel");
@@ -1355,7 +1379,7 @@ test("controls: none shown until offered; then pills, a band while one runs, a t
     assert.equal(await run(`document.querySelectorAll(".cu-controls .action:not(a)").length`), 0);
     // With no password no control is shown: Settings says why.
     await run(controlsAct(NOPASSWORD));
-    assert.equal(await run(`document.querySelectorAll(".cu-controls > :not(.cu-out)").length`), 0);
+    assert.equal(await run(`document.querySelectorAll(".cu-controls .action").length`), 0);
     // A control running is in the band, above the source that didn't answer, and greys the thing's own controls.
     await run(controlsAct(RUNNING));
     assert.match(await run(`document.querySelector("#band .run").textContent`), /Restarting bazarr/);
