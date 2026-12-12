@@ -7,7 +7,7 @@
 import { choices, listen } from "./choices.js";
 import { anchor, dotenv, readme, yaml } from "./config.js";
 import { copyFrom } from "./copy.js";
-import { badge, MARK, stateIcon, svg } from "./draw.js";
+import { badge, MARK, stateIcon, statePill, svg } from "./draw.js";
 import { refuse } from "./field.js";
 import { AREAS } from "./page.js";
 import { english, esc, loadWords, code as machine, say, t, translate, yamlCode } from "./text.js";

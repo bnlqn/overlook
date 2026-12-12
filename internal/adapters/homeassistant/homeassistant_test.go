@@ -64,12 +64,13 @@ func TestRead(t *testing.T) {
 
 	var updates, batteries []string
 	for _, ch := range p.Chores {
-		if ch.Kind == "update" {
+		switch ch.Kind {
+		case "update":
 			updates = append(updates, ch.Name)
 			if ch.URL != "https://home.example.com/config/updates" || ch.From < "2026-10-25" || !strings.Contains(ch.Note, "→") {
 				t.Errorf("an update, installed from the page of updates, waiting since the day it came: %+v", ch)
 			}
-		} else if ch.Kind == "battery" {
+		case "battery":
 			batteries = append(batteries, ch.Name+" "+ch.Note)
 		}
 	}
