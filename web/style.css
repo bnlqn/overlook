@@ -5482,19 +5482,35 @@ pre .k {
    drawn (docs/design/README.md, On a phone). Last, so that it has the final word. */
 @media (pointer: coarse) {
   :is(.icon-btn, .action, .link, .cu-out, .toggle, .kbd-btn, .fresh, .chip.fold, .tn, .pinned-app)::after,
-  :is(.tied a, .trail a, .demo-band a, .trow a, .feed .more a, .tbl th button, .readme)::after,
+  :is(.tied a, .trail a, .demo-band a, .trow a, .feed .more a, .tbl th button, .readme, .reads a)::after,
   .c-sel input::before {
     content: "";
     position: absolute;
     inset: min(0px, (100% - var(--o-target)) / 2);
   }
-  :is(.tied a, .trail a, .demo-band a, .trow a, .feed .more a, .tbl th button, .readme, .fresh, .tn, .pinned-app) {
+  :is(
+    .tied a,
+    .trail a,
+    .demo-band a,
+    .trow a,
+    .feed .more a,
+    .tbl th button,
+    .readme,
+    .reads a,
+    .fresh,
+    .tn,
+    .pinned-app
+  ) {
     position: relative;
   }
   /* A name that is cut short cuts what reaches past it too, so it grows itself. */
   a.name {
     padding-block: 12px;
     margin-block: -12px;
+  }
+  /* Chips on two lines stand far enough apart that neither answers for the other. */
+  .nothing .reads {
+    row-gap: calc(var(--o-target) - 24px);
   }
   .chip select {
     top: -6px;
