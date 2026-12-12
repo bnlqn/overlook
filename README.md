@@ -48,11 +48,12 @@ What it can't read, and why, is under [Can't be read](#cant-be-read).
   alert, so the page and your alerts always agree.
 - **How each area is**: Servers, Network, Storage, Apps and Security, each up,
   degraded (a problem, but it still works, such as DNS with one of two
-  resolvers down) or down, with its checks' last 30 results and a page of
-  its own with what its sources add, such as a host's guests or a
+  resolvers down) or down, with the one figure that says most of it and the
+  worst there is to say. Each opens a page of its own with its checks' last
+  30 results and what its sources add, such as a host's guests or a
   resolver's top clients.
-- **Today**: a figure from each source, such as guests up, DNS lookups,
-  photos or what the UPS draws.
+- **Today**: on each area's page, a figure from each source, such as guests
+  up, DNS lookups, photos or what the UPS draws.
 - **This week**: each area's problems and events along the last seven days,
   and the list of what happened, as far as your sources remember it.
 - **Your apps and tools**, each a link with an icon that says whether it
@@ -901,8 +902,8 @@ The shows are read at most every 10 minutes, as Radarr's films are.
 
 A UPS, read from NUT's upsd over NUT's own protocol. Servers shows whether it
 runs on mains or on its battery, its model and the voltage it's fed, the
-battery's charge and how long it would last, and what its load draws; the
-overview shows the draw and the battery.
+battery's charge and how long it would last, and what its load draws, with
+the draw and the battery among today's figures.
 
 ```yaml
 sources:
@@ -1042,7 +1043,7 @@ documents the call. The login that reads is the one that writes.
 **Today** starts at midnight in Overlook's time zone: set `TZ`, such as
 `TZ=Europe/Brussels`, in its container. AdGuard Home keeps statistics by
 the hour for an interval of up to 7 days; over a longer one it keeps them
-by the day, in UTC, and the Overview shows no figure for it.
+by the day, in UTC, and Network shows no figure for it.
 
 ### Pi-hole
 

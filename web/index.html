@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
-  The overview (CONTEXT.md): how everything is, what needs the owner, today's
-  figures, each area and its checks, what changed since this browser last
+  The overview (CONTEXT.md): how everything is, what needs the owner, a
+  tile for each area, what changed since this browser last
   looked, today by the hour beside what happened (or the week, with no hours
   to chart), the week, the apps it pinned, the apps, and the chores. Drawn by js/overview.js from the snapshot (ADR 0002),
   its words from i18n/.
@@ -48,17 +48,9 @@
     <ul class="needs" id="needs-list"></ul>
   </section>
 
-  <section class="block" id="today-block" hidden>
-    <h2 class="block-title" data-t="today.title"></h2>
-    <div class="figures" id="today"></div>
-  </section>
-
-  <section class="block" id="areas-block" hidden>
-    <h2 class="block-title"><span data-t="areas.title"></span><span class="hint" data-t="areas.hint"></span></h2>
-    <div class="table">
-      <div class="trow thead"><span data-t="areas.name"></span><span data-t="areas.health"></span><span data-t="areas.checks"></span><span data-t="areas.response"></span><span data-t="areas.results"></span></div>
-      <div id="areas"></div>
-    </div>
+  <section id="areas-block" aria-labelledby="areas-title" hidden>
+    <h2 class="spoken" id="areas-title" data-t="areas.title"></h2>
+    <div class="area-tiles" id="areas"></div>
   </section>
 
   <section class="block" id="since-block">

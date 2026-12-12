@@ -319,8 +319,8 @@ type Figure struct {
 	Unit   *Text   `json:"unit,omitempty"`
 	Detail *Text   `json:"detail,omitempty"`
 	Tone   string  `json:"tone,omitempty"`
-	// Hours are the last 24 hours, oldest first, ending with this one: a
-	// line under the figure, and a chart of their own on the overview.
+	// Hours are the last 24 hours, oldest first, ending with this one:
+	// ticks under the figure, and a chart of their own on the overview.
 	Hours []float64 `json:"hours,omitempty"`
 	// Within is the part of each of the hours its label names, such as the
 	// blocked lookups.

@@ -1,4 +1,4 @@
-// An area's page: its state and checks, its charts by the hour, those of
+// An area's page: its state, its figures for today and its checks, its charts by the hour, those of
 // several sources added up, then each section its sources add. Each of an
 // area's lists, such as the Servers' guests or the Network's clients, is a
 // page of its own beneath the area's, with that list alone. It writes what
@@ -10,10 +10,13 @@ import {
   appCloseup,
   appsTable,
   areaTabs,
+  by,
   chart,
   checkRows,
   closeup,
+  figureStrip,
   frontTiles,
+  GREEN,
   guestsTable,
   hostsTable,
   isMachine,
@@ -24,15 +27,19 @@ import {
   section,
   stacksTable,
   stateIcon,
+  strip,
   summary,
   svg,
   TONE,
+  TONE_COLOUR,
   thingsTable,
   thingView,
+  tip,
   word,
 } from "./draw.js";
 import { drawList, drawTabs, keep, listen, walk } from "./lists.js";
 import {
+  evenColumns,
   OPENED,
   parseThing,
   parseView,
@@ -44,7 +51,7 @@ import {
 } from "./page.js";
 import { HERE, PAGES, to } from "./pages.js";
 import { pageName, start } from "./shell.js";
-import { t } from "./text.js";
+import { clock, esc, inSentence, ms, number, t } from "./text.js";
 import { nothing } from "./waiting.js";
 import { decorate as decorateYours } from "./yours.js";
 
@@ -206,6 +213,34 @@ function drawCloseup(m) {
   from = location.hash;
 }
 
+// A moment of all the area's checks: yellow when any failed then, ember when one had alerted, each named in its tooltip.
+const moment = (r) =>
+  r && {
+    ...r,
+    tip: tip(
+      clock(r.at),
+      r.failed.length
+        ? r.failed.map(({ check, alerted }) => [
+            TONE_COLOUR[alerted ? "red" : "orange"],
+            esc(check.name) + by(check),
+            t("areas.failed"),
+          ])
+        : [[GREEN, t("areas.all_passed", { n: r.n }), ""]],
+      r.failed.length === 1 ? esc(r.failed[0].why || "") : "",
+    ),
+  };
+
+// The checks' head: how many are in each state, their middle response time,
+// and the worst of them all, result by result, over the rows of each.
+function checksHead(a) {
+  const counts = a.counts.map(
+    ({ state, n }) =>
+      `<span class="state">${stateIcon(state, false, 12)}${number(n)} ${inSentence(word(state))}</span>`,
+  );
+  const time = a.ms === null ? "" : `${t("areas.response")} ${ms(a.ms)}`;
+  return [...counts, t("area.checks_hint"), time].filter(Boolean).join(" · ");
+}
+
 function draw(m) {
   last = m;
   const a = m.areas.find((x) => x.area === AREA);
@@ -214,6 +249,15 @@ function draw(m) {
   document.getElementById("title").innerHTML = alone ? pageName(HERE) : t(`area.${a.area}`);
   drawTabs(areaTabs(a, HERE.href));
   document.getElementById("checks").hidden = alone || !a.checks.length;
+  $("checks-hint").innerHTML = checksHead(a);
+  $("checks-all").innerHTML = strip(a.strip.map(moment), a.lately);
+  // What its sources count for today, each with its hours, parts and meters.
+  const figures = alone ? [] : m.today.tiles.filter((f) => f.area === AREA);
+  $("figures").hidden = !figures.length;
+  // As many to a row as make the rows even, a wide one counting two.
+  const slots = figures.reduce((n, f) => n + (f.wide ? 2 : 1), 0);
+  $("figures-strip").style.setProperty("--cols", evenColumns(slots, 6));
+  $("figures-strip").innerHTML = figureStrip(figures, m.now);
   document.querySelector("#checks .checks").innerHTML = checkRows(a.checks);
   const lists = LISTS.map((l) => show(l)).filter(Boolean);
   // With no checks, its state says nothing, and the summary says why.

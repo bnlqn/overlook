@@ -104,6 +104,15 @@ export const SCREENS = {
       ["a problem row", "#needs .need.two"],
       ["a failing row", "#needs .need:not(.two)"],
       // The area tiles (#228).
+      ["an area's tile", "#areas .area-tile", 5],
+      ["its icon in a box", "#areas .area-tile .ibox svg"],
+      ["its name", "#areas .area-tile .nm b"],
+      ["what it holds", "#areas .area-tile .nm span"],
+      ["the state of one that isn't up", "#areas .area-tile .pill"],
+      ["its one figure", "#areas .area-tile .tv", 5],
+      ["what the figure is of", "#areas .area-tile .tl", 5],
+      ["the ticks of its last hours", "#areas .area-tile .tk"],
+      ["the line at its foot", "#areas .area-tile .ts", 5],
       // Today, Notices and Chores, Since you looked, Pinned (#229).
     ],
     without: [
@@ -112,6 +121,8 @@ export const SCREENS = {
       ["a Problems section", "#problems, .inbox"],
       ["a row's way out to its check engine", "#needs a[target]"],
       // The tiles by source and the Areas table (#228).
+      ["a figure of one source", "#today, .figure-tile, .fig"],
+      ["the Areas table", ".table, .trow"],
       // The second chart, the events and the week's lanes (#229).
     ],
   },
@@ -123,6 +134,7 @@ export const SCREENS = {
       ["the headline's eyebrow", ".status .eyebrow"],
       ["the sentence", ".status h1"],
       ["Needs you's line, that nothing does", "#needs .quiet", 1],
+      ["the tile of the one area it has", "#areas .area-tile", 1],
     ],
     without: [
       ["a tile round it", ".status.down, .status.failing"],
@@ -130,7 +142,24 @@ export const SCREENS = {
       ["the facts line", ".status-facts"],
       ["the last 24 hours", ".last-day"],
       ["a row in Needs you", ".need"],
+      ["a figure of one source", "#today, .figure-tile, .fig"],
+      ["the Areas table", ".table, .trow"],
     ],
+  },
+
+  // An area's own page, which holds its sources' figures for today and how its
+  // checks are together, once on the overview (#228).
+  areaFigures: {
+    visits: /^(demo|large)-(network|servers|storage|apps)-(desktop|phone)-/,
+    shows: [
+      ["the screen's title", "main h1"],
+      ["today's figures", "#figures h2"],
+      ["a figure", "#figures .fig .fv"],
+      ["the checks", "#checks h2"],
+      ["how many are in each state", "#checks-hint .state"],
+      ["the worst of their last results", "#checks-all .strip", 1],
+    ],
+    without: [],
   },
 
   // The close-up a row of Needs you opens, of a problem (#227).

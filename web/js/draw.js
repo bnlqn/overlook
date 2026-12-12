@@ -31,6 +31,7 @@ import {
   rightNow,
   say,
   sayCode,
+  sideBySide,
   span,
   t,
   today,
@@ -1999,6 +2000,72 @@ export function sparkline(values, color, tips = [], fails = []) {
     .join("");
   return `<svg class="spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><path class="line" d="M${pts.join(" L")}" pathLength="1" style="stroke:${color}"/>${down.join("")}${dot}${hits}</svg>`;
 }
+
+/**
+ * Hours as ticks, grey with the newest in ink, the highest the full height.
+ * Each brings its tooltip, from tips.
+ */
+export function hourTicks(hours, tips = []) {
+  const max = Math.max(...hours) || 1;
+  const ticks = hours.map(
+    (v, i) => `<i style="--h:${(Math.max(0, v) / max).toFixed(2)}"${tips[i] ? ` data-tip="${tips[i]}"` : ""}></i>`,
+  );
+  return `<span class="tk" aria-hidden="true">${ticks.join("")}</span>`;
+}
+
+/** A value as a figure shows it: its number, then what follows the number smaller, such as % or days. */
+const figured = (value) => say(value).replace(/([^\d]+)$/, "<small>$1</small>");
+
+/**
+ * An area's tile on the overview, which opens the area: its icon in a box,
+ * its name, what it holds and, where it isn't up, its state; its one figure
+ * beside the ticks of its last hours; and a line at its foot, its worst.
+ */
+export function areaTile({ area, state, holds, figure, ticks, foot }) {
+  const { icon, href } = PAGES.find((p) => p.area === area);
+  const what = figure
+    ? `<span class="tv">${figured(figure.value)}${figure.unit ? `<small> ${say(figure.unit)}</small>` : ""}</span><span class="tl">${say(figure.label)}</span>`
+    : "";
+  return `<a class="area-tile" data-area="${area}" href="${to(href)}">
+    <span class="tile-h"><span class="ibox">${svg(icon)}</span><span class="nm"><b>${t(`area.${area}`)}</b><span>${sideBySide(holds.map(say))}</span></span>${state ? statePill(state) : ""}</span>
+    ${what}${ticks ? hourTicks(ticks) : ""}
+    <span class="ts">${foot.mark ? stateIcon(foot.mark, true, 12) : ""}<span>${foot.text.map(say).join(" · ")}</span></span></a>`;
+}
+
+/** A figure's hours as series: its own, then the part within them, if any. */
+export const seriesOf = (f) => [{ label: f.label, hours: f.hours }, ...(f.within ? [f.within] : [])];
+
+/**
+ * Figures side by side, as one strip: each its label, with a notice's mark
+ * where its source says something of it is wrong, its number and unit, a line
+ * on it, and its hours, its shares and its meters.
+ *
+ * A label has no room for its source, so the line under the number starts with
+ * it. A tile several figures share is none of their sources': each of the
+ * others is named after its number, and every one in the bar. One added up
+ * from some of its sources says so.
+ */
+export const figureStrip = (tiles, now) =>
+  tiles
+    .map((f) => {
+      const hours = f.hours || [];
+      const series = seriesOf(f);
+      const colours = seriesColours(series.length);
+      const tips = hours.map((_, k) =>
+        hourTip(series, colours, k, hourStart(k, hours.length, now), { last: k === hours.length - 1 }),
+      );
+      const line = f.wide
+        ? ""
+        : f.also
+          ? list(f.also.map(also))
+          : [f.by && esc(f.by), f.detail && say(f.detail), fromSources(f)].filter(Boolean).join(" · ");
+      const drawn = `${hours.length ? hourTicks(hours, tips) : ""}${f.shares?.length || f.wide ? shares(f, f.start) : ""}${(f.meters || []).map((m) => figureMeter(m)).join("")}`;
+      const wrong = f.tone === "orange" || f.tone === "red";
+      return `<div class="fig${f.wide ? " wide" : ""}"><span class="fl">${wrong ? stateIcon("notice", true, 12) : ""}<span>${say(f.label)}</span></span>
+      <span class="fv">${number(f.value)}${f.unit ? `<small> ${say(f.unit)}</small>` : ""}</span>
+      <span class="sub">${rise(line)}</span>${drawn ? `<span class="viz">${drawn}</span>` : ""}</div>`;
+    })
+    .join("");
 
 /** The start of each of the last n hours, the last one this hour. */
 export function hourStart(i, n, now) {
