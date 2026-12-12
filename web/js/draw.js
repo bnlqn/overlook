@@ -34,6 +34,7 @@ const ICON = {
   expand: "expand",
   eye: "eye",
   film: "film",
+  gateway: "gateway",
   globe: "globe",
   language: "language",
   monitor: "tv",
@@ -635,6 +636,10 @@ function statusLine(h) {
   return [check, (h.up ?? null) !== null && said && say(said)].filter(Boolean).join(" · ");
 }
 
+/** What a thing's pill holds, where things are drawn joined to each other: its icon, its name as HTML and its state. */
+const thingPill = (icon, name, state) =>
+  `${svg(icon)}<span class="title">${name}</span>${state ? stateIcon(state, true, 12) : ""}`;
+
 /** How many of one kind a group of ties draws before "N more". */
 const HELD = 12;
 
@@ -651,8 +656,7 @@ const HELD = 12;
  * Nothing where no group has a thing.
  */
 export function tiesDrawing(me, { left = [], top = [], bottom = [], right = [] }) {
-  const inner = (x) =>
-    `${svg(x.kind === "check" ? "check" : kindIcon(x.kind))}<span class="title">${esc(x.name)}</span>${x.state ? stateIcon(x.state, true, 12) : ""}`;
+  const inner = (x) => thingPill(x.kind === "check" ? "check" : kindIcon(x.kind), esc(x.name), x.state);
   const node = (x) =>
     `<li>${x.href ? `<a class="tn" href="${x.href}">${inner(x)}</a>` : `<span class="tn">${inner(x)}</span>`}</li>`;
   const groups = (all) =>
@@ -1015,7 +1019,12 @@ export function thingView(c, tool, now = Date.now(), range = Number.POSITIVE_INF
     status: statusLine(h),
     facts,
     more,
-    now: meters,
+    now:
+      meters +
+      (c.front ? `<h4 class="eyebrow">${frontTitle(c.front)}</h4>${switchFront(c.front)}` : "") +
+      (c.addresses
+        ? `<h4 class="eyebrow">${esc(h.name)} · ${esc(c.addresses.net)}</h4>${addressMap(c.addresses, h.source)}`
+        : ""),
     charts: online + ownCharts(kept, range, now),
     ties: drawn && drawn + mine.kept,
     tool,
@@ -1023,6 +1032,125 @@ export function thingView(c, tool, now = Date.now(), range = Number.POSITIVE_INF
     sources: [h.source, ...(c.lookups ?? []).map((l) => l.resolver.name)],
     address: thingAddress(h.kind, h.source, h.id),
   });
+}
+
+/**
+ * The network's map: each device as a pill, what joins through it at its
+ * right, or under it on a phone, as a list in a list, which is how a screen
+ * reader hears it. Clients are folded into counts but for the ones page()
+ * names; without whole, as on the Network's own page, only those that are down
+ * are drawn. A device its source says isn't well, which no check watches, has
+ * that in words and a notice: only a check's problem is dashed in ember.
+ */
+export function networkTree(map, whole = true) {
+  const node = (n, top) => {
+    const { row } = n;
+    const shown = n.children.filter((c) => whole || c.row.kind === "device" || c.row.state === "down");
+    const folded = n.children.filter((c) => !shown.includes(c));
+    const wifi = n.wifi + folded.filter((c) => !c.port).length;
+    const cable = n.cable + folded.filter((c) => c.port).length;
+    const client = row.kind === "client";
+    const unwell = !client && row.state === "unknown" && (row.tone === "orange" || row.tone === "red");
+    const notes = unwell
+      ? [say(row.value)]
+      : [
+          client && n.port && t("map.port", { n: n.port }),
+          wifi && t("map.wifi", { n: wifi }),
+          cable && t("map.cable", { n: cable }),
+        ];
+    const icon = client
+      ? kindIcon(row.told?.same?.split("/")[0] ?? "client")
+      : row.is === "access_point"
+        ? "wifi"
+        : top && n.children.length
+          ? "gateway"
+          : "switch";
+    const down = row.state === "down";
+    const says = [esc(row.name), ...notes.filter(Boolean)].join(" · ");
+    const under = shown.length ? `<ul>${shown.map((c) => node(c, false)).join("")}</ul>` : "";
+    return `<li class="${[down && "dn", n.fast && "fast"].filter(Boolean).join(" ")}"><a class="tn${down ? " dn" : ""}" href="${thingAddress(row.kind, row.source, row.id)}">${thingPill(icon, says, unwell ? "notice" : row.state)}</a>${under}</li>`;
+  };
+  const apart =
+    map.joined || map.roots.length < 2 ? "" : `<p class="detail">${t("map.apart", { names: map.sources })}</p>`;
+  return `${apart}<div class="tree"><ul>${map.roots.map((n) => node(n, true)).join("")}</ul></div>`;
+}
+
+// A link's speeds, in Mbit/s, each the grey it is drawn in: a slow port is not
+// a state. They start at the second grey, so that the slowest still shows.
+const SPEEDS = [
+  [10, 2],
+  [100, 3],
+  [1000, 4],
+  [2500, 5],
+  [5000, 6],
+  [10000, 6],
+];
+const speedGrey = (mbit) => `var(--o-seq-${(SPEEDS.find(([s]) => mbit <= s) ?? SPEEDS.at(-1))[1]})`;
+const speedWords = (mbit) => (mbit < 1000 ? t("front.mbit", { n: mbit }) : t("front.gbit", { n: mbit / 1000 }));
+
+/** A front's name: its device's, and how many ports it has. */
+const frontTitle = ({ row, ports }) => t("front.title", { device: row.name, n: ports.length });
+
+/** Past this many ports, a device has them in two rows, the odd over the even. */
+const ONE_ROW = 8;
+
+/**
+ * A device's front: its ports as they sit on it, each a link to its own
+ * close-up where it has a link, its speed a grey along its foot, a bolt where
+ * it powers what is plugged in, and dashed where what is on it is down; then
+ * what each mark means.
+ */
+export function switchFront({ ports, row }) {
+  const two = ports.length > ONE_ROW;
+  const inOrder = two ? [...ports.filter((p) => p.n % 2), ...ports.filter((p) => !(p.n % 2))] : ports;
+  const port = (p) => {
+    const name = t("front.port", { n: p.n });
+    const said = [
+      p.speed && speedWords(p.speed),
+      p.poe && t("front.poe"),
+      p.down && t("front.silent"),
+      ...p.on.map((r) => esc(r.name)),
+      !p.id && !p.on.length && t("front.empty"),
+    ].filter(Boolean);
+    const thing = p.id ? ["port", p.id] : p.on.length && [p.on[0].kind, p.on[0].id];
+    const socket = `<i class="${p.down ? "dn" : p.id ? "on" : ""}" style="--sp:${speedGrey(p.speed)}">${p.poe ? svg("bolt") : ""}</i><b aria-hidden="true">${p.n}</b>`;
+    const about = `data-tip="${tip(name, [], said.join(" · "))}"`;
+    return `<li class="port">${
+      thing
+        ? `<a href="${thingAddress(thing[0], row.source, thing[1])}" aria-label="${name}, ${said.join(", ")}" ${about}>${socket}</a>`
+        : `<span ${about}>${socket}<span class="spoken">${name}, ${said.join(", ")}</span></span>`
+    }</li>`;
+  };
+  const silent = ports.filter((p) => p.down).map((p) => number(p.n));
+  const marks = [
+    ...SPEEDS.map(([s, grey]) => `<span><i style="--c:var(--o-seq-${grey})"></i>${speedWords(s)}</span>`),
+    ports.some((p) => p.poe) && `<span>${svg("bolt")}${t("front.poe")}</span>`,
+    silent.length && `<span>${stateIcon("down", false, 12)}${t("front.silent_on", { ports: silent })}</span>`,
+  ];
+  return `<ul class="front" style="--ports:${two ? Math.ceil(ports.length / 2) : ports.length}">${inOrder.map(port).join("")}</ul><p class="marks">${marks.filter(Boolean).join("")}</p>`;
+}
+
+/** The fronts of an area's devices, a tile each. */
+export const frontTiles = (fronts) =>
+  fronts
+    .map((f) => `<section class="tile plate"><h2 class="eyebrow">${frontTitle(f)}</h2>${switchFront(f)}</section>`)
+    .join("");
+
+/**
+ * A segment's addresses as squares, sixteen a row: held by a client, which it
+ * links to, kept for one, in the range DHCP hands out, new or free; then what
+ * each square means.
+ */
+export function addressMap({ cells }, source) {
+  const cell = ({ ip, as, row }) => {
+    const about = `data-tip="${row ? tip(esc(row.name), [], `${ip} · ${t(`addresses.${as}`)}`) : tip(ip, [], t(`addresses.${as}`))}"`;
+    return row
+      ? `<a class="${as}" href="${thingAddress("client", source, row.id)}" aria-label="${ip}, ${esc(row.name)}, ${t(`addresses.${as}`)}" ${about}></a>`
+      : `<i class="${as}" ${about}></i>`;
+  };
+  const marks = ["held", "kept", "range", "new"].filter((as) => cells.some((c) => c.as === as));
+  const label = t("addresses.summary", { held: cells.filter((c) => c.row).length, n: cells.length });
+  return `<div class="amap" role="group" aria-label="${label}">${cells.map(cell).join("")}</div><p class="marks">${marks.map((as) => `<span><i class="${as}"></i>${t(`addresses.${as}`)}</span>`).join("")}</p>`;
 }
 
 /**
@@ -1282,12 +1410,15 @@ export function findingsTable(all) {
  * The tabs of an area's lists, one for each kind of thing it has, with its
  * count, the kind in view marked as current. Each is a link to the area's
  * page with that list, so that it works without a script and the address
- * keeps it.
+ * keeps it. map says whether the Network's map comes before them.
  */
-export function kindTabs(lists, kind) {
+export function kindTabs(lists, kind, map = false) {
+  const first = map
+    ? `<a href="${to("network/map")}"${kind === "map" ? ' aria-current="page"' : ""}>${t("page.map")}</a>`
+    : "";
   const tab = (l) =>
     `<a href="${to(PAGES.find((p) => p.kind === l.kind).href)}" data-kind="${l.kind}"${l.kind === kind ? ' aria-current="page"' : ""}>${t(`things.${l.kind}`)}<span class="count">${number(l.rows.length)}</span></a>`;
-  return `<nav class="tabs" aria-label="${esc(t("list.kinds"))}">${lists.map(tab).join("")}</nav>`;
+  return `<nav class="tabs" aria-label="${esc(t("list.kinds"))}">${first}${lists.map(tab).join("")}</nav>`;
 }
 
 /**
@@ -1336,7 +1467,9 @@ export function thingsTable(of, view) {
     value: [r.value && say(r.value), kind !== "store" && kind !== "certificate" && r.detail && sayCode(r.detail)]
       .filter(Boolean)
       .join(" · "),
-    ...Object.fromEntries(r.facts.map((f) => [factColumn(f.label), say(f.value)])),
+    ...Object.fromEntries(
+      r.facts.map((f) => [factColumn(f.label), (MACHINE_FACTS.has(f.label.key) ? sayCode : say)(f.value)]),
+    ),
   }));
   const states = counts(all, "state");
   const chips = [

@@ -16,7 +16,7 @@ import (
 // October 2026 at 09:44:57 UTC, with every ID, device name and MAC address
 // made up: one site, seven devices all online, 27 clients, nothing waiting,
 // a WAN up for 31 hours and a second one with nothing plugged in. The older
-// API's clients, ports, Wi-Fi networks and segments are invented in the shapes
+// API's clients, ports, uplinks, Wi-Fi networks and segments are invented in the shapes
 // record.sh gives them: ten clients on three Wi-Fi networks and segments.
 var recorded = time.Date(2026, 10, 30, 9, 44, 57, 0, time.UTC)
 
@@ -161,6 +161,52 @@ func TestReadThings(t *testing.T) {
 	}
 	if r := thing(t, p, "segment", "IoT"); r.Title.Name != "IoT" || r.Thing.Facts[0].Value.Name != "20" || r.Thing.Facts[2].Value.Args["n"] != 4 {
 		t.Errorf("IoT, VLAN 20, with 4 clients: %+v %+v", r, r.Thing.Facts)
+	}
+}
+
+// A device says where it joins and lists every port it has, the empty ones
+// too, and a segment says its range, which the page draws as the map, the
+// switch's front and the address map.
+func TestReadTopology(t *testing.T) {
+	t.Parallel()
+	p := replay(t)
+	hall := thing(t, p, "device", "00:00:5e:00:53:20").Thing
+	if u := hall.Uplink; u == nil || u.Device != "00:00:5e:00:53:26" || u.Port != 1 {
+		t.Errorf("switch-hall joins through the gateway's port 1: %+v", u)
+	}
+	if got := ties(snapshot.Row{Thing: hall}); got != "port:gateway/1 unifi.tie.port" {
+		t.Errorf("and is tied to that port: %s", got)
+	}
+	want := []snapshot.Port{
+		{N: 1, ID: "switch-hall/1", Speed: 2500}, {N: 2, ID: "switch-hall/2", Speed: 1000, PoE: true}, {N: 3, ID: "switch-hall/3", Speed: 100}, {N: 4},
+		{N: 5, ID: "switch-hall/5", Speed: 1000}, {N: 6}, {N: 7}, {N: 8},
+	}
+	if !slices.Equal(hall.Ports, want) {
+		t.Errorf("its eight ports, four with nothing in them: %+v", hall.Ports)
+	}
+	// An access point that lost its uplink keeps the last, by radio, so no port.
+	attic := thing(t, p, "device", "00:00:5e:00:53:23").Thing
+	if u := attic.Uplink; u == nil || u.Device != "00:00:5e:00:53:21" || u.Port != 0 || attic.Is != "access_point" {
+		t.Errorf("an access point, on another by radio: %+v %+v", attic, u)
+	}
+	if got := ties(snapshot.Row{Thing: attic}); got != "device:00:00:5e:00:53:21 unifi.tie.device" {
+		t.Errorf("tied to that device: %s", got)
+	}
+	if g := thing(t, p, "device", "00:00:5e:00:53:26").Thing; g.Uplink != nil || len(g.Ties) != 0 {
+		t.Errorf("the gateway joins through nothing the site has: %+v", g)
+	}
+
+	if r := thing(t, p, "segment", "IoT").Thing.Range; r == nil || *r != (snapshot.Range{Net: "198.51.100.0/24", Own: "198.51.100.1", From: "198.51.100.50", To: "198.51.100.249"}) {
+		t.Errorf("IoT's range, the gateway's own address in it and what DHCP hands out: %+v", r)
+	}
+	if r := thing(t, p, "segment", "Guest").Thing.Range; r == nil || r.From != "" {
+		t.Errorf("Guest, whose DHCP is off: %+v", r)
+	}
+	if c := thing(t, p, "client", "00:00:5e:00:53:42").Thing; !c.Kept {
+		t.Errorf("nas, whose address is kept for it: %+v", c)
+	}
+	if c := thing(t, p, "client", "00:00:5e:00:53:41").Thing; c.Kept {
+		t.Errorf("desk-pc, whose address isn't: %+v", c)
 	}
 }
 

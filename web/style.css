@@ -4191,6 +4191,7 @@ a.tn:hover {
   flex: none;
 }
 .tn .title {
+  font: inherit;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -4201,6 +4202,342 @@ a.tn:hover {
 .tie + .facts,
 .tie + .eyebrow {
   margin-top: var(--o-space-4);
+}
+/* The network (design pieces, The network). A drawing in a tile of its own,
+   under its eyebrow. */
+.plate {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--o-space-4);
+  margin: 0 0 var(--o-space-4);
+  padding: var(--o-space-6);
+}
+.plate .eyebrow {
+  margin: 0;
+  font: var(--o-type-eyebrow);
+  letter-spacing: var(--o-track-eyebrow);
+  text-transform: uppercase;
+  color: var(--o-ink-3);
+}
+.plate .eyebrow a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--o-space-1);
+  color: inherit;
+  text-decoration: none;
+}
+.plate .eyebrow a:hover {
+  color: var(--o-ink-1);
+}
+.plate .detail {
+  margin: 0;
+  font: var(--o-type-small);
+  color: var(--o-ink-3);
+}
+#map {
+  margin-top: var(--o-space-6);
+}
+#drawn {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr));
+  gap: var(--o-space-4);
+  align-items: start;
+}
+#drawn:not(:empty) {
+  margin-top: var(--o-space-6);
+}
+#drawn .plate {
+  margin: 0;
+}
+/* The map: what joins through a thing stands at its right, one stem and one
+   branch away, each 28 px. A thing alone there is at the stem's end. */
+.tree {
+  overflow-x: auto;
+  padding: var(--o-space-4) var(--o-space-1);
+  background-image: radial-gradient(var(--o-line-2) 1px, transparent 1.2px);
+  background-size: 16px 16px;
+}
+.tree ul {
+  display: grid;
+  gap: var(--o-space-2);
+  width: max-content;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tree li {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.tree .tn {
+  flex: none;
+}
+.tn.dn {
+  border: 1px dashed var(--o-down);
+}
+.tree li > ul {
+  position: relative;
+  margin-left: 28px;
+  padding-left: 28px;
+}
+.tree li > ul:has(> li:only-child) {
+  padding-left: 0;
+}
+/* The stem, from the thing to the line its own hang from. */
+.tree li > ul::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  width: 28px;
+  border-top: 1px solid var(--o-line-2);
+}
+.tree li > ul:has(> li:only-child.dn)::before {
+  border-top: 1.5px dashed var(--o-down);
+}
+/* The branch to each, and its part of the line between them, which ends with
+   the first and the last pill. */
+.tree li > ul > li:not(:only-child)::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  width: 28px;
+  border-top: 1px solid var(--o-line-2);
+}
+.tree li > ul > li:not(:only-child)::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: calc(-1 * var(--o-space-2));
+  left: -28px;
+  border-left: 1px solid var(--o-line-2);
+}
+.tree li > ul > li:first-child::after {
+  top: calc(50% - 18px);
+}
+.tree li > ul > li:last-child::after {
+  bottom: calc(50% - 18px);
+}
+.tree li > ul > li.fast::before {
+  border-top-width: 2px;
+}
+.tree li > ul > li.dn::before {
+  border-top: 1.5px dashed var(--o-down);
+}
+/* A switch's front: its sockets, the odd ports over the even. */
+.front {
+  display: grid;
+  grid-template-columns: repeat(var(--ports), 28px);
+  gap: 6px 4px;
+  width: max-content;
+  max-width: 100%;
+  margin: 0;
+  padding: var(--o-space-3);
+  overflow-x: auto;
+  list-style: none;
+  background: var(--o-sunk);
+  border: 1px solid var(--o-line-1);
+  border-radius: var(--o-radius-3);
+}
+.port > * {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  border-radius: var(--o-radius-1);
+  text-decoration: none;
+}
+.port i {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 22px;
+  border-radius: var(--o-radius-1);
+  box-shadow: inset 0 0 0 1px var(--o-line-2);
+}
+.port i.on {
+  background: var(--o-press);
+  box-shadow: inset 0 -3px 0 var(--sp);
+}
+.port i.dn {
+  box-shadow: none;
+  outline: 1.5px dashed var(--o-down);
+  outline-offset: -1.5px;
+}
+.port a:hover b {
+  color: var(--o-ink-1);
+}
+.port b {
+  font: var(--o-type-micro);
+  font-weight: 400;
+  color: var(--o-ink-3);
+}
+.port .ic,
+.marks .ic,
+.plate .eyebrow .ic {
+  width: 12px;
+  height: 12px;
+}
+.port .ic {
+  color: var(--o-ink-2);
+}
+/* What the marks of a drawing mean. */
+.marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px var(--o-space-4);
+  margin: 0;
+  font: var(--o-type-small);
+  color: var(--o-ink-3);
+}
+.marks span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.marks i {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--c);
+}
+.meters + .eyebrow {
+  margin-top: var(--o-space-5);
+}
+/* A segment's addresses, sixteen a row. */
+.amap {
+  display: grid;
+  grid-template-columns: repeat(16, 14px);
+  gap: var(--o-space-0);
+}
+.amap > * {
+  width: 14px;
+  height: 14px;
+  border-radius: var(--o-radius-1);
+  background: var(--o-sunk);
+}
+.amap .held,
+.marks .held {
+  background: var(--o-ink-3);
+}
+.amap .kept,
+.marks .kept {
+  background: var(--o-press);
+}
+.amap .kept {
+  display: grid;
+  place-items: center;
+}
+.amap .kept::after {
+  content: "";
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--o-ink-3);
+}
+.amap .range,
+.marks .range {
+  box-shadow: inset 0 0 0 1px var(--o-line-2);
+}
+.amap .new,
+.marks .new {
+  margin: 0;
+  background: var(--o-new-tint);
+  box-shadow: inset 0 0 0 1px var(--o-new);
+}
+.front + .marks,
+.amap + .marks {
+  margin-top: var(--o-space-3);
+}
+.plate .marks {
+  margin-top: 0;
+}
+@media (max-width: 719.98px) {
+  /* On a phone the map reads top to bottom, and a front narrows its ports. */
+  .tree {
+    padding: var(--o-space-4) var(--o-space-2);
+  }
+  .tree li {
+    display: block;
+  }
+  .tree ul {
+    grid-template-columns: minmax(0, auto);
+    justify-content: start;
+    width: auto;
+  }
+  .tree .tn {
+    height: auto;
+    min-height: 36px;
+    padding-block: 6px;
+    white-space: normal;
+  }
+  .tree li > ul,
+  .tree li > ul:has(> li:only-child) {
+    margin: var(--o-space-4) 0 0 20px;
+    padding-left: 28px;
+  }
+  .tree li > ul::before,
+  .tree li > ul:has(> li:only-child.dn)::before {
+    top: calc(-1 * var(--o-space-4));
+    right: auto;
+    left: 0;
+    width: 0;
+    height: var(--o-space-4);
+    border-top: 0;
+    border-left: 1px solid var(--o-line-2);
+  }
+  .tree li > ul > li::before,
+  .tree li > ul > li:not(:only-child)::before {
+    content: "";
+    position: absolute;
+    top: 18px;
+    right: 100%;
+    width: 28px;
+    border-top: 1px solid var(--o-line-2);
+  }
+  .tree li > ul > li.dn::before,
+  .tree li > ul > li.dn:not(:only-child)::before {
+    border-top: 1.5px dashed var(--o-down);
+  }
+  .tree li > ul > li::after,
+  .tree li > ul > li:not(:only-child)::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -28px;
+    border-left: 1px solid var(--o-line-2);
+  }
+  .tree li > ul > li:last-child::after {
+    bottom: auto;
+    height: 36px;
+  }
+  /* One thing under another that is alone itself, as a switch under the
+     gateway, keeps its place: there is nothing to tell it from. */
+  .tree li:only-child > ul:has(> li:only-child) {
+    margin-left: 0;
+    padding-left: 0;
+  }
+  .tree li:only-child > ul:has(> li:only-child)::before {
+    left: 20px;
+  }
+  .tree li:only-child > ul > li:only-child::before,
+  .tree li:only-child > ul > li:only-child::after {
+    content: none;
+  }
+  .front {
+    grid-template-columns: repeat(var(--ports), 20px);
+    gap: 6px 3px;
+    padding: 10px;
+  }
+}
+@media (forced-colors: active) {
+  .port i,
+  .amap > *,
+  .marks i {
+    forced-color-adjust: none;
+  }
 }
 /* A new client's icon, after its name in a list. */
 .new {

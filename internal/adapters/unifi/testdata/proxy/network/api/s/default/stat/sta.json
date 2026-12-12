@@ -22,7 +22,8 @@
       "uptime": 1209600,
       "hostname": "nas",
       "sw_mac": "00:00:5e:00:53:20",
-      "sw_port": 3
+      "sw_port": 3,
+      "use_fixedip": true
     },
     {
       "mac": "00:00:5e:00:53:43",

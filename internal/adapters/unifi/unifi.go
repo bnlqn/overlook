@@ -107,6 +107,8 @@ type device struct {
 	// Updatable says that newer firmware waits to be installed. A gateway
 	// console's firmware is UniFi OS itself.
 	Updatable bool `json:"firmwareUpdatable"`
+	// Features are what it does, such as switching or accessPoint.
+	Features []string `json:"features"`
 }
 
 // pending is a device waiting to be adopted, which has no name yet.
@@ -183,10 +185,24 @@ type station struct {
 	Network string `json:"network_id"`
 	// Uptime is how long it has been connected, in seconds.
 	Uptime int64 `json:"uptime"`
+	// Fixed says that its address is kept for it.
+	Fixed bool `json:"use_fixedip"`
 }
 
-// hardware is a device as the older API has it, which alone lists its ports.
+// uplink is what a device is joined to the network through: the other
+// device's MAC and its port's number, which one joined by radio has none of.
+type uplink struct {
+	MAC  string `json:"uplink_mac"`
+	Port int    `json:"uplink_remote_port"`
+}
+
+// hardware is a device as the older API has it, which alone lists its ports
+// and says what it joins through: Uplink now, and Last when it was last
+// connected.
 type hardware struct {
+	Uplink uplink `json:"uplink"`
+	Last   uplink `json:"last_uplink"`
+
 	MAC   string `json:"mac"`
 	Ports []struct {
 		Index int    `json:"port_idx"`
@@ -194,6 +210,8 @@ type hardware struct {
 		Up    bool   `json:"up"`
 		// Speed is the link's, in Mbit/s.
 		Speed int `json:"speed"`
+		// Power says that the port powers what is plugged in.
+		Power bool `json:"poe_enable"`
 	} `json:"port_table"`
 }
 
@@ -203,6 +221,11 @@ type segment struct {
 	Name   string `json:"name"`
 	VLAN   int    `json:"vlan"`
 	Subnet string `json:"ip_subnet"`
+	// DHCP says whether the gateway hands out addresses in it, From the first
+	// To the last.
+	DHCP bool   `json:"dhcpd_enabled"`
+	From string `json:"dhcpd_start"`
+	To   string `json:"dhcpd_stop"`
 }
 
 // wifi is a Wi-Fi network, which the older API calls its wlanconf.
@@ -364,6 +387,7 @@ func parts(all []read, waiting []pending, app *sysinfo, link string, now time.Ti
 		// how busy and full it is, or its state, in red or orange where it
 		// went wrong.
 		slices.SortFunc(r.devices, func(a, b device) int { return cmp.Compare(a.Name, b.Name) })
+		named := names(r.devices)
 		rows := []snapshot.Row{}
 		for _, d := range r.devices {
 			row := snapshot.Row{
@@ -372,6 +396,10 @@ func parts(all []read, waiting []pending, app *sysinfo, link string, now time.Ti
 			}
 			if id := cmp.Or(d.MAC, d.ID); id != "" {
 				row.Thing = &snapshot.Thing{Kind: "device", ID: id}
+				if slices.Contains(d.Features, "accessPoint") {
+					row.Thing.Is = "access_point"
+				}
+				joined(row.Thing, r.hardware, named)
 			}
 			if s, ok := r.stats[d.ID]; ok {
 				online++

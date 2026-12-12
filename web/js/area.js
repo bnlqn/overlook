@@ -12,10 +12,12 @@ import {
   chart,
   checkRows,
   closeup,
+  frontTiles,
   guestsTable,
   hostsTable,
   isMachine,
   kindTabs,
+  networkTree,
   resolversTable,
   routesTable,
   section,
@@ -23,6 +25,7 @@ import {
   stacksTable,
   stateIcon,
   summary,
+  svg,
   TONE,
   thingsTable,
   thingView,
@@ -102,9 +105,12 @@ function drawList(l, a, { all = true, said = false } = {}) {
   const h = (HERE.list ?? l.id) === l.id && l.table(a, l.view);
   $(l.id).hidden = !h;
   // With one kind only, as Security's certificates are, there is no tab to go to.
-  if (l.id === "hosts") $("hosts-kinds").hidden = !(a.lists?.length > 1) || (HERE.list ?? "hosts") !== "hosts";
+  if (l.id === "hosts") {
+    const tabs = $("hosts-kinds");
+    tabs.hidden = !(a.lists?.length > 1) || !["hosts", "map"].includes(HERE.list ?? "hosts");
+    if (!tabs.hidden) tabs.innerHTML = kindTabs(a.lists, HERE.list === "map" ? "map" : listIn(a).kind, !!a.map);
+  }
   if (!h) return;
-  if (l.id === "hosts" && !$("hosts-kinds").hidden) $("hosts-kinds").innerHTML = kindTabs(a.lists, listIn(a).kind);
   $(`${l.id}-views`).innerHTML = h.views ?? "";
   if (all) {
     document.querySelector(`#${l.id} .lst-head`).innerHTML = h.head;
@@ -161,12 +167,16 @@ const phone = matchMedia("(max-width: 719.98px)");
 
 // The thing the close-up showed last, which leaving it gives the keyboard back to.
 let shown = "";
+// Its address.
+let from = "";
 
 const rowsOf = () => [...document.querySelectorAll("main .list tbody tr")];
 
-/** Leaving a close-up gives the keyboard back to the row it was opened from. */
+/** Leaving a close-up gives the keyboard back to the row, or the place in a drawing, it was opened from. */
 function closed() {
-  const row = rowsOf().find((r) => r.dataset.id === shown);
+  const row =
+    rowsOf().find((r) => r.dataset.id === shown) ??
+    [...document.querySelectorAll("#map a, #drawn a")].find((x) => x.hash === from);
   shown = "";
   panel.classList.remove("full");
   row?.focus();
@@ -238,6 +248,7 @@ function drawCloseup(m) {
     } catch {}
   }
   shown = id;
+  from = location.hash;
 }
 
 function draw(m) {
@@ -269,6 +280,17 @@ function draw(m) {
     : "";
   document.getElementById("summary").innerHTML = [state, summary(a.summary)].filter(Boolean).join(" · ");
   for (const l of LISTS) drawList(l, a);
+  // The Network's own page has its devices alone, and leads to the whole map.
+  $("map").hidden = alone || !a.map;
+  $("map").innerHTML = $("map").hidden
+    ? ""
+    : `<h2 class="eyebrow"><a href="${to("network/map")}">${t("page.map")}${svg("chevron")}</a></h2>${networkTree(a.map, false)}`;
+  $("drawn").innerHTML =
+    HERE.list === "map" && a.map
+      ? `<section class="tile plate">${networkTree(a.map)}</section>`
+      : KIND === "port" && HERE.list
+        ? frontTiles(a.fronts)
+        : "";
   document.getElementById("charts").innerHTML = alone ? "" : a.charts.map((c) => chart(c, range, m.now)).join("");
   // The sections in the order their sources gave them, each source's
   // together, flowing down two columns of about the same height.

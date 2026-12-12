@@ -56,6 +56,7 @@ test("each page is named as the plan names it (docs/screens/README.md, section 6
     "servers/hosts": "Hosts",
     "servers/guests": "Guests",
     "servers/stacks": "Stacks",
+    "network/map": "Map",
     "network/clients": "Clients",
     "network/devices": "Devices",
     "network/ports": "Ports",

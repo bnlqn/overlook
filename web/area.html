@@ -39,6 +39,8 @@
     <p id="summary" data-t="loading"></p>
   </header>
   <div id="tabs"></div>
+  <!-- How the network hangs together, on the Network's own page. -->
+  <section class="tile plate" id="map" hidden></section>
   <section class="lst" id="checks" hidden>
     <header class="lst-head">
       <div><h2 data-t="palette.checks"></h2><p data-t="area.checks_hint"></p></div>
@@ -49,6 +51,9 @@
        kind of thing it has behind a tab, and the Network area's resolvers and
        routes (js/area.js). -->
   <div id="hosts-kinds" hidden></div>
+  <!-- What a screen of the Network draws under its tabs: the whole map, or over
+       the ports their switches' fronts. -->
+  <div id="drawn"></div>
   <section class="lst list" id="hosts" hidden aria-labelledby="hosts-title">
     <header class="lst-head"></header>
     <div id="hosts-views"></div>
