@@ -20,6 +20,7 @@ thing is what needs the owner.
 | [tokens.css](tokens.css) | every colour, size, font and timing, as CSS properties, in both looks |
 | [specimen.html](specimen.html) | the tokens and the pieces drawn, in both looks, at desktop and phone width |
 | [sprite.svg](sprite.svg) | the icons, as one SVG sprite |
+| [conformance.md](conformance.md) | where the page differs from the specimen, and what closes each difference or why it stays |
 | [fonts/](fonts/) | Geist and Geist Mono, under the OFL, for the specimen |
 
 The page draws all of this for the screens that exist (§13); the screens the
