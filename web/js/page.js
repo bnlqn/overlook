@@ -503,6 +503,8 @@ function areaOf(area, snap, checks, engines, told) {
   const up = mine.filter((c) => c.state === "up").length;
   const silence = silent(snap, decided.sources);
   const strip = worst(mine);
+  const lists = thingLists(own, told);
+  const fronts = frontsOf(lists);
   return {
     area,
     shown,
@@ -529,7 +531,9 @@ function areaOf(area, snap, checks, engines, told) {
       }),
     hosts: hostList(own, told),
     apps: area === "apps" ? appList(snap.apps, checks) : null,
-    lists: thingLists(own, told),
+    lists,
+    fronts,
+    map: networkMap(lists, fronts),
     // Whether Overlook has a memory, and why not, which a client's close-up says.
     memory: snap.memory ?? { kept: false },
     // Whether the owner has turned lookups on, without which no lookup is shown (ADR 0025).
@@ -1282,6 +1286,13 @@ export function thingLists(sections, told = new Map()) {
         disk: null,
         facts: r.thing.facts ?? [],
         ties: r.thing.ties ?? [],
+        // Where a device joins and its ports, a segment's addresses, and a client's.
+        is: r.thing.is ?? null,
+        uplink: r.thing.uplink ?? null,
+        ports: r.thing.ports ?? [],
+        range: r.thing.range ?? null,
+        ip: r.thing.address ?? null,
+        kept: r.thing.kept === true,
         // The lookups of the resolvers tied to a client by its address, where the owner has them on.
         lookups: r.thing.lookups ?? [],
         // What Overlook's memory knows of a client, where it has one.
@@ -1309,6 +1320,130 @@ export function thingLists(sections, told = new Map()) {
   return lists.length ? lists : null;
 }
 
+const TEN_GIGABIT = 10_000;
+
+/** The rows of one kind in an area's lists. */
+const rowsOf = (lists, kind) => lists?.find((l) => l.kind === kind)?.rows ?? [];
+
+/**
+ * A device's ports as they sit on it, each with what is plugged in, as the
+ * clients and the other devices say: a port is down where the check that
+ * watches one of those is, which is when it should answer and doesn't. Null
+ * for a device whose source lists none.
+ */
+function frontOf(lists, device) {
+  if (!device.ports.length) return null;
+  const mine = (kind) => rowsOf(lists, kind).filter((r) => r.source === device.source);
+  const ports = device.ports.map((p) => {
+    const on = [
+      ...mine("device").filter((d) => d.uplink?.device === device.id && d.uplink.port === p.n),
+      ...(p.id ? mine("client").filter((c) => c.ties.some((x) => x.kind === "port" && x.id === p.id)) : []),
+    ];
+    return {
+      n: p.n,
+      id: p.id ?? null,
+      speed: p.speed ?? 0,
+      poe: p.poe === true,
+      on,
+      down: on.some((r) => r.state === "down"),
+    };
+  });
+  return { row: device, ports };
+}
+
+/** The front of every device that has ports. */
+const frontsOf = (lists) =>
+  rowsOf(lists, "device")
+    .map((d) => frontOf(lists, d))
+    .filter(Boolean);
+
+/**
+ * How the network hangs together: the devices, each under the one it joins
+ * through, from those that join through none. Each says how many clients join
+ * it by Wi-Fi and by cable; a client that a check watches, or that the owner
+ * says is the same machine as a host or a guest, is drawn under it instead,
+ * with its port if it has one. joined is false where no device says what it joins
+ * through. Null where no source gives devices.
+ */
+function networkMap(lists, fronts) {
+  const devices = rowsOf(lists, "device");
+  if (!devices.length) return null;
+  const within = (d) => devices.filter((x) => x.source === d.source && x.uplink?.device === d.id);
+  const placed = new Set();
+  const node = (row, port = 0, speed = 0) => {
+    placed.add(row);
+    const ports = fronts.find((f) => f.row === row)?.ports ?? [];
+    const speedAt = (n) => ports.find((p) => p.n === n)?.speed ?? 0;
+    const below = within(row)
+      .filter((d) => !placed.has(d))
+      .sort((a, b) => (a.uplink.port || Number.POSITIVE_INFINITY) - (b.uplink.port || Number.POSITIVE_INFINITY));
+    const wired = ports.flatMap((p) =>
+      p.on.filter((r) => r.kind === "client").map((r) => ({ row: r, port: p.n, fast: p.speed >= TEN_GIGABIT })),
+    );
+    const wifi = rowsOf(lists, "client")
+      .filter((c) => c.source === row.source && c.ties.some((x) => x.kind === "device" && x.id === row.id))
+      .map((r) => ({ row: r, port: 0, fast: false }));
+    const named = ({ row: r }) => r.told?.check || r.told?.same;
+    return {
+      row,
+      port,
+      fast: speed >= TEN_GIGABIT,
+      wifi: wifi.filter((c) => !named(c)).length,
+      cable: wired.filter((c) => !named(c)).length,
+      children: [
+        // One already drawn, where two say they join through each other, isn't drawn twice.
+        ...below.flatMap((d) => (placed.has(d) ? [] : [node(d, d.uplink.port ?? 0, speedAt(d.uplink.port))])),
+        ...[...wired, ...wifi].filter(named).map((c) => ({ ...c, wifi: 0, cable: 0, children: [] })),
+      ],
+    };
+  };
+  const parent = (d) => devices.find((x) => x.source === d.source && x.id === d.uplink?.device);
+  // The device at the top of each: climbed for as many steps as there are
+  // devices, so that a ring of them ends on one of its own.
+  const roots = [];
+  for (const d of devices) {
+    const top = devices.reduce((at) => parent(at) ?? at, d);
+    if (!placed.has(top)) roots.push(node(top));
+  }
+  return { roots, joined: devices.some(parent), sources: [...new Set(devices.map((d) => d.source))] };
+}
+
+/** The most addresses the address map draws: those of a /24. */
+const MOST_ADDRESSES = 256;
+const toNumber = (ip) => ip.split(".").reduce((n, part) => n * 256 + Number(part), 0);
+const toAddress = (n) => [24, 16, 8, 0].map((bits) => Math.floor(n / 2 ** bits) % 256).join(".");
+
+/**
+ * Every address of a segment, in order: held by a client, kept for one or for
+ * the gateway, held by a new client, in the range DHCP hands out, or free,
+ * with the client that holds it. Null where its source says no range.
+ *
+ * ponytail: a segment wider than a /24 has no map, since 256 squares are what
+ * one can be read by; page through its /24s once an owner has one.
+ */
+function addressesOf(lists, segment) {
+  if (!segment.range) return null;
+  const { net, own, from, to } = segment.range;
+  const [first, bits] = net.split("/");
+  const size = 2 ** (32 - bits);
+  if (size > MOST_ADDRESSES) return null;
+  const clients = new Map(
+    rowsOf(lists, "client")
+      .filter((c) => c.source === segment.source && c.ip)
+      .map((c) => [c.ip, c]),
+  );
+  const cells = Array.from({ length: size }, (_, i) => {
+    const n = toNumber(first) + i;
+    const ip = toAddress(n);
+    const row = clients.get(ip) ?? null;
+    const inRange = !!from && !!to && n >= toNumber(from) && n <= toNumber(to);
+    const held = row?.seen?.new ? "new" : row?.kept || ip === own ? "kept" : row && "held";
+    const as = held ?? (inRange ? "range" : "free");
+    return { ip, as, row };
+  });
+  return { net, cells };
+}
+
 /**
  * What a thing's close-up holds, from its area as page() says it: its row,
  * the things it is tied to, as its source says, and the things tied to it,
@@ -1322,6 +1457,8 @@ function tiedCloseup(area, kind, source, id) {
   return {
     thing,
     memory: area.memory,
+    front: kind === "device" ? frontOf(area.lists, thing) : null,
+    addresses: kind === "segment" ? addressesOf(area.lists, thing) : null,
     ties: thing.ties.map((t) => ({ role: t.role, row: at(t.kind, t.id) })).filter((t) => t.row),
     // The resolvers its lookups came through, each a resolver this area lists.
     lookups: !area.lookups

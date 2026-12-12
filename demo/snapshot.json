@@ -2721,14 +2721,26 @@
       "rows": [
         {
           "title": { "name": "ap-garden" },
-          "thing": { "kind": "device", "id": "00:00:5e:00:53:20" },
+          "thing": {
+            "kind": "device",
+            "id": "00:00:5e:00:53:20",
+            "is": "access_point",
+            "uplink": { "device": "00:00:5e:00:53:21" },
+            "ties": [{ "kind": "device", "id": "00:00:5e:00:53:21", "role": { "key": "unifi.tie.device" } }]
+          },
           "value": { "key": "unifi.interrupted" },
           "detail": { "key": "unifi.device_detail", "args": { "model": "U6 Mesh", "firmware": "6.7.31" } },
           "tone": "orange"
         },
         {
           "title": { "name": "ap-hall" },
-          "thing": { "kind": "device", "id": "00:00:5e:00:53:21" },
+          "thing": {
+            "kind": "device",
+            "id": "00:00:5e:00:53:21",
+            "is": "access_point",
+            "uplink": { "device": "00:00:5e:00:53:24", "port": 2 },
+            "ties": [{ "kind": "port", "id": "switch-rack/2", "role": { "key": "unifi.tie.port" } }]
+          },
           "value": { "key": "unifi.up_for", "args": { "ms": 1036200000 } },
           "detail": { "key": "unifi.device_detail", "args": { "model": "U7 Pro", "firmware": "7.1.68" } },
           "meters": [
@@ -2738,7 +2750,13 @@
         },
         {
           "title": { "name": "ap-loft" },
-          "thing": { "kind": "device", "id": "00:00:5e:00:53:22" },
+          "thing": {
+            "kind": "device",
+            "id": "00:00:5e:00:53:22",
+            "is": "access_point",
+            "uplink": { "device": "00:00:5e:00:53:24", "port": 12 },
+            "ties": [{ "kind": "port", "id": "switch-rack/12", "role": { "key": "unifi.tie.port" } }]
+          },
           "value": { "key": "unifi.up_for", "args": { "ms": 1036300000 } },
           "detail": { "key": "unifi.device_detail", "args": { "model": "U6 Lite", "firmware": "6.7.31" } },
           "meters": [
@@ -2748,7 +2766,17 @@
         },
         {
           "title": { "name": "gateway" },
-          "thing": { "kind": "device", "id": "00:00:5e:00:53:23" },
+          "thing": {
+            "kind": "device",
+            "id": "00:00:5e:00:53:23",
+            "ports": [
+              { "n": 1, "id": "gateway/1", "speed": 2500 },
+              { "n": 2 },
+              { "n": 3, "id": "gateway/3", "speed": 1000 },
+              { "n": 4, "id": "gateway/4", "speed": 1000 },
+              { "n": 5 }
+            ]
+          },
           "value": { "key": "unifi.up_for", "args": { "ms": 1036800000 } },
           "detail": { "key": "unifi.device_detail", "args": { "model": "UCG Ultra", "firmware": "4.4.6" } },
           "meters": [
@@ -2758,7 +2786,40 @@
         },
         {
           "title": { "name": "switch-rack" },
-          "thing": { "kind": "device", "id": "00:00:5e:00:53:24" },
+          "thing": {
+            "kind": "device",
+            "id": "00:00:5e:00:53:24",
+            "uplink": { "device": "00:00:5e:00:53:23", "port": 1 },
+            "ports": [
+              { "n": 1, "id": "switch-rack/1", "speed": 2500 },
+              { "n": 2, "id": "switch-rack/2", "speed": 1000, "poe": true },
+              { "n": 3, "id": "switch-rack/3", "speed": 1000 },
+              { "n": 4, "id": "switch-rack/4", "speed": 1000 },
+              { "n": 5, "id": "switch-rack/5", "speed": 100 },
+              { "n": 6, "id": "switch-rack/6", "speed": 1000, "poe": true },
+              { "n": 7, "id": "switch-rack/7", "speed": 2500 },
+              { "n": 8, "id": "switch-rack/8", "speed": 1000 },
+              { "n": 9, "id": "switch-rack/9", "speed": 1000 },
+              { "n": 10, "id": "switch-rack/10", "speed": 1000 },
+              { "n": 11, "id": "switch-rack/11", "speed": 1000 },
+              { "n": 12, "id": "switch-rack/12", "speed": 1000, "poe": true },
+              { "n": 13 },
+              { "n": 14 },
+              { "n": 15 },
+              { "n": 16 },
+              { "n": 17 },
+              { "n": 18 },
+              { "n": 19 },
+              { "n": 20 },
+              { "n": 21 },
+              { "n": 22 },
+              { "n": 23 },
+              { "n": 24 },
+              { "n": 25 },
+              { "n": 26 }
+            ],
+            "ties": [{ "kind": "port", "id": "gateway/1", "role": { "key": "unifi.tie.port" } }]
+          },
           "value": { "key": "unifi.up_for", "args": { "ms": 1036500000 } },
           "detail": { "key": "unifi.device_detail", "args": { "model": "USW Pro 24 PoE", "firmware": "7.2.123" } },
           "meters": [
@@ -2768,9 +2829,24 @@
         },
         {
           "title": { "name": "switch-study" },
-          "thing": { "kind": "device", "id": "00:00:5e:00:53:25" },
+          "thing": {
+            "kind": "device",
+            "id": "00:00:5e:00:53:25",
+            "uplink": { "device": "00:00:5e:00:53:24", "port": 11 },
+            "ports": [
+              { "n": 1, "id": "switch-study/1", "speed": 1000 },
+              { "n": 2, "id": "switch-study/2", "speed": 1000 },
+              { "n": 3, "id": "switch-study/3", "speed": 1000 },
+              { "n": 4, "id": "switch-study/4", "speed": 1000 },
+              { "n": 5, "id": "switch-study/5", "speed": 1000 },
+              { "n": 6, "id": "switch-study/6", "speed": 1000, "poe": true },
+              { "n": 7, "id": "switch-study/7", "speed": 1000, "poe": true },
+              { "n": 8, "id": "switch-study/8", "speed": 1000 }
+            ],
+            "ties": [{ "kind": "port", "id": "switch-rack/11", "role": { "key": "unifi.tie.port" } }]
+          },
           "value": { "key": "unifi.up_for", "args": { "ms": 1036400000 } },
-          "detail": { "key": "unifi.device_detail", "args": { "model": "USW Flex Mini", "firmware": "2.1.6" } },
+          "detail": { "key": "unifi.device_detail", "args": { "model": "USW Lite 8 PoE", "firmware": "2.1.6" } },
           "meters": [
             { "label": { "key": "unifi.cpu_meter" }, "used": 3.4, "total": 100 },
             { "label": { "key": "unifi.ram_meter" }, "used": 52.8, "total": 100 }
@@ -2801,6 +2877,7 @@
           "thing": {
             "kind": "client",
             "id": "00:00:5e:00:53:66",
+            "address": "198.51.100.70",
             "seen": {
               "first": "2026-10-18T07:30:00Z",
               "last": "2026-10-28T09:30:00Z",
@@ -3046,6 +3123,7 @@
           "thing": {
             "kind": "client",
             "id": "00:00:5e:00:53:68",
+            "address": "198.51.100.72",
             "seen": {
               "first": "2026-09-09T10:30:00Z",
               "last": "2026-10-28T09:30:00Z",
@@ -3291,6 +3369,7 @@
           "thing": {
             "kind": "client",
             "id": "00:00:5e:00:53:67",
+            "address": "198.51.100.71",
             "seen": {
               "first": "2026-09-24T04:30:00Z",
               "last": "2026-10-28T09:30:00Z",
@@ -3536,6 +3615,8 @@
           "thing": {
             "kind": "client",
             "id": "00:00:5e:00:53:48",
+            "address": "192.0.2.11",
+            "kept": true,
             "seen": {
               "first": "2026-09-09T04:30:00Z",
               "last": "2026-10-28T09:30:00Z",
@@ -3774,6 +3855,7 @@
           "thing": {
             "kind": "client",
             "id": "00:00:5e:00:53:65",
+            "address": "198.51.100.69",
             "seen": {
               "first": "2026-10-16T00:30:00Z",
               "last": "2026-10-28T09:30:00Z",
@@ -4019,6 +4101,7 @@
           "thing": {
             "kind": "client",
             "id": "00:00:5e:00:53:64",
+            "address": "198.51.100.68",
             "seen": {
               "first": "2026-10-28T06:30:00Z",
               "last": "2026-10-28T09:30:00Z",
@@ -4265,6 +4348,7 @@
           "thing": {
             "kind": "client",
             "id": "00:00:5e:00:53:4d",
+            "address": "198.51.100.45",
             "seen": {
               "first": "2026-09-23T07:30:00Z",
               "last": "2026-10-28T09:30:00Z",
@@ -4503,6 +4587,7 @@
           "thing": {
             "kind": "client",
             "id": "00:00:5e:00:53:4e",
+            "address": "198.51.100.46",
             "seen": {
               "first": "2026-09-28T21:30:00Z",
               "last": "2026-10-28T09:30:00Z",
@@ -4741,6 +4826,7 @@
           "thing": {
             "kind": "client",
             "id": "00:00:5e:00:53:4c",
+            "address": "198.51.100.44",
             "seen": {
               "first": "2026-09-03T02:30:00Z",
               "last": "2026-10-28T09:30:00Z",
@@ -5219,6 +5305,7 @@
           "thing": {
             "kind": "client",
             "id": "00:00:5e:00:53:62",
+            "address": "198.51.100.66",
             "seen": {
               "first": "2026-09-15T14:30:00Z",
               "last": "2026-10-28T09:30:00Z",
@@ -5464,6 +5551,7 @@
           "thing": {
             "kind": "client",
             "id": "00:00:5e:00:53:5a",
+            "address": "192.0.2.58",
             "seen": {
               "first": "2026-09-22T15:30:00Z",
               "last": "2026-10-28T09:30:00Z",
@@ -5709,6 +5797,7 @@
           "thing": {
             "kind": "client",
             "id": "00:00:5e:00:53:51",
+            "address": "203.0.113.20",
             "seen": {
               "first": "2026-10-09T00:30:00Z",
               "last": "2026-10-28T09:30:00Z",
@@ -5947,6 +6036,8 @@
           "thing": {
             "kind": "client",
             "id": "00:00:5e:00:53:47",
+            "address": "198.51.100.42",
+            "kept": true,
             "seen": {
               "first": "2026-10-01T14:30:00Z",
               "last": "2026-10-28T09:30:00Z",
@@ -6185,6 +6276,7 @@
           "thing": {
             "kind": "client",
             "id": "00:00:5e:00:53:50",
+            "address": "192.0.2.25",
             "seen": {
               "first": "2026-08-11T11:30:00Z",
               "last": "2026-10-28T09:30:00Z",
@@ -6423,6 +6515,7 @@
           "thing": {
             "kind": "client",
             "id": "00:00:5e:00:53:5d",
+            "address": "203.0.113.61",
             "seen": {
               "first": "2026-08-30T10:30:00Z",
               "last": "2026-10-28T09:30:00Z",
@@ -6915,6 +7008,7 @@
           "thing": {
             "kind": "client",
             "id": "00:00:5e:00:53:55",
+            "address": "192.0.2.53",
             "seen": {
               "first": "2026-10-26T07:30:00Z",
               "last": "2026-10-28T09:30:00Z",
@@ -7161,6 +7255,7 @@
           "thing": {
             "kind": "client",
             "id": "00:00:5e:00:53:41",
+            "kept": true,
             "address": "192.0.2.12",
             "lookups": [{ "source": "Primary DNS", "n": 96215, "over": 86400000 }],
             "seen": {
@@ -7401,6 +7496,8 @@
           "thing": {
             "kind": "client",
             "id": "00:00:5e:00:53:42",
+            "address": "192.0.2.10",
+            "kept": true,
             "seen": {
               "first": "2026-09-06T21:30:00Z",
               "last": "2026-10-28T09:30:00Z",
@@ -7639,6 +7736,7 @@
           "thing": {
             "kind": "client",
             "id": "00:00:5e:00:53:5b",
+            "address": "203.0.113.59",
             "seen": {
               "first": "2026-09-10T13:30:00Z",
               "last": "2026-10-28T09:30:00Z",
@@ -7884,6 +7982,7 @@
           "thing": {
             "kind": "client",
             "id": "00:00:5e:00:53:5c",
+            "address": "203.0.113.60",
             "seen": {
               "first": "2026-08-17T10:30:00Z",
               "last": "2026-10-28T09:30:00Z",
@@ -8376,6 +8475,7 @@
           "thing": {
             "kind": "client",
             "id": "00:00:5e:00:53:54",
+            "address": "192.0.2.52",
             "seen": {
               "first": "2026-10-07T16:30:00Z",
               "last": "2026-10-28T09:30:00Z",
@@ -8621,6 +8721,7 @@
           "thing": {
             "kind": "client",
             "id": "00:00:5e:00:53:46",
+            "address": "198.51.100.41",
             "seen": {
               "first": "2026-09-19T03:30:00Z",
               "last": "2026-10-28T09:30:00Z",
@@ -8859,6 +8960,7 @@
           "thing": {
             "kind": "client",
             "id": "00:00:5e:00:53:60",
+            "address": "198.51.100.64",
             "seen": {
               "first": "2026-09-18T23:30:00Z",
               "last": "2026-10-28T09:30:00Z",
@@ -9104,6 +9206,7 @@
           "thing": {
             "kind": "client",
             "id": "00:00:5e:00:53:5f",
+            "address": "198.51.100.63",
             "seen": {
               "first": "2026-08-27T20:30:00Z",
               "last": "2026-10-28T09:30:00Z",
@@ -9349,6 +9452,8 @@
           "thing": {
             "kind": "client",
             "id": "00:00:5e:00:53:44",
+            "address": "198.51.100.40",
+            "kept": true,
             "seen": {
               "first": "2026-09-28T05:30:00Z",
               "last": "2026-10-28T09:30:00Z",
@@ -9587,6 +9692,7 @@
           "thing": {
             "kind": "client",
             "id": "00:00:5e:00:53:4f",
+            "address": "198.51.100.47",
             "seen": {
               "first": "2026-08-20T15:30:00Z",
               "last": "2026-10-28T09:30:00Z",
@@ -9825,6 +9931,7 @@
           "thing": {
             "kind": "client",
             "id": "00:00:5e:00:53:59",
+            "address": "192.0.2.57",
             "seen": {
               "first": "2026-10-02T09:30:00Z",
               "last": "2026-10-28T09:30:00Z",
@@ -10070,6 +10177,7 @@
           "thing": {
             "kind": "client",
             "id": "00:00:5e:00:53:4a",
+            "address": "192.0.2.23",
             "seen": {
               "first": "2026-10-06T11:30:00Z",
               "last": "2026-10-28T09:30:00Z",
@@ -10308,6 +10416,7 @@
           "thing": {
             "kind": "client",
             "id": "00:00:5e:00:53:49",
+            "address": "192.0.2.22",
             "seen": {
               "first": "2026-10-22T23:30:00Z",
               "last": "2026-10-28T09:30:00Z",
@@ -10547,6 +10656,7 @@
           "thing": {
             "kind": "client",
             "id": "00:00:5e:00:53:56",
+            "address": "192.0.2.54",
             "seen": {
               "first": "2026-08-09T00:30:00Z",
               "last": "2026-10-28T09:30:00Z",
@@ -10792,6 +10902,7 @@
           "thing": {
             "kind": "client",
             "id": "00:00:5e:00:53:5e",
+            "address": "198.51.100.62",
             "seen": {
               "first": "2026-10-06T12:30:00Z",
               "last": "2026-10-28T09:30:00Z",
@@ -11037,6 +11148,7 @@
           "thing": {
             "kind": "client",
             "id": "00:00:5e:00:53:57",
+            "address": "192.0.2.55",
             "seen": {
               "first": "2026-09-05T04:30:00Z",
               "last": "2026-10-28T09:30:00Z",
@@ -11282,6 +11394,7 @@
           "thing": {
             "kind": "client",
             "id": "00:00:5e:00:53:4b",
+            "address": "198.51.100.43",
             "seen": {
               "first": "2026-09-28T21:30:00Z",
               "last": "2026-10-28T09:30:00Z",
@@ -11520,6 +11633,7 @@
           "thing": {
             "kind": "client",
             "id": "00:00:5e:00:53:61",
+            "address": "198.51.100.65",
             "seen": {
               "first": "2026-08-22T00:30:00Z",
               "last": "2026-10-28T09:30:00Z",
@@ -11765,6 +11879,7 @@
           "thing": {
             "kind": "client",
             "id": "00:00:5e:00:53:58",
+            "address": "192.0.2.56",
             "seen": {
               "first": "2026-08-14T12:30:00Z",
               "last": "2026-10-28T09:30:00Z",
@@ -12010,6 +12125,7 @@
           "thing": {
             "kind": "client",
             "id": "00:00:5e:00:53:63",
+            "address": "198.51.100.67",
             "seen": {
               "first": "2026-09-04T17:30:00Z",
               "last": "2026-10-28T09:30:00Z",
@@ -12255,6 +12371,7 @@
           "thing": {
             "kind": "client",
             "id": "00:00:5e:00:53:45",
+            "address": "192.0.2.24",
             "seen": {
               "first": "2026-08-12T08:30:00Z",
               "last": "2026-10-28T09:30:00Z",
@@ -13341,6 +13458,7 @@
           "thing": {
             "kind": "segment",
             "id": "LAN",
+            "range": { "net": "192.0.2.0/24", "own": "192.0.2.1", "from": "192.0.2.50", "to": "192.0.2.199" },
             "facts": [
               {
                 "label": {
@@ -13371,6 +13489,12 @@
           "thing": {
             "kind": "segment",
             "id": "IoT",
+            "range": {
+              "net": "198.51.100.0/24",
+              "own": "198.51.100.1",
+              "from": "198.51.100.50",
+              "to": "198.51.100.199"
+            },
             "facts": [
               {
                 "label": {
@@ -13409,6 +13533,7 @@
           "thing": {
             "kind": "segment",
             "id": "Guest",
+            "range": { "net": "203.0.113.0/24", "own": "203.0.113.1", "from": "203.0.113.50", "to": "203.0.113.199" },
             "facts": [
               {
                 "label": {
@@ -15253,6 +15378,28 @@
       "from": {
         "check": "config"
       }
+    },
+    {
+      "thing": "client/UniFi/00:00:5e:00:53:42",
+      "same": "host/Beszel/nas",
+      "check": "NAS",
+      "engine": "Gatus",
+      "state": "up",
+      "from": { "check": "config", "same": "memory" }
+    },
+    {
+      "thing": "client/UniFi/00:00:5e:00:53:46",
+      "check": "Standby DNS",
+      "engine": "Gatus",
+      "state": "down",
+      "from": { "check": "config" }
+    },
+    {
+      "thing": "device/UniFi/00:00:5e:00:53:23",
+      "check": "Router",
+      "engine": "Gatus",
+      "state": "up",
+      "from": { "check": "config" }
     }
   ],
   "people": [
@@ -15274,11 +15421,6 @@
     {
       "a": "host/Beszel/media",
       "b": "client/UniFi/00:00:5e:00:53:41",
-      "why": "name"
-    },
-    {
-      "a": "host/Beszel/nas",
-      "b": "client/UniFi/00:00:5e:00:53:42",
       "why": "name"
     }
   ],

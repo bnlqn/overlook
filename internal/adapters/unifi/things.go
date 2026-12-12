@@ -2,6 +2,7 @@ package unifi
 
 import (
 	"cmp"
+	"net/netip"
 	"slices"
 	"strconv"
 	"strings"
@@ -28,6 +29,78 @@ func tie(kind, id, role string) snapshot.Tie {
 // names.
 func portKey(mac string, index int) string { return mac + "/" + strconv.Itoa(index) }
 
+// portID is a port's identifier: its device's name, or its MAC where it has
+// none, and its number.
+func portID(named map[string]string, mac string, index int) string {
+	return cmp.Or(named[mac], mac) + "/" + strconv.Itoa(index)
+}
+
+// names are the devices' names by their MAC.
+func names(devices []device) map[string]string {
+	named := map[string]string{}
+	for _, d := range devices {
+		if d.MAC != "" {
+			named[d.MAC] = cmp.Or(d.Name, d.Model)
+		}
+	}
+	return named
+}
+
+// joined gives the device t its ports and what it joins through, as the older
+// API says: the other device, where it is one of the site's, and the port it
+// is plugged into there. It is tied to that port while the port has a link,
+// else to the device.
+func joined(t *snapshot.Thing, all []hardware, named map[string]string) {
+	i := slices.IndexFunc(all, func(h hardware) bool { return h.MAC == t.ID })
+	if i < 0 {
+		return
+	}
+	for _, p := range all[i].Ports {
+		port := snapshot.Port{N: p.Index}
+		if p.Up {
+			port.ID, port.Speed, port.PoE = portID(named, t.ID, p.Index), p.Speed, p.Power.is
+		}
+		t.Ports = append(t.Ports, port)
+	}
+	up := all[i].Uplink.is
+	if up.MAC.is == "" {
+		up = all[i].Last.is
+	}
+	mac, at := up.MAC.is, up.Port.is
+	if named[mac] == "" || mac == t.ID {
+		return
+	}
+	t.Uplink = &snapshot.Uplink{Device: mac, Port: at}
+	t.Ties = []snapshot.Tie{tie("device", mac, "device")}
+	for _, h := range all {
+		if h.MAC != mac {
+			continue
+		}
+		for _, p := range h.Ports {
+			if p.Up && p.Index == at {
+				t.Ties = []snapshot.Tie{tie("port", portID(named, mac, at), "port")}
+			}
+		}
+	}
+}
+
+// addresses are a segment's, nil where its subnet isn't an IPv4 one.
+func addresses(g segment) *snapshot.Range {
+	p, err := netip.ParsePrefix(g.Subnet)
+	if err != nil || !p.Addr().Is4() {
+		return nil
+	}
+	r := &snapshot.Range{Net: p.Masked().String()}
+	// UniFi writes the subnet with the gateway's own address in it.
+	if p.Addr() != p.Masked().Addr() {
+		r.Own = p.Addr().String()
+	}
+	if g.DHCP.is {
+		r.From, r.To = g.From.is, g.To.is
+	}
+	return r
+}
+
 // clientName is the name the owner gave a client, else the one it gives
 // itself, else its maker and the end of its MAC, so that no row is nameless.
 func clientName(s station) string {
@@ -46,12 +119,7 @@ func clientName(s station) string {
 // things the other kinds tie to; a thing is tied only to what the site says,
 // never by a guess, and a tie to what the site didn't give is left out.
 func things(r read, devices []device) []snapshot.Section {
-	named := map[string]string{}
-	for _, d := range devices {
-		if d.MAC != "" {
-			named[d.MAC] = cmp.Or(d.Name, d.Model)
-		}
-	}
+	named := names(devices)
 	segments := map[string]segment{}
 	for _, s := range r.segments {
 		if s.ID != "" {
@@ -87,7 +155,7 @@ func things(r read, devices []device) []snapshot.Section {
 				if !p.Up {
 					continue
 				}
-				id := cmp.Or(named[h.MAC], h.MAC) + "/" + strconv.Itoa(p.Index)
+				id := portID(named, h.MAC, p.Index)
 				ports[portKey(h.MAC, p.Index)] = id
 				name := cmp.Or(p.Name, "#"+strconv.Itoa(p.Index))
 				portRows = append(portRows, snapshot.Row{
@@ -116,7 +184,7 @@ func things(r read, devices []device) []snapshot.Section {
 			}
 			seen[s.MAC] = true
 			t := &snapshot.Thing{Kind: "client", ID: s.MAC}
-			t.Address = s.IP
+			t.Address, t.Kept = s.IP, s.Fixed.is
 			if s.IP != "" {
 				t.Facts = append(t.Facts, fact("address", snapshot.Text{Name: s.IP}))
 			}
@@ -194,6 +262,7 @@ func things(r read, devices []device) []snapshot.Section {
 			if g.VLAN > 0 {
 				t.Facts = append(t.Facts, fact("vlan", snapshot.Text{Name: strconv.Itoa(g.VLAN)}))
 			}
+			t.Range = addresses(g)
 			if g.Subnet != "" {
 				t.Facts = append(t.Facts, fact("subnet", snapshot.Text{Name: g.Subnet}))
 			}

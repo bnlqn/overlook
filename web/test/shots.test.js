@@ -57,6 +57,8 @@ const PAGES = {
   "servers-hosts": "servers/hosts",
   "servers-guests": "servers/guests",
   "servers-stacks": "servers/stacks",
+  "network-map": "network/map",
+  "network-ports": "network/ports",
   "network-clients": "network/clients",
   "network-devices": "network/devices",
   "network-dns": "network/dns",
@@ -86,8 +88,9 @@ const CLOSEUPS = {
   "large-stack": "large/servers/stacks#stack/Docker/tools",
   "demo-client": "network#client/UniFi/00:00:5e:00:53:52",
   "demo-wired": "network#client/UniFi/00:00:5e:00:53:43",
-  "demo-wifi": "network#wifi/UniFi/5f00000000000000000000a1",
-  "demo-segment": "network#segment/UniFi/5f0000000000000000000002",
+  "demo-wifi": "network#wifi/UniFi/Home",
+  "demo-segment": "network#segment/UniFi/IoT",
+  "demo-switch": "network/map#device/UniFi/00:00:5e:00:53:24",
   // A client first seen two days ago, the clients new this week, and a client
   // in a homelab whose folder Overlook can't write in, so with no memory.
   "demo-new-client": "network#client/UniFi/00:00:5e:00:53:55",

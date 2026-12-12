@@ -16,10 +16,12 @@ import {
   checkRows,
   closeup,
   figureStrip,
+  frontTiles,
   GREEN,
   guestsTable,
   hostsTable,
   isMachine,
+  networkTree,
   rangeSwitch,
   resolversTable,
   routesTable,
@@ -28,6 +30,7 @@ import {
   stateIcon,
   strip,
   summary,
+  svg,
   TONE,
   TONE_COLOUR,
   thingsTable,
@@ -131,12 +134,16 @@ const phone = matchMedia("(max-width: 719.98px)");
 
 // The thing the close-up showed last, which leaving it gives the keyboard back to.
 let shown = "";
+// Its address.
+let from = "";
 
 const rowsOf = () => [...document.querySelectorAll("main .list tbody tr")];
 
-/** Leaving a close-up gives the keyboard back to the row it was opened from. */
+/** Leaving a close-up gives the keyboard back to the row, or the place in a drawing, it was opened from. */
 function closed() {
-  const row = rowsOf().find((r) => r.dataset.id === shown);
+  const row =
+    rowsOf().find((r) => r.dataset.id === shown) ??
+    [...document.querySelectorAll("#map a, #drawn a")].find((x) => x.hash === from);
   shown = "";
   panel.classList.remove("full");
   row?.focus();
@@ -205,6 +212,7 @@ function drawCloseup(m) {
     keep(OPENED, JSON.stringify(rememberOpened(readOpened(kept(OPENED)), one)));
   }
   shown = id;
+  from = location.hash;
 }
 
 // A moment of all the area's checks: yellow when any failed then, ember when one had alerted, each named in its tooltip.
@@ -262,7 +270,7 @@ function draw(m) {
   $("summary").innerHTML =
     alone && lists.length ? lists[0].holds : [state, summary(a.summary)].filter(Boolean).join(" · ");
   // Nothing in the area, or not what this list holds: what would fill it.
-  const bare = alone ? LISTS.every((l) => $(l.id).hidden) : !a.shown;
+  const bare = HERE.list === "map" ? !a.map : alone ? LISTS.every((l) => $(l.id).hidden) : !a.shown;
   // Something of the area is read, or would be had its source answered.
   const some = a.shown || m.sources.some((s) => s.area === AREA);
   nothing(
@@ -271,11 +279,25 @@ function draw(m) {
       icon: HERE.icon,
       title: t(some ? "area.empty" : `empty.${AREA}`),
       about: t(`empty.${AREA}_about`),
+      // A resolver gives no devices to map.
       fills: (x) =>
-        HERE.list === "resolvers" ? x.kind === "resolver" : x.area === AREA || (AREA === "storage" && x.storage),
+        HERE.list === "resolvers"
+          ? x.kind === "resolver"
+          : (x.area === AREA && !(HERE.list === "map" && x.kind === "resolver")) || (AREA === "storage" && x.storage),
     },
     m.version,
   );
+  // The Network's own page has its devices alone, and leads to the whole map.
+  $("map").hidden = alone || !a.map;
+  $("map").innerHTML = $("map").hidden
+    ? ""
+    : `<h2 class="eyebrow"><a href="${to("network/map")}">${t("page.map")}${svg("chevron")}</a></h2>${networkTree(a.map, false)}`;
+  $("drawn").innerHTML =
+    HERE.list === "map" && a.map
+      ? `<section class="tile plate">${networkTree(a.map)}</section>`
+      : KIND === "port" && HERE.list
+        ? frontTiles(a.fronts)
+        : "";
   $("range").innerHTML = alone ? "" : rangeSwitch(a.charts, range);
   document.getElementById("charts").innerHTML = alone ? "" : a.charts.map((c) => chart(c, range, m.now)).join("");
   // The sections in the order their sources gave them, each source's
@@ -307,8 +329,8 @@ document.addEventListener("overlook:controls", () => {
 
 answer(panel, $("cu-scrim"));
 
-// A list's own page names it once, at its top.
-if (HERE.list) {
+// A list's own page names it once, at its top. The map is no list.
+if (LISTS.some((l) => l.id === HERE.list)) {
   document.querySelector(`#${HERE.list} .lst-head`).remove();
   $(HERE.list).setAttribute("aria-labelledby", "title");
 }

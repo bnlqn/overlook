@@ -936,7 +936,10 @@ The Network page lists them with the clients, the ports that have something
 plugged in, the Wi-Fi networks and the segments, each with a close-up: a
 client's shows its port or access point, its Wi-Fi network and its segment, as
 the console says them, read from the console's older API, which an upgrade may
-move, so a list the console stops giving is left out and nothing else.
+move, so a list the console stops giving is left out and nothing else. A map
+draws how the devices hang together, with the clients on each as a count, a
+switch's ports are drawn as they sit on it, and a segment of 256 addresses or
+fewer shows which are held, kept or free.
 Today shows the clients connected, wired, wireless and on the VPN, every
 console's added up, in orange while a device or a WAN is down. A device
 offline isn't a problem, since Overlook runs no check: give it a check in

@@ -45,6 +45,8 @@
     <header class="lst-head"><div><h2 id="figures-title" data-t="today.title"></h2></div></header>
     <div class="fstrip" id="figures-strip"></div>
   </section>
+  <!-- How the network hangs together, on the Network's own page. -->
+  <section class="tile plate" id="map" hidden></section>
   <section class="lst" id="checks" hidden>
     <header class="lst-head">
       <div><h2 data-t="palette.checks"></h2><p id="checks-hint"></p></div>
@@ -52,6 +54,9 @@
     </header>
     <div class="checks"></div>
   </section>
+  <!-- What a screen of the Network draws under its tabs: the whole map, or over
+       the ports their switches' fronts. -->
+  <div id="drawn"></div>
   <!-- An area's lists, as the design's list: its hosts, guests, stacks or a
        kind of thing it has, the Network area's resolvers and the Security
        area's routes (js/area.js). -->

@@ -43,9 +43,10 @@ import {
 } from "../js/page.js";
 import { setWords } from "../js/text.js";
 
-// A demo homelab as page() says it, at the moment it was read.
-const homelab = (name) => {
+// A demo homelab as page() says it, at the moment it was read, after an edit to what was read if any.
+const homelab = (name, edit = () => {}) => {
   const read = JSON.parse(readFileSync(new URL(`../../demo/${name}.json`, import.meta.url), "utf8"));
+  edit(read);
   return page(read, Date.parse(read.at));
 };
 
@@ -1495,6 +1496,111 @@ test("the network's things are lists by kind, and leave the sections", () => {
   );
   assert.ok(devices.find((d) => d.name === "gateway").cpu > 0, "a device keeps its meters as columns");
   assert.equal(area(homelab("large"), "network").lists, null);
+});
+
+test("the map hangs each device from the one it joins through, its clients counted and the watched ones drawn", () => {
+  const { map } = area(homelab("snapshot"), "network");
+  const tree = (n) => [
+    [n.row.name, n.port, n.wifi, n.cable, n.row.state].join(" "),
+    ...(n.children.length ? [n.children.map(tree)] : []),
+  ];
+  assert.equal(map.joined, true);
+  assert.deepEqual(map.roots.map(tree), [
+    [
+      "gateway 0 0 2 up",
+      [
+        [
+          "switch-rack 1 0 6 unknown",
+          [
+            ["ap-hall 2 12 0 unknown", [["ap-garden 0 0 0 unknown"]]],
+            ["switch-study 11 0 7 unknown"],
+            ["ap-loft 12 11 0 unknown"],
+            ["pi-garage 6 0 0 down"],
+            ["nas 9 0 0 up"],
+          ],
+        ],
+      ],
+    ],
+  ]);
+  assert.equal(area(homelab("large"), "network").map, null, "no source gives devices");
+});
+
+// The rows of one of UniFi's sections in what was read, by their things' names.
+const rowsIn = (read, key) => {
+  const { rows } = read.sections.find((s) => s.title.key === key);
+  return Object.fromEntries(rows.map((r) => [r.title.name, r.thing]));
+};
+
+test("a map whose source says no uplink says so, and one that goes round in a ring still draws every device", () => {
+  const count = (n) => 1 + n.children.filter((c) => c.row.kind === "device").reduce((sum, c) => sum + count(c), 0);
+  const ring = homelab("snapshot", (read) => {
+    rowsIn(read, "unifi.devices").gateway.uplink = { device: "00:00:5e:00:53:24", port: 3 };
+  });
+  const { roots } = area(ring, "network").map;
+  assert.deepEqual([roots.length, count(roots[0])], [1, 6]);
+  const apart = homelab("snapshot", (read) => {
+    for (const d of Object.values(rowsIn(read, "unifi.devices"))) delete d.uplink;
+  });
+  const { map } = area(apart, "network");
+  assert.deepEqual([map.joined, map.roots.length], [false, 6]);
+});
+
+test("a switch's front says what each port holds, and which should answer and doesn't", () => {
+  const network = area(homelab("snapshot"), "network");
+  assert.deepEqual(
+    network.fronts.map((f) => [f.row.name, f.ports.length]),
+    [
+      ["gateway", 5],
+      ["switch-rack", 26],
+      ["switch-study", 8],
+    ],
+  );
+  const { ports } = network.fronts[1];
+  const said = (n) => {
+    const p = ports[n - 1];
+    return [p.n, p.speed, p.poe, p.down, p.on.map((r) => r.name).join()];
+  };
+  assert.deepEqual(said(2), [2, 1000, true, false, "ap-hall"]);
+  assert.deepEqual(said(6), [6, 1000, true, true, "pi-garage"], "its check is down");
+  assert.deepEqual(said(20), [20, 0, false, false, ""]);
+  assert.equal(thingCloseup(network, "device", "UniFi", "00:00:5e:00:53:24").front.ports.length, 26);
+  assert.equal(thingCloseup(network, "device", "UniFi", "00:00:5e:00:53:21").front, null, "an access point lists none");
+});
+
+test("a device that went keeps its place on the port it was last on, where nothing answers now", () => {
+  const m = homelab("snapshot", (read) => {
+    const ports = rowsIn(read, "unifi.devices")["switch-rack"].ports;
+    ports[11] = { n: 12 };
+    read.told.push({ thing: "device/UniFi/00:00:5e:00:53:22", check: "Standby DNS", state: "down", from: {} });
+  });
+  const p = area(m, "network").fronts[1].ports[11];
+  assert.deepEqual([p.n, p.id, p.down, p.on[0].name], [12, null, true, "ap-loft"]);
+});
+
+test("a segment's addresses are held, kept, in the DHCP range, new or free", () => {
+  const network = area(homelab("snapshot"), "network");
+  const { addresses } = thingCloseup(network, "segment", "UniFi", "IoT");
+  assert.deepEqual([addresses.net, addresses.cells.length], ["198.51.100.0/24", 256]);
+  const at = (n) => [addresses.cells[n].ip, addresses.cells[n].as, addresses.cells[n].row?.name ?? null];
+  assert.deepEqual(at(1), ["198.51.100.1", "kept", null], "the gateway's own");
+  assert.deepEqual(at(40), ["198.51.100.40", "kept", "printer"]);
+  assert.deepEqual(at(41), ["198.51.100.41", "held", "pi-garage"]);
+  assert.deepEqual(at(68), ["198.51.100.68", "new", "bulb-loft"]);
+  assert.deepEqual(at(49), ["198.51.100.49", "free", null]);
+  assert.deepEqual(at(50), ["198.51.100.50", "range", null]);
+  assert.deepEqual(at(199), ["198.51.100.199", "range", null]);
+  assert.deepEqual(at(200), ["198.51.100.200", "free", null]);
+
+  const other = area(
+    homelab("snapshot", (read) => {
+      const { LAN, IoT } = rowsIn(read, "unifi.segments");
+      LAN.range.net = "192.0.0.0/16";
+      delete IoT.range;
+    }),
+    "network",
+  );
+  assert.equal(thingCloseup(other, "segment", "UniFi", "LAN").addresses, null, "more than a map can show");
+  assert.equal(thingCloseup(other, "segment", "UniFi", "IoT").addresses, null, "none its source says");
 });
 
 test("a client's close-up holds its port, its Wi-Fi and its segment, and a segment's what is on it", () => {

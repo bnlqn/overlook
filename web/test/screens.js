@@ -303,8 +303,70 @@ export const SCREENS = {
 
   // The network's map, faceplate and address map (#234).
   network: {
-    visits: /^(demo|large)-network-(desktop|phone)-/,
-    shows: [],
+    visits: /^demo-network-(desktop|phone)-/,
+    shows: [
+      ["the area's lists", "#tabs .tabs a[href$='network/map']", 1],
+      ["the map's eyebrow, which opens it", "#map .eyebrow a[href$='network/map']", 1],
+      ["the map", "#map .tree", 1],
+      ["a device", "#map .tree a.tn", 7],
+      ["the client that is down, dashed", "#map .tree a.tn.dn", 1],
+    ],
+    // The whole map is a screen of its own.
+    without: [["the fronts", ".front"]],
+  },
+  // A homelab where no source gives devices has no map, nor a tab for one.
+  networkless: {
+    visits: /^(small|large)-network-(desktop|phone)-/,
+    shows: [["the screen's title", "main h1"]],
+    without: [
+      ["an empty map", "#map, .tree"],
+      ["a tab for it", ".tabs a[href$='network/map']"],
+    ],
+  },
+  mapless: {
+    visits: /^(small|large)-network-map-/,
+    shows: [["the tile that says there is nothing to draw", ".nothing.squares", 1]],
+    without: [["a map", ".tree"]],
+  },
+  map: {
+    visits: /^demo-network-map-/,
+    shows: [
+      ["the tab in view", "#tabs .tabs a[aria-current=page][href$='network/map']", 1],
+      ["the map", ".tree", 1],
+      ["a device or a client a check watches", ".tree a.tn", 8],
+      ["the one that is down, dashed", ".tree a.tn.dn", 1],
+    ],
+    without: [["a list", "main .list"]],
+  },
+  ports: {
+    visits: /^demo-network-ports-/,
+    shows: [
+      ["a front for each device with ports", "#drawn .front", 3],
+      ["a port of switch-rack", "#drawn .plate:nth-child(2) .port", 26],
+      ["the port where nothing answers, dashed", "#drawn .port .dn", 1],
+      ["what its greys mean", "#drawn .plate:last-child .marks"],
+      ["the list of ports", "#hosts .tbl"],
+    ],
+    without: [],
+  },
+  front: {
+    visits: /^demo-switch-/,
+    shows: [
+      ["the switch's front", "#closeup .front", 1],
+      ["what its greys mean", "#closeup .front + .marks", 1],
+      ["Ties", "#cu-ties"],
+    ],
+    without: [],
+  },
+  addresses: {
+    visits: /^demo-segment-/,
+    shows: [
+      ["the address map", "#closeup .amap", 1],
+      ["an address", "#closeup .amap > *", 256],
+      ["a new client's", "#closeup .amap a.new", 1],
+      ["what its squares mean", "#closeup .amap + .marks", 1],
+      ["Ties", "#cu-ties"],
+    ],
     without: [],
   },
 

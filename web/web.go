@@ -32,6 +32,7 @@ var Pages = map[string]string{
 	"servers/stacks": "area.html",
 
 	"network":          "area.html",
+	"network/map":      "area.html",
 	"network/clients":  "area.html",
 	"network/devices":  "area.html",
 	"network/ports":    "area.html",
