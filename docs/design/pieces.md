@@ -73,14 +73,15 @@ named by the state: `down`, `down-text`, `down-tint`, `down-line`.
   - **The trail** at the left: each step a link in `name` `ink-3`, the last in `ink-1`,
     separated by a 12 px chevron in `ink-ash`.
   - **At the right:** the freshness; then the search, a 36 px field on `sunk` with a line-1
-    edge, `radius-3`, 280 px wide, holding a search icon, "Search" in `small` `ink-3` and the
+    edge, `radius-3`, 280 px wide, 200 on the rail, holding a search icon, "Search" in `small` `ink-3` and the
     key hint ⌘K at its end, as in the mockups; then, signed in, the owner's initials in a 28 px
     circle that opens sign-out.
 - **Behaves:** stays at the top while the screen scrolls; gains `shadow-1` only once something
   is under it.
 - **Reads aloud:** a banner landmark; the trail as a breadcrumb navigation.
-- **Phone:** a back chevron with the parent's name, the freshness as its icon and "12 s", and
-  the search as a 40 px icon button.
+- **Phone:** a back chevron to the parent, where there is one, then the screen's own name; the
+  freshness as "12 s", and the search as a 40 px icon button. On the overview, ⋯ after it opens
+  Checks, People, Sources and Settings.
 - **On:** every screen.
 
 ### Band

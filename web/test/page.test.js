@@ -118,8 +118,8 @@ test("the demo: one resolver down makes the network degraded, and it's named as 
   assert.deepEqual(
     m.areas.map((a) => [a.area, a.shown, a.state]),
     [
-      ["servers", true, "up"],
       ["network", true, "degraded"],
+      ["servers", true, "up"],
       ["storage", true, "up"],
       ["apps", true, "up"],
       ["security", true, "unknown"],
@@ -257,7 +257,7 @@ test("each check, area and the homelab is in the state the snapshot carries", ()
   );
   assert.deepEqual(
     m.areas.map((a) => a.state),
-    ["unknown", "degraded", "down", "unknown", "unknown"],
+    ["degraded", "unknown", "down", "unknown", "unknown"],
   );
   assert.equal(m.homelab.state, "down");
   assert.deepEqual(names(area(m, "network").problems), ["dns2"]);

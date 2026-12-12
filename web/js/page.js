@@ -7,7 +7,7 @@
 import { anchor, readme } from "./config.js";
 import { english, t } from "./text.js";
 
-export const AREAS = ["servers", "network", "storage", "apps", "security"];
+export const AREAS = ["network", "servers", "storage", "apps", "security"];
 
 /**
  * The check engines Overlook reads, by their adapters' keys, in the order
