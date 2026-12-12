@@ -5,7 +5,7 @@
 
 import { AREAS, checkAddress, factColumn, narrow, RECENT, STATES, thingAddress, VIEWS, WHATS } from "./page.js";
 import { PAGES, to } from "./pages.js";
-import { clock, code, compact, day, esc, list, ms, number, say, sayCode, span, t, weekday, when } from "./text.js";
+import { ago, clock, code, compact, day, esc, list, ms, number, say, sayCode, span, t, weekday, when } from "./text.js";
 
 // The page's icons are one sprite, sprite.svg, drawn on a 24 px grid in a
 // 1.6 px stroke (docs/design/README.md section 7) and shown at 16 or 12 px.
@@ -14,6 +14,7 @@ import { clock, code, compact, day, esc, list, ms, number, say, sayCode, span, t
 const ICON = {
   apps: "apps",
   archive: "backup",
+  block: "block",
   bolt: "bolt",
   box: "guest",
   caret: "down",
@@ -25,12 +26,15 @@ const ICON = {
   cloud: "cloud",
   command: "cmd",
   copy: "copy",
+  dns: "dns",
   document: "document",
   down: "fall",
   download: "download",
   enter: "enter",
+  expand: "expand",
   eye: "eye",
   film: "film",
+  globe: "globe",
   language: "language",
   monitor: "tv",
   moon: "moon",
@@ -39,6 +43,7 @@ const ICON = {
   out: "arrow",
   photos: "photo",
   people: "people",
+  phone: "phone",
   pin: "pin",
   play: "play",
   plus: "plus",
@@ -54,7 +59,9 @@ const ICON = {
   stack: "stack",
   storage: "storage",
   sun: "sun",
+  switch: "switch",
   up: "rise",
+  wifi: "wifi",
 };
 
 /** Whether a kind of thing is a machine: a host or a guest, which share the facts, ties and charts of one. */
@@ -515,8 +522,8 @@ const LISTED = {
   host: ["servers", "section.hosts", "server", "servers"],
   guest: ["servers", "page.guests", "box", "servers"],
   stack: ["servers", "page.stacks", "stack", "servers"],
-  resolver: ["network", "section.resolvers", "network", "network"],
-  route: ["security", "section.routes", "plug", "security"],
+  resolver: ["network", "section.resolvers", "dns", "network"],
+  route: ["security", "section.routes", "globe", "security"],
 };
 
 /** The address of a thing from any page: the page that lists it, then its own address. */
@@ -530,184 +537,280 @@ const homeOf = (kind) =>
   PAGES.find((p) => p.area === "apps");
 
 /** The icon of a kind of thing, which a list's tab has. */
-export const kindIcon = (kind) => LISTED[kind]?.[2] ?? homeOf(kind).icon;
+export const kindIcon = (kind) =>
+  LISTED[kind]?.[2] ?? NETWORK_KINDS[kind] ?? STORAGE_KINDS[kind] ?? SECURITY_KINDS[kind] ?? homeOf(kind).icon;
 
 /** What a kind of thing is called, as its list is. */
 export const kindWords = (kind) => LISTED[kind]?.[1] ?? (kind === "app" ? "kind.app" : `things.${kind}`);
 
-/**
- * A close-up, in the design's order: its head, its jump row, its facts, its
- * ties and, for a host, its charts. kind is host, guest or stack, and c what
- * hostCloseup(), guestCloseup() or stackCloseup() says; tool is the tool that
- * opens its source, if the config links one, so that a close-up is never a
- * dead end: its head has a way out to the source, and its ties lead to the
- * other things it is tied to, each a close-up. now is the moment the charts
- * end at, and range the hours they show.
- */
-export function closeup(kind, c, tool, now, range) {
-  const h = c[kind];
-  const eyebrow = (id, key) => `<h3 class="eyebrow" id="cu-${id}">${t(key)}</h3>`;
-  const fact = (name, value) => (value ? `<dt>${name}</dt><dd>${value}</dd>` : "");
-  // What each kind of thing says of itself. A resolver is its own source, so
-  // its source is left out, and says what its source gave instead; a route
-  // says where it sends traffic, in code.
-  const facts = [
-    fact(t("col.state"), stateCell(h.state)),
-    ...(kind === "resolver"
-      ? c.facts.map((r) =>
-          fact(
-            say(r.title),
-            [r.value && say(r.value), r.detail && `<span class="detail">${say(r.detail)}</span>`]
-              .filter(Boolean)
-              .join(" "),
-          ),
-        )
-      : []),
-    kind === "route" && fact(t("col.sends_to"), code(h.to)),
-    kind === "route" && fact(t("col.kind"), h.kind ? say(h.kind) : ""),
-    kind !== "resolver" && fact(t("col.source"), esc(h.source)),
-    ...(isMachine(kind) ? ownFacts(h) : []),
-    kind === "guest" && fact(t("col.what"), t(`what.${h.what}`)),
-    kind === "stack" && fact(t("col.running"), t("stack.running", { running: h.running, n: h.total })),
-    isMachine(kind) && fact(t("col.up"), h.up === null ? "" : span(h.up)),
-    kind !== "stack" && fact(t("closeup.details"), h.detail ? (kind === "guest" ? sayCode : say)(h.detail) : ""),
-    isMachine(kind) && fact(t("col.says"), h.says ? reading(h) : ""),
-  ]
-    .filter(Boolean)
-    .join("");
-  const meters =
-    kind === "host" && h.row.meters?.length
-      ? `<div class="meters">${h.row.meters.map(figureMeter).join("")}</div>`
-      : "";
-  // What is true now: its facts, and what its source says is busiest in it.
-  const busiest = c.busiest?.length
-    ? c.busiest
-        .map(
-          (s) =>
-            `<h4 class="eyebrow">${say(s.title)}</h4><ul class="tied">${s.rows.map((r) => `<li><span class="title">${say(r.title)}</span>${r.value ? `<span class="detail">${say(r.value)}</span>` : ""}</li>`).join("")}</ul>`,
-        )
-        .join("")
-    : "";
-  // The sections are in the design's order, which the owner learns once: Now, Charts, Ties.
-  const sections = [
-    [
-      "now",
-      `<section aria-labelledby="cu-now">${eyebrow("now", "closeup.now")}<dl class="facts">${facts}</dl>${meters}${busiest}</section>`,
-    ],
-  ];
-  if (c.charts?.length) {
-    // Each chart is the host's own line, of its own source.
-    const own = (x) =>
-      chart({ ...x, lacking: [], sources: x.sources.filter((y) => y.name === h.source), by: undefined }, range, now);
-    sections.push([
-      "charts",
-      `<section aria-labelledby="cu-charts">${eyebrow("charts", "closeup.charts")}${c.charts.map(own).join("")}</section>`,
-    ]);
-  }
-  const tied = (head, items) => `<h4 class="eyebrow">${t(head)}</h4><ul class="tied">${items.join("")}</ul>`;
-  const li = (state, title, detail = "") =>
-    `<li><span class="state tone-${TONE[state]}">${stateIcon(state, true, 12)}</span>${title}${detail}</li>`;
-  const named = (thing, kindOf) =>
-    `<a class="title" href="${link(kindOf, thing.source, thing.ref ?? thing.name)}">${esc(thing.name)}</a>`;
-  const guest = (g) => li(g.state, named(g, "guest"), g.says ? `<span class="detail">${say(g.says)}</span>` : "");
-  const ties = isMachine(kind) ? ownTies(h, c.owned) : [];
-  if (kind === "host" || kind === "resolver" || kind === "route") {
-    if (kind === "host" && c.guests.length) ties.push(tied("closeup.guests", c.guests.map(guest)));
-    if (c.others.length)
-      ties.push(
-        tied(
-          kind === "host" ? "closeup.others" : `closeup.others_${kind}s`,
-          c.others.map((o) => li(o.state, named(o, kind), `<span class="detail">${esc(o.source)}</span>`)),
-        ),
-      );
-  } else if (kind === "guest") {
-    // The host a guest names is a link where the page lists it, and its name
-    // where it doesn't.
-    if (h.host)
-      ties.push(
-        tied("col.host", [
-          c.host
-            ? li(c.host.state, named(c.host, "host"), `<span class="detail">${esc(c.host.source)}</span>`)
-            : `<li><span class="title">${esc(h.host)}</span></li>`,
-        ]),
-      );
-    if (c.stack)
-      ties.push(
-        tied("col.stack", [
-          li(
-            c.stack.state,
-            named(c.stack, "stack"),
-            `<span class="detail">${t("stack.running", { running: c.stack.running, n: c.stack.total })}</span>`,
-          ),
-        ]),
-      );
-  } else ties.push(tied("closeup.guests", h.guests.map(guest)));
-  if (kind === "resolver")
-    ties.unshift(
-      ...lookupTies(
-        "closeup.lookups_from",
-        (c.clients ?? []).map((l) => [l.client, "client", l]),
-      ),
-    );
-  if (ties.length)
-    sections.push([
-      "ties",
-      `<section aria-labelledby="cu-ties">${eyebrow("ties", "closeup.ties")}${ties.join("")}</section>`,
-    ]);
-  const [, list, icon, area] = LISTED[kind];
-  const logo = h.icon ? `<img src="${esc(iconSrc(h.icon))}" alt="" decoding="async">` : svg(icon);
-  return frame({ area, list, h, logo, tool, sections, lone: kind === "resolver" });
-}
+// ── The close-up ─────────────────────────────────────────────────────────
+
+/** A fact as a name and a value, in a list so that one with no value is none. */
+const fact = (name, value) => (value ? [[name, value]] : []);
+
+/** Facts as a description list's rows. */
+const factRows = (facts) => facts.map(([name, value]) => `<dt>${name}</dt><dd>${value}</dd>`).join("");
+
+/** How many facts a close-up's head holds, so that they read in one line. */
+const IN_HEAD = 3;
 
 /**
- * A close-up's frame: its head, with the way back to the list, its name, its
- * state and the way out to its source, then its jump row and its sections,
- * each [id, html]. h is the thing's row, as the lists have it; a thing that is
- * its own source, as a resolver is, says it once, lone.
+ * A close-up, in the design's order: its head, its jump row, its sections,
+ * Now, Charts, Ties and Timeline, and its foot. A section with nothing in it is left
+ * out, and so is its name in the jump row.
+ *
+ * - area and list are the words of the way back to the list it is in;
+ * - h is the thing's row, as the lists have it, and kind what it is;
+ * - logo is an app's, which takes the place of its kind's icon;
+ * - status says after the state which check gives it, and since when;
+ * - facts are [name, html], what tells this kind of thing apart: the head
+ *   takes the first, and Now the rest, then more, which are facts as well, and
+ *   now, what it holds besides;
+ * - charts, ties and timeline are those sections' HTML;
+ * - tool is the tool that opens its source, if the config links one, so that
+ *   a close-up is never a dead end;
+ * - read is when the page was read, and sources the names it was read from;
+ * - address is where the close-up is.
  */
-export function frame({ area = null, list, h, logo, tool, sections, lone = false }) {
+export function frame({
+  area,
+  list,
+  h,
+  kind,
+  logo,
+  status = "",
+  facts,
+  more = [],
+  now = "",
+  charts,
+  ties,
+  timeline,
+  tool,
+  ...foot
+}) {
+  // Now keeps one where it would hold nothing else.
+  const head = facts.slice(0, Math.min(IN_HEAD, more.length || now ? facts.length : facts.length - 1));
+  const rest = [...facts.slice(head.length), ...more];
+  const sections = [
+    ["now", (rest.length ? `<dl class="facts">${factRows(rest)}</dl>` : "") + now],
+    ["charts", charts],
+    ["ties", ties],
+    ["timeline", timeline],
+  ].filter(([, html]) => html);
   const jump = sections
     .map(
       ([id], i) =>
         `<button type="button" data-jump="cu-${id}"${i ? "" : ' aria-current="true"'}>${t(`closeup.${id}`)}</button>`,
     )
     .join("");
+  const button = (data, icon, words) =>
+    `<button type="button" class="icon-btn" ${data} aria-label="${esc(t(words))}">${svg(icon)}</button>`;
   return `<header class="cu-head">
-    <div class="cu-top"><p class="trail">${area ? `<span>${t(`area.${area}`)}</span>${svg("chevron")}` : ""}<a href="#" data-close>${t(list)}</a></p><button type="button" class="cu-close" data-close aria-label="${esc(t("closeup.close"))}">${svg("close")}</button></div>
-    <div class="cu-title"><span class="cu-logo">${logo}</span><div><h2 id="cu-name" tabindex="-1">${esc(h.name)}</h2>${h.state ? `<span class="state pill tone-${TONE[h.state]}">${stateIcon(h.state, false, 12)}${word(h.state)}${lone ? "" : ` · ${esc(h.source)}`}</span>` : h.line ? `<span class="detail">${h.line}</span>` : ""}</div>${tool ? `<a class="action cu-out" href="${esc(tool.url)}" target="_blank" rel="noopener">${t("closeup.open", { source: h.source })}${svg("out")}</a>` : ""}</div>
+    <div class="cu-top"><p class="trail">${area ? `<span>${t(`area.${area}`)}</span>${svg("chevron")}` : ""}<a href="#" data-close>${t(list)}</a></p>${button("data-fill", "expand", "closeup.fill")}${button("data-copy-address", "copy", "closeup.copy")}${button("data-close", "close", "closeup.close")}</div>
+    <div class="cu-title"><span class="cu-logo">${logo ?? svg(kindIcon(kind))}</span><div><div class="cu-name"><h2 id="cu-name" tabindex="-1">${esc(h.name)}</h2>${h.seen?.new ? newMark() : ""}</div><p class="cu-status">${h.state ? `<span class="pill is-${STATE_ICON[h.state]}">${stateIcon(h.state, false, 12)}${word(h.state)}</span>` : ""}${status ? `<span>${status}</span>` : ""}</p></div></div>
+    ${head.length ? `<dl class="cu-facts">${head.map((f) => `<div>${factRows([f])}</div>`).join("")}</dl>` : ""}
+    <div class="cu-controls">${tool ? `<a class="cu-out" href="${esc(tool.url)}" target="_blank" rel="noopener">${t("closeup.open", { source: h.source })}${svg("out")}</a>` : ""}</div>
   </header>
   <nav class="cu-jump" aria-label="${esc(t("closeup.jump"))}">${jump}</nav>
-  <div class="cu-body">${sections.map(([, html]) => html).join("")}</div>`;
+  <div class="cu-body">${sections.map(([id, html]) => `<section aria-labelledby="cu-${id}"><h3 class="eyebrow" id="cu-${id}">${t(`closeup.${id}`)}</h3>${html}</section>`).join("")}</div>
+  ${footLine(foot)}`;
+}
+
+/** A close-up's foot: what it was read from and when, and its address. */
+const footLine = ({ read, sources = [], address }) =>
+  `<footer class="cu-foot">${read && sources.length ? `${t("closeup.read", { names: sources, at: read })} · ` : ""}${code(decodeURI(address))}</footer>`;
+
+/**
+ * What a close-up's head says after a thing's state: the check that gives it,
+ * or that none watches it, with the way to what no check watches, and how long
+ * it has been up, as its source says it. A kind of thing that no check can be
+ * tied to says nothing of checks.
+ */
+function statusLine(h) {
+  const check =
+    h.told === undefined
+      ? ""
+      : h.told?.check
+        ? esc(h.told.check)
+        : `<a href="${to("checks/unwatched")}">${t("closeup.not_watched")}</a>`;
+  const said = h.says ?? h.value;
+  return [check, (h.up ?? null) !== null && said && say(said)].filter(Boolean).join(" · ");
+}
+
+/** How many of one kind a group of ties draws before "N more". */
+const HELD = 12;
+
+/**
+ * A close-up's ties, one step out: the thing in the middle, and round it the
+ * things it is tied to, in groups. It is a list under a heading for each
+ * group, as a screen reader hears it and a phone draws it; the lines between
+ * them are drawn over it once it is on the page (closeup.js).
+ *
+ * - me is the thing: { kind, name, state };
+ * - left, top, bottom and right are groups: { head, items, rest }, each item
+ *   { kind, name, state, href }, and rest what of them isn't drawn, as words.
+ *
+ * Nothing where no group has a thing.
+ */
+export function tiesDrawing(me, { left = [], top = [], bottom = [], right = [] }) {
+  const inner = (x) =>
+    `${svg(x.kind === "check" ? "check" : kindIcon(x.kind))}<span class="title">${esc(x.name)}</span>${x.state ? stateIcon(x.state, true, 12) : ""}`;
+  const node = (x) =>
+    `<li>${x.href ? `<a class="tn" href="${x.href}">${inner(x)}</a>` : `<span class="tn">${inner(x)}</span>`}</li>`;
+  const groups = (all) =>
+    all
+      .filter((g) => g.items.length)
+      .map(
+        (g) =>
+          `<div class="tie-group"><h4 class="eyebrow">${t(g.head)}</h4><ul>${g.items.map(node).join("")}</ul>${(g.rest ?? []).map((r) => `<p class="detail">${r}</p>`).join("")}</div>`,
+      )
+      .join("");
+  if (![left, top, bottom, right].some((all) => groups(all))) return "";
+  return `<div class="tie"><svg class="tie-lines" aria-hidden="true"></svg><div class="tie-side">${groups(left)}</div><div class="tie-mid">${groups(top)}<span class="tn me">${inner(me)}</span>${groups(bottom)}</div><div class="tie-side end">${groups(right)}</div></div>`;
+}
+
+/** A row of a list as a thing that is tied to another. */
+export const tiedThing = (kind, r) => ({
+  kind,
+  name: r.name,
+  state: r.state,
+  href: link(kind, r.source, r.ref ?? r.id ?? r.name, r.product),
+});
+
+/** A close-up's charts, each of its own source alone, over the hours shown. */
+const ownCharts = (charts, range, now) =>
+  charts.map((x) => chart({ ...x, lacking: [], by: undefined }, range, now)).join("");
+
+/**
+ * The close-up of a host, a guest, a stack, a resolver or a route. c is what
+ * thingCloseup() says; tool is the tool that opens its source, if the config
+ * links one. now is the moment the charts end at, and range the hours they
+ * show.
+ */
+export function closeup(kind, c, tool, now, range) {
+  const h = c[kind];
+  const says = kind === "guest" ? sayCode : say;
+  const facts = {
+    host: () => [
+      ...(c.guests.length ? fact(t("closeup.guests"), number(c.guests.length)) : []),
+      ...(h.row.meters ?? []).flatMap((m) =>
+        fact(m.label ? say(m.label) : "", t("percent", { n: Math.round((100 * m.used) / m.total) })),
+      ),
+    ],
+    guest: () => [
+      ...fact(t("col.what"), t(`what.${h.what}`)),
+      ...fact(t("col.host"), esc(h.host ?? "")),
+      ...fact(t("col.stack"), esc(h.stack ?? "")),
+    ],
+    stack: () => fact(t("col.running"), t("stack.running", { running: h.running, n: h.total })),
+    resolver: () =>
+      c.facts.flatMap((r) =>
+        fact(
+          say(r.title),
+          [r.value && say(r.value), r.detail && `<span class="detail">${say(r.detail)}</span>`]
+            .filter(Boolean)
+            .join(" "),
+        ),
+      ),
+    route: () => [...fact(t("col.kind"), h.kind ? say(h.kind) : ""), ...fact(t("col.sends_to"), code(h.to))],
+  }[kind]();
+  const more = [
+    // What its source says of it is plain: its state is its check's. How long it has been up is in its head.
+    ...fact(t("col.says"), (h.up ?? null) === null && h.says ? say(h.says) : ""),
+    ...fact(t("closeup.details"), kind !== "stack" && h.detail ? says(h.detail) : ""),
+  ];
+  const meters =
+    kind === "host" && h.row.meters?.length
+      ? `<div class="meters">${h.row.meters.map(figureMeter).join("")}</div>`
+      : "";
+  // What is true now: its facts, and what its source says is busiest in it.
+  const busiest = (c.busiest ?? [])
+    .map(
+      (s) =>
+        `<h4 class="eyebrow">${say(s.title)}</h4><ul class="tied">${s.rows.map((r) => `<li><span class="title">${say(r.title)}</span>${r.value ? `<span class="detail">${say(r.value)}</span>` : ""}</li>`).join("")}</ul>`,
+    )
+    .join("");
+  const charts = (c.charts ?? []).map((x) => ({ ...x, sources: x.sources.filter((y) => y.name === h.source) }));
+  const mine = ownTies(h, c.owned);
+  const tied = (head, of, rows) => ({
+    head,
+    items: rows.slice(0, HELD).map((r) => tiedThing(of, r)),
+    rest: rows.length > HELD ? [t("list.more", { n: rows.length - HELD })] : [],
+  });
+  // The host a guest names is a link where the page lists it, and its name where it doesn't.
+  const host = kind === "guest" && h.host && (c.host ? tiedThing("host", c.host) : { kind: "host", name: h.host });
+  const held = kind === "host" ? c.guests : kind === "stack" ? h.guests : [];
+  const asked = c.clients ?? [];
+  const ties = tiesDrawing(
+    { kind, name: h.name, state: h.state },
+    {
+      left: [{ head: "tie.runs_on", items: host ? [host] : [] }],
+      top: [tied("tie.part_of", "stack", kind === "guest" && c.stack ? [c.stack] : []), ...mine.top],
+      bottom: mine.bottom,
+      right: [
+        tied(kind === "stack" ? "closeup.guests" : "tie.serves", "guest", held),
+        {
+          head: "tie.serves",
+          items: asked.slice(0, HELD).map((l) => tiedThing("client", l.client)),
+          rest: asked.length > HELD ? [t("list.more", { n: asked.length - HELD })] : [],
+        },
+      ],
+    },
+  );
+  const [, list, , area] = LISTED[kind];
+  return frame({
+    area,
+    list,
+    h,
+    kind,
+    status: statusLine(h),
+    facts,
+    more,
+    now: meters + busiest,
+    charts: ownCharts(charts, range, now),
+    ties: ties && ties + mine.kept + lookupTies(asked),
+    tool,
+    read: c.read,
+    sources: [h.source],
+    address: thingAddress(kind, h.source, h.ref ?? h.name, h.product),
+  });
 }
 
 /**
- * An app's close-up, in the design's order: its head, its jump row and its
- * facts. c is what thingCloseup() says. Its way out is the app itself, so that
- * a close-up is never a dead end; an app is its own source, so it says so once.
+ * An app's close-up: its check's response and results, its address, and the
+ * check that watches it. c is what thingCloseup() says. Its way out is the app
+ * itself, so that a close-up is never a dead end.
  */
 export function appCloseup(c) {
   const { app } = c;
-  const { link, check } = app.row;
-  const fact = (name, value) => (value ? `<dt>${name}</dt><dd>${value}</dd>` : "");
-  const facts = [
-    fact(t("col.state"), stateCell(app.state)),
-    fact(t("col.check"), check ? `${esc(check.name)}${by(check)}` : t("apps.no_check")),
-    fact(t("col.response"), app.ms === null ? "" : ms(app.ms)),
-    fact(t("closeup.details"), link.description ? esc(link.description) : ""),
-    fact(t("closeup.address"), code(link.url)),
-  ].join("");
+  const { link: app_, check } = app.row;
+  const results = check?.recent?.length
+    ? `<h4 class="eyebrow">${t("col.recent")}</h4>${strip(check.recent, check.lately)}`
+    : "";
   return frame({
     list: "side.apps",
-    h: { name: link.name, state: app.state, source: link.name },
-    logo: link.icon ? `<img src="${esc(iconSrc(link.icon))}" alt="" decoding="async">` : svg("apps"),
-    tool: { url: link.url },
-    lone: true,
-    sections: [
-      [
-        "now",
-        `<section aria-labelledby="cu-now"><h3 class="eyebrow" id="cu-now">${t("closeup.now")}</h3><dl class="facts">${facts}</dl></section>`,
-      ],
+    h: { name: app_.name, state: app.state, source: app_.name },
+    kind: "app",
+    logo: app_.icon ? `<img src="${esc(iconSrc(app_.icon))}" alt="" decoding="async">` : undefined,
+    status: check ? `${esc(check.name)}${by(check)}` : t("apps.no_check"),
+    facts: [
+      ...fact(t("col.response"), app.ms === null ? "" : ms(app.ms)),
+      ...fact(t("closeup.address"), code(app_.url)),
     ],
+    more: fact(t("closeup.details"), app_.description ? esc(app_.description) : ""),
+    now: results,
+    ties: tiesDrawing(
+      { kind: "app", name: app_.name, state: app.state },
+      {
+        bottom: [
+          { head: "tie.watched", items: check ? [{ kind: "check", name: check.name, state: check.state }] : [] },
+        ],
+      },
+    ),
+    tool: { url: app_.url },
+    read: c.read,
+    sources: check ? [check.source] : [],
+    address: thingAddress("app", "", app_.name),
   });
 }
 
@@ -754,65 +857,45 @@ const NEEDS = 5;
  */
 export function judgedCloseup(c, now) {
   const { check, stretch } = c;
-  const eyebrow = (id) => `<h3 class="eyebrow" id="cu-${id}">${t(`closeup.${id}`)}</h3>`;
-  const fact = (name, value) => (value ? `<dt>${name}</dt><dd>${value}</dd>` : "");
   const began = stretch?.from ?? check.since;
-  const going = check.failing && !stretch?.to;
-  const facts = [
-    fact(t("col.state"), stateCell(check.state)),
-    fact(t("closeup.since"), began ? `${when(began, now)} · ${span((stretch?.to ?? now) - began)}` : ""),
-    fact(t("closeup.until"), stretch?.to ? when(stretch.to, now) : ""),
-    fact(t("closeup.why"), going ? code(check.why) : ""),
-    fact(t("col.area"), check.area ? t(`area.${check.area}`) : ""),
-    fact(t("col.engine"), esc(check.source)),
-  ].join("");
-  const section = (id, html) => [id, `<section aria-labelledby="cu-${id}">${eyebrow(id)}${html}</section>`];
-  const tied = (head, items) => `<h4 class="eyebrow">${t(head)}</h4><ul class="tied">${items.join("")}</ul>`;
-  const around = [
-    c.near?.length
-      ? tied(
-          "closeup.near",
-          c.near.map(
-            (i) =>
-              `<li>${eventMark(i.mark)}<span class="title">${say(i.text)}</span><span class="detail">${clock(i.at)}${i.area ? ` · ${t(`area.${i.area}`)}` : ""}</span></li>`,
-          ),
-        )
-      : c.near && `<p class="detail">${t("closeup.near_none")}</p>`,
-    c.past.length &&
-      tied(
-        "closeup.past",
-        c.past
-          .slice(0, HELD)
-          .map(
-            (o) =>
-              `<li>${stateIcon("down", true, 12)}<a class="title" href="${checkAddress(check, o.from)}">${when(o.from, now)}</a><span class="detail">${span((o.to ?? now) - o.from)}</span></li>`,
-          ),
-      ),
-  ].filter(Boolean);
+  const list = (head, items) => `<h4 class="eyebrow">${t(head)}</h4><ul class="tied">${items.join("")}</ul>`;
+  const near = c.near?.map(
+    (i) =>
+      `<li>${eventMark(i.mark)}<span class="title">${say(i.text)}</span><span class="detail">${clock(i.at)}${i.area ? ` · ${t(`area.${i.area}`)}` : ""}</span></li>`,
+  );
+  const past = c.past
+    .slice(0, HELD)
+    .map(
+      (o) =>
+        `<li>${stateIcon("down", true, 12)}<a class="title" href="${checkAddress(check, o.from)}">${when(o.from, now)}</a><span class="detail">${span((o.to ?? now) - o.from)}</span></li>`,
+    );
   return frame({
     list: "page.overview",
     h: { name: check.name, state: check.state, source: check.source },
     logo: svg("check"),
-    tool: check.url && { url: check.url },
-    sections: [
-      section("now", `<dl class="facts">${facts}</dl>`),
-      ...(check.recent.length ? [section("results", strip(check.recent, check.lately))] : []),
-      ...(c.watches.length
-        ? [
-            section(
-              "ties",
-              tied(
-                "closeup.watches",
-                c.watches.map(
-                  (x) =>
-                    `<li>${stateIcon(x.state, true, 12)}<a class="title" href="${link(x.kind, x.source, x.id)}">${esc(x.name)}</a><span class="detail">${t(kindWords(x.kind))}</span></li>`,
-                ),
-              ),
-            ),
-          ]
-        : []),
-      ...(around.length ? [section("timeline", around.join(""))] : []),
+    status: [esc(check.source), check.state === "failing" && say(check.health)].filter(Boolean).join(" · "),
+    facts: [
+      ...fact(t("closeup.since"), began ? `${when(began, now)} · ${span((stretch?.to ?? now) - began)}` : ""),
+      ...fact(t("closeup.until"), stretch?.to ? when(stretch.to, now) : ""),
+      ...fact(t("col.area"), check.area ? t(`area.${check.area}`) : ""),
     ],
+    // What its last result says is why only while the stretch goes on.
+    more: fact(t("closeup.why"), check.failing && !stretch?.to ? code(check.why) : ""),
+    now: check.recent.length ? `<h4 class="eyebrow">${t("col.recent")}</h4>${strip(check.recent, check.lately)}` : "",
+    ties: tiesDrawing(
+      { kind: "check", name: check.name, state: check.state },
+      { bottom: [{ head: "closeup.watches", items: c.watches.map((x) => tiedThing(x.kind, x)) }] },
+    ),
+    timeline: [
+      near && (near.length ? list("closeup.near", near) : `<p class="detail">${t("closeup.near_none")}</p>`),
+      past.length && list("closeup.past", past),
+    ]
+      .filter(Boolean)
+      .join(""),
+    tool: check.url && { url: check.url },
+    read: c.read,
+    sources: [check.source],
+    address: c.address,
   });
 }
 
@@ -823,78 +906,54 @@ export const eventMark = (m) => (m.state ? stateIcon(m.state) : `<span class="to
 // for a Segment's VLAN and subnet, as the source names them.
 const MACHINE_FACTS = new Set(["unifi.fact.address", "unifi.fact.vlan", "unifi.fact.subnet"]);
 
-/**
- * What the owner said of a thing as facts of its close-up: what its source
- * calls it where they named it otherwise, and the check that watches it, or
- * that none does (ADR 0018 (ties)).
- */
-function ownFacts(h) {
-  const fact = (name, value) => (value ? `<dt>${name}</dt><dd>${value}</dd>` : "");
-  return [
-    fact(t("closeup.called"), h.called && h.called !== h.name ? esc(h.called) : ""),
-    fact(t("closeup.watched"), h.told?.check ? esc(h.told.check) : t("closeup.not_watched")),
-  ];
-}
-
 /** Where a fact the owner's is kept, said: the config's, which can't be changed on the page, or set on it. */
 export const keptIn = (from) => (from === "config" ? t("tie.config") : t("tie.set"));
 
 /**
- * The ties the owner made, or the config gave, as a thing's close-up draws
- * them: the person it belongs to, the thing it is the same machine as and the
- * check that watches it, each with where it is kept, since the config's can't
- * be changed on the page (ADR 0028). owned is the page's things and people.
+ * The ties the owner made, or the config gave (ADR 0028): the person a thing
+ * belongs to and the thing it is the same machine as, for over it in the
+ * drawing, the check that watches it, for under it, and kept, where each is
+ * kept, since the config's can't be changed on the page. owned is the page's
+ * things and people.
  */
 function ownTies(h, owned) {
-  const told = h.told;
-  if (!told) return [];
-  const from = (fact) => keptIn(told.from?.[fact]);
-  const row = (state, title, role, fact, via = "") =>
-    `<li>${state ? `<span class="state tone-${TONE[state]}">${stateIcon(state, true, 12)}</span>` : ""}${title}<span class="detail">${t(role)}${via ? ` · ${esc(via)}` : ""} · ${from(fact)}</span></li>`;
-  const rows = [];
-  if (told.person)
-    rows.push(
-      row(
-        null,
-        `<a class="title" href="${to("people")}${thingAddress("person", "", told.person)}">${esc(told.person)}</a>`,
-        "tie.person",
-        "person",
-      ),
-    );
+  const told = h.told ?? {};
+  const top = [];
+  const bottom = [];
+  const kept = [];
+  const keep = (head, name, from) => kept.push(...fact(t(head), `${esc(name)} · ${keptIn(told.from?.[from])}`));
+  if (told.person) {
+    const href = `${to("people")}${thingAddress("person", "", told.person)}`;
+    top.push({ head: "tie.person", items: [{ kind: "person", name: told.person, href }] });
+    keep("tie.person", told.person, "person");
+  }
   if (told.same) {
     const [kind, source, ...id] = told.same.split("/");
     const other = owned?.things.find((x) => x.kind === kind && x.source === source && x.id === id.join("/"));
-    rows.push(
-      row(
-        other?.state,
-        other
-          ? `<a class="title" href="${link(kind, source, other.id)}">${esc(other.name)}</a>`
-          : `<span class="title">${esc(told.same)}</span>`,
-        "tie.same",
-        "same",
-        source,
-      ),
-    );
+    const name = other?.name ?? told.same;
+    const href = other && link(kind, source, other.id);
+    top.push({ head: "tie.same", items: [{ kind, name, state: other?.state, href }] });
+    keep("tie.same", `${name} · ${source}`, "same");
   }
-  if (told.check) rows.push(row(told.state, `<span class="title">${esc(told.check)}</span>`, "tie.watched", "check"));
-  return rows.length ? [`<ul class="tied">${rows.join("")}</ul>`] : [];
+  if (told.check) {
+    bottom.push({ head: "tie.watched", items: [{ kind: "check", name: told.check, state: told.state }] });
+    keep("tie.watched", told.check, "check");
+  }
+  return { top, bottom, kept: kept.length ? `<dl class="facts">${factRows(kept)}</dl>` : "" };
 }
 
 /**
- * The ties a resolver and a client have by the lookups that came from the
- * client's address (ADR 0025): a heading, a list of the things on the other
- * side each with its lookups, and what the tie rests on, said once. pairs are
- * [row, kind, lookups], the row being the other thing, as the lists have it.
+ * The clients a resolver serves by the lookups that came from each client's
+ * address (ADR 0025), each with how many, and what the tie rests on, said
+ * once.
  */
-function lookupTies(head, pairs) {
-  if (!pairs.length) return [];
-  const items = pairs.map(
-    ([r, kind, l]) =>
-      `<li><span class="state tone-${TONE[r.state]}">${stateIcon(r.state, true, 12)}</span><a class="title" href="${link(kind, r.source, kind === "resolver" ? r.name : r.id, r.product)}">${esc(r.name)}</a><span class="detail">${t("lookups.tie", { n: l.n, ms: l.over })}</span></li>`,
+function lookupTies(clients) {
+  if (!clients.length) return "";
+  const items = clients.map(
+    (l) =>
+      `<li><a class="title" href="${link("client", l.client.source, l.client.id)}">${esc(l.client.name)}</a><span class="detail">${t("lookups.tie", { n: l.n, ms: l.over })}</span></li>`,
   );
-  return [
-    `<h4 class="eyebrow">${t(head)}</h4><ul class="tied">${items.join("")}</ul><p class="detail">${t("lookups.note")}</p>`,
-  ];
+  return `<h4 class="eyebrow">${t("closeup.lookups_from")}</h4><ul class="tied">${items.join("")}</ul><p class="detail">${t("lookups.note")}</p>`;
 }
 
 /** The new icon after a new thing's name, with its word spoken. */
@@ -934,34 +993,37 @@ export function presence(hours, now) {
     <span></span>${ticks}${rows.join("")}</div>`;
 }
 
+// The Network's kinds of thing, by the icon each is drawn with, and a person's.
+// ponytail: every client is a phone, since no source says what kind of device
+// one is; take its own icon once one does.
+const NETWORK_KINDS = {
+  client: "phone",
+  device: "switch",
+  port: "plug",
+  wifi: "wifi",
+  segment: "network",
+  person: "people",
+};
 // Storage's kinds of thing, and the icon each leads with.
 const STORAGE_KINDS = { store: "storage", backup: "archive", backuprun: "archive", folder: "refresh" };
 // Security's kinds of thing, by the icon each is drawn with.
 const SECURITY_KINDS = { certificate: "shield" };
 
-/** How many of the things tied to a thing its close-up names before "N more". */
-const HELD = 12;
-
 /**
  * The facts a client has from Overlook's memory: when it was first and last
- * seen and whether it is new, or, where there is no memory, that there is
- * none, why, and where it looked.
+ * seen, or, where there is no memory, that there is none, why, and where it
+ * looked.
  */
 function remembered(h, memory, now) {
-  const fact = (name, value) => (value ? `<dt>${name}</dt><dd>${value}</dd>` : "");
   if (h.kind !== "client") return [];
   if (h.seen)
     return [
-      fact(t("closeup.first_seen"), when(h.seen.first, now)),
-      fact(t("closeup.last_seen"), when(h.seen.last, now)),
-      fact(
-        t("closeup.standing"),
-        h.seen.new ? `${stateIcon("new", false, 12)}${t("closeup.new")}` : t("closeup.known"),
-      ),
+      ...fact(t("closeup.first_seen"), `${when(h.seen.first, now)} · ${ago(new Date(h.seen.first), now)}`),
+      ...fact(t("closeup.last_seen"), when(h.seen.last, now)),
     ];
   // Nothing says why where the owner never gave Overlook a memory to open.
   if (!memory?.why) return [];
-  return [fact(t("closeup.memory"), say(memory.why)), fact(t("closeup.folder"), code(memory.why.args?.path))];
+  return [...fact(t("closeup.memory"), say(memory.why)), ...fact(t("closeup.folder"), code(memory.why.args?.path))];
 }
 
 /**
@@ -973,77 +1035,83 @@ function remembered(h, memory, now) {
 export function thingView(c, tool, now = Date.now(), range = Number.POSITIVE_INFINITY) {
   const { thing: h } = c;
   const own = h.kind in STORAGE_KINDS;
-  const eyebrow = (id, key) => `<h3 class="eyebrow" id="cu-${id}">${t(key)}</h3>`;
-  const fact = (name, value) => (value ? `<dt>${name}</dt><dd>${value}</dd>` : "");
+  const client = h.kind === "client";
+  const given = h.facts.map((f) => [
+    f.label.key,
+    fact(t(f.label.key), (MACHINE_FACTS.has(f.label.key) ? sayCode : say)(f.value)),
+  ]);
+  const through = (c.lookups ?? []).map((l) => `${esc(l.resolver.name)} · ${t("lookups.tie", { n: l.n, ms: l.over })}`);
+  // A client is known by whose it is, the Wi-Fi or the port it is on, and its
+  // address; any other thing by its source's facts in their order.
+  const joined = client && c.ties.find((x) => x.row.kind === "wifi" || x.row.kind === "port");
+  const known = given.filter(([key]) => !client || key === "unifi.fact.address");
   const facts = [
-    fact(t("col.state"), stateCell(h.state)),
-    fact(t("col.source"), esc(h.source)),
-    ...ownFacts(h),
-    fact(t("col.up"), h.up === null ? "" : span(h.up)),
+    ...(client ? fact(t("tie.person"), esc(h.told?.person ?? "")) : []),
+    ...(joined ? fact(say(joined.role), esc(joined.row.name)) : []),
+    ...known.flatMap(([, f]) => f),
+  ];
+  const more = [
     ...remembered(h, c.memory, now),
-    ...h.facts.map((f) => fact(t(f.label.key), (MACHINE_FACTS.has(f.label.key) ? sayCode : say)(f.value))),
-    // Storage's things say how they are in their value and their detail.
-    fact(
-      t("closeup.details"),
-      // A certificate's issuer is a fact of its own, so its detail says nothing more.
+    ...given.filter((f) => !known.includes(f)).flatMap(([, f]) => f),
+    ...fact(t("closeup.called"), h.called && h.called !== h.name ? esc(h.called) : ""),
+    // A client's detail is its hardware address. Storage's things say how they
+    // are in their value and their detail, and a certificate's issuer is a
+    // fact of its own, so its detail says nothing more.
+    ...fact(
+      t(client ? "closeup.mac" : "closeup.details"),
       [own && h.value && say(h.value), h.kind !== "certificate" && h.detail && sayCode(h.detail)]
         .filter(Boolean)
         .join(" · "),
     ),
-  ].join("");
+    ...fact(
+      t("closeup.lookups_through"),
+      through.length ? `${through.join(", ")}<span class="detail">${t("lookups.note")}</span>` : "",
+    ),
+  ];
   // A store's room is its one meter, which its row draws with no label.
   const bars = h.kind === "store" ? (h.row.meter ? [h.row.meter] : []) : (h.row.meters ?? []);
   const meters = bars.length ? `<div class="meters">${bars.map(figureMeter).join("")}</div>` : "";
-  const sections = [
-    [
-      "now",
-      `<section aria-labelledby="cu-now">${eyebrow("now", "closeup.now")}<dl class="facts">${facts}</dl>${meters}</section>`,
-    ],
-  ];
-  // The design's order: Now, Charts, Ties. A thing's charts are its own source's.
-  const kept = h.charts.map((x) =>
-    chart({ ...x, lacking: [], sources: [{ name: h.source, hours: x.series[0].hours }], by: undefined }, range, now),
-  );
+  // A thing's charts are its own source's.
+  const kept = h.charts.map((x) => ({ ...x, sources: [{ name: h.source, hours: x.series[0].hours }] }));
   const online = h.seen ? `<h4 class="eyebrow">${t("closeup.online")}</h4>${presence(h.seen.hours, now)}` : "";
-  if (h.seen || kept.length)
-    sections.push([
-      "charts",
-      `<section aria-labelledby="cu-charts">${eyebrow("charts", "closeup.charts")}${online}${kept.join("")}</section>`,
-    ]);
-  const li = (r, detail) =>
-    `<li><span class="state tone-${TONE[r.state]}">${stateIcon(r.state, true, 12)}</span><a class="title" href="${thingAddress(r.kind, r.source, r.id)}">${esc(r.name)}</a>${detail ? `<span class="detail">${detail}</span>` : ""}</li>`;
-  const tied = (head, items, rest = 0) =>
-    `<h4 class="eyebrow">${head}</h4><ul class="tied">${items.join("")}</ul>${rest > 0 ? `<p class="detail">${t("list.more", { n: rest })}</p>` : ""}`;
-  const ties = [
-    ...ownTies(h, c.owned),
-    c.ties.length && `<ul class="tied">${c.ties.map((x) => li(x.row, say(x.role))).join("")}</ul>`,
-    ...lookupTies(
-      "closeup.lookups_through",
-      (c.lookups ?? []).map((l) => [l.resolver, "resolver", l]),
-    ),
-    ...c.held.map((x) =>
-      tied(
-        t(`things.${x.kind}`),
-        x.rows.slice(0, HELD).map((r) => li(r)),
-        x.rows.length - HELD,
-      ),
-    ),
-  ].filter(Boolean);
-  if (ties.length)
-    sections.push([
-      "ties",
-      `<section aria-labelledby="cu-ties">${eyebrow("ties", "closeup.ties")}${ties.join("")}</section>`,
-    ]);
-  const logo = h.icon
-    ? `<img src="${esc(iconSrc(h.icon))}" alt="" decoding="async">`
-    : svg(STORAGE_KINDS[h.kind] ?? SECURITY_KINDS[h.kind] ?? "network");
+  const mine = ownTies(h, c.owned);
+  const drawn = tiesDrawing(h, {
+    left: [
+      {
+        head: own ? "tie.runs_on" : "tie.through",
+        items: [
+          ...c.ties.map((x) => tiedThing(x.row.kind, x.row)),
+          ...(c.lookups ?? []).map((l) => tiedThing("resolver", l.resolver)),
+        ],
+      },
+    ],
+    top: mine.top,
+    bottom: mine.bottom,
+    right: [
+      {
+        head: "tie.serves",
+        items: c.held.flatMap((x) => x.rows.slice(0, HELD).map((r) => tiedThing(x.kind, r))),
+        rest: c.held
+          .filter((x) => x.rows.length > HELD)
+          .map((x) => `${t(`things.${x.kind}`)} · ${t("list.more", { n: x.rows.length - HELD })}`),
+      },
+    ],
+  });
   return frame({
     area: own ? "storage" : h.kind in SECURITY_KINDS ? "security" : "network",
     list: `things.${h.kind}`,
     h,
-    logo,
+    kind: h.kind,
+    status: statusLine(h),
+    facts,
+    more,
+    now: meters,
+    charts: online + ownCharts(kept, range, now),
+    ties: drawn && drawn + mine.kept,
     tool,
-    sections,
+    read: c.read,
+    sources: [h.source, ...(c.lookups ?? []).map((l) => l.resolver.name)],
+    address: thingAddress(h.kind, h.source, h.id),
   });
 }
 

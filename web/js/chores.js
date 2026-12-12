@@ -27,7 +27,8 @@ function row(mark, c, detail) {
   const state = current();
   const offers = c.kind ? offersFor(state.offers, c.kind, c.source) : [];
   const busy = state.running.some((r) => r.source === c.source && r.thing === c.thing);
-  const acts = headControls(offers, state, busy);
+  const pills = headControls(offers, state, busy);
+  const acts = pills && `<div class="cu-controls">${pills}</div>`;
   const data = `data-source="${esc(c.source)}" data-thing="${esc(c.thing)}" data-name="${esc(c.name)}" data-kind="${esc(c.kind)}"`;
   return choreRow(mark, esc(c.name), detail, where(c.source, c.url), c.url, acts, data);
 }

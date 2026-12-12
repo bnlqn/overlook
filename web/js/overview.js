@@ -2,7 +2,7 @@
 // and its checks, today by the hour, what happened, the week, the apps, and
 // the chores. It writes what page() says (page.js) and decides nothing.
 
-import { showCloseup } from "./closeup.js";
+import { answer, show } from "./closeup.js";
 import {
   also,
   badge,
@@ -92,7 +92,7 @@ function renderNeeds(needs, now) {
 // The close-up the address names, of a problem or of a check, over the page.
 function renderCloseup(m) {
   const c = checkCloseup(m, parseThing(location.hash));
-  showCloseup(c ? judgedCloseup(c, m.now) : "");
+  show($("closeup"), $("cu-scrim"), c ? judgedCloseup(c, m.now) : "");
 }
 
 // ── Today: each figure, opening its area's page ──────────────────────────
@@ -398,3 +398,4 @@ start((m) => {
   renderCloseup(m);
 });
 addEventListener("hashchange", () => last && renderCloseup(last));
+answer($("closeup"), $("cu-scrim"));
