@@ -237,7 +237,7 @@ Looked at for a client, a guest, a host, a store, a certificate, a route, a segm
 | W7 | a segment's close-up | all | its 256 addresses as squares: held, kept, the DHCP range, new | opens as a list of the clients on it, with no map | #234 | fixed |
 | W8 | Segments | all | the subnet in Mono | Geist | #234, with A6 | fixed |
 | W9 | Ports, a device's close-up | all | speeds as 100 Mb/s and 2.5 Gb/s | 100 Mbit/s and 2.5 Gbit/s | stays: the unit the Ports list and a port's close-up already use, and one thing has one unit | deliberate |
-| W10 | Ports, a device's close-up | all | the PoE bolt at 10 px | 12 px | stays: an icon is drawn at 12, 16 or 20 px and no other size (A1's rule) | deliberate |
+| W10 | Ports, a device's close-up | all | the PoE bolt at 10 px | 12 px | stays: an icon is drawn at 12, 16 or 20 px and no other size, which the smoke test holds | deliberate |
 | W11 | Network, its map | all | gateway and switch alone, with no count | "switch-rack · 6 by cable", after each device that clients join by cable | stays: [docs/screens](../screens/network.md) folds each device's clients into a count, and a client is either on the map or in one | deliberate |
 | W12 | Network, its map | all | every thing up, each with a green tick | a device no check watches has the unknown icon, and one its source warns of has the notice icon and the reason in words | stays: only a watching check gives a state | deliberate |
 | W13 | Map | phone | [pieces.md](pieces.md) puts the list first and the map behind a button | the tree down the left, as the specimen draws it | stays: the tree is the list, indented, as docs/screens asks | deliberate |
