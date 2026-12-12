@@ -215,7 +215,7 @@ async function watch() {
       pending.delete(key);
     }
     document.dispatchEvent(new Event("overlook:controls"));
-    if (fresh.length) document.querySelector("[data-refresh]")?.click();
+    if (fresh.length) document.dispatchEvent(new Event("overlook:read"));
   }
   polling = false;
 }

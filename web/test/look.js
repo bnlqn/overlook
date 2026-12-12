@@ -8,7 +8,8 @@
  */
 export const PROBLEMS = [
   ["the headline, while a problem is open", ".status"],
-  ["a count of problems", "#problem-count, #bar-count, .nav[data-area] .count"],
+  ["the mark's far corner, while a problem is open", ".ws-mark"],
+  ["a count of problems", "#problem-count, #bar-count"],
   ["the stretch of a problem in a lane", ".tl-out"],
 ];
 

@@ -2,7 +2,6 @@
   "title": "Overlook",
   "loading": "불러오는 중…",
   "overlook.no_answer": "Overlook 응답 없음",
-  "refresh": "새로 고침",
   "search": "검색",
   "powered": "<a>Overlook</a> 기반",
   "powered.version": "<a>Overlook</a> ({version}) 기반",
@@ -14,7 +13,6 @@
   "language.auto": "자동",
   "demo": "데모",
   "demo.repo": "GitHub의 Overlook",
-  "demo.repo.short": "GitHub",
   "page.overview": "개요",
   "area.servers": "서버",
   "area.network": "네트워크",
@@ -30,6 +28,7 @@
     "other": "검사 {n}개 중 {up}개 정상"
   },
   "area.checks_hint": "최근 결과 30개",
+  "homelab.name": "홈랩",
   "side.areas": "영역",
   "side.watching": "감시",
   "side.pinned": "고정됨",

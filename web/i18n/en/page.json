@@ -2,7 +2,6 @@
   "title": "Overlook",
   "loading": "Loading…",
   "overlook.no_answer": "Overlook didn't answer",
-  "refresh": "Refresh",
   "search": "Search",
   "powered": "Powered by <a>Overlook</a>",
   "powered.version": "Powered by <a>Overlook</a> ({version})",
@@ -14,7 +13,6 @@
   "language.auto": "Automatic",
   "demo": "Demo",
   "demo.repo": "Overlook on GitHub",
-  "demo.repo.short": "GitHub",
 
   "page.overview": "Overview",
   "page.timeline": "Timeline",
@@ -29,6 +27,7 @@
   "area.checks_up_of": { "one": "{up} of {n} check up", "other": "{up} of {n} checks up" },
   "area.checks_hint": "the last 30 results",
 
+  "homelab.name": "Home lab",
   "side.areas": "Areas",
   "side.watching": "Watching",
   "side.pinned": "Pinned",

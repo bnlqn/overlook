@@ -2,7 +2,6 @@
   "title": "Overlook",
   "loading": "Загрузка…",
   "overlook.no_answer": "Overlook не отвечает",
-  "refresh": "Обновить",
   "search": "Поиск",
   "powered": "Работает на <a>Overlook</a>",
   "powered.version": "Работает на <a>Overlook</a> ({version})",
@@ -14,7 +13,6 @@
   "language.auto": "Автоматически",
   "demo": "Демо",
   "demo.repo": "Overlook на GitHub",
-  "demo.repo.short": "GitHub",
   "page.overview": "Обзор",
   "area.servers": "Серверы",
   "area.network": "Сеть",
@@ -36,6 +34,7 @@
     "other": "Работает {up} из {n} проверки"
   },
   "area.checks_hint": "последние 30 результатов",
+  "homelab.name": "Хоумлаб",
   "side.areas": "Области",
   "side.watching": "Наблюдение",
   "side.pinned": "Закреплённые",

@@ -2,7 +2,6 @@
   "title": "Overlook",
   "loading": "Caricamento…",
   "overlook.no_answer": "Overlook non ha risposto",
-  "refresh": "Aggiorna",
   "search": "Cerca",
   "powered": "Realizzato con <a>Overlook</a>",
   "powered.version": "Realizzato con <a>Overlook</a> ({version})",
@@ -14,7 +13,6 @@
   "language.auto": "Automatica",
   "demo": "Demo",
   "demo.repo": "Overlook su GitHub",
-  "demo.repo.short": "GitHub",
   "page.overview": "Panoramica",
   "area.servers": "Server",
   "area.network": "Rete",
@@ -32,6 +30,7 @@
     "other": "{up} su {n} controlli up"
   },
   "area.checks_hint": "gli ultimi 30 risultati",
+  "homelab.name": "Homelab",
   "side.areas": "Aree",
   "side.watching": "Sorveglianza",
   "side.pinned": "Fissate",

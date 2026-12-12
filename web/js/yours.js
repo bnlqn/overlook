@@ -50,7 +50,7 @@ export async function say(op, thing, fact, value = "") {
     r = undefined;
   }
   if (r?.ok) {
-    document.querySelector("[data-refresh]")?.click();
+    document.dispatchEvent(new Event("overlook:read"));
     return null;
   }
   return (

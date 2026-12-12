@@ -22,7 +22,7 @@ The specimen's invented homelab is not the demo's, so other names, other numbers
 | --- | --- | --- | --- | --- | --- | --- |
 | A1 | overview | all | a section's title, count and links stand in a head inside its tile | the heading stands on the canvas, above its tile | #227, #229 | open |
 | A2 | lists, area pages, Settings | all | a section's head is its title and a line beneath, with no box | a 40 px icon box beside every title | #231 | open |
-| A3 | all | all | ember marks a problem, and nothing else | ember on counts of failing checks and missing sources, failing reasons, failing results, and what a source says of its own things (F6, F7, R9, R10, L20, C6) | #225, #231, #232, #233 | open |
+| A3 | all | all | ember marks a problem, and nothing else | ember on counts of failing checks and missing sources (both gone with #225), failing reasons, failing results, and what a source says of its own things (F6, F7, R9, R10, L20, C6) | #231, #232, #233 | open |
 | A4 | lists, close-ups | all | up is the green icon alone, its word in `ink-2` | the word Up is green too | #231 | open |
 | A5 | overview | all | blue means new, and nothing else | the Backups tile's bars are blue | #228 | open |
 | A6 | all | all | Geist Mono for what a machine wrote: an address, a MAC, an image | list cells set addresses in Geist; a palette result sets an app's plain words in Mono | #231, #235 | open |
@@ -31,23 +31,25 @@ The specimen's invented homelab is not the demo's, so other names, other numbers
 
 | Id | Screen | Where | The picture | The page | Fixed by | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 | all | desktop | the line under Overlook names the homelab: "Home lab" | the homelab's state: "Degraded", "Up" | #225 | open |
-| F2 | all | desktop, rail | the mark's corner square is ember while a problem is open | yellow, though Standby DNS is down | #225 | open |
+| F1 | all | desktop | the line under Overlook names the homelab: "Home lab" | the homelab's state: "Degraded", "Up" | #225 | fixed |
+| F2 | all | desktop, rail | the mark's corner square is ember while a problem is open | yellow, though Standby DNS is down | #225 | fixed |
 | F3 | all | desktop, rail | a Pinned group under Watching, each app with its logo and its state | the same once the browser has pinned an app; the demo pins none, so the group is absent, as #225 asks | matches; here so that it stays | fixed |
-| F4 | all | all | areas run Network, Servers, Storage, Apps, Security | Servers, Network, Storage, Apps, Security, in the sidebar, the palette and the phone's sheet | #225 | open |
-| F5 | all | desktop | an area shows one mark at its right: its state, only when it isn't up | Network shows a state icon and an ember count side by side; Security shows a question mark for having no checks | #225 | open |
-| F6 | all | desktop, rail, phone | a count is neutral; ember only when it counts problems | Checks shows 4 in ember, and three of the four are failing, not problems | #225 | open |
-| F7 | all | desktop, rail | Sources shows how many are read, 22, neutral | how many are missing, 1, in ember, though a missing source is a notice | #225 | open |
-| F8 | all | desktop, rail | Sources and Settings sit at the sidebar's foot | they follow Watching after a gap, with the rest of the sidebar empty beneath | #225 | open |
-| F9 | all | rail | one mark at an icon's top right corner, its state | a state icon at the corner and a count beneath it, the two touching on Network | #225 (see P4) | open |
-| F10 | all | rail | groups parted by space | a line between the groups | #225 | open |
-| F11 | all | all | the top bar holds where you are, the freshness and the search | a "Demo, Overlook on GitHub" pill takes the middle of the bar and, at 900 px, pushes the freshness against the search | #225, which gives the demo its own band | open |
-| F12 | all | all | the freshness alone says when the page was read | a refresh button stands beside it | #225 | open |
-| F13 | all, signed in | rail | everything in the bar fits | the search and the account button run off the right edge at 900 px | #225 | open |
-| F14 | all | desktop, rail | the search field's key hint is an outlined box | a filled box with no edge; the field itself matches | #225 | open |
-| F15 | all | all | the band under the bar ends in "Sources", and says what is shown instead: "Network shows its last reading" | no link; it says "Network is missing what it gives." | #225 | open |
-| F16 | all | phone | the bar holds the screen's name, "12 s" and the search | the demo pill, a warning with 1, refresh, the search and, on the overview, ⋯ | #225 | open |
-| F17 | all | phone | the band keeps to one line and ends in ⋯, which opens the rest | cut after "Network is", and nothing opens the rest | #225 | open |
+| F4 | all | all | areas run Network, Servers, Storage, Apps, Security | Servers, Network, Storage, Apps, Security, in the sidebar, the palette and the phone's sheet | #225 | fixed |
+| F5 | all | desktop | an area shows one mark at its right: its state, only when it isn't up | Network shows a state icon and an ember count side by side; Security shows a question mark for having no checks | #225 | fixed |
+| F6 | all | desktop, rail, phone | a count is neutral; ember only when it counts problems | Checks shows 4 in ember, and three of the four are failing, not problems | #225 | fixed |
+| F7 | all | desktop, rail | Sources shows how many are read, 22, neutral | how many are missing, 1, in ember, though a missing source is a notice | #225 | fixed |
+| F8 | all | desktop, rail | Sources and Settings sit at the sidebar's foot | they follow Watching after a gap, with the rest of the sidebar empty beneath | #225 | fixed |
+| F9 | all | rail | one mark at an icon's top right corner, its state | a state icon at the corner and a count beneath it, the two touching on Network | #225 (see P4) | fixed |
+| F10 | all | rail | the entries stand evenly, the groups parted by neither line nor gap, with Sources and Settings at the foot | a line between the groups | #225 | fixed |
+| F11 | all | all | the top bar holds where you are, the freshness and the search | a "Demo, Overlook on GitHub" pill takes the middle of the bar and, at 900 px, pushes the freshness against the search | #225, which gives the demo its own band | fixed |
+| F12 | all | all | the freshness alone says when the page was read | a refresh button stands beside it | #225 | fixed |
+| F13 | all, signed in | rail | everything in the bar fits | the search and the account button run off the right edge at 900 px | #225 | fixed |
+| F14 | all | desktop, rail | the search field's key hint is an outlined box | a filled box with no edge; the field itself matches | #225 | fixed |
+| F15 | all | all | the band under the bar ends in "Sources" | no link | #225 | fixed |
+| F15a | all | all | the band says what is shown instead: "Network shows its last reading" | "Network is missing what it gives" | stays: Overlook keeps no last reading of a source that didn't answer, so the picture's words would be untrue; they follow when the memory keeps one (ADR 0022) | deliberate |
+| F16 | all | phone | the bar holds the screen's name, "12 s" and the search | the demo pill, a warning with 1, refresh, the search and, on the overview, ⋯ | #225 | fixed |
+| F16a | overview | phone | no ⋯ in the bar | ⋯ opens Checks, People, Sources and Settings | stays: the plan puts them there, and the bottom bar has no room for them (P7) | deliberate |
+| F17 | all | phone | the band keeps to one line and ends in ⋯, which opens the rest | cut after "Network is", and nothing opens the rest | #225 | fixed |
 | F18 | all | phone | five entries, a count on Overview and Chores | the same five entries, with the same counts | matches; here so that it stays | fixed |
 | F19 | all but the overview | all | a screen head: the title, and a line that says what the screen holds, "112 clients on 4 segments, 3 new this week" | the line says the area's state, "Degraded · Standby DNS down · Standby DNS didn't answer", on every list of the area | #231 | open |
 | F20 | all but the overview | all | the title stands alone under the trail | the area's name is repeated as an eyebrow over the title, right under a trail that already says it | #231 | open |
@@ -255,7 +257,7 @@ Looked at for a client, a guest, a host, a store, a certificate, a route, a segm
 | V16 | toast, failed | all | the down icon in ember | the same octagon in yellow | #235 (see P6) | open |
 | V17 | toast, done | all | Undo alone; it goes by itself | Undo and a close icon | #235 | open |
 | V18 | any | all | `?` opens every key, in groups | nothing opens | #235 | open |
-| V19 | any, while a control runs | all | a band that says "Restarting immich-server", with a line that moves along its foot | the same, over the band for a missing source | matches; on a phone it covers the missing source's band instead of standing over it, which is #225's (F15) | open |
+| V19 | any, while a control runs | all | a band that says "Restarting immich-server", with a line that moves along its foot | the same, over the band for a missing source, each a line of its own on a phone too | #225 (F15) | fixed |
 
 ## Controls and fields
 
@@ -323,6 +325,7 @@ Each is written down so that the ticket it touches says what it did. The right-h
 | P4 | pieces.md: on the rail a count stands beneath its icon | the rail shows one mark, at the corner | the picture, and the words in pieces.md follow it in #238 |
 | P5 | the plan for Clients and pieces.md's table: two lines a row on a phone, the name, then how it joins and when it was seen | one line, with the name and one column | the picture |
 | P6 | README.md: ember is for a problem, which is a check that alerts; pieces.md: a failed control has the down icon | a failed toast in ember | the picture and pieces.md: the control the owner asked for did not happen |
+| P7 | the plan: Checks, People, Sources and Settings are in a menu at the top right of the overview on a phone | the phone's bar ends in the search | the plan, since it says where they are reached from |
 
 ## Levelled in the specimen
 
