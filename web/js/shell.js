@@ -2,7 +2,7 @@
 // bottom bar, ⌘K and the tooltips, and start(), which reads the snapshot and
 // draws the page from what page() says of it.
 
-import { choiceItems, choices, listen } from "./choices.js";
+import { choiceItems, choices, keep, kept, listen } from "./choices.js";
 import { REPO } from "./config.js";
 import { ask, bandRows, controlIcon, current, load, said, signOut } from "./controls.js";
 import { badge, by, key, kindIcon, kindWord, MARK, stateIcon, svg, tabIcon, link as thingLink, word } from "./draw.js";
@@ -59,15 +59,6 @@ let missed = null;
 let answered = true;
 
 const $ = (id) => document.getElementById(id);
-
-/** The text this browser kept under a name, or none where it keeps nothing. */
-const kept = (name) => {
-  try {
-    return localStorage.getItem(name) ?? "";
-  } catch {
-    return "";
-  }
-};
 
 function shell() {
   const entry = (p, here, tail = "") =>
@@ -173,11 +164,7 @@ function shell() {
     else if (e.target.closest("[data-fold]")) {
       const folded = document.body.classList.toggle("folded");
       e.target.closest("[data-fold]").setAttribute("aria-pressed", String(folded));
-      try {
-        localStorage.setItem(FOLDED, folded ? "1" : "0");
-      } catch {
-        // A browser that keeps nothing keeps the sidebar as it opens.
-      }
+      keep(FOLDED, folded ? "1" : "0");
     }
   });
   document.addEventListener("keydown", (e) => {
@@ -253,7 +240,7 @@ function paintShell(m) {
   fresh();
 }
 
-// The apps this browser pinned on the overview, in the sidebar, each with its
+// The apps this browser pinned on the Apps screen, in the sidebar, each with its
 // logo and, where a check watches it, its state.
 function paintPinned(m) {
   const mine = readPins(kept(PINNED))

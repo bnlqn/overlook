@@ -1,10 +1,10 @@
 <!doctype html>
 <!--
-  The overview (CONTEXT.md): how everything is, what needs the owner, a
-  tile for each area, what changed since this browser last
-  looked, today by the hour beside what happened (or the week, with no hours
-  to chart), the week, the apps it pinned, the apps, and the chores. Drawn by js/overview.js from the snapshot (ADR 0002),
-  its words from i18n/.
+  The overview (CONTEXT.md): how everything is, what needs the owner, a tile
+  for each area, today's figures over the lookups by the hour, the notices
+  beside the chores, what changed since this browser last looked, and the apps
+  it pinned. Drawn by js/overview.js from the snapshot (ADR 0002), its words
+  from i18n/.
 -->
 <html lang="en">
 <head>
@@ -53,41 +53,32 @@
     <div class="area-tiles" id="areas"></div>
   </section>
 
-  <section class="block" id="since-block">
-    <h2 class="block-title"><span data-t="since.title"></span><span class="hint" id="since-hint"></span></h2>
-    <ol class="tile feed" id="since"></ol>
+  <section class="lst" id="today" aria-labelledby="today-title" hidden>
+    <header class="lst-head"><div><h2 id="today-title" data-t="today.title"></h2><p data-t="today.since"></p></div><span class="all" id="today-all"></span></header>
+    <div class="fstrip" id="today-strip"></div>
+    <div id="today-chart" hidden></div>
   </section>
 
-  <div class="split" id="day">
-    <section class="block" id="hours-block" hidden>
-      <h2 class="block-title"><span data-t="today.title"></span><span class="hint" data-t="chart.by_hour"></span></h2>
-      <div class="hours" id="hours"></div>
+  <div class="pair">
+    <section class="lst" id="notices" aria-labelledby="notices-title" hidden>
+      <header class="lst-head"><div><h2 id="notices-title" data-t="notices.title"></h2><p id="notices-n"></p></div></header>
+      <div id="notices-list"></div>
     </section>
-    <section class="block" id="week-block" hidden>
-      <h2 class="block-title"><span data-t="week.title"></span></h2>
-      <div class="tile lanes" id="week"></div>
-    </section>
-    <section class="block" id="events-block">
-      <h2 class="block-title" data-t="events.title"></h2>
-      <ol class="tile feed" id="events"></ol>
+    <section class="lst" id="waiting" aria-labelledby="waiting-title">
+      <header class="lst-head"><div><h2 id="waiting-title" data-t="chores.title"></h2><p id="waiting-n"></p></div><span class="all" id="waiting-all"></span></header>
+      <div id="waiting-list"></div>
     </section>
   </div>
 
-  <section class="block" id="pinned-block" hidden>
-    <h2 class="block-title" data-t="pinned.title"></h2>
-    <div class="pinned" id="pinned"></div>
+  <section class="lst" id="since" aria-labelledby="since-title">
+    <header class="lst-head"><div><h2 id="since-title" data-t="since.title"></h2><p id="since-n"></p></div></header>
+    <ol class="feed" id="since-list"></ol>
   </section>
 
-  <div class="split">
-    <section class="block" id="apps-block" hidden>
-      <h2 class="block-title" data-t="side.apps"></h2>
-      <div class="launch" id="apps"></div>
-    </section>
-    <section class="block" id="chores-block">
-      <h2 class="block-title" data-t="chores.title"></h2>
-      <div class="chores" id="chores"></div>
-    </section>
-  </div>
+  <section class="lst" id="pinned" aria-labelledby="pinned-title" hidden>
+    <header class="lst-head"><div><h2 id="pinned-title" data-t="pinned.title"></h2></div><span class="all" id="pinned-all"></span></header>
+    <div class="pinned" id="pinned-list"></div>
+  </section>
 </main>
 <!-- A problem's or a check's close-up, over the page (js/closeup.js). -->
 <div class="cu-scrim" id="cu-scrim" hidden></div>

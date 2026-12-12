@@ -525,7 +525,7 @@ span[class^="tone-"] {
   box-shadow: inset 0 0 0 1px var(--o-line-2);
 }
 /* The overview's menu is for a phone, which the bottom bar has no room to serve. */
-.more {
+.bar .more {
   display: none;
 }
 .scrim {
@@ -877,7 +877,7 @@ main {
   .fresh .short {
     display: inline;
   }
-  .more {
+  .bar .more {
     display: inline-grid;
   }
   /* Each reason is one line, ending in ⋯, which opens the rest of it. */
@@ -1413,10 +1413,6 @@ main {
 
 /* ── The overview ───────────────────────────────────────────────────────── */
 
-.block {
-  margin-top: var(--o-space-8);
-  min-width: 0;
-}
 .block-title {
   display: flex;
   align-items: baseline;
@@ -1425,19 +1421,27 @@ main {
   font: var(--o-type-title);
   letter-spacing: var(--o-track-title);
 }
-.block-title .hint,
-.block-title .n {
-  font: var(--o-type-meta);
-  color: var(--o-ink-3);
+/* The overview's sections follow one another at the tiles' gap, their heads
+   with no line under them. Two side by side are each as tall as their rows. */
+.overview > :is(.lst, .pair) {
+  margin-top: var(--o-gap);
 }
-.split {
+.overview .lst-head {
+  padding-bottom: var(--o-space-3);
+  border-bottom: 0;
+}
+.pair {
   display: grid;
-  gap: 0 24px;
   grid-template-columns: minmax(0, 1fr);
+  gap: var(--o-gap);
+  align-items: start;
+}
+.pair > .lst {
+  margin: 0;
 }
 @media (min-width: 1100px) {
-  .split:not(:has(> [hidden])) {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  .pair:not(:has(> [hidden])) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -1640,19 +1644,13 @@ main {
 /* What needs the owner: a section under the headline, its rows edge to edge,
    parted by lines from where their icons start. A row is its close-up's link
    wherever it is pressed, but on its way to the Timeline. */
-#needs {
-  margin-top: var(--o-gap);
-}
-#needs .lst-head {
-  padding-bottom: var(--o-space-3);
-  border-bottom: 0;
-}
 .needs {
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.need {
+.need,
+.chore {
   position: relative;
   display: flex;
   align-items: center;
@@ -1664,7 +1662,8 @@ main {
 .need.two {
   min-height: var(--o-row-two);
 }
-.need + .need::before {
+:is(.need, .chore) + :is(.need, .chore)::before,
+.more > :is(.need, .chore)::before {
   content: "";
   position: absolute;
   top: 0;
@@ -1672,11 +1671,18 @@ main {
   left: var(--o-space-5);
   border-top: 1px solid var(--o-line-1);
 }
-.need:hover {
+.need:hover,
+a.chore:hover {
   background: var(--o-hover);
 }
-.need .copy {
+:is(.need, .chore) .copy {
   flex: 1;
+}
+/* A notice, like a chore, says what it is in plain words, which no name leads. */
+.need .title:not(.strong),
+.chore .title {
+  font: var(--o-type-body);
+  color: var(--o-ink-1);
 }
 .need .title::after {
   content: "";
@@ -1873,6 +1879,20 @@ main {
   margin-top: var(--o-gap);
   margin-bottom: var(--o-gap);
 }
+#today .fstrip {
+  border-block: 1px solid var(--o-line-1);
+}
+#today .fstrip:last-child,
+#today .fstrip:has(+ [hidden]) {
+  border-bottom: 0;
+}
+/* Today's lookups by the hour, under its figures. */
+#today-chart {
+  padding: var(--o-space-4) var(--o-space-5) 18px;
+}
+#today-chart .plot {
+  height: 96px;
+}
 .fstrip {
   display: grid;
   /* --cols figures to a row where they fit, so rows come out even. */
@@ -1977,40 +1997,6 @@ main {
   width: 12px;
   height: 12px;
 }
-.spark {
-  display: block;
-  width: 100%;
-  height: 28px;
-  overflow: visible;
-}
-.spark .line {
-  fill: none;
-  stroke-width: 1.5;
-  vector-effect: non-scaling-stroke;
-  stroke-linejoin: round;
-}
-.spark .line.failing {
-  stroke: var(--o-between);
-}
-.spark .line.down {
-  stroke: var(--o-down);
-}
-/* The last point: a zero-length stroke with a round cap, a dot 4 px across
-   however the line is stretched. */
-.spark .dot {
-  fill: none;
-  stroke: var(--o-ink-1);
-  stroke-width: 4;
-  stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
-}
-.hit {
-  fill: transparent;
-  transition: fill var(--o-time-1);
-}
-.spark .hit:hover {
-  fill: var(--o-hover);
-}
 /* A figure's shares: one bar, each part as wide as its share, in its colour.
    With many, such as a backup's guests, they sit closer. */
 .shares {
@@ -2040,11 +2026,6 @@ main {
 }
 /* A chart by the hour, in a tile: a head with its title and what its range
    sums to, or its figure, then the chart, then its legend. */
-.hours {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
 #charts .chart {
   margin-top: 16px;
 }
@@ -2061,13 +2042,6 @@ main {
 }
 .chart-head .tile-title {
   margin: 0;
-}
-.chart-head .label {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font: var(--o-type-label);
-  color: var(--o-ink-3);
 }
 .chart-head .detail {
   margin: 2px 0 0;
@@ -2089,22 +2063,6 @@ main {
 }
 .chart.bare .eyebrow {
   margin: 0;
-}
-.chart-top {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 4px 10px;
-  margin: -4px 0 12px;
-}
-.chart-top .figure {
-  font: var(--o-type-figure-small);
-  letter-spacing: var(--o-track-heading);
-  font-variant-numeric: tabular-nums;
-}
-.chart-top .detail {
-  font: var(--o-type-meta);
-  color: var(--o-ink-3);
 }
 .legend {
   display: flex;
@@ -2434,7 +2392,7 @@ main {
   color: var(--o-ink-3);
 }
 
-/* This week's events, newest first, each a row of the design's event row:
+/* What happened, newest first, each a row of the design's event row:
    its time in a column of its own, its icon, what happened, its source. */
 .feed {
   margin: 0;
@@ -2443,7 +2401,7 @@ main {
 }
 .feed li {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--o-space-3);
   min-height: var(--o-row);
   padding: var(--o-space-2) 0;
@@ -2482,6 +2440,9 @@ main {
   flex: 1;
   min-width: 0;
 }
+.feed-text a:hover {
+  text-decoration: underline;
+}
 .feed .from {
   flex: none;
   max-width: 30%;
@@ -2512,9 +2473,6 @@ main {
   gap: var(--o-space-2);
   font: var(--o-type-small);
   color: var(--o-ink-2);
-}
-.lanes#week {
-  padding: var(--o-space-5);
 }
 .lane-row,
 .lanes .more {
@@ -2605,93 +2563,7 @@ main {
   }
 }
 
-/* The apps, each a door. */
-.launch {
-  display: grid;
-  gap: var(--o-gap);
-  /* As Today's: --cols to a row where they fit, fewer where they don't. */
-  grid-template-columns: repeat(
-      auto-fill,
-      minmax(max(150px, calc((100% - (var(--cols, 3) - 1) * var(--o-gap)) / var(--cols, 3))), 1fr)
-    );
-}
-/* Past twelve, each app is its logo, its name, its state icon and its time. */
-.launch.compact .app {
-  padding: 10px;
-}
-.launch.compact .app-top {
-  margin-bottom: 6px;
-}
-.launch.compact .app-foot {
-  margin-top: 4px;
-}
-.app {
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  padding: var(--o-space-4);
-  border-radius: var(--o-radius-4);
-  background: var(--o-section);
-  border: 1px solid var(--o-line-1);
-  transition: border-color var(--o-time-2);
-}
-.app:hover {
-  border-color: var(--o-line-3);
-}
-.app-top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  margin-bottom: 10px;
-}
-.app .title {
-  font: var(--o-type-name);
-}
-.app .detail {
-  font: var(--o-type-meta);
-  color: var(--o-ink-3);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.app-foot {
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
-  margin-top: 10px;
-  font: var(--o-type-meta);
-  color: var(--o-ink-3);
-  font-variant-numeric: tabular-nums;
-}
-.app-foot > span {
-  white-space: nowrap;
-}
-.app-foot .spark {
-  height: 16px;
-  flex: 1;
-  /* It gives way to a long word such as Degraded, inside its tile. */
-  min-width: 0;
-}
-
-/* An app's tile, and the button that pins it, over its corner. */
-.app-cell {
-  position: relative;
-  display: flex;
-  min-width: 0;
-}
-.app-cell .app {
-  flex: 1;
-}
-.app-cell .app-top {
-  padding-right: 32px;
-}
-.pin {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-}
+/* The button that pins an app, on its row of the Apps screen. */
 .pin[aria-pressed="true"] {
   color: var(--o-ink-1);
 }
@@ -2708,6 +2580,7 @@ main {
   display: flex;
   flex-wrap: wrap;
   gap: var(--o-space-2);
+  padding: 0 var(--o-space-5) var(--o-space-5);
 }
 .pinned-app {
   display: flex;
@@ -2716,7 +2589,6 @@ main {
   min-width: 0;
   padding: 6px var(--o-space-3) 6px 6px;
   border-radius: var(--o-radius-3);
-  background: var(--o-section);
   border: 1px solid var(--o-line-1);
   font: var(--o-type-name);
   transition: border-color var(--o-time-2);
@@ -2752,48 +2624,6 @@ main {
   flex-direction: column;
   gap: var(--o-gap);
 }
-.group {
-  border: 1px solid var(--o-line-1);
-  border-radius: var(--o-radius-4);
-  background: var(--o-section);
-  overflow: hidden;
-}
-/* Each group's title is a heading, for a screen reader to move between. */
-.group-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 36px;
-  margin: 0;
-  padding: 0 14px;
-  font: var(--o-type-name);
-  color: var(--o-ink-2);
-}
-.group-head .n {
-  color: var(--o-ink-3);
-  font-weight: 400;
-}
-.group-head .ic,
-.chore > span:first-child .ic {
-  width: 16px;
-  height: 16px;
-}
-.chore {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px;
-  padding: var(--o-space-3) var(--o-space-5);
-  border-top: 1px solid var(--o-line-1);
-  transition: background-color var(--o-time-1);
-}
-a.chore:hover {
-  background: var(--o-hover);
-}
-.chore .title {
-  font: var(--o-type-name);
-  color: var(--o-ink-1);
-}
 .chore .detail {
   font: var(--o-type-meta);
   color: var(--o-ink-3);
@@ -2812,6 +2642,15 @@ a.chore:hover {
   height: 12px;
   margin-inline-start: 4px;
   vertical-align: -1px;
+}
+.chore .open {
+  font: var(--o-type-label);
+  color: var(--o-ink-1);
+}
+@media (max-width: 719.98px) {
+  .overview .chore :is(.meta, .cu-controls) {
+    display: none;
+  }
 }
 .copy {
   min-width: 0;
@@ -3807,6 +3646,10 @@ a.chore:hover {
   .tbl td.words {
     width: auto;
   }
+  /* The pins' head is said and not written, so that the names keep their room. */
+  .tbl th.c-pin {
+    font-size: 0;
+  }
   .tbl th:first-child,
   .tbl td:first-child,
   .no-match {
@@ -3911,9 +3754,6 @@ a.chore:hover {
 }
 .more[open] > summary > :last-child {
   display: inline;
-}
-.more > .chore {
-  border-top: 1px solid var(--o-line-1);
 }
 
 /* ── The setup page (ADR 0014) ──────────────────────────────────────────
@@ -4354,6 +4194,7 @@ body.signin .action {
   text-transform: uppercase;
   color: var(--o-ink-3);
 }
+.lst > .feed,
 #record .feed {
   padding: 0 var(--o-space-5);
 }

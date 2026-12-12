@@ -52,12 +52,14 @@ What it can't read, and why, is under [Can't be read](#cant-be-read).
   worst there is to say. Each opens a page of its own with its checks' last
   30 results and what its sources add, such as a host's guests or a
   resolver's top clients.
-- **Today**: on each area's page, a figure from each source, such as guests
-  up, DNS lookups, photos or what the UPS draws.
-- **This week**: each area's problems and events along the last seven days,
-  and the list of what happened, as far as your sources remember it.
+- **Today**: four figures and the DNS lookups by the hour, and on each area's
+  page a figure from each source, such as guests up, photos or what the UPS
+  draws.
+- **This week**: on the Timeline, each area's problems and events along the
+  last seven days, and the list of what happened, as far as your sources
+  remember it.
 - **Your apps and tools**, each a link with an icon that says whether it
-  answers.
+  answers. The ones you pin on the Apps screen are on the overview too.
 - **The chores**: the ones on your to-do list that are due or come this
   week, the updates waiting for your merge or to be installed, the
   batteries to change, the devices waiting to be adopted, the requests

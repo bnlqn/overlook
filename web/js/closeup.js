@@ -1,11 +1,12 @@
-// What every close-up does once it is drawn, on an area's page, the overview and People:
+// What every close-up does once it is drawn, on an area's page, the overview, Checks, the Timeline and People:
 // its trail, its icon buttons, the rest of its controls behind ⋯, the lines
 // of its ties, its jump row, and the ways it closes. draw.js writes what it
 // says; this file only moves it.
 
-import { svg } from "./draw.js";
+import { judgedCloseup, svg } from "./draw.js";
 import { copy } from "./over.js";
-import { cutTrail, followTrail, parseThing } from "./page.js";
+import { checkCloseup, cutTrail, followTrail, parseThing } from "./page.js";
+import { HERE } from "./pages.js";
 import { esc, t } from "./text.js";
 import { place } from "./yours.js";
 
@@ -123,6 +124,25 @@ export function show(panel, scrim, html, controls = () => {}) {
   if (wasHidden || (inside && !same)) panel.querySelector("#cu-name").focus();
   else if (inside) all()[at]?.focus();
   shown = location.hash;
+}
+
+/**
+ * The close-up of a check or a problem over the page showing, which the
+ * overview, Checks and the Timeline each have: gives what draws the one the
+ * address names from what page() says, to call with each reading.
+ */
+export function judging() {
+  const panel = document.getElementById("closeup");
+  const scrim = document.getElementById("cu-scrim");
+  let last = null;
+  const draw = (m) => {
+    last = m;
+    const c = checkCloseup(m, parseThing(location.hash));
+    show(panel, scrim, c ? judgedCloseup(c, m.now, `page.${HERE.page ?? "overview"}`) : "");
+  };
+  addEventListener("hashchange", () => last && draw(last));
+  answer(panel, scrim);
+  return draw;
 }
 
 /** Copies the address of the close-up, and says so on its button. */

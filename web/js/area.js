@@ -4,6 +4,7 @@
 // page of its own beneath the area's, with that list alone. It writes what
 // page() says of the area (page.js) and decides nothing.
 
+import { keep, kept } from "./choices.js";
 import { answer, dress } from "./closeup.js";
 import { decorate, selectable } from "./controls.js";
 import {
@@ -34,17 +35,20 @@ import {
   tip,
   word,
 } from "./draw.js";
-import { drawList, drawTabs, keep, listen, walk } from "./lists.js";
+import { drawList, drawTabs, keep as keepViews, listen, walk } from "./lists.js";
 import {
   evenColumns,
   OPENED,
+  PINNED,
   parseThing,
   parseView,
   reachOf,
   readOpened,
+  readPins,
   rememberOpened,
   THING_KINDS,
   thingCloseup,
+  togglePin,
 } from "./page.js";
 import { HERE, PAGES, to } from "./pages.js";
 import { pageName, start } from "./shell.js";
@@ -84,7 +88,7 @@ const LISTS = [
             ? thingsTable(listIn(a), view, last.now)
             : a.hosts
               ? hostsTable(a.hosts, view)
-              : a.apps && appsTable(a.apps, view),
+              : a.apps && appsTable(a.apps, view, readPins(kept(PINNED))),
         guest: () => a.guests && guestsTable(a.guests, view, a.hosts?.rows),
         stack: () => a.stacks && stacksTable(a.stacks, view),
       })[THING_KINDS.includes(KIND) ? "host" : KIND](),
@@ -197,10 +201,8 @@ function drawCloseup(m) {
   else if (inside) controls()[at]?.focus();
   // ⌘K opens the last five of these first. A browser that keeps nothing keeps nothing.
   if (id !== shown) {
-    try {
-      const one = { kind: want.kind, source: want.source, name: want.name };
-      localStorage.setItem(OPENED, JSON.stringify(rememberOpened(readOpened(localStorage.getItem(OPENED) ?? ""), one)));
-    } catch {}
+    const one = { kind: want.kind, source: want.source, name: want.name };
+    keep(OPENED, JSON.stringify(rememberOpened(readOpened(kept(OPENED)), one)));
   }
   shown = id;
 }
@@ -290,7 +292,7 @@ document.addEventListener("click", (e) => {
   if (!b || !last) return;
   const where = b.closest("#closeup") ? "#closeup" : "#range";
   range = b.dataset.hours === "all" ? Number.POSITIVE_INFINITY : +b.dataset.hours;
-  keep(LISTS, range === 24 ? "24h" : "");
+  keepViews(LISTS, range === 24 ? "24h" : "");
   draw(last);
   document.querySelector(`${where} [data-hours="${b.dataset.hours}"]`)?.focus();
 });
@@ -312,21 +314,23 @@ if (HERE.list) {
 }
 
 listen(LISTS, show);
-// A row opens its thing, wherever it is pressed but on its own link.
-for (const l of LISTS)
-  $(l.id).addEventListener("click", (e) => {
-    const row = e.target.closest("tbody tr");
-    if (row && !e.target.closest("a, .c-sel")) row.querySelector("a.name")?.click();
-  });
+
+// The button on an app's row pins it to the overview and to the sidebar, in this browser alone.
+$("hosts").addEventListener("click", (e) => {
+  const pin = e.target.closest("[data-pin]");
+  if (!pin) return;
+  keep(PINNED, JSON.stringify(togglePin(readPins(kept(PINNED)), pin.dataset.pin)));
+  document.dispatchEvent(new Event("overlook:pins"));
+  show(LISTS[0]);
+  $("hosts")
+    .querySelector(`[data-pin="${CSS.escape(pin.dataset.pin)}"]`)
+    ?.focus();
+});
 
 // j and k walk the rows of every list, the one reached showing its ring, and
 // so do the arrow keys from a row or with a close-up open; from anywhere else
 // they scroll the page, as they do everywhere.
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Enter" && e.target.matches("main .list tbody tr")) {
-    e.target.querySelector("a.name")?.click();
-    return;
-  }
   // From the close-up, where the keyboard is, j goes on from the row it shows.
   const row = walk(e, panel.hidden ? -1 : rowsOf().findIndex((r) => r.dataset.id === shown));
   // With a close-up open, it follows the row walked to.

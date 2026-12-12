@@ -1031,46 +1031,74 @@ test("a screen that loses a piece, or breaks a rule of the design, is found out"
   }
 });
 
+test("a row of Checks and of the Timeline opens its close-up, whose trail names the page", { skip }, async () => {
+  const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank" });
+  const { sessionId } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });
+  const to = (method, params) => cdp.send(method, params, sessionId);
+  const run = async (expression) => (await to("Runtime.evaluate", { expression, awaitPromise: true })).result.value;
+  try {
+    await to("Page.enable");
+    for (const [path, row, list] of [
+      ["checks", '#list tbody a.name[href^="#check/"]', "Checks"],
+      ["timeline", '.feed a[href^="#problem/"]', "Timeline"],
+    ]) {
+      await to("Page.navigate", { url: `http://127.0.0.1:${server.address().port}/${path}` });
+      await cdp.event("Page.loadEventFired", sessionId);
+      for (let i = 0; i < 200 && !(await run(`!!document.querySelector('${row}')`)); i++)
+        await new Promise((r) => setTimeout(r, 50));
+      await run(`document.querySelector('${row}').click()`);
+      for (let i = 0; i < 200 && !(await run(`!document.getElementById("closeup").hidden`)); i++)
+        await new Promise((r) => setTimeout(r, 50));
+      const trail = await run(`document.querySelector("#closeup .trail")?.textContent`);
+      assert.match(trail ?? "nothing opened", new RegExp(list), path);
+    }
+  } finally {
+    await cdp.send("Target.closeTarget", { targetId });
+  }
+});
+
 test("an app is pinned, kept across a reload, and nothing kept is sent to the server", { skip }, async () => {
   const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank" });
   const { sessionId } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });
   const to = (method, params) => cdp.send(method, params, sessionId);
   const run = async (expression) => (await to("Runtime.evaluate", { expression, awaitPromise: true })).result.value;
-  const drawn = async () => {
+  const url = `http://127.0.0.1:${server.address().port}/`;
+  // Opens a page of the demo and waits for what shows it is drawn.
+  const open = async (path, sel) => {
+    await to("Page.navigate", { url: url + path });
+    await cdp.event("Page.loadEventFired", sessionId);
     for (let i = 0; i < 200; i++) {
-      if (await run(`!!document.querySelector("#apps [data-pin]")`)) return;
+      if (await run(`!!document.querySelector(${JSON.stringify(sel)})`)) return;
       await new Promise((r) => setTimeout(r, 50));
     }
-    assert.fail("the apps never drew");
+    assert.fail(`${sel} never drew on /${path}`);
   };
-  const url = `http://127.0.0.1:${server.address().port}/`;
+  const pin = (name) => `document.querySelector('#hosts [data-pin="${name}"]')`;
   try {
     await to("Page.enable");
-    await to("Page.navigate", { url });
-    await cdp.event("Page.loadEventFired", sessionId);
+    await open("", "#since li");
     await run(`localStorage.clear()`);
-    await to("Page.reload");
-    await cdp.event("Page.loadEventFired", sessionId);
-    await drawn();
+    await open("", "#since li");
     // With no earlier visit, nothing is said to have changed.
     assert.ok(
       await run(
         `document.querySelector("#since .empty") !== null && document.querySelectorAll("#since li").length === 1`,
       ),
     );
-    assert.equal(await run(`document.getElementById("pinned-block").hidden`), true);
-    await run(`document.querySelector('#apps [data-pin="Photos"]').click()`);
-    assert.equal(await run(`document.getElementById("pinned-block").hidden`), false);
-    assert.equal(await run(`document.querySelector("#pinned .title").textContent`), "Photos");
-    // The sidebar's Pinned follows, and lets go with it.
+    assert.equal(await run(`document.getElementById("pinned").hidden`), true);
+    // Pinned on the Apps screen, whose button says so, and the sidebar follows.
+    await open("apps", "#hosts [data-pin]");
+    await run(`${pin("Photos")}.click()`);
+    assert.equal(await run(`${pin("Photos")}.getAttribute("aria-pressed")`), "true");
+    assert.equal(await run(`location.hash`), "", "and the row it is on opens nothing");
     assert.equal(await run(`document.querySelector("#side-pinned .nm")?.textContent`), "Photos");
-    await to("Page.reload");
-    await cdp.event("Page.loadEventFired", sessionId);
-    await drawn();
-    assert.equal(await run(`document.querySelector("#pinned .title")?.textContent`), "Photos");
-    await run(`document.querySelector('#apps [data-pin="Photos"]').click()`);
-    assert.equal(await run(`document.getElementById("pinned-block").hidden`), true);
+    await open("", "#pinned .title");
+    assert.equal(await run(`document.querySelector("#pinned .title").textContent`), "Photos");
+    await open("apps", "#hosts [data-pin]");
+    await run(`${pin("Photos")}.click()`);
     assert.equal(await run(`document.getElementById("side-pinned").hidden`), true);
+    await open("", "#since li");
+    assert.equal(await run(`document.getElementById("pinned").hidden`), true);
     // The page only reads: no request is anything but a GET, or names what the browser kept.
     assert.ok(
       asked.every((r) => r.startsWith("GET ")),

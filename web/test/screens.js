@@ -84,6 +84,24 @@ export const SCREENS = {
     without: [],
   },
 
+  // The overview of a browser that looked before and pinned some apps (#229).
+  overviewKept: {
+    visits: /^demo-kept-(desktop|phone)-/,
+    shows: [
+      ["Today", "#today", 1],
+      ["Notices", "#notices", 1],
+      ["Chores", "#waiting", 1],
+      ["Since you looked", "#since", 1],
+      ["since when", "#since-n"],
+      ["what changed", "#since-list li:not(.more)", 6],
+      ["the way to the rest", "#since-list .more a", 1],
+      ["Pinned", "#pinned", 1],
+      ["its way to all the apps", "#pinned .action"],
+      ["a pinned app", "#pinned-list .pinned-app", 3],
+    ],
+    without: [],
+  },
+
   // The overview, as the demo has it, with a problem open (#226 to #230).
   overview: {
     visits: /^(demo|large)-(desktop|phone)-/,
@@ -113,7 +131,21 @@ export const SCREENS = {
       ["what the figure is of", "#areas .area-tile .tl", 5],
       ["the ticks of its last hours", "#areas .area-tile .tk"],
       ["the line at its foot", "#areas .area-tile .ts", 5],
-      // Today, Notices and Chores, Since you looked, Pinned (#229).
+      // Today, Notices and Chores, Since you looked (#229).
+      ["Today", "#today", 1],
+      ["its title", "#today h2"],
+      ["its way to the Timeline", "#today .action"],
+      ["its four figures", "#today .fig .fv", 4],
+      ["its one chart", "#today-chart .plot", 1],
+      ["Notices", "#notices", 1],
+      ["their count line", "#notices-n"],
+      ["a notice row", "#notices-list > .need", 5],
+      ["the rest of them, folded", "#notices-list > .more > summary", 1],
+      ["Chores", "#waiting", 1],
+      ["their way to all of them", "#waiting .action"],
+      ["a chore row", "#waiting-list > .chore"],
+      ["Since you looked", "#since", 1],
+      ["its first row", "#since-list li"],
     ],
     without: [
       ["the headline's buttons", ".status a, .status button"],
@@ -121,9 +153,13 @@ export const SCREENS = {
       ["a Problems section", "#problems, .inbox"],
       ["a row's way out to its check engine", "#needs a[target]"],
       // The tiles by source and the Areas table (#228).
-      ["a figure of one source", "#today, .figure-tile, .fig"],
+      ["a figure of one source", ".figure-tile"],
       ["the Areas table", ".table, .trow"],
-      // The second chart, the events and the week's lanes (#229).
+      // What the Timeline and the Apps screen hold (#229).
+      ["the week's events and lanes", "#events, #week, .lanes"],
+      ["a chart's title or its legend", ".chart-head, .legend"],
+      ["a tile an app", "#apps, .app, [data-pin]"],
+      ["a chore of later", "#waiting-list details"],
     ],
   },
 
@@ -135,6 +171,8 @@ export const SCREENS = {
       ["the sentence", ".status h1"],
       ["Needs you's line, that nothing does", "#needs .quiet", 1],
       ["the tile of the one area it has", "#areas .area-tile", 1],
+      ["Chores' line, that nothing waits", "#waiting .quiet", 1],
+      ["Since you looked", "#since", 1],
     ],
     without: [
       ["a tile round it", ".status.down, .status.failing"],
@@ -142,7 +180,8 @@ export const SCREENS = {
       ["the facts line", ".status-facts"],
       ["the last 24 hours", ".last-day"],
       ["a row in Needs you", ".need"],
-      ["a figure of one source", "#today, .figure-tile, .fig"],
+      ["Today, with no figure to show", "#today, .fig"],
+      ["Notices, with none", "#notices"],
       ["the Areas table", ".table, .trow"],
     ],
   },

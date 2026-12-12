@@ -338,7 +338,7 @@ filter.
 **For** something a source says is wrong, with no check alerting on it.
 
 - **Looks:** `row`. The notice icon; what the source says in `body` `ink-1` ("backup of vm-104
-  failed"); its source and time in `meta` `ink-3`. Grouped under its area on the overview.
+  failed"); its source and what else it says in `meta` `ink-3`. The worst first on the overview.
 - **Behaves:** opens the thing it is about. Leaves when the source stops saying it.
 - **Reads aloud:** "Notice from Proxmox Backup Server: backup of vm-104 failed, 03:14".
 - **On:** the overview, an area's overview, a close-up's Now.

@@ -4,7 +4,7 @@
 // chip keeps to one kind, which the address keeps. It writes what page() says
 // of the chores (page.js) and decides nothing.
 
-import { ask, current, headControls, offersFor, runningOn } from "./controls.js";
+import { answerChores, choreControls } from "./controls.js";
 import { chip, choreRow, more, quiet, stateIcon, svg } from "./draw.js";
 import { start } from "./shell.js";
 import { ago, day, esc, number, t } from "./text.js";
@@ -25,11 +25,7 @@ const detail = (...parts) => parts.filter(Boolean).map(esc).join(" · ");
  * as it was, and the chore is still done where it waits.
  */
 function row(mark, c, detail) {
-  const state = current();
-  const offers = c.kind ? offersFor(state.offers, c.kind, c.source) : [];
-  const pills = headControls(offers, state, runningOn(state, c.source, c.thing));
-  const acts = pills && `<div class="cu-controls">${pills}</div>`;
-  const data = `data-source="${esc(c.source)}" data-thing="${esc(c.thing)}" data-name="${esc(c.name)}" data-kind="${esc(c.kind)}"`;
+  const { acts, data } = choreControls(c);
   return choreRow(mark, esc(c.name), detail, where(c.source, c.url), c.url, acts, data);
 }
 
@@ -91,12 +87,6 @@ $("kinds").addEventListener("change", (e) => {
   draw(shown);
   $("kinds").querySelector("select")?.focus();
 });
-$("chores").addEventListener("click", (e) => {
-  const b = e.target.closest("[data-control]");
-  if (!b || b.getAttribute("aria-disabled") === "true") return;
-  const r = b.closest(".chore").dataset;
-  const offer = offersFor(current().offers, r.kind, r.source).find((o) => o.id === b.dataset.control);
-  if (offer) ask(offer, [{ id: r.thing, name: r.name }]);
-});
+answerChores($("chores"));
 
 start(draw);

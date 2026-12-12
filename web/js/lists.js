@@ -79,19 +79,28 @@ export function listen(lists, draw) {
         const { sort: by, desc } = l.view;
         return change({ ...(by && { sort: by }), ...(desc && { desc }) }, "[data-search]");
       }
-      if (e.target.closest("[data-all]")) change({ ...l.view, all: true }, "tbody tr");
+      if (e.target.closest("[data-all]")) return change({ ...l.view, all: true }, "tbody tr");
+      // A row opens its close-up, wherever it is pressed but on what it has to press.
+      if (!e.target.closest("a, button, .c-sel")) open(e.target.closest("tbody tr"));
     });
   }
 }
 
+/** Opens the close-up of a row, where it has one. */
+const open = (row) => row?.querySelector('a.name[href^="#"]')?.click();
+
 /**
  * The row j or k walks to from the one in focus, or from the one at from,
- * which then shows its ring; the arrow keys too, from a row. Nothing where
- * the key isn't one of them or is being typed.
+ * which then shows its ring; the arrow keys too, from a row, which Return
+ * opens. Nothing where the key isn't one of them or is being typed.
  */
 export function walk(e, from = -1) {
   if (e.target.closest("input, select, textarea, [contenteditable], [popover], dialog")) return null;
   if (e.metaKey || e.ctrlKey || e.altKey) return null;
+  if (e.key === "Enter" && e.target.matches("main .list tbody tr")) {
+    open(e.target);
+    return null;
+  }
   const arrows = from >= 0 || e.target.matches("main .list tbody tr");
   const step = { j: 1, k: -1, ...(arrows && { ArrowDown: 1, ArrowUp: -1 }) }[e.key];
   const rows = [...document.querySelectorAll("main .list tbody tr")];

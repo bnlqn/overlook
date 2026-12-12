@@ -32,7 +32,6 @@ import {
   section,
   seriesColours,
   shares,
-  sparkline,
   stacksTable,
   stateIcon,
   strip,
@@ -599,15 +598,6 @@ test("the last 24 hours are a cell an hour, lit only where something went wrong,
   assert.match(quiet, /class="spoken">No problems</);
 });
 
-test("a sparkline ends in a dot, and only a failing stretch is drawn apart", () => {
-  const plain = sparkline([1, 2, 3], "var(--o-ink-3)");
-  assert.match(plain, /class="dot"/);
-  assert.doesNotMatch(plain, /class="line down"/);
-  const failed = sparkline([1, 2, 3, 4], "var(--o-ink-3)", [], ["", "failing", "failing", "down"]);
-  assert.equal(failed.match(/class="line failing"/g).length, 1, "one failing stretch, joined to its neighbours");
-  assert.equal(failed.match(/class="line down"/g).length, 1, "and apart from the one that alerted");
-});
-
 const COLUMNS = [
   { id: "state", label: "col.state" },
   { id: "name", label: "col.host" },
@@ -720,10 +710,12 @@ test("the checks list says each check's results in words beside its ticks, and t
     recent: [],
     lately: { key: "results.all", args: { n: 3 } },
   };
-  const rows = [{ name: "Photos", state: "up", source: "Gatus", area: "apps", ms: null, recent: 1, row: c }];
+  const rows = [
+    { name: "Photos", state: "up", source: "Gatus", area: "apps", ms: null, recent: 1, href: "#check/Gatus/p", row: c },
+  ];
   const list = checksTable({ rows }, {});
   assert.match(list.body, /<span class="spoken">All 3 results passed<\/span>/);
-  assert.match(list.body, /href="https:\/\/gatus.example.com\/p"/);
+  assert.match(list.body, /class="[^"]*name[^"]*" href="#check\/Gatus\/p"/);
   const wiki = { name: "Wiki", url: "https://wiki.example.com" };
   const lone = unwatchedTable({ rows: [{ name: "Wiki", state: "unknown", source: "tool", row: wiki }] }, {});
   assert.match(lone.body, />Tool</);

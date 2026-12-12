@@ -2,12 +2,13 @@
 // along it, and every problem and event in a list by day. It writes what
 // page() says of the timeline (page.js) and decides nothing.
 
-import { LIMIT, listBar, noMatch, stateIcon, svg } from "./draw.js";
+import { judging } from "./closeup.js";
+import { eventRow, LIMIT, listBar, noMatch } from "./draw.js";
 import { lanes } from "./lanes.js";
 import { endOf } from "./lists.js";
 import { AROUND, narrowTimeline, parseTimeline, timelineQuery } from "./page.js";
 import { start } from "./shell.js";
-import { clock, day, esc, say, span, t, when } from "./text.js";
+import { clock, day, esc, span, t } from "./text.js";
 
 let last = null;
 // How the timeline is looked at, kept in the address, so that a link or a
@@ -21,15 +22,6 @@ const set = (name, value) => ({
   ...(value ? { [name]: value } : {}),
 });
 
-/** One line of the list: its time, its mark, what happened, and where it was read. */
-function row(i, now) {
-  const mark = i.mark.state ? stateIcon(i.mark.state) : `<span class="tone-${i.mark.tone}">${svg(i.mark.icon)}</span>`;
-  // A control says who asked: the owner, or the name a proxy gave.
-  const who = i.who && (i.who === "owner" ? t("control.owner") : esc(i.who));
-  const from = [t(`area.${i.area}`), esc(i.by ?? i.source), who].filter(Boolean).join(" · ");
-  return `<li><time class="at" datetime="${i.at.toISOString()}" title="${when(i.at, now)}">${clock(i.at)}</time><span class="mark">${mark}</span><span class="feed-text">${say(i.text)}</span><span class="from">${from}</span></li>`;
-}
-
 /** The list: the moment looked around first, then each day, newest first. */
 function body(items, now) {
   if (!items.length) return last.timeline.items.length ? noMatch() : `<p class="list-empty">${t("timeline.quiet")}</p>`;
@@ -40,7 +32,7 @@ function body(items, now) {
     (i) => day(i.at),
   );
   const block = (head, rows) =>
-    `<h3 class="eyebrow">${head}</h3><ol class="feed">${rows.map((i) => row(i, now)).join("")}</ol>`;
+    `<h3 class="eyebrow">${head}</h3><ol class="feed">${rows.map((i) => eventRow(i, clock(i.at), now)).join("")}</ol>`;
   const rest = items.length - shown.length;
   return `${near.length ? block(t("timeline.around", { at: new Date(view.at) }), near) : ""}${[...groups]
     .map(([d, rows]) => block(d, rows))
@@ -166,4 +158,8 @@ $("record").addEventListener("change", (e) => {
   if (id) change(set(id, e.target.value), { focus: `[data-filter="${id}"]` });
 });
 
-start((m) => draw(m));
+const closeup = judging();
+start((m) => {
+  draw(m);
+  closeup(m);
+});

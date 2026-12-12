@@ -100,7 +100,8 @@ export const RECENT = 30;
  * - problems: the checks that are problems;
  * - failing: the checks failing that aren't yet problems, the early warning;
  * - needs: those two as the overview's rows, or null with no check to say;
- * - notices: the rows a source says something is wrong in;
+ * - notices: the rows a source says something is wrong in, the worst first,
+ *   each with the thing it is about, where that has a close-up;
  * - checks: every check, each with its state, what its state doesn't say,
  *   and what its strip says in words;
  * - areas: the five, in the page's order, each with whether it's shown and
@@ -110,14 +111,11 @@ export const RECENT = 30;
  *   its silent sources;
  * - tiles: the overview's tile of each area shown;
  * - today: every figure the sources give for today, as tiles, each with its
- *   area, on whose page it is;
- * - events: this week's, newest first, and what to say with none;
- * - week: its seven days and each area's lane along them;
+ *   area, on whose page it is, and the overview's: its strip of at most four
+ *   and its chart of the lookups since midnight, or null;
  * - timeline: everything the sources remember of the week, newest first,
  *   and the lanes along the last day and the last week, by area and by check;
- * - apps: each link with its check, the check's state and the foot of its
- *   tile, whether the tiles go small, and how many columns they take; tools:
- *   each link with its check and the check's state;
+ * - apps and tools: each link with its check and the check's state;
  * - unwatched: the apps and tools no check engine has a check for, or null;
  * - findings: what Overlook finds that no check engine sees, as rows of a
  *   list, or null;
@@ -144,13 +142,13 @@ export function page(read, now) {
     ]),
   );
   const areas = AREAS.map((area) => areaOf(area, snap, checks, engines, told));
-  const apps = launch(snap.apps, checks);
+  const apps = { links: snap.apps.map((link) => linked(link, checks)) };
   const tools = snap.tools.map((link) => linked(link, checks));
   const noticed = notices(snap);
   const waits = chores(snap, now);
   const owns = owned(snap, areas);
   const links = [...apps.links, ...tools];
-  const figures = today(snap);
+  const figures = today(snap, now);
   return {
     now,
     // When the snapshot was read, for the bar's freshness, and the sources
@@ -163,13 +161,11 @@ export function page(read, now) {
     problems: checks.filter((c) => c.problem),
     failing: checks.filter((c) => c.state === "failing" && !c.problem),
     needs: needs(checks, areas, owns.things, links, now),
-    notices: noticed,
+    notices: noticed.map((n) => ({ ...n, open: opened(n, areas) })),
     checks,
     areas,
     tiles: areas.filter((a) => a.shown).map((a) => areaTile(a, figures.tiles, noticed, now)),
     today: figures,
-    events: events(snap, checks, silence, now),
-    week: lanesOf(areaLanes(areas), snap.events, now),
     timeline: timeline(snap, checks, areas, now),
     apps,
     tools,
@@ -408,16 +404,24 @@ const someOf = (checks) =>
     : checks.map((c) => c.name);
 
 /**
- * What sources say is wrong (CONTEXT.md, Notice): the rows they mark so, each
- * with its area and source, the ones Overlook's own finding names
- * (internal/snapshot/findings.go).
+ * What sources say is wrong (CONTEXT.md, Notice), the worst first: the rows
+ * they mark so, each with its area and source, the ones Overlook's own
+ * finding names (internal/snapshot/findings.go).
  * ponytail: a row about a thing whose check is down is still one, as it is in
  * that finding; leave it out of both once rows are tied to their checks.
  */
 const notices = (snap) =>
-  snap.sections.flatMap(({ area, source, by, rows }) =>
-    rows.filter((r) => r.tone === "red" || r.tone === "orange").map((row) => ({ area, source, by, row })),
+  ["red", "orange"].flatMap((tone) =>
+    snap.sections.flatMap(({ area, source, by, rows }) =>
+      rows.filter((r) => r.tone === tone).map((row) => ({ area, source, by, row })),
+    ),
   );
+
+/** The thing a notice is about, { kind, source, id }, where it has a close-up to open, or null. */
+function opened({ source, row: { thing } }, areas) {
+  const { kind, id } = thing ?? {};
+  return areas.some((a) => thing && thingCloseup(a, kind, source, id)) ? { kind, source, id } : null;
+}
 
 const HOUR = 3600e3;
 
@@ -704,7 +708,7 @@ function tileFoot(area, notices, fresh, checked, now) {
     return { mark: "failing", text: [{ name }, how] };
   }
   if (silent.length) return { mark: "notice", text: [{ key: "source.no_answer", args: { names: silent } }] };
-  const worst = notices.find((n) => n.row.tone === "red") ?? notices[0];
+  const [worst] = notices;
   if (worst) return { mark: "notice", text: [worst.row.title, ...(worst.row.value ? [worst.row.value] : [])] };
   if (fresh) return { mark: "new", text: [{ key: "tile.new_clients", args: { n: fresh } }] };
   if (!checks.length) return { mark: null, text: [{ key: "area.no_checks" }] };
@@ -747,11 +751,60 @@ function missing(snap, names, answered = true) {
 // ── Today: the figures, added up and joined into tiles ───────────────────
 
 /**
- * Today's tiles, each drawn on its area's page. Each tile is a figure, added
- * up and joined, and says whether it's wide, which colour its parts start
- * from, and the sources of its kind that gave none of it.
+ * The figures of the overview's strip, the first four of these a source
+ * gives: what the homelab did since midnight, and the photos, which say what
+ * was added.
  */
-function today(snap) {
+const TODAY = [
+  (tiles, charts, now) => {
+    const f = tiles.find(isLookups);
+    return f && { label: { key: "resolver.lookups" }, value: f.value, change: onYesterday(f, charts, now) };
+  },
+  (tiles) => {
+    const f = tiles.find((x) => isLookups(x) && x.value > 0 && x.detail?.args?.blocked >= 0);
+    return (
+      f && {
+        label: { key: "resolver.blocked" },
+        value: percentage(f.detail.args.blocked / f.value),
+        detail: { key: "resolver.count", args: { n: f.detail.args.blocked } },
+      }
+    );
+  },
+  ...["mediaserver.plays", "immich.photos", "audiobookshelf.listened"].map((key) => (tiles) => {
+    const f = tiles.find((x) => x.label.key === key);
+    return f && { label: f.label, value: f.value, unit: f.unit, detail: f.detail, by: f.by };
+  }),
+];
+
+const isLookups = (f) => f.label.key === "resolver.dns_lookups";
+
+/**
+ * How the lookups of today's whole hours stand to those of the same hours
+ * yesterday, as a share of them, and from how many of the resolvers, since
+ * some keep one day alone; null where none keeps yesterday, or in the day's
+ * first hour.
+ */
+function onYesterday({ sources = [] }, charts, now) {
+  const hour = new Date(now).getHours();
+  const kept = charts
+    .filter((c) => c.title.key === "resolver.lookups_per_hour" && sources.includes(c.source))
+    .map((c) => c.series[0].hours)
+    .filter((hours) => hours.length > 24 + hour);
+  const sum = (to) =>
+    kept.reduce((all, h) => all + h.slice(h.length - to - hour, h.length - to).reduce((a, v) => a + v, 0), 0);
+  const before = sum(25);
+  return before ? { share: sum(1) / before - 1, of: kept.length, total: sources.length } : null;
+}
+
+/**
+ * Today's tiles, each drawn on its area's page, and what the overview shows
+ * of today: the strip's figures, and the series of its chart, the lookups and
+ * the blocked ones, an hour each since midnight, or null before there are two.
+ * Each tile is a figure, added up and joined, and says whether it's wide,
+ * which colour its parts start from, and the sources of its kind that gave
+ * none of it.
+ */
+function today(snap, now) {
   // Each tile whose parts take the colours starts two on from the one
   // before, so tiles side by side differ, and the page stays colourful.
   let coloured = 0;
@@ -763,7 +816,19 @@ function today(snap) {
     start: f.shares?.some((s) => !s.tone) ? 2 * coloured++ : 0,
     lacking: f.sources ? missing(snap, f.sources) : [],
   }));
-  return { tiles };
+  const lookups = tiles.find(isLookups);
+  const hours = new Date(now).getHours() + 1;
+  const since = (s) => ({ label: s.label, hours: s.hours.slice(-hours) });
+  return {
+    tiles,
+    strip: TODAY.map((figure) => figure(tiles, snap.charts, now))
+      .filter(Boolean)
+      .slice(0, 4),
+    chart:
+      lookups?.hours.length && hours > 1
+        ? [{ ...lookups, label: { key: "resolver.lookups" } }, lookups.within].filter(Boolean).map(since)
+        : null,
+  };
 }
 
 /**
@@ -901,64 +966,7 @@ function joinCharts(charts) {
   return out;
 }
 
-// ── The week: what happened, newest first, and each area along it ────────
-
-/**
- * This week's events, newest first, at most eight: the checks that went down
- * and came back, what the sources remember, and the updates waiting. Each
- * has its moment, its mark (a state, or an icon in a tone), its text, and
- * what it's about. With none, it says so, or which sources didn't answer,
- * since the week may not have been quiet.
- */
-function events(snap, checks, silence, now) {
-  const weekAgo = now - 7 * DAY;
-  const where = (area) => (area ? [{ key: `area.${area}` }] : []);
-  const items = [];
-  for (const c of checks) {
-    for (const o of c.outages) {
-      if (o.from >= weekAgo) {
-        items.push({
-          at: o.from,
-          mark: { state: "down" },
-          text: { key: "events.down", args: { name: c.name } },
-          about: where(c.area),
-        });
-      }
-      if (o.to && o.to >= weekAgo) {
-        items.push({
-          at: o.to,
-          mark: { state: "up" },
-          text: { key: "events.back", args: { name: c.name, ms: o.to - o.from } },
-          about: where(c.area),
-        });
-      }
-    }
-  }
-  for (const e of snap.events) {
-    const at = new Date(e.at);
-    if (at >= weekAgo) {
-      items.push({
-        at,
-        mark: { icon: e.icon, tone: eventTone(e) },
-        text: e.text,
-        about: [...where(e.area), ...(e.by ? [{ name: e.by }] : [])],
-      });
-    }
-  }
-  for (const u of snap.updates) {
-    items.push({
-      at: new Date(u.at),
-      mark: { icon: "pr", tone: "ink" },
-      text: { key: "events.update", args: { name: u.name } },
-      about: [{ key: "events.update_meta" }],
-    });
-  }
-  items.sort((a, b) => b.at - a.at);
-  return {
-    items: items.slice(0, 8),
-    empty: silence.length ? { key: "source.no_answer", args: { names: silence } } : { key: "events.quiet" },
-  };
-}
+// ── The lanes: each area, or each check, along a day or a week ───────────
 
 const areaLanes = (areas) => areas.filter((a) => a.shown).map(({ area, checks }) => ({ area, checks }));
 
@@ -1042,30 +1050,12 @@ function lanesOf(lanes, events, now, hourly = false) {
 // ── The apps, the tools and the chores ───────────────────────────────────
 
 /**
- * The apps: each link with its check. Past twelve, the tiles go small, and
- * their rows come out even either way.
- */
-function launch(apps, checks) {
-  const compact = apps.length > 12;
-  return {
-    links: apps.map((link) => linked(link, checks)),
-    compact,
-    columns: evenColumns(apps.length, compact ? 4 : 3),
-  };
-}
-
-/**
  * A link with the check that says whether it answers, in the check engine the
- * snapshot names for it, its state, as the snapshot carries it, and the foot
- * of its tile: with no check named, that it has none; while its check is
- * missing or failing, its state's word; and while it answers, nothing, as the
- * page then says how fast it answered.
+ * snapshot names for it, and its state, as the snapshot carries it.
  */
 function linked(link, checks) {
   const check = link.check ? checks.find((c) => c.name === link.check && c.source === link.engine) : undefined;
-  const { state } = link;
-  const foot = !link.check ? { key: "apps.no_check" } : !check || check.failing ? { key: `state.${state}` } : null;
-  return { link, check, state, foot };
+  return { link, check, state: link.state };
 }
 
 function chores(snap, now) {
@@ -1755,7 +1745,7 @@ function needs(checks, areas, things, links, now) {
       .toSorted((a, b) => (a.since ?? Number.POSITIVE_INFINITY) - (b.since ?? Number.POSITIVE_INFINITY) || 0)
       .map((c) => ({
         check: c,
-        href: c.problem ? checkAddress(c, c.since) : checkAddress(c),
+        href: trouble(c),
         around: c.since && now - c.since < 7 * DAY ? `timeline${timelineQuery({ at: +c.since })}` : null,
         holds: heldUp(watchedBy(c, things, links), areas),
       }));
@@ -1789,6 +1779,9 @@ const heldUp = (watched, areas) =>
  */
 export const checkAddress = (c, from) =>
   `#${from === undefined ? "check" : "problem"}/${encodeURIComponent(c.source)}/${encodeURIComponent(c.key)}${from ? `/${minute(+from)}` : ""}`;
+
+/** The address of the close-up that says most of a check now: its problem's while it is one, else its own. */
+const trouble = (c) => checkAddress(c, c.problem ? c.since : undefined);
 
 /**
  * What the close-up of a check or of a problem holds, from what page() says
@@ -1827,12 +1820,14 @@ export function checkCloseup(m, want) {
 }
 
 /**
- * Every check as a row of the checks list: its results as the share that
- * passed, to sort by, and no area as null. Null where there are no checks.
+ * Every check as a row of the checks list: the address of its close-up, its
+ * results as the share that passed, to sort by, and no area as null. Null
+ * where there are no checks.
  */
 export function checkList(checks) {
   const rows = checks.map((c) => ({
     name: c.name,
+    href: trouble(c),
     state: c.state,
     source: c.source,
     area: c.area ?? null,
@@ -1979,17 +1974,18 @@ export const AROUND = 10 * 60e3;
 
 /**
  * What the sources remember of the last week, newest first: each stretch a
- * check was down, as its start and its end, and each event, with its area
- * and source; and the lanes along the last day and the last week. Overlook
- * remembers nothing itself yet (ADR 0004), so nothing else is here, and no
- * update waiting, which is a chore, not a thing the homelab did.
+ * check was down, as its start and its end, each with the address of that
+ * problem's close-up, and each event, with its area and source; and the
+ * lanes along the last day and the last week. Overlook remembers nothing
+ * itself yet (ADR 0004), so nothing else is here, and no update waiting,
+ * which is a chore, not a thing the homelab did.
  */
 function timeline(snap, checks, areas, now) {
   const weekAgo = now - 7 * DAY;
   const items = [];
   for (const c of checks) {
-    const base = { kind: "problem", area: c.area, source: c.source, by: c.by };
     for (const o of c.outages) {
+      const base = { kind: "problem", area: c.area, source: c.source, by: c.by, href: checkAddress(c, o.from) };
       if (o.from >= weekAgo) {
         items.push({
           ...base,

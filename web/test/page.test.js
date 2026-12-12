@@ -9,6 +9,7 @@ import { test } from "node:test";
 import {
   AREAS,
   asIfNow,
+  checkAddress,
   checkCloseup,
   checkList,
   cutTrail,
@@ -150,10 +151,20 @@ test("the demo: one resolver down makes the network degraded, and it's named as 
   assert.deepEqual(lookups.sources, ["Primary DNS", "Kids' DNS"], "an AdGuard Home's and a Pi-hole's add up");
   const plays = m.today.tiles.find((f) => f.label.key === "mediaserver.plays");
   assert.deepEqual(plays.sources, ["Jellyfin", "Emby", "Plex"], "so do Jellyfin's, Emby's and Plex's");
-  assert.equal(m.events.items.length, 8, "a busy week shows its eight newest");
+  const { items } = m.timeline;
   assert.ok(
-    m.events.items.every((e, i) => !i || m.events.items[i - 1].at >= e.at),
+    items.every((e, i) => !i || items[i - 1].at >= e.at),
     "newest first",
+  );
+  assert.deepEqual(
+    m.today.strip.map((f) => f.label.key),
+    ["resolver.lookups", "resolver.blocked", "mediaserver.plays", "immich.photos"],
+    "the overview's strip is the first four",
+  );
+  assert.deepEqual(
+    m.today.chart.map((s) => s.hours.length),
+    Array(2).fill(new Date(m.now).getHours() + 1),
+    "and its chart the lookups and the blocked ones since midnight",
   );
 });
 
@@ -175,10 +186,9 @@ test("the small homelab: two checks up in Apps, quiet since its engine started w
     m.areas.filter((a) => a.shown).map((a) => a.area),
     ["apps"],
   );
-  assert.deepEqual(m.today, { tiles: [] });
-  assert.deepEqual(m.events, { items: [], empty: { key: "events.quiet" } });
+  assert.deepEqual(m.today, { tiles: [], strip: [], chart: null });
   assert.deepEqual(
-    m.week.rows.map((r) => r.area),
+    m.timeline.lanes["7d"].areas.rows.map((r) => r.area),
     ["apps"],
   );
   assert.deepEqual(
@@ -304,12 +314,10 @@ test("the large homelab: a problem in every area makes every area degraded", () 
   assert.deepEqual(area(m, "network").charts[0].lacking, ["IoT DNS"], "on its chart too");
   assert.deepEqual(area(m, "network").charts[0].silent, [], "and all of them answered");
   assert.equal(m.apps.links.length, 25);
-  assert.equal(m.apps.compact, true, "past twelve apps, the tiles go small");
-  assert.equal(m.apps.columns, 4);
   const kids = m.apps.links.find((a) => a.link.name === "Kids' corner");
   assert.deepEqual([kids.check, kids.state], [undefined, "unknown"], "an app with no check");
   assert.equal(m.chores.next.name, "Check the rack's fans");
-  assert.equal(m.week.rows.length, 5);
+  assert.equal(m.timeline.lanes["7d"].areas.rows.length, 5);
 });
 
 test("the demo's snapshots are left as they were read", () => {
@@ -828,8 +836,11 @@ test("two sources of one adapter name their parts; one alone doesn't", () => {
   assert.equal(m.today.tiles[0].by, "Primary DNS");
   assert.equal(m.chores.week[0].by, "Primary DNS");
   assert.deepEqual(
-    m.events.items.map((e) => e.about),
-    [[{ key: "area.storage" }], [{ key: "area.servers" }]],
+    m.timeline.items.map((e) => [e.area, e.by]),
+    [
+      ["storage", undefined],
+      ["servers", undefined],
+    ],
     "sources that don't say their adapter aren't of one adapter, and Proxmox is alone",
   );
   assert.equal(read.sections[0].by, undefined, "the snapshot's own parts are left as they were");
@@ -1109,49 +1120,31 @@ test("levels from several sources are one chart, their lines side by side over t
   assert.equal(one.by, undefined);
 });
 
-// ── The week ─────────────────────────────────────────────────────────────
-
-test("this week's events are newest first, at most eight, outages and updates among them", () => {
-  const hoursAgo = (h) => new Date(NOW - h * 3600e3).toISOString();
-  const read = snap(
-    [
-      check("dns", "network", "up", {
-        outages: [
-          { from: hoursAgo(30), to: hoursAgo(29) },
-          { from: hoursAgo(24 * 9), to: hoursAgo(24 * 8) },
-        ],
-      }),
-    ],
-    {
-      events: [{ at: hoursAgo(2), area: "storage", icon: "archive", text: { key: "backuprun.event_made" } }],
-      updates: [{ at: hoursAgo(1), name: "Photos 3.4" }],
+test("today's lookups stand to the same whole hours of yesterday, from the resolvers that keep them", () => {
+  const now = +new Date(2026, 9, 28, 3, 30);
+  const dns = (source, hours) => ({
+    figure: {
+      area: "network",
+      label: { key: "resolver.dns_lookups" },
+      source,
+      value: 100,
+      adds: true,
+      hours: hours.slice(-24),
+      detail: { key: "resolver.blocked_percent", args: { blocked: 25 } },
     },
-  );
-  const { items } = page(read, NOW).events;
-  assert.deepEqual(
-    items.map((e) => [e.text.key, e.mark]),
-    [
-      ["events.update", { icon: "pr", tone: "ink" }],
-      ["backuprun.event_made", { icon: "archive", tone: "ink" }],
-      ["events.back", { state: "up" }],
-      ["events.down", { state: "down" }],
-    ],
-    "an outage over a week ago isn't this week's",
-  );
-  assert.deepEqual(items[2].text.args, { name: "dns", ms: 3600e3 });
-  assert.deepEqual(items[2].about, [{ key: "area.network" }]);
-  const many = page(
-    snap([], { updates: Array.from({ length: 12 }, (_, i) => ({ at: hoursAgo(i), name: `u${i}` })) }),
-    NOW,
-  );
-  assert.equal(many.events.items.length, 8);
-  const silent = page(snap([], { sources: [{ name: "Gatus", answered: false }] }), NOW);
-  assert.deepEqual(
-    silent.events,
-    { items: [], empty: { key: "source.no_answer", args: { names: ["Gatus"] } } },
-    "with a source silent, the week may not have been quiet",
-  );
+    chart: { area: "network", title: { key: "resolver.lookups_per_hour" }, source, adds: true, series: [{ hours }] },
+  });
+  // Three whole hours of 12 today against three of 10 yesterday, and the hour now is in left out of both.
+  const kept = dns("One", [...Array(24).fill(10), 12, 12, 12, 1]);
+  const day = dns("Two", Array(24).fill(50));
+  const said = (...all) =>
+    page(snap([], { figures: all.map((d) => d.figure), charts: all.map((d) => d.chart) }), now).today.strip[0].change;
+  const { share, of, total } = said(kept, day);
+  assert.deepEqual([Math.round(share * 100), of, total], [20, 1, 2]);
+  assert.equal(said(day), null, "none keeps yesterday");
 });
+
+// ── The week ─────────────────────────────────────────────────────────────
 
 test("the week is cells of four hours from midnight six days ago to now, each in its worst state", () => {
   const now = new Date(2026, 9, 28, 12, 0);
@@ -1169,7 +1162,7 @@ test("the week is cells of four hours from midnight six days ago to now, each in
       events: [{ at: at(27, 2), area: "storage", text: { key: "backuprun.event_made" }, tone: "red" }],
     },
   );
-  const { days, rows, start, end } = page(read, +now).week;
+  const { days, rows, start, end } = page(read, +now).timeline.lanes["7d"].areas;
   assert.equal(days.length, 7);
   assert.deepEqual(days[0], { at: new Date(2026, 9, 22), left: 0 });
   assert.ok(days.every((d, i) => !i || d.left > days[i - 1].left) && days[6].left < 1);
@@ -1223,10 +1216,36 @@ test("a failed result alerted from the threshold on, and only in a stretch that 
   );
 });
 
+test("notices are the worst first, and each knows the thing it is about where that has a close-up", () => {
+  const { notices } = homelab("snapshot");
+  const tones = notices.map((n) => n.row.tone);
+  assert.deepEqual(
+    tones,
+    tones.toSorted((a, b) => (a === b ? 0 : a === "red" ? -1 : 1)),
+  );
+  const guest = notices.find((n) => n.row.thing?.kind === "guest");
+  assert.deepEqual(guest.open, { kind: "guest", source: guest.source, id: guest.row.thing.id });
+  assert.ok(
+    notices.some((n) => n.open === null),
+    "and one with none opens its area",
+  );
+});
+
+test("a problem on the timeline opens that problem, and a check in its list the problem it is, or itself", () => {
+  const from = NOW - 3600e3;
+  const outages = [{ from: new Date(from).toISOString() }];
+  const m = page(snap([check("dns", "network", "down", { outages, since: outages[0].from }), check("web")]), NOW);
+  const [dns, web] = m.checks;
+  assert.equal(m.timeline.items[0].href, checkAddress(dns, dns.outages[0].from));
+  assert.deepEqual(Object.fromEntries(checkList(m.checks).rows.map((r) => [r.name, r.href])), {
+    dns: checkAddress(dns, dns.since),
+    web: checkAddress(web),
+  });
+});
+
 test("an event that went wrong is a notice at most, never a problem's colour", () => {
   const e = { at: new Date(NOW - 3600e3).toISOString(), area: "apps", icon: "pr", tone: "red", text: { name: "x" } };
   const m = page(snap([], { events: [e] }), NOW);
-  assert.equal(m.events.items[0].mark.tone, "orange");
   assert.equal(m.timeline.items[0].mark.tone, "orange");
 });
 
@@ -1268,27 +1287,6 @@ test("a link's check is the one of its name in the check engine the snapshot nam
   assert.deepEqual([m.tools[0].check.source, m.tools[0].state], ["Gatus", "up"]);
   assert.deepEqual([unknown.check, unknown.state], [undefined, "unknown"], "a check no check engine has");
   assert.deepEqual([none.check, none.state], [undefined, "unknown"], "a link with no check");
-  assert.deepEqual([m.apps.compact, m.apps.columns], [false, 3]);
-});
-
-test("an app's tile says it has no check, its state while it doesn't answer, and nothing while it does", () => {
-  const read = snap([check("Photos", "apps", "up"), check("Films", "apps", "failing")], {
-    apps: [
-      { name: "Photos", check: "Photos", engine: "Gatus", state: "up" },
-      { name: "Films", check: "Films", engine: "Gatus", state: "failing" },
-      { name: "Books", check: "Books", state: "unknown" },
-      { name: "Notes", state: "unknown" },
-    ],
-  });
-  assert.deepEqual(
-    page(read, NOW).apps.links.map((l) => [l.link.name, l.foot]),
-    [
-      ["Photos", null],
-      ["Films", { key: "state.failing" }],
-      ["Books", { key: "state.unknown" }],
-      ["Notes", { key: "apps.no_check" }],
-    ],
-  );
 });
 
 test("chores group by the viewer's today: due, with no day too, this week, and the next after it", () => {

@@ -107,6 +107,31 @@ export function reachRows(reach) {
     .join("")}</ul>`;
 }
 
+/**
+ * What a chore's row has of controls, where its source offers some for it and
+ * the owner may ask for them: its pills, the first most of them, or none, and
+ * what answerChores() reads of the row.
+ */
+export function choreControls(c, most) {
+  const offers = c.kind ? offersFor(state.offers, c.kind, c.source).slice(0, most) : [];
+  const pills = headControls(offers, state, runningOn(state, c.source, c.thing));
+  return {
+    acts: pills && `<div class="cu-controls">${pills}</div>`,
+    data: `data-source="${esc(c.source)}" data-thing="${esc(c.thing)}" data-name="${esc(c.name)}" data-kind="${esc(c.kind)}"`,
+  };
+}
+
+/** Asks for the control pressed on a chore's row in box, set once on it. */
+export function answerChores(box) {
+  box.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-control]");
+    if (!b || b.getAttribute("aria-disabled") === "true") return;
+    const r = b.closest(".chore").dataset;
+    const offer = offersFor(state.offers, r.kind, r.source).find((o) => o.id === b.dataset.control);
+    if (offer) ask(offer, [{ id: r.thing, name: r.name }]);
+  });
+}
+
 /** The id of the control running on a thing of source, or nothing. */
 export const runningOn = ({ running }, source, id) =>
   running.find((r) => r.source === source && r.thing === id)?.control ?? "";

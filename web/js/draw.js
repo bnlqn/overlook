@@ -1,5 +1,5 @@
 // The pieces every page draws, as HTML strings: icons, state glyphs, logos,
-// tooltips, the strip of results, rows, sections, sparklines, charts by the
+// tooltips, the strip of results, rows, sections, charts by the
 // hour as bars or lines, gauges, and shares. Every value from the snapshot is escaped
 // here or by t().
 
@@ -10,6 +10,7 @@ import {
   MACHINE_FACTS,
   NOT_WELL,
   narrow,
+  PINS,
   RECENT,
   STATES,
   thingAddress,
@@ -112,6 +113,22 @@ const SPRITE = to("sprite.svg");
  * fall's arrow when one does.
  */
 export const rise = (html) => html.replace(/\+(\d[\d.,]*)/g, (_, n) => `<span class="change">${svg("up")}${n}</span>`);
+
+/**
+ * How a figure stands to yesterday's: which way and by how much in a pill,
+ * with "on yesterday" beside it, and from how many of its sources where not
+ * all of them keep yesterday. A change that rounds to none is said as one.
+ */
+function onYesterday({ share, of, total }) {
+  const n = Math.round(100 * share);
+  const change = t("percent", { n: Math.abs(n) });
+  const pill = n
+    ? `<span class="change"><span class="spoken">${t(n < 0 ? "change.down" : "change.up", { change })}</span>${svg(n < 0 ? "down" : "up")}<span aria-hidden="true">${change}</span></span>`
+    : change;
+  return [`${pill} ${t("change.yesterday")}`, of < total && t("figure.of_sources", { n: of, total })]
+    .filter(Boolean)
+    .join(" · ");
+}
 
 /** A key's hint, such as the arrows or Return, drawn; a letter is typed, and several make one chord. The key's word is beside it. */
 export const key = (...names) => `<kbd>${names.map((n) => (ICON[n] ? svg(n) : n)).join("")}</kbd>`;
@@ -216,8 +233,6 @@ export const RED = "var(--o-down)";
  */
 export const HOURS = "var(--o-series-whole)";
 
-/** A sparkline's line: ink, thin, with ember only where a result failed. */
-export const INK = "var(--o-ink-3)";
 const PART = "var(--o-series-part)";
 
 /** The colours that tell apart the parts of one thing, in order; past them, grey. */
@@ -1010,15 +1025,54 @@ export function needRows({ problems, failing }, now) {
 /** How many problems, and how many failing checks, the overview lists before the rest. */
 const NEEDS = 5;
 
+/** How many notices and chores the overview lists before the rest. */
+const WAITING = 5;
+
+/**
+ * What the sources say is wrong, as rows, the first WAITING of them in sight:
+ * each what its source says, then the source and the rest of what it says. A
+ * row opens the thing it is about, or the page of its area where that has no
+ * close-up. notices are page()'s.
+ */
+export const noticeRows = (notices) =>
+  more(
+    notices.map(({ area, source, row, open }) => {
+      const href = open ? link(open.kind, open.source, open.id) : to(PAGES.find((p) => p.area === area).href);
+      const said = [esc(source), row.detail && say(row.detail)].filter(Boolean).join(" · ");
+      return `<div class="need">${stateIcon("notice")}<div class="copy"><span><a class="title" href="${esc(href)}">${say(row.title)}${row.value ? ` ${say(row.value)}` : ""}</a></span><span class="detail">${said}</span></div></div>`;
+    }),
+    WAITING,
+  );
+
+/**
+ * The first WAITING chores that wait now, the updates first, as rows: where
+ * each waits and the rest of what is known of it, and at the right its one
+ * button, the first control the owner may ask for, or the way to where it is
+ * done. controls gives a chore's, as controls.js's choreControls() does.
+ */
+export function waitingRows({ updates, due }, now, controls) {
+  const open = `<span class="open">${t("peek.open")}${svg("out")}</span>`;
+  const row = (c, said) => {
+    const { acts, data } = controls(c, 1);
+    const detail = [c.source, said].filter(Boolean).map(esc).join(" · ");
+    return choreRow(stateIcon("chore"), esc(c.name), detail, c.url ? open : "", c.url, acts, data);
+  };
+  return [...updates.map((u) => [u, ago(new Date(u.at), now)]), ...due.map((c) => [c, c.note])]
+    .slice(0, WAITING)
+    .map(([c, said]) => row(c, said))
+    .join("");
+}
+
 /**
  * The close-up of a check or of a problem of it, in the frame and the order
- * every close-up has. c is what checkCloseup() says. Its way out is the
- * check's own page in its check engine.
+ * every close-up has. c is what checkCloseup() says, and list the words of
+ * the screen it is opened over. Its way out is the check's own page in its
+ * check engine.
  */
-export function judgedCloseup(c, now) {
+export function judgedCloseup(c, now, list = "page.overview") {
   const { check, stretch } = c;
   const began = stretch?.from ?? check.since;
-  const list = (head, items) => `<h4 class="eyebrow">${t(head)}</h4><ul class="tied">${items.join("")}</ul>`;
+  const group = (head, items) => `<h4 class="eyebrow">${t(head)}</h4><ul class="tied">${items.join("")}</ul>`;
   const near = c.near?.map(
     (i) =>
       `<li>${eventMark(i.mark)}<span class="title">${say(i.text)}</span><span class="detail">${clock(i.at)}${i.area ? ` · ${t(`area.${i.area}`)}` : ""}</span></li>`,
@@ -1030,7 +1084,7 @@ export function judgedCloseup(c, now) {
         `<li>${stateIcon("down", true, 12)}<a class="title" href="${checkAddress(check, o.from)}">${when(o.from, now)}</a><span class="detail">${span((o.to ?? now) - o.from)}</span></li>`,
     );
   return frame({
-    list: "page.overview",
+    list,
     h: { name: check.name, state: check.state, source: check.source },
     logo: svg("check"),
     status: [esc(check.source), check.state === "failing" && say(check.health)].filter(Boolean).join(" · "),
@@ -1047,8 +1101,8 @@ export function judgedCloseup(c, now) {
       { bottom: [{ head: "closeup.watches", items: c.watches.map((x) => tiedThing(x.kind, x)) }] },
     ),
     timeline: [
-      near && (near.length ? list("closeup.near", near) : `<p class="detail">${t("closeup.near_none")}</p>`),
-      past.length && list("closeup.past", past),
+      near && (near.length ? group("closeup.near", near) : `<p class="detail">${t("closeup.near_none")}</p>`),
+      past.length && group("closeup.past", past),
     ]
       .filter(Boolean)
       .join(""),
@@ -1060,7 +1114,19 @@ export function judgedCloseup(c, now) {
 }
 
 /** An event's mark: the state it brought, or its icon in its tone. */
-export const eventMark = (m) => (m.state ? stateIcon(m.state) : `<span class="tone-${m.tone}">${svg(m.icon)}</span>`);
+const eventMark = (m) => (m.state ? stateIcon(m.state) : `<span class="tone-${m.tone}">${svg(m.icon)}</span>`);
+
+/**
+ * One thing that happened, as page()'s timeline has it: its time, at, its
+ * mark, what happened, which opens the close-up it has, and where it was read
+ * and who asked for it, the owner or the name a proxy gave.
+ */
+export function eventRow(i, at, now) {
+  const who = i.who && (i.who === "owner" ? t("control.owner") : esc(i.who));
+  const from = [i.area && t(`area.${i.area}`), esc(i.by ?? i.source), who].filter(Boolean).join(" · ");
+  const said = i.href ? `<a href="${esc(i.href)}">${say(i.text)}</a>` : say(i.text);
+  return `<li><time class="at" datetime="${new Date(i.at).toISOString()}" title="${when(i.at, now)}">${at}</time><span class="mark">${eventMark(i.mark)}</span><span class="feed-text">${said}</span><span class="from">${from}</span></li>`;
+}
 
 /** Where a fact the owner's is kept, said: the config's, which can't be changed on the page, or set on it. */
 export const keptIn = (from) => (from === "config" ? t("tie.config") : t("tie.set"));
@@ -1359,7 +1425,8 @@ const reading = (r) => toned(r.tone, say(r.says));
 
 /**
  * The Checks screen's list: every check, its results said in words as the
- * strip's ticks are drawn, its area and its check engine. Where one engine
+ * strip's ticks are drawn, its area and its check engine, its name opening
+ * its close-up, or its problem's. Where one engine
  * gives all the checks, its column and chip are left out.
  */
 export function checksTable(all, view) {
@@ -1377,8 +1444,8 @@ export function checksTable(all, view) {
   ].filter(Boolean);
   const rows = narrow(all.rows, view);
   const top = slowest(all.rows.map((r) => r.row));
-  const cells = rows.map(({ row: c }) => ({
-    name: named(c.state, areaIcon(c.area), c.name, `href="${esc(c.url)}" target="_blank" rel="noopener"`, by(c)),
+  const cells = rows.map(({ row: c, href }) => ({
+    name: named(c.state, areaIcon(c.area), c.name, `href="${esc(href)}"`, by(c)),
     says: says(c),
     area: areaName(c.area),
     recent: strip(c.recent, c.lately),
@@ -1404,10 +1471,11 @@ export function checksTable(all, view) {
 
 /**
  * The Apps area's list: each app, its state and how fast its check answered,
- * its name opening its close-up. Where an app is down, nothing else on the
- * row says why: its close-up has its check.
+ * its name opening its close-up, and the button that pins it to the overview
+ * in this browser: pins are the names pinned. Where an app is down, nothing
+ * else on the row says why: its close-up has its check.
  */
-export function appsTable(all, view) {
+export function appsTable(all, view, pins = []) {
   const columns = [
     { id: "name", label: "col.name" },
     all.rows.some((r) => r.row.link.description) && {
@@ -1418,13 +1486,21 @@ export function appsTable(all, view) {
       plain: true,
     },
     all.rows.some((r) => r.ms !== null) && { id: "ms", label: "col.response" },
+    { id: "pin", label: "pinned.title", plain: true },
   ].filter(Boolean);
   const rows = narrow(all.rows, view);
   const top = slowest(all.rows.map((r) => r.row.check));
+  const pin = (name) => {
+    const on = pins.includes(name);
+    // Eight are pinned at most, so the rest wait until one is let go.
+    const full = !on && pins.length >= PINS;
+    return `<button class="icon-btn pin" type="button" data-pin="${esc(name)}" aria-pressed="${on}"${full ? ` disabled title="${t("pin.full", { n: PINS })}"` : ""} aria-label="${t(on ? "pin.unpin" : "pin.pin", { name })}">${svg("pin")}</button>`;
+  };
   const cells = rows.map((r) => ({
     name: named(r.state, "apps", r.name, `href="${thingAddress("app", r.source, r.name)}"`),
     says: esc(r.row.link.description ?? ""),
     ms: r.ms === null ? "" : responses(r.row.check, top),
+    pin: pin(r.name),
   }));
   return listOf({
     id: "hosts",
@@ -1805,7 +1881,7 @@ export const by = (p) => (p.by ? `<span class="by"> · ${esc(p.by)}</span>` : ""
  * them, nothing.
  */
 export const fromSources = (p) =>
-  p.lacking.length
+  p.lacking?.length
     ? `<span data-tip="${tip(esc(list(p.lacking)), [], t("figure.gave_none"))}">${t("figure.of_sources", { n: p.sources.length, total: p.sources.length + p.lacking.length })}</span>`
     : "";
 
@@ -1829,38 +1905,6 @@ export function lastDay({ hours, problems, ms, failing }) {
   return `<p class="eyebrow">${t("status.day")}</p><span class="spoken">${said.join(" · ")}</span>
     <div class="cells" aria-hidden="true">${cells.join("")}</div>
     <div class="ticks" aria-hidden="true">${ticks.join("")}<span>${t("status.now")}</span></div>`;
-}
-
-/**
- * A thin line: values left to right, from zero, its last point a dot in ink.
- * Each point's column brings its tooltip, from tips. A stretch of points
- * that fails, with the points either side of it, is drawn again in what
- * fails[i] says, failing or down: the one place a sparkline has colour.
- */
-export function sparkline(values, color, tips = [], fails = []) {
-  const v = values.map((x) => (Number.isFinite(x) ? x : 0));
-  const n = v.length;
-  if (n < 2) return "";
-  const max = Math.max(...v) || 1;
-  const step = 100 / (n - 1);
-  const pts = v.map((y, i) => `${(step * i).toFixed(1)} ${(27 - (24 * y) / max).toFixed(1)}`);
-  const down = [];
-  for (let i = 0; i < n; i++) {
-    if (!fails[i]) continue;
-    let j = i;
-    while (fails[j + 1] === fails[i]) j++;
-    down.push(`<path class="line ${fails[i]}" d="M${pts.slice(Math.max(0, i - 1), Math.min(n, j + 2)).join(" L")}"/>`);
-    i = j;
-  }
-  const dot = `<path class="dot" d="M100 ${(27 - (24 * v[n - 1]) / max).toFixed(1)}h0"/>`;
-  const hits = tips
-    .map((tp, i) => {
-      const x0 = Math.max(0, (i - 0.5) * step);
-      const x1 = Math.min(100, (i + 0.5) * step);
-      return `<rect class="hit" x="${x0.toFixed(2)}" y="0" width="${(x1 - x0).toFixed(2)}" height="28" data-tip="${tp}"/>`;
-    })
-    .join("");
-  return `<svg class="spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><path class="line" d="M${pts.join(" L")}" pathLength="1" style="stroke:${color}"/>${down.join("")}${dot}${hits}</svg>`;
 }
 
 /**
@@ -1895,12 +1939,13 @@ export function areaTile({ area, state, holds, figure, ticks, foot }) {
 }
 
 /** A figure's hours as series: its own, then the part within them, if any. */
-export const seriesOf = (f) => [{ label: f.label, hours: f.hours }, ...(f.within ? [f.within] : [])];
+const seriesOf = (f) => [{ label: f.label, hours: f.hours }, ...(f.within ? [f.within] : [])];
 
 /**
  * Figures side by side, as one strip: each its label, with a notice's mark
  * where its source says something of it is wrong, its number and unit, a line
- * on it, and its hours, its shares and its meters.
+ * on it, such as how it stands to yesterday, and its hours, its shares and
+ * its meters. A value is a number, or a text such as a share.
  *
  * A label has no room for its source, so the line under the number starts with
  * it. A tile several figures share is none of their sources': each of the
@@ -1920,11 +1965,13 @@ export const figureStrip = (tiles, now) =>
         ? ""
         : f.also
           ? list(f.also.map(also))
-          : [f.by && esc(f.by), f.detail && say(f.detail), fromSources(f)].filter(Boolean).join(" · ");
+          : [f.change && onYesterday(f.change), f.by && esc(f.by), f.detail && say(f.detail), fromSources(f)]
+              .filter(Boolean)
+              .join(" · ");
       const drawn = `${hours.length ? hourTicks(hours, tips) : ""}${f.shares?.length || f.wide ? shares(f, f.start) : ""}${(f.meters || []).map((m) => figureMeter(m)).join("")}`;
       const wrong = f.tone === "orange" || f.tone === "red";
       return `<div class="fig${f.wide ? " wide" : ""}"><span class="fl">${wrong ? stateIcon("notice", true, 12) : ""}<span>${say(f.label)}</span></span>
-      <span class="fv">${number(f.value)}${f.unit ? `<small> ${say(f.unit)}</small>` : ""}</span>
+      <span class="fv">${typeof f.value === "number" ? number(f.value) : figured(f.value)}${f.unit ? `<small> ${say(f.unit)}</small>` : ""}</span>
       <span class="sub">${rise(line)}</span>${drawn ? `<span class="viz">${drawn}</span>` : ""}</div>`;
     })
     .join("");
@@ -1974,7 +2021,7 @@ const hourTitle = (from, long = false) => `${long ? `${day(from)}, ` : ""}${cloc
  * A chart's series by colour, in a row. Those past the three colours share
  * one name, in ash, unless there is only one.
  */
-export function legend(series, colours) {
+function legend(series, colours) {
   const rest = series.filter((_, k) => colours[k] === OTHER);
   const named = series.map((s, k) => [colours[k], say(s.label)]).filter(([c]) => rest.length < 2 || c !== OTHER);
   if (rest.length > 1) named.push([OTHER, t("shares.others", { n: rest.length })]);
@@ -2261,6 +2308,13 @@ function says(c, series, stretches, now) {
   if (washed.length) said.push(t("chart.washed", { names: [...new Set(washed.map((s) => s.name))] }));
   return said.join(" · ");
 }
+
+/**
+ * The overview's one chart: today's hours as bars, the figures over it naming
+ * its series, so it has no head; what it says is for a screen reader.
+ */
+export const todayChart = (series, now) =>
+  `${bars(series, seriesColours(series.length), now)}<p class="spoken">${says({}, series, [], now)}</p>`;
 
 /**
  * A chart over its last range hours or all it has: its title and the range,

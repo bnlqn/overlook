@@ -20,7 +20,7 @@ The specimen's invented homelab is not the demo's, so other names, other numbers
 
 | Id | Screen | Where | The picture | The page | Fixed by | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| A1 | overview | all | a section's title, count and links stand in a head inside its tile | the heading stands on the canvas, above its tile, but for Needs you (#227) | #229 | open |
+| A1 | overview | all | a section's title, count and links stand in a head inside its tile | the heading stands on the canvas, above its tile, but for Needs you (#227) | #229 | fixed |
 | A2 | lists, area pages, Settings | all | a section's head is its title and a line beneath, with no box | a 40 px icon box beside every title | #231 | fixed |
 | A3 | all | all | ember marks a problem, and nothing else | ember on counts of failing checks and missing sources (both gone with #225), failing reasons, failing results, and what a source says of its own things (F6, F7, R9, R10, L20, C6) | #231, #232, #233 | open |
 | A4 | lists, close-ups | all | up is the green icon alone, its word in `ink-2` | the word Up is green too | #231 | fixed |
@@ -87,7 +87,7 @@ The specimen's invented homelab is not the demo's, so other names, other numbers
 | N8 | overview | phone | the pill leaves and the chevron stays | the link out takes a line of its own in every row | #227 | fixed |
 | N9 | large's overview | all | problems, then failing, then notices, each group with its own mark | four problems and four failing checks run on in one list with no break | #227 | fixed |
 | N10 | overview | all | nothing for a quiet homelab: the rows are gone | the section stays, with "No check is down or failing" in one line, with the up mark | stays: #227 asks for the one line | deliberate |
-| N11 | overview | all | Needs you holds problems and failing checks, and Notices stand beside Chores | no Notices section, as before #227, which says notices move into Needs you; the headline counts them | #229 draws them beside Chores (see P1) | open |
+| N11 | overview | all | Needs you holds problems and failing checks, and Notices stand beside Chores | no Notices section, as before #227, which says notices move into Needs you; the headline counts them | #229 draws them beside Chores (see P1) | fixed |
 | N12 | overview | all | rows parted by hairlines alone | the same; the plan also leaves a gap between two problems that began more than ten minutes apart | stays: the picture decides the layout, and each row says when it began | deliberate |
 | N13 | overview, past five problems or five failing checks | all | not drawn | the first five of each, then "6 more", to Checks with that state | stays: the plan says so of problems, and a failing check is listed the same way | deliberate |
 | N14 | a problem's and a check's close-up | all | not drawn | Now, Ties and Timeline in the frame of every close-up, opened over the overview. The plan's charts over the stretch, its controls and the share passed are not there | stays: #227 needs the rows to open something; the rest is the README's step on a problem's close-up | deliberate |
@@ -114,18 +114,22 @@ The specimen's invented homelab is not the demo's, so other names, other numbers
 
 | Id | Screen | Where | The picture | The page | Fixed by | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| O1 | overview | all | a figure strip: up to five figures in one tile, parted by lines, each with its change on yesterday | none | #229 | open |
-| O2 | overview | all | one chart, the lookups by the hour | two, Plays and DNS lookups, side by side with the events | #229 | open |
-| O3 | overview | all | the chart's title and line at the left, its legend at the right, its axis at the left | the axis at the right, a large total over the bars, and a band behind the newest hour | #229, #233 | open |
-| O4 | overview | all | no list of events | This week's events, nine rows | #229; the Timeline holds them | open |
-| O5 | overview | all | no lanes | This week, a lane an area with diamonds on it | #229; the Timeline holds them | open |
-| O6 | overview | all | a Notices section, each with its mark, where it came from and when | none | #229 (see P1) | open |
-| O7 | overview | all | Chores is one section: its rows, each with one button where Overlook can do it, and "All" at its head | three tiles, Waiting for your merge, Due and This week, seventeen rows, no "All" and no button | #229 | open |
-| O8 | overview | all | Since you looked is a section with a row a change, its mark and its time | a lone box under a bare heading; on the first visit, "The first look." | #229 | open |
-| O9 | overview | all | the pinned apps are a short row of chips with their logo and state | all ten apps as tiles with a sparkline and a pin, and a second list of the pinned ones | #229; pinning moves to the Apps screen | open |
-| O10 | overview | all | order: headline, Needs you, areas, Today, the chart, Notices beside Chores, Since you looked, Pinned | headline, Problems, Today, Areas, Since you looked, charts beside events, week, Apps beside Chores | #229 | open |
+| O1 | overview | all | a figure strip: up to five figures in one tile, parted by lines, each with its change on yesterday | none | #229 | fixed |
+| O2 | overview | all | one chart, the lookups by the hour | two, Plays and DNS lookups, side by side with the events | #229 | fixed |
+| O3 | overview | all | the chart's title and line at the left, its legend at the right, its axis at the left | the axis at the right, a large total over the bars, and a band behind the newest hour | #229, #233 | fixed |
+| O4 | overview | all | no list of events | This week's events, nine rows | #229; the Timeline holds them | fixed |
+| O5 | overview | all | no lanes | This week, a lane an area with diamonds on it | #229; the Timeline holds them | fixed |
+| O6 | overview | all | a Notices section, each with its mark, where it came from and when | none | #229 (see P1) | fixed |
+| O7 | overview | all | Chores is one section: its rows, each with one button where Overlook can do it, and "All" at its head | three tiles, Waiting for your merge, Due and This week, seventeen rows, no "All" and no button | #229 | fixed |
+| O8 | overview | all | Since you looked is a section with a row a change, its mark and its time | a lone box under a bare heading; on the first visit, "The first look." | #229 | fixed |
+| O9 | overview | all | the pinned apps are a short row of chips with their logo and state | all ten apps as tiles with a sparkline and a pin, and a second list of the pinned ones | #229; pinning moves to the Apps screen | fixed |
+| O10 | overview | all | order: headline, Needs you, areas, Today, the chart, Notices beside Chores, Since you looked, Pinned | headline, Problems, Today, Areas, Since you looked, charts beside events, week, Apps beside Chores | #229 | fixed |
 | O11 | overview | rail, phone | one column of full-width sections; the page is 2,125 and 2,605 px tall | 5,006 and 6,662 px tall, mostly tiles, apps and chores | #230 | open |
 | O12 | overview | light | sections white on paper, with the line as their edge | the same surfaces and edges, so only the rows above differ | matches; here so that it stays | fixed |
+| O13 | overview | all | the fourth figure is the photos added today, with its change on yesterday | every photo there is, and how many were added this week | stays: no source says how many were added in a day | deliberate |
+| O14 | overview | all | every figure's change is on yesterday | only the lookups have one, over today's whole hours and the same ones yesterday, and it says from how many sources | stays: only a resolver that keeps more than a day has yesterday's hours, and the page remembers nothing itself (ADR 0004) | deliberate |
+| O15 | overview | all | two notices; the plan of screens has five, then a way to the Timeline's notices | five, the worst first, then the rest unfolds in its place | stays: a notice has no moment, so the Timeline has no notices to show | deliberate |
+| O16 | overview | all | a notice says when, such as 03:14 | where it came from, and what its source says of it, which is a time where the source gives one | stays: sources say what is wrong, and most don't say since when | deliberate |
 
 ## Lists
 
