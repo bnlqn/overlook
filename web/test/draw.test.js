@@ -14,6 +14,7 @@ import {
   closeup,
   figureMeter,
   fold,
+  frontTiles,
   gauge,
   guestsTable,
   judgedCloseup,
@@ -24,6 +25,7 @@ import {
   MARK,
   meter,
   needRows,
+  networkTree,
   presence,
   rangeSwitch,
   resolversTable,
@@ -746,6 +748,8 @@ test("the Network's lists are tabbed by kind, and each client opens a close-up w
     /href="network\/dns">DNS<span class="count">3<\/span>/,
     "the resolvers are a list of the area too",
   );
+  assert.match(tabs, /href="network\/map">Map<\/a>/, "the map is a tab with no count");
+  assert.doesNotMatch(areaTabs({ ...network, map: null }, "network/devices"), /Map/, "no map, no tab for one");
 
   const clients = thingsTable(network.lists[0], {});
   for (const head of ["Person", "Address", "Joins through", "Seen"]) assert.match(clients.body, new RegExp(head));
@@ -787,6 +791,64 @@ function demoNetwork(edit = (read) => read) {
   const read = edit(JSON.parse(readFileSync(new URL("../../demo/snapshot.json", import.meta.url), "utf8")));
   return page(read, Date.parse(read.at)).areas.find((a) => a.area === "network");
 }
+
+test("the map folds clients into counts, says a fault in words, and dashes only what a check says is down", () => {
+  const { map } = demoNetwork();
+  const pills = (html) =>
+    [...html.matchAll(/<a class="(tn[^"]*)"[^>]*>.*?<span class="title">(.*?)<\/span>/g)].map((m) => `${m[2]} ${m[1]}`);
+  const whole = networkTree(map);
+  assert.deepEqual(pills(whole), [
+    "gateway · 2 by cable tn",
+    "switch-rack · 6 by cable tn",
+    "ap-hall · 12 on Wi-Fi tn",
+    "ap-garden · Connection interrupted tn",
+    "switch-study · 7 by cable tn",
+    "ap-loft · 11 on Wi-Fi tn",
+    "pi-garage · port 6 tn dn",
+    "nas · port 9 tn",
+  ]);
+  assert.match(whole, /i-gateway".*i-switch".*i-wifi"/s);
+  assert.match(whole, /ap-garden · Connection interrupted<\/span><svg[^>]*>.*?#s-notice"/);
+  // On the Network's own page a client that is well goes back into the count.
+  const small = pills(networkTree(map, false));
+  assert.ok(small.includes("switch-rack · 7 by cable tn") && small.includes("pi-garage · port 6 tn dn"));
+  assert.ok(!small.some((x) => x.startsWith("nas")));
+  assert.doesNotMatch(whole, /class="detail"/);
+  assert.match(networkTree({ ...map, joined: false, roots: [...map.roots, ...map.roots] }), /isn't known from UniFi\./);
+});
+
+test("a tie to a port keeps its number apart from its device's name, which is what is cut", () => {
+  const view = thingView(thingCloseup(demoNetwork(), "device", "UniFi", "00:00:5e:00:53:24"));
+  assert.match(view, /<span class="title"><span>switch-rack<\/span><span> · Port 7<\/span><\/span>/);
+});
+
+test("a switch's front has its odd ports over its even ones, and says each in words", () => {
+  const { fronts } = demoNetwork();
+  const html = frontTiles([fronts[1]]);
+  assert.match(html, /switch-rack · 26 ports/);
+  assert.deepEqual(
+    [...html.matchAll(/<b aria-hidden="true">(\d+)<\/b>/g)].map((m) => +m[1]).slice(10, 16),
+    [21, 23, 25, 2, 4, 6],
+  );
+  assert.match(html, /href="#port\/UniFi\/switch-rack%2F7" aria-label="Port 7, 2.5 Gbit\/s, media"/);
+  assert.match(html, /aria-label="Port 6, 1 Gbit\/s, PoE, nothing answers, pi-garage"/);
+  assert.match(html, /Port 20, empty/);
+  assert.match(html, /nothing answers on 6/);
+  // A few ports are one row, in their order.
+  assert.match(frontTiles([fronts[0]]), /--ports:5/);
+  assert.doesNotMatch(frontTiles([fronts[0]]), /nothing answers|PoE/);
+});
+
+test("a segment's address map links each address held to its client, and names only the squares it has", () => {
+  const network = demoNetwork();
+  const html = thingView(thingCloseup(network, "segment", "UniFi", "IoT"));
+  assert.match(html, /IoT · 198\.51\.100\.0\/24/);
+  assert.match(html, /aria-label="19 of 256 addresses held"/);
+  assert.match(html, /<a class="new" href="#client\/UniFi\/[^"]+" aria-label="198\.51\.100\.68, bulb-loft, new"/);
+  assert.match(html, /DHCP range<\/span>/);
+  const guest = thingView(thingCloseup(network, "segment", "UniFi", "Guest"));
+  assert.doesNotMatch(guest, /<i class="new">/, "no new client is on Guest");
+});
 
 test("a client's close-up says when it was first and last seen, whether it is new, and its week online", () => {
   const network = demoNetwork();

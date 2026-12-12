@@ -208,6 +208,14 @@ type Thing struct {
 	Uptime int64  `json:"uptime,omitempty"`
 	Facts  []Fact `json:"facts,omitempty"`
 	Ties   []Tie  `json:"ties,omitempty"`
+	// Uplink is what a device joins the network through, and Ports every port
+	// it has, the empty ones too, each where its source says.
+	Uplink *Uplink `json:"uplink,omitempty"`
+	Ports  []Port  `json:"ports,omitempty"`
+	// Range is a segment's addresses, where its source says.
+	Range *Range `json:"range,omitempty"`
+	// Kept says that a client's address is kept for it alone.
+	Kept bool `json:"kept,omitempty"`
 	// Address is the IP address a client holds now, where its source says,
 	// which a resolver's lookups are tied by (ADR 0025).
 	Address string `json:"address,omitempty"`
@@ -220,6 +228,34 @@ type Thing struct {
 	// Charts are what the memory keeps by the hour of it where its source
 	// keeps none, such as a store's room, over as many hours as it has.
 	Charts []Chart `json:"charts,omitempty"`
+}
+
+// Uplink is the ID of the device another joins through and the number of the
+// port it is plugged into there, 0 where it joins by radio or its source
+// doesn't say. It may be the last one known of a device that is gone.
+type Uplink struct {
+	Device string `json:"device"`
+	Port   int    `json:"port,omitempty"`
+}
+
+// Port is one port of a device, by its number. ID is that of the port's own
+// thing, which only a port with a link has; Speed is the link's, in Mbit/s,
+// and PoE says that the port powers what is plugged in.
+type Port struct {
+	N     int    `json:"n"`
+	ID    string `json:"id,omitempty"`
+	Speed int    `json:"speed,omitempty"`
+	PoE   bool   `json:"poe,omitempty"`
+}
+
+// Range is a segment's IPv4 addresses, as 192.0.2.0/24: Own is the address
+// the gateway holds in it, and From and To the first and the last DHCP hands
+// out, empty where it hands out none.
+type Range struct {
+	Net  string `json:"net"`
+	Own  string `json:"own,omitempty"`
+	From string `json:"from,omitempty"`
+	To   string `json:"to,omitempty"`
 }
 
 // Lookups are the lookups one resolver counted from the address a client

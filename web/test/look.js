@@ -13,6 +13,8 @@ export const PROBLEMS = [
   ["the cells of a problem in a lane", ".lane .down"],
   ["the results a check engine had alerted on", ".strip .alerted, .spark .line.down"],
   ["the stretch of a problem behind a chart", ".wash.down"],
+  ["a port that should answer and doesn't", ".front .port .dn"],
+  ["the line to a thing that is down, on the map", ".tree li.dn"],
 ];
 
 /**

@@ -85,20 +85,24 @@ echo "$networks" | jq "$hex"'
 	.data |= [to_entries[] | .key as $n | .value | {
 	_id: ("5f00000000000000000000" + ($n + 1 | hex)),
 	name: "Segment \($n + 1)", purpose, vlan_enabled,
-	vlan: (if .vlan then .vlan else empty end), ip_subnet: "198.51.100.1/24", enabled}]' >"$m/rest/networkconf.json"
+	vlan: (if .vlan then .vlan else empty end), ip_subnet: "198.51.100.1/24", enabled,
+	dhcpd_enabled, dhcpd_start: "198.51.100.50", dhcpd_stop: "198.51.100.249"}]' >"$m/rest/networkconf.json"
 echo "$wlans" | jq --argjson nets "$nets" "$hex"'
 	.data |= [to_entries[] | .key as $n | .value | {
 	_id: ("5f00000000000000000000" + ($n + 161 | hex)),
 	name: "Wi-Fi \($n + 1)", enabled, wlan_bands, security,
 	networkconf_id: ("5f00000000000000000000" + (($nets | index(.networkconf_id)) + 1 | hex))}]' >"$m/rest/wlanconf.json"
 echo "$devs" | jq --argjson macs "$macs" "$hex"'
+	def up: if .uplink_mac as $x | $macs | index($x) then {uplink_mac: ("00:00:5e:00:53:" + (32 + (.uplink_mac as $x | $macs | index($x)) | hex))}
+		+ (if .uplink_remote_port then {uplink_remote_port} else {} end) else {} end;
 	.data |= [.[] | select(.mac as $x | $macs | index($x)) |
 	{mac: ("00:00:5e:00:53:" + (32 + ($macs | index(.mac)) | hex)),
-	port_table: [(.port_table // [])[] | {port_idx, name: "Port \(.port_idx)", up, speed}]}]' >"$m/stat/device.json"
+	port_table: [(.port_table // [])[] | {port_idx, name: "Port \(.port_idx)", up, speed, poe_enable: (.poe_enable // false)}]}
+	+ {uplink: (.uplink // {} | up), last_uplink: (.last_uplink // {} | up)}]' >"$m/stat/device.json"
 echo "$sta" | jq --argjson macs "$macs" --argjson nets "$nets" --argjson names "$names" "$hex"'
 	.data |= [to_entries[] | .key as $n | .value | {
 	mac: ("00:00:5e:00:53:" + (64 + $n | hex)),
-	ip: "198.51.100.\($n + 10)", name: "client-\($n + 1)", oui, is_wired, uptime,
+	ip: "198.51.100.\($n + 10)", name: "client-\($n + 1)", oui, is_wired, uptime, use_fixedip: (.use_fixedip // false),
 	network_id: ("5f00000000000000000000" + (($nets | index(.network_id)) + 1 | hex))}
 	+ (if .is_wired then {sw_mac: ("00:00:5e:00:53:" + (32 + ($macs | index(.sw_mac)) | hex)), sw_port}
 	else {ap_mac: ("00:00:5e:00:53:" + (32 + ($macs | index(.ap_mac)) | hex)), essid: "Wi-Fi \(($names | index(.essid)) + 1)"} end)]' >"$m/stat/sta.json"

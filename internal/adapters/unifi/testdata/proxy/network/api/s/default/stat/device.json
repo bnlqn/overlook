@@ -45,7 +45,8 @@
           "port_idx": 2,
           "name": "Port 2",
           "up": true,
-          "speed": 1000
+          "speed": 1000,
+          "poe_enable": true
         },
         {
           "port_idx": 3,
@@ -83,7 +84,11 @@
           "up": false,
           "speed": 0
         }
-      ]
+      ],
+      "uplink": {
+        "uplink_mac": "00:00:5e:00:53:26",
+        "uplink_remote_port": 1
+      }
     },
     {
       "mac": "00:00:5e:00:53:25",
@@ -136,10 +141,18 @@
           "up": false,
           "speed": 0
         }
-      ]
+      ],
+      "uplink": {
+        "uplink_mac": "00:00:5e:00:53:20",
+        "uplink_remote_port": 1
+      }
     },
     {
-      "mac": "00:00:5e:00:53:23"
+      "mac": "00:00:5e:00:53:23",
+      "uplink": {},
+      "last_uplink": {
+        "uplink_mac": "00:00:5e:00:53:21"
+      }
     }
   ]
 }

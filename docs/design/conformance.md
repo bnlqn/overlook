@@ -163,7 +163,7 @@ The specimen draws Clients in full, and a blocked list, guests and people as row
 | L33 | Settings | all | no picture. [docs/screens](../screens/settings.md) has a list of parts | parts in a column at the left, as a row of chips on a phone, with the chosen one on `press` | stays, in the design's pieces, but for its icon boxes (A2) | deliberate |
 | L34 | lists | all | tabs over the title | under the title | stays: pieces.md puts list tabs under the screen head, and the specimen's plate shows the piece alone | deliberate |
 | L35 | lists | all | "105 more" and "Show all" at the foot | nothing in the demo, whose longest list has 40 rows | stays: the piece appears past 200 rows, as pieces.md says | deliberate |
-| L36 | Network | all | tabs Map, DNS, VPN and Internet among the others | Clients, Devices, Ports, Wi-Fi, Segments | Map is #234 and DNS is L23. VPN and Internet stay out: no source gives them a list yet, and pages without data are outside #222 | deliberate |
+| L36 | Network | all | tabs Map, DNS, VPN and Internet among the others | Map, Clients, Devices, Ports, Wi-Fi, Segments | Map came with #234, and DNS is L23. VPN and Internet stay out: no source gives them a list yet, and pages without data are outside #222 | deliberate |
 
 ## A close-up
 
@@ -234,14 +234,23 @@ Looked at for a client, a guest, a host, a store, a certificate, a route, a segm
 
 | Id | Screen | Where | The picture | The page | Fixed by | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| W1 | Network | desktop, rail | a map: the gateway, the switches, what hangs from each, as pills over a dotted grid | none | #234 | open |
-| W2 | Network | phone | the same as a tree down the left, one pill a line | none | #234 | open |
-| W3 | Network | all | clients folded into counts, "ap-hall · 14 on Wi-Fi" | Devices lists the six, with no count of who joins through them | #234 | open |
-| W4 | Network | all | a link that should answer and doesn't is dashed in ember | shown nowhere | #234; only a check that alerts may draw it in ember | open |
-| W5 | Ports, a device's close-up | desktop, rail | the switch's front: two rows of ports, speed as a grey underline, PoE as a bolt, and a legend | a list, "switch-rack · Port 7, 2,500 Mbit/s", 23 rows | #234 | open |
-| W6 | Ports, a device's close-up | phone | the same front, scrolled or folded within its tile | the same list | #234 | open |
-| W7 | a segment's close-up | all | its 256 addresses as squares: held, kept, the DHCP range, new | opens as a list of the clients on it, with no map | #234 | open |
-| W8 | Segments | all | the subnet in Mono | Geist | #234, with A6 | open |
+| W1 | Network | desktop, rail | a map: the gateway, the switches, what hangs from each, as pills over a dotted grid | none | #234 | fixed |
+| W2 | Network | phone | the same as a tree down the left, one pill a line | none | #234 | fixed |
+| W3 | Network | all | clients folded into counts, "ap-hall · 14 on Wi-Fi" | Devices lists the six, with no count of who joins through them | #234 | fixed |
+| W4 | Network | all | a link that should answer and doesn't is dashed in ember | shown nowhere | #234; only a check that alerts may draw it in ember | fixed |
+| W5 | Ports, a device's close-up | desktop, rail | the switch's front: two rows of ports, speed as a grey underline, PoE as a bolt, and a legend | a list, "switch-rack · Port 7, 2,500 Mbit/s", 23 rows | #234 | fixed |
+| W6 | Ports, a device's close-up | phone | the same front, scrolled or folded within its tile | the same list | #234 | fixed |
+| W7 | a segment's close-up | all | its 256 addresses as squares: held, kept, the DHCP range, new | opens as a list of the clients on it, with no map | #234 | fixed |
+| W8 | Segments | all | the subnet in Mono | Geist | #234, with A6 | fixed |
+| W9 | Ports, a device's close-up | all | speeds as 100 Mb/s and 2.5 Gb/s | 100 Mbit/s and 2.5 Gbit/s | stays: the unit the Ports list and a port's close-up already use, and one thing has one unit | deliberate |
+| W10 | Ports, a device's close-up | all | the PoE bolt at 10 px | 12 px | stays: an icon is drawn at 12, 16 or 20 px and no other size, which the smoke test holds | deliberate |
+| W11 | Network, its map | all | gateway and switch alone, with no count | "switch-rack · 6 by cable", after each device that clients join by cable | stays: [docs/screens](../screens/network.md) folds each device's clients into a count, and a client is either on the map or in one | deliberate |
+| W12 | Network, its map | all | every thing up, each with a green tick | a device no check watches has the unknown icon, and one its source warns of has the notice icon and the reason in words | stays: only a watching check gives a state | deliberate |
+| W13 | Map | phone | [pieces.md](pieces.md) puts the list first and the map behind a button | the tree down the left, as the specimen draws it | stays: the tree is the list, indented, as docs/screens asks | deliberate |
+| W14 | Map | all | pieces.md has pan and zoom, thicker lines for 10 Gb/s, and layers. The specimen draws none | none | stays out of #222: a wide map scrolls in its tile | deliberate |
+| W15 | a segment's close-up | all | a /24 | a segment wider than a /24 has no address map | stays: its squares would run to thousands, and the close-up still lists its clients | deliberate |
+| W16 | Network, all its drawings | all | uplinks, powered ports, kept addresses and the DHCP range | the same, read from UniFi fields no real console has been seen to give: `uplink`, `last_uplink`, `uplink_mac`, `uplink_remote_port`, `poe_enable`, `use_fixedip`, `dhcpd_enabled`, `dhcpd_start` and `dhcpd_stop` | stays until a console's answer is recorded. One of another type reads as absent, so the drawing loses it and the lists lose nothing | deliberate |
+| W17 | a segment's close-up | phone | an address opens its client | a finger can't open one from its square, while a keyboard and a screen reader can | stays: 256 squares of 44 px don't fit a phone (M1), and the segment's clients are under Ties in the same close-up | deliberate |
 
 ## Over the page
 

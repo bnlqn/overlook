@@ -16,7 +16,7 @@ import (
 // October 2026 at 09:44:57 UTC, with every ID, device name and MAC address
 // made up: one site, seven devices all online, 27 clients, nothing waiting,
 // a WAN up for 31 hours and a second one with nothing plugged in. The older
-// API's clients, ports, Wi-Fi networks and segments are invented in the shapes
+// API's clients, ports, uplinks, Wi-Fi networks and segments are invented in the shapes
 // record.sh gives them: ten clients on three Wi-Fi networks and segments.
 var recorded = time.Date(2026, 10, 30, 9, 44, 57, 0, time.UTC)
 
@@ -161,6 +161,91 @@ func TestReadThings(t *testing.T) {
 	}
 	if r := thing(t, p, "segment", "IoT"); r.Title.Name != "IoT" || r.Thing.Facts[0].Value.Name != "20" || r.Thing.Facts[2].Value.Args["n"] != 4 {
 		t.Errorf("IoT, VLAN 20, with 4 clients: %+v %+v", r, r.Thing.Facts)
+	}
+}
+
+// A device says where it joins and lists every port it has, the empty ones
+// too, and a segment says its range, which the page draws as the map, the
+// switch's front and the address map.
+func TestReadTopology(t *testing.T) {
+	t.Parallel()
+	p := replay(t)
+	hall := thing(t, p, "device", "00:00:5e:00:53:20").Thing
+	if u := hall.Uplink; u == nil || u.Device != "00:00:5e:00:53:26" || u.Port != 1 {
+		t.Errorf("switch-hall joins through the gateway's port 1: %+v", u)
+	}
+	if got := ties(snapshot.Row{Thing: hall}); got != "port:gateway/1 unifi.tie.port" {
+		t.Errorf("and is tied to that port: %s", got)
+	}
+	want := []snapshot.Port{
+		{N: 1, ID: "switch-hall/1", Speed: 2500},
+		{N: 2, ID: "switch-hall/2", Speed: 1000, PoE: true},
+		{N: 3, ID: "switch-hall/3", Speed: 100},
+		{N: 4},
+		{N: 5, ID: "switch-hall/5", Speed: 1000},
+		{N: 6},
+		{N: 7},
+		{N: 8},
+	}
+	if !slices.Equal(hall.Ports, want) {
+		t.Errorf("its eight ports, four with nothing in them: %+v", hall.Ports)
+	}
+	// An access point that lost its uplink keeps the last, by radio, so no port.
+	attic := thing(t, p, "device", "00:00:5e:00:53:23").Thing
+	if u := attic.Uplink; u == nil || u.Device != "00:00:5e:00:53:21" || u.Port != 0 || attic.Is != "access_point" {
+		t.Errorf("an access point, on another by radio: %+v %+v", attic, u)
+	}
+	if got := ties(snapshot.Row{Thing: attic}); got != "device:00:00:5e:00:53:21 unifi.tie.device" {
+		t.Errorf("tied to that device: %s", got)
+	}
+	if g := thing(t, p, "device", "00:00:5e:00:53:26").Thing; g.Uplink != nil || len(g.Ties) != 0 {
+		t.Errorf("the gateway joins through nothing the site has: %+v", g)
+	}
+
+	if r := thing(t, p, "segment", "IoT").Thing.Range; r == nil || *r != (snapshot.Range{Net: "198.51.100.0/24", Own: "198.51.100.1", From: "198.51.100.50", To: "198.51.100.249"}) {
+		t.Errorf("IoT's range, the gateway's own address in it and what DHCP hands out: %+v", r)
+	}
+	if r := thing(t, p, "segment", "Guest").Thing.Range; r == nil || r.From != "" {
+		t.Errorf("Guest, whose DHCP is off: %+v", r)
+	}
+	if c := thing(t, p, "client", "00:00:5e:00:53:42").Thing; !c.Kept {
+		t.Errorf("nas, whose address is kept for it: %+v", c)
+	}
+	if c := thing(t, p, "client", "00:00:5e:00:53:41").Thing; c.Kept {
+		t.Errorf("desk-pc, whose address isn't: %+v", c)
+	}
+}
+
+// A field never seen from a real console, of another type than expected, is
+// left out, and what it was on is still listed with the rest of what it says.
+func TestReadUnseenFields(t *testing.T) {
+	t.Parallel()
+	whole := replay(t)
+	for _, c := range []struct{ name, old, edit, kind, id string }{
+		{"features", `"features": [`, `"features": 5, "was": [`, "device", "00:00:5e:00:53:20"},
+		{"uplink", `"uplink": {`, `"uplink": "wire", "was": {`, "device", "00:00:5e:00:53:20"},
+		{"last_uplink", `"last_uplink": {`, `"last_uplink": [], "was": {`, "device", "00:00:5e:00:53:23"},
+		{"uplink_mac", `"uplink_mac": "`, `"uplink_mac": 5, "was": "`, "device", "00:00:5e:00:53:20"},
+		{"uplink_remote_port", `"uplink_remote_port": 1`, `"uplink_remote_port": "one"`, "device", "00:00:5e:00:53:20"},
+		{"poe_enable", `"poe_enable": true`, `"poe_enable": "auto"`, "port", "switch-hall/2"},
+		{"use_fixedip", `"use_fixedip": true`, `"use_fixedip": "yes"`, "client", "00:00:5e:00:53:42"},
+		{"dhcpd_enabled", `"dhcpd_enabled": true`, `"dhcpd_enabled": {}`, "segment", "IoT"},
+		{"dhcpd_start", `"dhcpd_start": "198.51.100.50"`, `"dhcpd_start": 50`, "segment", "IoT"},
+		{"dhcpd_stop", `"dhcpd_stop": "198.51.100.249"`, `"dhcpd_stop": null`, "segment", "IoT"},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			t.Parallel()
+			p := replay(t, c.old, c.edit)
+			for i, s := range whole.Sections {
+				if i >= len(p.Sections) || len(p.Sections[i].Rows) != len(s.Rows) {
+					t.Fatalf("%s: a list lost rows", s.Title.Key)
+				}
+			}
+			had, has := thing(t, whole, c.kind, c.id), thing(t, p, c.kind, c.id)
+			if has.Thing.Address != had.Thing.Address || len(has.Thing.Facts) != len(had.Thing.Facts) || len(has.Thing.Ports) != len(had.Thing.Ports) {
+				t.Errorf("only that field goes: %+v, was %+v", has.Thing, had.Thing)
+			}
+		})
 	}
 }
 
