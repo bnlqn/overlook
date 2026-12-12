@@ -504,7 +504,7 @@ Charts follow the mockups: grey until they have something to say.
 - **A part of a whole** (blocked lookups among all lookups) is the part in the lighter grey in
   front of the whole.
 - **How much** is six greys, more being further from the surface, as in the mockups' busiest
-  hours; an order (a tier, a speed) starts at the third step so the faintest still shows.
+  hours; an order (a tier, a speed) starts at the second step so the faintest still shows.
 - **Ticks for shares.** A share or a ranked value is a bar of ticks, filled to the value in ink
   with the rest in line-2, as the mockups draw every share.
 - **One axis, always.** Two measures of different scale are two charts.

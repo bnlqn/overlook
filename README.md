@@ -673,7 +673,8 @@ Recorded from Radicale; Nextcloud and Baïkal give the same iCalendar for
 The photos, on the Apps page: what each person keeps and uploaded this week,
 the space they take on Immich's disk, Immich's version and whether a newer one
 is out, and the jobs queued. Today's figure is everyone's photos and videos,
-with each person's share of the room they take.
+with each person's share of the room they take; on the overview it is the
+photos added today, beside yesterday's, once every person's uploads are read.
 
 ```yaml
 sources:

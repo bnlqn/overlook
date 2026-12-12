@@ -825,7 +825,7 @@ the mockups' ring with its legend.
 
 - **Looks:** the ports in their rows, each a 28 × 22 px socket, `radius-1`: empty as a line-2
   outline; linked on `press`, its speed as one of the six greys along its foot (10, 100, 1000
-  Mb/s, 2.5, 5 and 10 Gb/s, from the third step); PoE as a small bolt icon; down where something
+  Mb/s, 2.5, 5 and 10 Gb/s, from the second step); PoE as a small bolt icon; down where something
   should be, a dashed `down` outline. The port's number in `micro` beneath.
 - **Behaves:** hover peeks what plugs in; click opens the port.
 - **Phone:** scrolls sideways inside its section.

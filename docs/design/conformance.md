@@ -106,7 +106,7 @@ The specimen's invented homelab is not the demo's, so other names, other numbers
 | T8 | overview | all | ticks by the hour, grey with the newest in ink | blocks, meters, sparklines and share bars, up to three in a tile | #228 | fixed |
 | T9 | overview | all | five figures: lookups blocked, processor, room on tank, people using the apps, days to the next renewal | the same five, worded as what the sources say: "playing now" counts plays, not people, and "until a certificate expires" is what a certificate says, not when it is renewed | stays: the plan's words for Apps and Security | deliberate |
 | T10 | overview | all | Security has twelve ticks, all alike | none | stays: nothing keeps how a certificate's days went, and no reading is invented | deliberate |
-| T11 | overview | all | Security, with no new thing, says "No new ways in this week", and Servers "37 of 38 guests running" | a quiet area's foot says how its checks are, "5 checks up" | stays: only a client is known to be new, and the checks are there for every area | deliberate |
+| T11 | overview | all | Security, with no new thing, says "No new ways in this week", and Servers "37 of 38 guests running" | a quiet area's foot said how its checks are, "5 checks up" | Servers says how many of its guests run, where nothing is worse. Security keeps its checks: only a client is known to be new | fixed |
 | T12 | overview, fewer than five areas | all | not drawn | only the areas that hold something, filling their rows: one, or two and two, or three | stays: the sidebar leaves an empty area out too | deliberate |
 | T13 | overview | all | pieces.md had a tile's figure open the list it counts | the whole tile opens its area | stays: the figures are shares, which count no list, and a link in a link is none; pieces.md now says so | deliberate |
 
@@ -126,8 +126,8 @@ The specimen's invented homelab is not the demo's, so other names, other numbers
 | O10 | overview | all | order: headline, Needs you, areas, Today, the chart, Notices beside Chores, Since you looked, Pinned | headline, Problems, Today, Areas, Since you looked, charts beside events, week, Apps beside Chores | #229 | fixed |
 | O11 | overview | rail, phone | one column of full-width sections; the page is 2,125 and 2,605 px tall | 5,006 and 6,662 px tall, mostly tiles, apps and chores | #230: one column, the area tiles two across on the rail and one on a phone, today's figures two across on both. 2,887 and 3,539 px, for the demo has three failing checks, five notices, five chores and Since you looked where the picture has one, two, three and none | fixed |
 | O12 | overview | light | sections white on paper, with the line as their edge | the same surfaces and edges, so only the rows above differ | matches; here so that it stays | fixed |
-| O13 | overview | all | the fourth figure is the photos added today, with its change on yesterday | every photo there is, and how many were added this week | stays: no source says how many were added in a day | deliberate |
-| O14 | overview | all | every figure's change is on yesterday | only the lookups have one, over today's whole hours and the same ones yesterday, and it says from how many sources | stays: only a resolver that keeps more than a day has yesterday's hours, and the page remembers nothing itself (ADR 0004) | deliberate |
+| O13 | overview | all | the fourth figure is the photos added today, with its change on yesterday | every photo there is, and how many were added this week | Immich says how many each person uploaded on each day, so today's stand beside yesterday's once every person's are read. The days are Immich's own, in UTC | fixed |
+| O14 | overview | all | every figure's change is on yesterday | only the lookups and the photos added have one: the lookups' over today's whole hours and the same ones yesterday, and it says from how many sources | stays: only a resolver that keeps more than a day and Immich say what yesterday had, and the memory keeps no counts (ADR 0022) | deliberate |
 | O15 | overview | all | two notices; the plan of screens has five, then a way to the Timeline's notices | five, the worst first, then the rest unfolds in its place | stays: a notice has no moment, so the Timeline has no notices to show | deliberate |
 | O16 | overview | all | a notice says when, such as 03:14 | where it came from, and what its source says of it, which is a time where the source gives one | stays: sources say what is wrong, and most don't say since when | deliberate |
 | O17 | overview | rail | today's figures are two across, with no line between the rows | four across, down to a line of words each in two | #230 | fixed |
@@ -264,7 +264,7 @@ Looked at for a client, a guest, a host, a store, a certificate, a route, a segm
 | W6 | Ports, a device's close-up | phone | the same front, scrolled or folded within its tile | the same list | #234 | fixed |
 | W7 | a segment's close-up | all | its 256 addresses as squares: held, kept, the DHCP range, new | opens as a list of the clients on it, with no map | #234 | fixed |
 | W8 | Segments | all | the subnet in Mono | Geist | #234, with A6 | fixed |
-| W9 | Ports, a device's close-up | all | speeds as 100 Mb/s and 2.5 Gb/s | 100 Mbit/s and 2.5 Gbit/s | stays: the unit the Ports list and a port's close-up already use, and one thing has one unit | deliberate |
+| W9 | Ports, a device's close-up | all | speeds as 100 Mb/s and 2.5 Gb/s | 100 Mbit/s and 2.5 Gbit/s, the Ports list, the drawings, the close-ups and the speed test alike | stays: a speed has one way to be written, everywhere | deliberate |
 | W10 | Ports, a device's close-up | all | the PoE bolt at 10 px | 12 px | stays: an icon is drawn at 12, 16 or 20 px and no other size, which the smoke test holds | deliberate |
 | W11 | Network, its map | all | gateway and switch alone, with no count | "switch-rack · 6 by cable", after each device that clients join by cable | stays: [docs/screens](../screens/network.md) folds each device's clients into a count, and a client is either on the map or in one | deliberate |
 | W12 | Network, its map | all | every thing up, each with a green tick | a device no check watches has the unknown icon, and one its source warns of has the notice icon and the reason in words | stays: only a watching check gives a state | deliberate |
@@ -273,6 +273,8 @@ Looked at for a client, a guest, a host, a store, a certificate, a route, a segm
 | W15 | a segment's close-up | all | a /24 | a segment wider than a /24 has no address map | stays: its squares would run to thousands, and the close-up still lists its clients | deliberate |
 | W16 | Network, all its drawings | all | uplinks, powered ports, kept addresses and the DHCP range | the same, read from UniFi fields no real console has been seen to give: `uplink`, `last_uplink`, `uplink_mac`, `uplink_remote_port`, `poe_enable`, `use_fixedip`, `dhcpd_enabled`, `dhcpd_start` and `dhcpd_stop` | stays until a console's answer is recorded. One of another type reads as absent, so the drawing loses it and the lists lose nothing | deliberate |
 | W17 | a segment's close-up | phone | an address opens its client | a finger can't open one from its square, while a keyboard and a screen reader can | stays: 256 squares of 44 px don't fit a phone (M1), and the segment's clients are under Ties in the same close-up | deliberate |
+| W18 | every screen while it waits or has nothing to show | all | no picture says where its words come from | an address no plan names, `/sources.json`, says which sources a reading still waits on and what each adapter asks | stays: a screen with no snapshot yet can't read them from it | deliberate |
+| W19 | Chores, the overview | all | a certificate's row says how many days are left | the same, from a field no plan names, a chore's `until`, the day it ends | stays: a chore's own day is when to start on it, which says nothing of when the certificate ends | deliberate |
 
 ## Over the page
 
@@ -324,7 +326,7 @@ Looked at for a client, a guest, a host, a store, a certificate, a route, a segm
 | Id | Screen | Where | The picture | The page | Fixed by | Status |
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 | small's Network and Storage | all | a tile with an icon in a box, a square in each corner, "Nothing reads your network yet.", the sources that would fill it as chips, and "Copy the YAML to add one" | a tile with the sources Overlook has an adapter for; it copies the YAML of the first | #237 | fixed |
-| E2 | small's People | all | the same tile | the tile, with no source to add: people come from the owner, so the page's own button adds one | #237 | deliberate |
+| E2 | small's People | all | the same tile | the tile, with no source to add, since people come from the owner: it holds the button that adds one, or the way to sign in, and where neither is offered it says to name them in the config | #237 | deliberate |
 | E3 | small's overview | all | a section with nothing in it says so with the up mark: "No chores waiting" | each says so with the up mark, on the overview, Chores and Unwatched | #237 | fixed |
 | E4 | a list where nothing matches | all | one line, and the way out beside it | one line at 20 px, with Clear beside it | #237 | fixed |
 | E5 | any, while it reads | all | the screen's shape in still grey, and "Waiting on UniFi…" when it takes long | the shape in still grey, and the sources a read still waits on once it takes three seconds | #237 | fixed |
@@ -372,10 +374,11 @@ Each is written down so that the ticket it touches says what it did. The right-h
 | P7 | the plan: Checks, People, Sources and Settings are in a menu at the top right of the overview on a phone | the phone's bar ends in the search | the plan, since it says where they are reached from |
 | P8 | the plan of screens: `/` is search, from anywhere | `/` is a key hint in a list's own search | the picture: `/` goes to the list's search where the screen is a list, and to the palette everywhere else; ⌘K is the palette on both |
 | P9 | the plan gives each area four lines, chosen by a rule | one figure and one line at the foot | the picture; the other three are on the area's page, which the tile opens |
-| P10 | the overview's plan counts the chores by kind under Needs you | a Chores section of rows, beside Notices | the picture; [Chores](../screens/overview.md#chores) has a chip with the count of each kind |
+| P10 | the overview's plan counts the chores by kind under Needs you | a Chores section of rows, beside Notices | the picture; [Chores](../screens/overview.md#chores) has a group for each kind, in the plan's order, and one chip that keeps to any of them, with its count |
 | P11 | the overview's plan has no figures but the areas', and ends in the last seven days | a strip of today's figures with the lookups by the hour, and no week | the picture; the week is the Timeline's |
 | P12 | the overview's plan gives a problem's row the thing it watches, what began near it and its controls | since when, the check engine, what it holds up, the way to the Timeline and a chevron | the picture; the rest is the close-up's, which the row opens (N14) |
 | P13 | the overview's plan puts Since you looked beside the notices, or under the areas while there are problems | it stands after Notices and Chores, always | the picture, whose order is O10's |
+| P14 | story 5 of #222 gives every row of Needs you an "Around" chip, the way to the Timeline around its trouble | the specimen draws it on a problem's row alone, and a failing check's has none | the picture; a failing check's close-up, which its row opens, shows what happened near its start, and its menu has the way |
 
 ## Levelled in the specimen
 
