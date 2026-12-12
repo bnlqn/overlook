@@ -214,6 +214,14 @@
   "closeup.now": "Maintenant",
   "closeup.details": "Autres",
   "closeup.ties": "Liens",
+  "closeup.watches": "Ce que le contrôle surveille",
+  "closeup.timeline": "Chronologie",
+  "closeup.since": "Début",
+  "closeup.until": "Fin",
+  "closeup.why": "Raison",
+  "closeup.near": "Commencé à moins de dix minutes d’intervalle",
+  "closeup.near_none": "Rien d’autre n’a commencé à moins de dix minutes d’intervalle.",
+  "closeup.past": "Problèmes passés",
   "closeup.charts": "Graphiques",
   "closeup.first_seen": "Vu pour la première fois",
   "closeup.last_seen": "Vu pour la dernière fois",
@@ -321,9 +329,18 @@
     "one": "{n} contrôle",
     "other": "{n} contrôles"
   },
-  "problems.title": "Problèmes",
-  "problem.since": "en panne depuis {at:clock}, {ms:span}",
-  "problem.open": "Ouvrir dans {source}",
+  "needs.title": "À traiter",
+  "needs.failing": {
+    "one": "{n} en échec",
+    "other": "{n} en échec"
+  },
+  "needs.none": "Aucun contrôle en panne ni en échec",
+  "needs.failing_of": "en échec, {run} sur {threshold}",
+  "needs.since": "depuis {at:stamp}",
+  "needs.holds": {
+    "one": "{n} élément en dépend",
+    "other": "{n} éléments en dépendent"
+  },
   "today.title": "Aujourd’hui",
   "chart.by_hour": "heure par heure",
   "chart.so_far": "Heure en cours",

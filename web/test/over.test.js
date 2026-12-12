@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { keysHtml, menuHtml, menuItems, peekHtml } from "../js/over.js";
-import { aboutThing, page } from "../js/page.js";
+import { aboutThing, page, parseThing } from "../js/page.js";
 import { PAGES } from "../js/pages.js";
 import { setWords } from "../js/text.js";
 
@@ -35,6 +35,19 @@ test("a peek of what fails says since when, and which check engine saw it, befor
   assert.equal(facts[0][0], "Since");
   assert.match(facts[0][1], / · Gatus$/);
   assert.ok(!facts.some(([k]) => k === "Kind"));
+});
+
+test("a problem and a check have a peek, and a menu that opens their check engine", () => {
+  for (const row of [...m.needs.problems, ...m.needs.failing]) {
+    const a = aboutThing(m, parseThing(row.href));
+    assert.equal(a.name, row.check.name);
+    assert.doesNotMatch(peekHtml(a, row.href), /undefined|null|NaN|>kind\.|>col\./);
+    // Where its engine doesn't say since when, its kind comes first.
+    assert.deepEqual(rows(peekHtml({ ...a, since: null }, row.href))[0], ["Kind", "Check"]);
+    const items = menuItems(a, { signed: false, offers: [], running: [] }).flat();
+    assert.ok(items.some((i) => i.href === row.check.url && i.out));
+  }
+  assert.equal(aboutThing(m, parseThing("#check/Gatus/nowhere")), null);
 });
 
 test("a thing no source reads has nothing to peek at", () => {

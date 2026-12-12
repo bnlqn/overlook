@@ -5,6 +5,7 @@
 
 import {
   AREAS,
+  checkAddress,
   factColumn,
   MACHINE_FACTS,
   NOT_WELL,
@@ -676,13 +677,17 @@ const homeOf = (kind) =>
 const areaIcon = (area) => PAGES.find((p) => area && p.area === area)?.icon ?? "check";
 
 /** The icon of a kind of thing, which a list's tab has. */
-export const kindIcon = (kind) => LISTED[kind]?.[2] ?? (kind === "person" ? "people" : homeOf(kind).icon);
+export const kindIcon = (kind) =>
+  LISTED[kind]?.[2] ?? (judged(kind) ? "check" : kind === "person" ? "people" : homeOf(kind).icon);
+
+/** Whether a kind is a check or a problem of one, which is no thing of a list. */
+const judged = (kind) => kind === "check" || kind === "problem";
 
 /** What a kind of thing is called, as its list is. */
 export const kindWords = (kind) => LISTED[kind]?.[1] ?? (kind === "app" ? "kind.app" : `things.${kind}`);
 
 /** What one of a kind is called, as a peek and the palette say it. */
-export const kindWord = (kind) => `kind.${kind}`;
+export const kindWord = (kind) => (judged(kind) ? "col.check" : `kind.${kind}`);
 
 /** A state as a pill, where the state is the subject: a close-up's head and a peek. */
 export const statePill = (state) =>
@@ -701,7 +706,7 @@ const IN_HEAD = 3;
 
 /**
  * A close-up, in the design's order: its head, its jump row, its sections,
- * Now, Charts and Ties, and its foot. A section with nothing in it is left
+ * Now, Charts, Ties and Timeline, and its foot. A section with nothing in it is left
  * out, and so is its name in the jump row.
  *
  * - area and list are the words of the way back to the list it is in;
@@ -711,7 +716,7 @@ const IN_HEAD = 3;
  * - facts are [name, html], what tells this kind of thing apart: the head
  *   takes the first, and Now the rest, then more, which are facts as well, and
  *   now, what it holds besides;
- * - charts and ties are those sections' HTML;
+ * - charts, ties and timeline are those sections' HTML;
  * - tool is the tool that opens its source, if the config links one, so that
  *   a close-up is never a dead end;
  * - read is when the page was read, and sources the names it was read from;
@@ -729,6 +734,7 @@ export function frame({
   now = "",
   charts,
   ties,
+  timeline,
   tool,
   ...foot
 }) {
@@ -739,6 +745,7 @@ export function frame({
     ["now", (rest.length ? `<dl class="facts">${factRows(rest)}</dl>` : "") + now],
     ["charts", charts],
     ["ties", ties],
+    ["timeline", timeline],
   ].filter(([, html]) => html);
   const jump = sections
     .map(
@@ -797,7 +804,7 @@ const HELD = 12;
  */
 export function tiesDrawing(me, { left = [], top = [], bottom = [], right = [] }) {
   const inner = (x) =>
-    `${svg(x.kind === "check" ? "check" : kindIcon(x.kind))}<span class="title">${esc(x.name)}</span>${x.state ? stateIcon(x.state, true, 12) : ""}`;
+    `${svg(kindIcon(x.kind))}<span class="title">${esc(x.name)}</span>${x.state ? stateIcon(x.state, true, 12) : ""}`;
   const node = (x) =>
     `<li>${x.href ? `<a class="tn" href="${x.href}">${inner(x)}</a>` : `<span class="tn">${inner(x)}</span>`}</li>`;
   const groups = (all) =>
@@ -965,6 +972,94 @@ export function appCloseup(c) {
     address: thingAddress("app", "", app_.name),
   });
 }
+
+/**
+ * What the owner needs to see to, as rows: the problems, then the checks
+ * failing that aren't yet problems. A row opens its close-up wherever it is
+ * pressed but on a problem's way to the Timeline at its start. Past five of
+ * either, the rest are on Checks. needs is what page() says.
+ */
+export function needRows({ problems, failing }, now) {
+  const row = ({ check: c, href, around, holds }) => {
+    const state = c.problem ? "down" : "failing";
+    // A check whose engine doesn't say how many failures make a problem says how many it had.
+    const how = c.problem
+      ? word("down")
+      : c.threshold
+        ? t("needs.failing_of", { run: c.run, threshold: c.threshold })
+        : say(c.health);
+    const said = [
+      c.since && t("needs.since", { at: c.since }),
+      c.problem && c.since && span(now - c.since),
+      esc(c.source),
+      c.problem && holds > 0 && t("needs.holds", { n: holds }),
+    ].filter(Boolean);
+    return `<li class="need${c.problem ? " two" : ""}">${stateIcon(state)}<div class="copy"><span><a class="title strong" href="${esc(href)}">${esc(c.name)}</a> <span class="state tone-${TONE[state]}">${how}</span></span><span class="detail">${said.join(" · ")}</span></div>${
+      c.problem && around ? `<a class="action" href="${to(around)}">${t("timeline.around", { at: c.since })}</a>` : ""
+    }${svg("chevron", "ic chevron")}</li>`;
+  };
+  const some = (rows, state) =>
+    rows.slice(0, NEEDS).map(row).join("") +
+    (rows.length > NEEDS
+      ? `<li class="need"><a class="title strong" href="${to("checks")}?state=${state}">${t("list.more", { n: rows.length - NEEDS })}</a>${svg("chevron", "ic chevron")}</li>`
+      : "");
+  return some(problems, "down") + some(failing, "failing");
+}
+
+/** How many problems, and how many failing checks, the overview lists before the rest. */
+const NEEDS = 5;
+
+/**
+ * The close-up of a check or of a problem of it, in the frame and the order
+ * every close-up has. c is what checkCloseup() says. Its way out is the
+ * check's own page in its check engine.
+ */
+export function judgedCloseup(c, now) {
+  const { check, stretch } = c;
+  const began = stretch?.from ?? check.since;
+  const list = (head, items) => `<h4 class="eyebrow">${t(head)}</h4><ul class="tied">${items.join("")}</ul>`;
+  const near = c.near?.map(
+    (i) =>
+      `<li>${eventMark(i.mark)}<span class="title">${say(i.text)}</span><span class="detail">${clock(i.at)}${i.area ? ` · ${t(`area.${i.area}`)}` : ""}</span></li>`,
+  );
+  const past = c.past
+    .slice(0, HELD)
+    .map(
+      (o) =>
+        `<li>${stateIcon("down", true, 12)}<a class="title" href="${checkAddress(check, o.from)}">${when(o.from, now)}</a><span class="detail">${span((o.to ?? now) - o.from)}</span></li>`,
+    );
+  return frame({
+    list: "page.overview",
+    h: { name: check.name, state: check.state, source: check.source },
+    logo: svg("check"),
+    status: [esc(check.source), check.state === "failing" && say(check.health)].filter(Boolean).join(" · "),
+    facts: [
+      ...fact(t("closeup.since"), began ? `${when(began, now)} · ${span((stretch?.to ?? now) - began)}` : ""),
+      ...fact(t("closeup.until"), stretch?.to ? when(stretch.to, now) : ""),
+      ...fact(t("col.area"), check.area ? t(`area.${check.area}`) : ""),
+    ],
+    // What its last result says is why only while the stretch goes on.
+    more: fact(t("closeup.why"), check.failing && !stretch?.to ? code(check.why) : ""),
+    now: check.recent.length ? `<h4 class="eyebrow">${t("col.recent")}</h4>${strip(check.recent, check.lately)}` : "",
+    ties: tiesDrawing(
+      { kind: "check", name: check.name, state: check.state },
+      { bottom: [{ head: "closeup.watches", items: c.watches.map((x) => tiedThing(x.kind, x)) }] },
+    ),
+    timeline: [
+      near && (near.length ? list("closeup.near", near) : `<p class="detail">${t("closeup.near_none")}</p>`),
+      past.length && list("closeup.past", past),
+    ]
+      .filter(Boolean)
+      .join(""),
+    tool: check.url && { url: check.url },
+    read: c.read,
+    sources: [check.source],
+    address: c.address,
+  });
+}
+
+/** An event's mark: the state it brought, or its icon in its tone. */
+export const eventMark = (m) => (m.state ? stateIcon(m.state) : `<span class="tone-${m.tone}">${svg(m.icon)}</span>`);
 
 /** Where a fact the owner's is kept, said: the config's, which can't be changed on the page, or set on it. */
 export const keptIn = (from) => (from === "config" ? t("tie.config") : t("tie.set"));

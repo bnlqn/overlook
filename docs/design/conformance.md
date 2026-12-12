@@ -20,7 +20,7 @@ The specimen's invented homelab is not the demo's, so other names, other numbers
 
 | Id | Screen | Where | The picture | The page | Fixed by | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| A1 | overview | all | a section's title, count and links stand in a head inside its tile | the heading stands on the canvas, above its tile | #227, #229 | open |
+| A1 | overview | all | a section's title, count and links stand in a head inside its tile | the heading stands on the canvas, above its tile, but for Needs you (#227) | #229 | open |
 | A2 | lists, area pages, Settings | all | a section's head is its title and a line beneath, with no box | a 40 px icon box beside every title | #231 | fixed |
 | A3 | all | all | ember marks a problem, and nothing else | ember on counts of failing checks and missing sources (both gone with #225), failing reasons, failing results, and what a source says of its own things (F6, F7, R9, R10, L20, C6) | #231, #232, #233 | open |
 | A4 | lists, close-ups | all | up is the green icon alone, its word in `ink-2` | the word Up is green too | #231 | fixed |
@@ -77,15 +77,20 @@ The specimen's invented homelab is not the demo's, so other names, other numbers
 
 | Id | Screen | Where | The picture | The page | Fixed by | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| N1 | overview | all | one section, "Needs you", its head counting "1 problem, 1 failing" | "Problems 1" over a list of one problem and three failing checks | #227 | open |
-| N2 | overview | all | a problem has one line beneath its name: since when, for how long, the check engine, what it holds up | the area and the time, then the raw reply on a third line in Mono | #227; the reply belongs in the close-up | open |
-| N3 | overview | all | a row says which check engine watches it | only the link at the right names it | #227 | open |
-| N4 | overview | all | a problem's row says what it holds up | nothing | #227 | open |
-| N5 | overview | all | "Around 14:02" as a pill, to the Timeline at that moment | none | #227 | open |
-| N6 | overview | all | a row opens its close-up, with a chevron at its right | the row opens nothing, and its right end is a link out, "Open in Gatus" | #227; the link out moves to the close-up | open |
-| N7 | overview | all | a failing row says what fails and how often, "2 of the last 3" | "failed 1 of 3" and the area beneath, no reason | #227 | open |
-| N8 | overview | phone | the pill leaves and the chevron stays | the link out takes a line of its own in every row | #227, #230 | open |
-| N9 | large's overview | all | problems, then failing, then notices, each group with its own mark | four problems and four failing checks run on in one list with no break | #227 | open |
+| N1 | overview | all | one section, "Needs you", its head counting "1 problem, 1 failing" | "Problems 1" over a list of one problem and three failing checks | #227 | fixed |
+| N2 | overview | all | a problem has one line beneath its name: since when, for how long, the check engine, what it holds up | the area and the time, then the raw reply on a third line in Mono | #227 | fixed |
+| N3 | overview | all | a row says which check engine watches it | only the link at the right names it | #227 | fixed |
+| N4 | overview | all | a problem's row says what it holds up | nothing | #227: "3 things rely on it", where the ties say so (the large homelab's Damson). How many people use a thing is in no source, so that is not said | fixed |
+| N5 | overview | all | "Around 14:02" as a pill, to the Timeline at that moment | none | #227 | fixed |
+| N6 | overview | all | a row opens its close-up, with a chevron at its right | the row opens nothing, and its right end is a link out, "Open in Gatus" | #227 | fixed |
+| N7 | overview | all | a failing row says what fails and how often, "2 of the last 3" | "failed 1 of 3" and the area beneath, no reason | #227 | fixed |
+| N8 | overview | phone | the pill leaves and the chevron stays | the link out takes a line of its own in every row | #227 | fixed |
+| N9 | large's overview | all | problems, then failing, then notices, each group with its own mark | four problems and four failing checks run on in one list with no break | #227 | fixed |
+| N10 | overview | all | nothing for a quiet homelab: the rows are gone | the section stays, with "No check is down or failing" in one line, with the up mark | stays: #227 asks for the one line | deliberate |
+| N11 | overview | all | Needs you holds problems and failing checks, and Notices stand beside Chores | no Notices section, as before #227, which says notices move into Needs you; the headline counts them | #229 draws them beside Chores (see P1) | open |
+| N12 | overview | all | rows parted by hairlines alone | the same; the plan also leaves a gap between two problems that began more than ten minutes apart | stays: the picture decides the layout, and each row says when it began | deliberate |
+| N13 | overview, past five problems or five failing checks | all | not drawn | the first five of each, then "6 more", to Checks with that state | stays: the plan says so of problems, and a failing check is listed the same way | deliberate |
+| N14 | a problem's and a check's close-up | all | not drawn | Now, Ties and Timeline in the frame of every close-up, opened over the overview. The plan's charts over the stretch, its controls and the share passed are not there | stays: #227 needs the rows to open something; the rest is the README's step on a problem's close-up | deliberate |
 
 ### Area tiles, per-source tiles and the Areas table
 

@@ -4,7 +4,7 @@
 // a person and has no screen of their own for anyone. It writes what page()
 // says of the people (page.js) and decides nothing.
 
-import { answer, dress } from "./closeup.js";
+import { answer, show } from "./closeup.js";
 import { current } from "./controls.js";
 import { frame, keptIn, svg, tiedThing, tiesDrawing } from "./draw.js";
 import { parseThing, thingAddress } from "./page.js";
@@ -81,19 +81,16 @@ function add() {
 function drawCloseup() {
   const want = parseThing(location.hash);
   const p = want?.kind === "person" && last.people.find((x) => x.name === want.name);
-  $("cu-scrim").hidden = panel.hidden = !p;
-  if (!p) return;
-  panel.innerHTML = closeup(p);
-  // A person the memory keeps can be taken away; the config's is the config's.
-  if (p.from !== "config" && can(last)) {
+  show(panel, $("cu-scrim"), p ? closeup(p) : "", () => {
+    // A person the memory keeps can be taken away; the config's is the config's.
+    if (p.from === "config" || !can(last)) return;
     place(panel, `<button type="button" class="action" data-forget>${svg("close")}${t("people.remove")}</button>`);
     panel.querySelector("[data-forget]").addEventListener("click", async () => {
       const why = await say("forget", `person/${p.name}`, "name");
       report(why);
       if (!why) location.hash = "";
     });
-  }
-  dress(panel);
+  });
 }
 
 function draw(m) {

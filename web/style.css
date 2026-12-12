@@ -1637,52 +1637,78 @@ main {
   margin-left: 2px;
 }
 
-/* Problems: an inbox, one row each. */
-.inbox {
-  display: flex;
-  flex-direction: column;
-  border-radius: var(--o-radius-4);
-  background: var(--o-section);
-  border: 1px solid var(--o-line-1);
-  overflow: hidden;
+/* What needs the owner: a section under the headline, its rows edge to edge,
+   parted by lines from where their icons start. A row is its close-up's link
+   wherever it is pressed, but on its way to the Timeline. */
+#needs {
+  margin-top: var(--o-gap);
 }
-.inbox-row {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+#needs .lst-head {
+  padding-bottom: var(--o-space-3);
+  border-bottom: 0;
+}
+.needs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.need {
+  position: relative;
+  display: flex;
   align-items: center;
-  gap: var(--o-space-1) var(--o-space-3);
-  min-height: var(--o-row-two);
-  padding: var(--o-space-3) var(--o-space-5);
+  gap: var(--o-space-3);
+  min-height: var(--o-row);
+  padding: var(--o-space-2) var(--o-space-5);
   transition: background-color var(--o-time-1);
 }
-.inbox-row + .inbox-row {
+.need.two {
+  min-height: var(--o-row-two);
+}
+.need + .need::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: var(--o-space-5);
   border-top: 1px solid var(--o-line-1);
 }
-.inbox-row:hover {
+.need:hover {
   background: var(--o-hover);
 }
+.need .copy {
+  flex: 1;
+}
+.need .title::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.need > .title {
+  flex: 1;
+}
 /* The state's word follows the name in a sentence's case, as "Photos down". */
-.inbox-row .state {
+.need .state {
+  display: inline;
+  font: var(--o-type-name);
   text-transform: lowercase;
 }
-.inbox-row .why {
-  grid-column: 2 / -1;
-  font: var(--o-type-code-small);
-  color: var(--o-ink-3);
-  overflow-wrap: anywhere;
+.need .action {
+  position: relative;
+  flex: none;
+  padding: 0 var(--o-space-3);
 }
-.go {
-  grid-row: 1;
-  grid-column: 3;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font: var(--o-type-label);
-  color: var(--o-ink-3);
+@media (pointer: fine) {
+  .need .action {
+    height: 28px;
+  }
 }
-.go .ic {
-  width: 12px;
-  height: 12px;
+.need .chevron {
+  color: var(--o-ink-ash);
+}
+@media (max-width: 720px) {
+  .need .action {
+    display: none;
+  }
 }
 
 /* Today's figures: a label, a figure, a line, and a small drawing pinned
@@ -2863,13 +2889,6 @@ a.chore:hover {
   }
   .kid .strip {
     margin-left: 28px;
-  }
-  .inbox-row {
-    grid-template-columns: auto minmax(0, 1fr);
-  }
-  .go {
-    grid-column: 2;
-    grid-row: auto;
   }
 }
 

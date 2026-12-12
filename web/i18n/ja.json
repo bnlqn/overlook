@@ -208,6 +208,14 @@
   "closeup.now": "現在",
   "closeup.details": "その他",
   "closeup.ties": "つながり",
+  "closeup.watches": "監視対象",
+  "closeup.timeline": "タイムライン",
+  "closeup.since": "開始",
+  "closeup.until": "終了",
+  "closeup.why": "理由",
+  "closeup.near": "前後10分以内に始まったもの",
+  "closeup.near_none": "前後10分以内に始まったものはほかにありません。",
+  "closeup.past": "過去の障害",
   "closeup.charts": "グラフ",
   "closeup.first_seen": "初回確認",
   "closeup.last_seen": "最終確認",
@@ -299,9 +307,16 @@
   "status.checks": {
     "other": "チェック{n}件"
   },
-  "problems.title": "障害",
-  "problem.since": "{at:clock}からダウン（{ms:span}）",
-  "problem.open": "{source}で開く",
+  "needs.title": "対応が必要",
+  "needs.failing": {
+    "other": "失敗中{n}件"
+  },
+  "needs.none": "ダウンや失敗中のチェックはありません",
+  "needs.failing_of": "失敗中 {run}/{threshold}",
+  "needs.since": "{at:stamp}から",
+  "needs.holds": {
+    "other": "{n}件がこれに依存"
+  },
   "today.title": "今日",
   "chart.by_hour": "1時間ごと",
   "chart.so_far": "この時間帯（集計中）",

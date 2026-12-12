@@ -1,22 +1,26 @@
-// The overview: how everything is, what is wrong, today's figures, each area
+// The overview: how everything is, what needs the owner, today's figures, each area
 // and its checks, today by the hour, what happened, the week, the apps, and
 // the chores. It writes what page() says (page.js) and decides nothing.
 
+import { answer, show } from "./closeup.js";
 import {
   also,
   badge,
   bars,
   by,
   choreRow,
+  eventMark,
   figureMeter,
   fromSources,
   GREEN,
   hourStart,
   hourTip,
   INK,
+  judgedCloseup,
   lastDay,
   legend,
   more,
+  needRows,
   quiet,
   rise,
   seriesColours,
@@ -32,10 +36,21 @@ import {
   word,
 } from "./draw.js";
 import { lanes } from "./lanes.js";
-import { PINNED, PINS, readLooked, readPins, since, timelineQuery, togglePin, visit } from "./page.js";
+import {
+  checkCloseup,
+  PINNED,
+  PINS,
+  parseThing,
+  readLooked,
+  readPins,
+  since,
+  timelineQuery,
+  togglePin,
+  visit,
+} from "./page.js";
 import { PAGES, to } from "./pages.js";
 import { pageName, start } from "./shell.js";
-import { ago, clock, day, esc, list, ms, number, say, stamp, t, when } from "./text.js";
+import { ago, clock, day, esc, list, ms, number, say, sideBySide, stamp, t, when } from "./text.js";
 
 const page = (area) => PAGES.find((p) => p.area === area);
 const where = (area) => (area ? t(`area.${area}`) : "");
@@ -58,30 +73,25 @@ function renderStatus({ lit, headline, summary: about, facts, day }, read) {
   $("status-day").innerHTML = day ? lastDay(day) : "";
 }
 
-function renderProblems(problems, failing, now) {
-  $("problems").hidden = !problems.length && !failing.length;
-  $("problem-n").textContent = problems.length ? number(problems.length) : "";
-  const down = problems.map((c) => {
-    const since = c.since && t("problem.since", { at: c.since, ms: now - c.since });
-    return `
-    <a class="inbox-row" href="${esc(c.url)}" target="_blank" rel="noopener">
-      ${stateIcon("down")}
-      <span class="copy"><span class="title strong">${esc(c.name)} <span class="state tone-red">${word("down")}</span></span>
-        <span class="detail">${[where(c.area), since].filter(Boolean).join(" · ")}</span></span>
-      <code class="why">${esc(c.why || "")}</code>
-      <span class="go">${t("problem.open", { source: c.source })} ${svg("out")}</span></a>`;
-  });
-  // A failing row, the early warning, is the same row in the failing icon and
-  // colour, with how often it has failed in place of "down".
-  const warned = failing.map(
-    (c) => `
-    <a class="inbox-row" href="${esc(c.url)}" target="_blank" rel="noopener">
-      ${stateIcon("failing")}
-      <span class="copy"><span class="title strong">${esc(c.name)} <span class="state tone-orange">${say(c.health)}</span></span>
-        <span class="detail">${where(c.area)}</span></span>
-      <span class="go">${t("problem.open", { source: c.source })} ${svg("out")}</span></a>`,
-  );
-  $("problem-list").innerHTML = [...down, ...warned].join("");
+// What needs the owner: the problems, then the checks failing, counted in the
+// section's head, or one line that there is none. With no check, nothing can
+// say so, and the headline says why.
+function renderNeeds(needs, now) {
+  $("needs").hidden = !needs;
+  if (!needs) return;
+  const { problems, failing } = needs;
+  const counts = [
+    problems.length && t("week.problems", { n: problems.length }),
+    failing.length && t("needs.failing", { n: failing.length }),
+  ].filter(Boolean);
+  $("needs-n").textContent = counts.length ? sideBySide(counts) : "";
+  $("needs-list").innerHTML = needRows(needs, now) || `<li>${quiet(t("needs.none"))}</li>`;
+}
+
+// The close-up the address names, of a problem or of a check, over the page.
+function renderCloseup(m) {
+  const c = checkCloseup(m, parseThing(location.hash));
+  show($("closeup"), $("cu-scrim"), c ? judgedCloseup(c, m.now) : "");
 }
 
 // ── Today: each figure, opening its area's page ──────────────────────────
@@ -193,14 +203,12 @@ function renderAreas(areas) {
 
 // ── This week's events, newest first ─────────────────────────────────────
 
-const mark = (m) => (m.state ? stateIcon(m.state) : `<span class="tone-${m.tone}">${svg(m.icon)}</span>`);
-
 function renderEvents({ items, empty }, now) {
   $("events").innerHTML =
     items
       .map(
         (it, i) => `<li style="--i:${i}">
-    <time class="at" datetime="${new Date(it.at).toISOString()}" title="${when(it.at, now)}">${stamp(it.at, now)}</time><span class="mark">${mark(it.mark)}</span><span class="feed-text">${say(it.text)}</span><span class="from">${it.about.map(say).join(" · ")}</span></li>`,
+    <time class="at" datetime="${new Date(it.at).toISOString()}" title="${when(it.at, now)}">${stamp(it.at, now)}</time><span class="mark">${eventMark(it.mark)}</span><span class="feed-text">${say(it.text)}</span><span class="from">${it.about.map(say).join(" · ")}</span></li>`,
       )
       .join("") || `<li>${quiet(say(empty))}</li>`;
 }
@@ -242,7 +250,7 @@ function renderSince(items, now) {
   $("since-hint").innerHTML = t("since.hint", { at: new Date(looked) });
   const rows = said.items.map(
     (it, i) => `<li style="--i:${i}">
-    <time class="at" datetime="${new Date(it.at).toISOString()}" title="${when(it.at, now)}">${stamp(it.at, now)}</time><span class="mark">${mark(it.mark)}</span><span class="feed-text">${say(it.text)}</span><span class="from">${[where(it.area), esc(it.by ?? it.source)].filter(Boolean).join(" · ")}</span></li>`,
+    <time class="at" datetime="${new Date(it.at).toISOString()}" title="${when(it.at, now)}">${stamp(it.at, now)}</time><span class="mark">${eventMark(it.mark)}</span><span class="feed-text">${say(it.text)}</span><span class="from">${[where(it.area), esc(it.by ?? it.source)].filter(Boolean).join(" · ")}</span></li>`,
   );
   if (said.more)
     rows.push(
@@ -383,7 +391,7 @@ let last = null;
 start((m) => {
   last = m;
   renderStatus(m.homelab, m.read);
-  renderProblems(m.problems, m.failing, m.now);
+  renderNeeds(m.needs, m.now);
   renderToday(m.today, m.now);
   renderHours(m.today.tiles, m.now);
   renderAreas(m.areas.filter((a) => a.judged));
@@ -393,4 +401,7 @@ start((m) => {
   renderPinned(m.apps);
   renderApps(m.apps);
   renderChores(m.chores, m.now);
+  renderCloseup(m);
 });
+addEventListener("hashchange", () => last && renderCloseup(last));
+answer($("closeup"), $("cu-scrim"));

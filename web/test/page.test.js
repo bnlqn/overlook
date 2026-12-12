@@ -9,6 +9,7 @@ import { test } from "node:test";
 import {
   AREAS,
   asIfNow,
+  checkCloseup,
   checkList,
   cutTrail,
   followTrail,
@@ -193,6 +194,81 @@ test("a check failing while its engine hasn't alerted is an early warning, never
   assert.deepEqual(names(m.failing), ["Recipes", "Mail", "Packet loss", "Certificate expiry"]);
   assert.ok(m.failing.every((c) => c.state === "failing" && !c.problem && c.health));
   assert.deepEqual(homelab("small").failing, []);
+});
+
+test("what needs the owner: the problems, then the checks failing, each with the oldest first and its close-up's address", () => {
+  const { needs } = homelab("large");
+  assert.deepEqual(
+    needs.problems.map((n) => n.check.name),
+    ["Offsite copy", "Damson", "Wi-Fi garden", "Books"],
+  );
+  assert.deepEqual(
+    needs.failing.map((n) => n.check.name),
+    ["Certificate expiry", "Packet loss", "Mail", "Recipes"],
+  );
+  assert.match(needs.problems[3].href, /^#problem\/Gatus\/apps_books\/2026-10-28T\d\d:01$/);
+  assert.equal(needs.failing[0].href, "#check/Prometheus/blackbox%2FCertificate%20expiry");
+  assert.equal(needs.problems[1].holds, 3, "Damson watches a host, which its three guests run on");
+  assert.equal(needs.problems[0].holds, 0, "nothing says what the offsite copy's check watches");
+});
+
+test("with nothing down or failing it needs nothing, and with no check nothing can say so", () => {
+  assert.deepEqual(homelab("small").needs, { problems: [], failing: [] });
+  assert.equal(page(snap([]), NOW).needs, null);
+});
+
+test("a problem leads to the Timeline at its start, as far back as the Timeline goes", () => {
+  const since = (at) => page(snap([check("dns", "network", "down", { since: at })]), NOW).needs.problems[0].around;
+  assert.match(since("2026-10-28T09:04:40Z"), /^timeline\?at=2026-10-28T\d\d:04$/);
+  assert.equal(since("2026-10-01T09:04:40Z"), null, "the Timeline holds a week");
+  assert.equal(since(undefined), null, "the check engine doesn't remember");
+});
+
+test("a problem's close-up: its stretch, what its check watches, what began near it, and the problems before it", () => {
+  const read = snap(
+    [
+      check("dns", "network", "down", {
+        since: "2026-10-28T09:04:40Z",
+        outages: [
+          { from: "2026-10-27T08:00:00Z", to: "2026-10-27T08:06:00Z" },
+          { from: "2026-10-28T09:04:40Z", to: null },
+        ],
+      }),
+      check("web", "apps", "down", { outages: [{ from: "2026-10-28T09:06:00Z", to: null }] }),
+      check("late", "apps", "down", { outages: [{ from: "2026-10-28T09:30:00Z", to: null }] }),
+    ],
+    { apps: [{ name: "Resolver", url: "https://dns.example.com", check: "dns", engine: "Gatus", state: "down" }] },
+  );
+  const m = page(read, NOW);
+  const c = checkCloseup(m, parseThing(m.needs.problems[0].href));
+  assert.equal(c.check.name, "dns");
+  assert.equal(+c.stretch.from, Date.parse("2026-10-28T09:04:40Z"));
+  assert.deepEqual(
+    c.watches.map((x) => [x.kind, x.name, x.state]),
+    [["app", "Resolver", "down"]],
+  );
+  assert.deepEqual(
+    c.near.map((i) => i.text.args.name),
+    ["web"],
+    "not the problem itself, nor one that began later",
+  );
+  assert.deepEqual(
+    c.past.map((o) => +o.to),
+    [Date.parse("2026-10-27T08:06:00Z")],
+  );
+
+  const ended = checkCloseup(m, { kind: "problem", source: "Gatus", name: "dns", at: c.past[0].from });
+  assert.equal(+ended.stretch.to, Date.parse("2026-10-27T08:06:00Z"), "its address still opens it once it has ended");
+  assert.equal(
+    +checkCloseup(m, parseThing("#problem/Gatus/dns")).stretch.from,
+    +c.stretch.from,
+    "an alert's link says no moment, and opens the problem now",
+  );
+  const own = checkCloseup(m, parseThing("#check/Gatus/dns"));
+  assert.equal(own.stretch, null);
+  assert.equal(own.past.length, 2, "a check's own close-up has every problem it had");
+  assert.equal(checkCloseup(m, parseThing("#check/Gatus/gone")), null);
+  assert.equal(checkCloseup(m, parseThing("#host/Gatus/dns")), null);
 });
 
 test("the large homelab: a problem in every area makes every area degraded", () => {

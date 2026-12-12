@@ -1,4 +1,4 @@
-// What every close-up does once it is drawn, on an area's page and on People:
+// What every close-up does once it is drawn, on an area's page, the overview and People:
 // its trail, its icon buttons, the rest of its controls behind ⋯, the lines
 // of its ties, its jump row, and the ways it closes. draw.js writes what it
 // says; this file only moves it.
@@ -88,6 +88,41 @@ export function dress(panel) {
   resized.disconnect();
   const ties = panel.querySelector(".tie");
   if (ties) resized.observe(ties);
+}
+
+// The address of the close-up show() drew last, whose link leaving it gives the keyboard back to.
+let shown = "";
+
+/**
+ * Draws a close-up's HTML, or closes the panel with none, on a page with no
+ * list to walk behind it (an area's page has its own). On a phone it is the
+ * whole screen, so the page behind is out of reach. Drawn again with each
+ * reading, it stays where it was scrolled, and the keyboard on its control.
+ * controls puts in the head what the owner can do, before it is finished.
+ */
+export function show(panel, scrim, html, controls = () => {}) {
+  const wasHidden = panel.hidden;
+  scrim.hidden = panel.hidden = !html;
+  const modal = !!html && matchMedia("(max-width: 719.98px)").matches;
+  panel.toggleAttribute("aria-modal", modal);
+  for (const el of document.querySelectorAll("main, #side, .bbar")) el.inert = modal;
+  if (!html) {
+    if (!wasHidden) [...document.querySelectorAll("main a")].find((a) => a.hash === shown)?.focus();
+    shown = "";
+    return;
+  }
+  const all = () => [...panel.querySelectorAll("button, a")];
+  const inside = panel.contains(document.activeElement);
+  const at = all().indexOf(document.activeElement);
+  const scrolled = panel.scrollTop;
+  const same = location.hash === shown;
+  panel.innerHTML = html;
+  controls();
+  dress(panel);
+  panel.scrollTop = same ? scrolled : 0;
+  if (wasHidden || (inside && !same)) panel.querySelector("#cu-name").focus();
+  else if (inside) all()[at]?.focus();
+  shown = location.hash;
 }
 
 /** Copies the address of the close-up, and says so on its button. */

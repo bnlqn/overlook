@@ -11374,6 +11374,15 @@
       "from": {
         "check": "config"
       }
+    },
+    {
+      "thing": "host/Cluster/damson",
+      "check": "Damson",
+      "engine": "Gatus",
+      "state": "down",
+      "from": {
+        "check": "config"
+      }
     }
   ],
   "people": [

@@ -208,6 +208,14 @@
   "closeup.now": "现在",
   "closeup.details": "其他",
   "closeup.ties": "关联",
+  "closeup.watches": "监控对象",
+  "closeup.timeline": "时间线",
+  "closeup.since": "开始",
+  "closeup.until": "结束",
+  "closeup.why": "原因",
+  "closeup.near": "前后十分钟内开始",
+  "closeup.near_none": "前后十分钟内没有其他情况开始。",
+  "closeup.past": "过去的问题",
   "closeup.charts": "图表",
   "closeup.first_seen": "首次出现",
   "closeup.last_seen": "最近出现",
@@ -299,9 +307,16 @@
   "status.checks": {
     "other": "{n}项检查"
   },
-  "problems.title": "问题",
-  "problem.since": "{at:clock}起故障，已持续{ms:span}",
-  "problem.open": "在{source}中打开",
+  "needs.title": "需要处理",
+  "needs.failing": {
+    "other": "{n}项异常"
+  },
+  "needs.none": "没有检查故障或异常",
+  "needs.failing_of": "异常，已失败{run}/{threshold}次",
+  "needs.since": "自{at:stamp}起",
+  "needs.holds": {
+    "other": "{n}个对象依赖它"
+  },
   "today.title": "今天",
   "chart.by_hour": "逐小时",
   "chart.so_far": "本小时至今",
