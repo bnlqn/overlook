@@ -194,31 +194,32 @@ Looked at for a client, a guest, a host, a store, a certificate, a route, a segm
 
 | Id | Screen | Where | The picture | The page | Fixed by | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| R1 | every chart | all | the axis at the left | at the right | #233 | open |
-| R2 | every chart | all | the legend at the top right, round dots; each line also named at its end | at the foot, square marks, and no names at the ends | #233 | open |
-| R3 | Servers' charts | all | three series at most, the rest in Other, in ash | four: vps has no colour, so neither its mark nor its line can be seen | #233 | open |
-| R4 | every line chart | all | dotted lines and nothing else behind | every other day washed in grey | #233 | open |
-| R5 | every chart | all | a problem's hours washed behind in ember's tint, with a line where it starts | none | #233 | open |
-| R6 | every chart | all | one series is grey, or thin `ink-2` | a host's and a store's single line is azure | #233 | open |
-| R7 | Network, lookups by the hour | all | bars, the blocked in front, the newest hour in ink | two grey lines | #233 | open |
-| R8 | every chart | all | a sentence beneath says its range and its highest | the highest stands over the chart with a full date and "History began Wed, Oct 21" | #233 | open |
-| R9 | Checks, area pages | all | ninety results; failing is yellow, and only an alerted result is ember | thirty, every failed one ember | #233; ninety only where the snapshot keeps ninety | open |
-| R10 | area pages, the checks | all | a failing check's reason in the same grey as any line | in ember: "Failed 3 of 6 · Packet loss is over 5%" | #233 | open |
-| R11 | area pages | phone | the strip goes under the name | it is gone | #233 | open |
-| R12 | Timeline | all | lanes of 12 px cells with a gap between, degraded in yellow, no reading outlined | one unbroken bar a lane, problems in ember only, diamonds on top | #233 | open |
-| R13 | Timeline | all | a switch at the head, Areas or Checks | none | #233 | open |
-| R14 | Timeline | all | names alone before the lanes, and the last day is Today | an icon before each name, and "Wed 28" | #233 | open |
-| R15 | close-ups, Storage | all | a room meter of forty 3 px ticks, the figure over it: "1.8 of 4 TB, 45 %" | twenty wide blocks, the share at the right | #233 | open |
-| R16 | Stores | all | a tick bar in the Room column | "55%" | #233 | open |
-| R17 | a store's close-up | all | a gauge: ticks around the share, the figure in the middle | a room meter | #233 | open |
-| R18 | Storage, Backups | all | a grid, a guest a row and a night a cell, over 14 nights | a list with the last run | #233; only where the snapshot keeps the nights | open |
-| R19 | Checks, Apps | all | a bar from the least to the most response, a tick at the typical | one number | #233; only where the snapshot keeps the range | open |
-| R20 | Storage | all | a ring of what fills a store, three kinds and Other | none on the screen | #233; only where a source says what fills it | open |
-| R21 | a client's close-up, busiest hours | all | squares on six greys, "Less" to "More", hours 00, 06, 12, 18 | presence in one grey, 12 px tiles, times as 12:00 AM | #233 | open |
-| R22 | every chart | desktop | the moment: a line, and the values in a small raised box | the same: a line, the hour and each series; vps has no mark there either (R3) | #233 | open |
-| R23 | a close-up's charts | desktop | the same moment on every chart | only on the chart under the pointer | #233 | open |
-| R24 | every chart | all | one range switch at the screen's head moves every chart | a switch on every chart | #233 | open |
-| R25 | no screen | all | a stem a day with a dot, "Photos added" | Photos shows its week as a number and blocks | #233; the specimen draws the shape, and pieces.md has no piece for it, so it lands only if a screen needs it | open |
+| R1 | every chart | all | the axis at the left | at the right | #233 | fixed |
+| R2 | every chart | all | the legend at the top right, round dots; each line also named at its end | at the foot, square marks, and no names at the ends | #233 | fixed |
+| R3 | Servers' charts | all | three series at most, the rest in Other, in ash | four: vps has no colour, so neither its mark nor its line can be seen | #233 | fixed |
+| R4 | every line chart | all | dotted lines and nothing else behind | every other day washed in grey | #233 | fixed |
+| R5 | every chart | all | a problem's hours washed behind in ember's tint, with a line where it starts | none | #233 | fixed |
+| R6 | every chart | all | one series is grey, or thin `ink-2` | a host's and a store's single line is azure | #233 | fixed |
+| R7 | Network, lookups by the hour | all | bars, the blocked in front, the newest hour in ink | two grey lines | #233 | fixed |
+| R8 | every chart | all | a sentence beneath says its range and its highest | the highest stands over the chart with a full date and "History began Wed, Oct 21" | #233 | fixed |
+| R9 | Checks, area pages | all | ninety results; failing is yellow, and only an alerted result is ember | thirty; the colours match | #233; the snapshot keeps thirty results of a check, so the strip is thirty cells | deliberate |
+| R10 | area pages, the checks | all | a failing check's reason in the same grey as any line | in ember: "Failed 3 of 6 · Packet loss is over 5%" | #233 | fixed |
+| R11 | area pages | phone | the strip goes under the name | it is gone | #233 | fixed |
+| R12 | Timeline | all | lanes of 12 px cells with a gap between, degraded in yellow, no reading outlined | one unbroken bar a lane, problems in ember only, diamonds on top | #233; the phone draws every lane, as the picture does, where pieces.md asked for one | fixed |
+| R13 | Timeline | all | a switch at the head, Areas or Checks | none | #233 | fixed |
+| R14 | Timeline | all | names alone before the lanes, and the last day is Today | an icon before each name, and "Wed 28" | #233 | fixed |
+| R15 | close-ups, Storage | all | a room meter of forty 3 px ticks, the figure over it: "1.8 of 4 TB, 45 %" | twenty wide blocks, the share at the right | #233; a list's rows and the overview's tiles, with less room, draw twenty ticks | fixed |
+| R16 | Stores | all | a tick bar in the Room column | "55%" | #233 | fixed |
+| R17 | a store's close-up | all | a gauge: ticks around the share, the figure in the middle | a room meter | #233 | fixed |
+| R18 | Storage, Backups | all | a grid, a guest a row and a night a cell, over 14 nights | a list with the last run | the snapshot keeps each guest's last backup, not its nights, so a grid would be invented | deliberate |
+| R19 | Checks, Apps | all | a bar from the least to the most response, a tick at the typical | one number | #233; over the last thirty results, which is what the snapshot keeps | fixed |
+| R20 | Storage | all | a ring of what fills a store, three kinds and Other | none on the screen | no source says what fills a store | deliberate |
+| R21 | a client's close-up, busiest hours | all | squares on six greys, "Less" to "More", hours 00, 06, 12, 18 | presence in one grey, 12 px tiles, times as 12:00 AM | #233; the busiest hours are in the six greys, and presence in one, since online is yes or no | fixed |
+| R22 | every chart | desktop | the moment: a line, and the values in a small raised box | the same: a line, the hour and each series; vps has no mark there either (R3) | #233 | fixed |
+| R23 | a close-up's charts | desktop | the same moment on every chart | only on the chart under the pointer | #233 | fixed |
+| R24 | every chart | all | one range switch at the screen's head moves every chart | a switch on every chart | #233 | fixed |
+| R25 | no screen | all | a stem a day with a dot, "Photos added" | Photos shows its week as a number and blocks | #233; a count over more than two days, such as a resolver's week of lookups, is drawn so | fixed |
+| R26 | every chart | all | a table of the chart's values one click away (README section 10; the specimen draws none) | the sentence and the moment, no table | none yet | open |
 
 ## The network
 

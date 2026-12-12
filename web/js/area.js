@@ -15,6 +15,7 @@ import {
   hostsTable,
   isMachine,
   kindTabs,
+  rangeSwitch,
   resolversTable,
   routesTable,
   section,
@@ -50,9 +51,9 @@ import { decorate as decorateYours } from "./yours.js";
 const AREA = HERE.area ?? HERE.of;
 const KIND = HERE.kind ?? "host";
 
-// The hours the charts show: the last day, or all their sources keep, until
-// the owner picks.
-let range = Number.POSITIVE_INFINITY;
+// The hours every chart on the screen shows: the last day, or all their sources
+// keep, which is how it opens. It is in the address, as the timeline's is.
+let range = new URLSearchParams(location.search).get("range") === "24h" ? 24 : Number.POSITIVE_INFINITY;
 let last = null;
 
 const $ = (id) => document.getElementById(id);
@@ -123,9 +124,9 @@ function drawList(l, a, { all = true, said = false } = {}) {
   if (said) $(`${l.id}-status`).textContent = h.said;
 }
 
-/** The address's query, every list's view in it. */
+/** The address's query, every list's view and the charts' range in it. */
 function address() {
-  const q = LISTS.map((l) => viewQuery(l.view, l.prefix).slice(1)).filter(Boolean);
+  const q = [...LISTS.map((l) => viewQuery(l.view, l.prefix).slice(1)), range === 24 && "range=24h"].filter(Boolean);
   return q.length ? `?${q.join("&")}` : "";
 }
 
@@ -264,6 +265,7 @@ function draw(m) {
     : "";
   document.getElementById("summary").innerHTML = [state, summary(a.summary)].filter(Boolean).join(" · ");
   for (const l of LISTS) drawList(l, a);
+  $("range").innerHTML = alone ? "" : rangeSwitch(a.charts, range);
   document.getElementById("charts").innerHTML = alone ? "" : a.charts.map((c) => chart(c, range, m.now)).join("");
   // The sections in the order their sources gave them, each source's
   // together, flowing down two columns of about the same height.
@@ -272,10 +274,13 @@ function draw(m) {
 }
 
 document.addEventListener("click", (e) => {
-  const b = e.target.closest(".pills button");
+  const b = e.target.closest("[data-hours]");
   if (!b || !last) return;
+  const where = b.closest("#closeup") ? "#closeup" : "#range";
   range = b.dataset.hours === "all" ? Number.POSITIVE_INFINITY : +b.dataset.hours;
+  history.replaceState(null, "", `${location.pathname}${address()}${location.hash}`);
   draw(last);
+  document.querySelector(`${where} [data-hours="${b.dataset.hours}"]`)?.focus();
 });
 
 addEventListener("hashchange", () => last && drawCloseup(last));

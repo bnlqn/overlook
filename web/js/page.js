@@ -36,9 +36,9 @@ const DAY = 864e5;
  *   its silent sources;
  * - today: its tiles and how many columns they take;
  * - events: this week's, newest first, and what to say with none;
- * - week: its seven days and each area's outages and events along them;
+ * - week: its seven days and each area's lane along them;
  * - timeline: everything the sources remember of the week, newest first,
- *   and the lanes along the last day and the last week;
+ *   and the lanes along the last day and the last week, by area and by check;
  * - apps: each link with its check, the check's state and the foot of its
  *   tile, whether the tiles go small, and how many columns they take; tools:
  *   each link with its check and the check's state;
@@ -60,7 +60,13 @@ export function page(read, now) {
   const checks = readChecks(snap);
   const silence = silent(snap);
   const engines = checkEngines(snap);
-  const told = new Map((snap.told ?? []).map((x) => [x.thing, x]));
+  // What the owner says of a thing, with the stretches of the check that watches it.
+  const told = new Map(
+    (snap.told ?? []).map((x) => [
+      x.thing,
+      { ...x, stretches: stretches(checks.filter((c) => x.check && c.name === x.check && c.source === x.engine)) },
+    ]),
+  );
   const areas = AREAS.map((area) => areaOf(area, snap, checks, engines, told));
   const apps = launch(snap.apps, checks);
   const tools = snap.tools.map((link) => linked(link, checks));
@@ -79,7 +85,7 @@ export function page(read, now) {
     areas,
     today: today(snap),
     events: events(snap, checks, silence, now),
-    week: week(snap, checks, areas, now),
+    week: lanesOf(areaLanes(areas), snap.events, now),
     timeline: timeline(snap, checks, areas, now),
     apps,
     tools,
@@ -110,21 +116,58 @@ function checkEngines(snap) {
 // The snapshot's checks, with their times as dates.
 function readChecks(snap) {
   return snap.checks.map((c) => {
-    const recent = c.results.map((r) => ({ ...r, at: new Date(r.at) }));
+    const outages = (c.outages || []).map((o) => ({ from: new Date(o.from), to: o.to ? new Date(o.to) : null }));
+    const recent = alerted(
+      c.results.map((r) => ({ ...r, at: new Date(r.at) })),
+      outages,
+      c.threshold,
+    );
     const check = {
       ...c,
       recent,
       failing: c.run > 0,
       ms: recent.length ? recent[recent.length - 1].ms : null,
+      // The slowest of the results that passed, which the bars of its times end at.
+      most: recent.reduce((most, r) => (r.ok && r.ms !== null && r.ms > (most ?? -1) ? r.ms : most), null),
       since: c.since ? new Date(c.since) : null,
       watched: c.watched ? new Date(c.watched) : null,
-      outages: (c.outages || []).map((o) => ({ check: c, from: new Date(o.from), to: o.to ? new Date(o.to) : null })),
+      outages,
     };
     check.health = health(check);
     check.lately = lately(recent);
     return check;
   });
 }
+
+/**
+ * The results, each with whether its check engine had alerted by then: in a
+ * stretch that alerted, the failures from the threshold on, so that a strip
+ * shows a check failing, then a problem. With no threshold given, every
+ * failure of the stretch has.
+ */
+function alerted(results, outages, threshold) {
+  let run = 0;
+  return results.map((r, i) => {
+    const within = !r.ok && outages.some((o) => r.at >= o.from && (!o.to || r.at < o.to));
+    // A stretch under way before the oldest result kept is past its threshold.
+    if (!within) run = 0;
+    else run = !i && outages.some((o) => o.from < r.at && (!o.to || r.at < o.to)) ? Number.POSITIVE_INFINITY : run + 1;
+    return { ...r, alerted: within && run >= threshold };
+  });
+}
+
+/**
+ * The stretches of some checks, as a chart washes them behind its series:
+ * those that alerted, down, and the one a failing check is in now.
+ */
+const stretches = (checks) =>
+  checks.flatMap((c) => [
+    ...c.outages.map((o) => ({ ...o, name: c.name, state: "down" })),
+    ...(c.state === "failing" && c.since ? [{ from: c.since, to: null, name: c.name, state: "failing" }] : []),
+  ]);
+
+/** What went wrong but is no problem, such as a run that failed, is a notice at most: never a problem's colour. */
+const eventTone = (e) => (e.tone === "red" ? "orange" : e.tone || "ink");
 
 /**
  * What a check's state doesn't say by itself: while it's failing, how many
@@ -328,6 +371,7 @@ function areaOf(area, snap, checks, engines, told) {
     lately: lately(strip, true),
     charts: joinCharts(snap.charts.filter((c) => c.area === area)).map((c) => ({
       ...c,
+      stretches: stretches(mine),
       lacking: missing(
         snap,
         c.sources.map((s) => s.name),
@@ -416,9 +460,9 @@ function worst(checks) {
   return ticks.map((tick, k) => {
     if (!tick.size) return null;
     const at = [...tick];
-    const failed = at.filter(([, r]) => !r.ok).map(([check, r]) => ({ check, why: r.why }));
+    const failed = at.filter(([, r]) => !r.ok).map(([check, r]) => ({ check, why: r.why, alerted: r.alerted }));
     const ends = new Date(k === RECENT - 1 ? end : end - (RECENT - 1 - k) * step);
-    return { ok: !failed.length, bad: failed.length / at.length, at: ends, n: at.length, failed };
+    return { ok: !failed.length, alerted: failed.some((f) => f.alerted), at: ends, n: at.length, failed };
   });
 }
 
@@ -654,7 +698,7 @@ function events(snap, checks, silence, now) {
     if (at >= weekAgo) {
       items.push({
         at,
-        mark: { icon: e.icon, tone: e.tone || "ink" },
+        mark: { icon: e.icon, tone: eventTone(e) },
         text: e.text,
         about: [...where(e.area), ...(e.by ? [{ name: e.by }] : [])],
       });
@@ -675,58 +719,83 @@ function events(snap, checks, silence, now) {
   };
 }
 
+const HOUR = 3600e3;
+const areaLanes = (areas) => areas.filter((a) => a.shown).map(({ area, checks }) => ({ area, checks }));
+// A lane a check, those that need the owner first.
+const checkLanes = (checks) =>
+  [...checks]
+    .sort((a, b) => STATES.indexOf(a.state) - STATES.indexOf(b.state) || a.name.localeCompare(b.name))
+    .map((check) => ({ check, area: check.area, checks: [check] }));
+
 /**
- * The last seven days, from midnight by the calendar six days ago to now,
- * and each shown area along them: its outages, cut to the week, with how
- * long each lasted; how long it was down in all; and its events, those in
- * the same hour together, such as five hosts' backups the same night.
+ * Lanes along a span of cells: the last seven days, from midnight by the
+ * calendar six days ago, four hours to a cell, or hourly, the last day's 24
+ * hours. Each lane, an area's or a check's, has how many problems it had and
+ * how long it was down in all, and its cells. A cell is in the worst state of
+ * the lane's checks over its hours, down or failing, with those checks, the
+ * worst first, or up, or unknown before anything watched it, and it has the
+ * events of its hours.
+ *
+ * ponytail: an engine remembers only the stretches that alerted, so a check
+ * that failed and passed again shows only among its last results. A source
+ * that keeps every failure would fill in the rest.
  */
-function week(snap, checks, areas, now, hourly = false) {
-  // Midnights by the calendar, not 24 h apart: a day the clocks change lasts 23 or 25.
-  // Over the last day, the ticks are the whole hours that are a multiple of
-  // six on the clock.
-  const days = hourly
-    ? Array.from({ length: 25 }, (_, i) => {
-        const d = new Date(now - DAY + i * 3600e3);
-        d.setMinutes(0, 0, 0);
-        return d;
-      }).filter((d, i, all) => d > now - DAY && d.getHours() % 6 === 0 && all.findIndex((o) => +o === +d) === i)
-    : Array.from({ length: 7 }, (_, i) => {
-        const d = new Date(now);
-        d.setHours(0, 0, 0, 0);
-        d.setDate(d.getDate() - 6 + i);
-        return d;
-      });
-  const start = hourly ? now - DAY : +days[0];
-  const end = +now;
-  const x = (at) => (Math.max(+at, start) - start) / (end - start);
-  const rows = areas
-    .filter((a) => a.shown)
-    .map(({ area }) => {
-      const mine = checks
-        .filter((c) => c.area === area)
-        .flatMap((c) => c.outages)
-        .filter((o) => !o.to || o.to >= start);
-      const happened = snap.events.filter((e) => e.area === area && new Date(e.at) >= start);
-      const hours = Map.groupBy(happened, (e) => Math.floor(+new Date(e.at) / 3600e3));
+function lanesOf(lanes, events, now, hourly = false) {
+  const first = new Date(now);
+  if (hourly) first.setHours(first.getHours() - 23, 0, 0, 0);
+  else {
+    first.setHours(0, 0, 0, 0);
+    first.setDate(first.getDate() - 6);
+  }
+  // Where each cell starts, by the clock, since a day the clocks change lasts
+  // 23 hours or 25.
+  const at = (i) => {
+    const d = new Date(first);
+    if (hourly) return +d + i * HOUR;
+    d.setHours(4 * i);
+    return +d;
+  };
+  let n = hourly ? 24 : 6 * 6 + 1;
+  while (at(n) <= now) n++;
+  const edges = Array.from({ length: n + 1 }, (_, i) => at(i));
+  const [start, end] = [edges[0], edges[n]];
+  // The days, or the hours that are a multiple of six on the clock.
+  const days = edges
+    .slice(0, n)
+    .map((from, i) => ({ at: new Date(from), left: i / n }))
+    .filter((d, i) => (hourly ? d.at.getHours() % 6 === 0 : i % 6 === 0));
+  const happened = events.map((e) => ({ ...e, at: new Date(e.at) })).filter((e) => e.at >= start && e.at <= now);
+  const rows = lanes.map(({ area, check, checks }) => {
+    const during = (from, to) => (o) => o.from < to && (!o.to || o.to > from);
+    const mine = checks.flatMap((c) => c.outages).filter(during(start, end));
+    const own = check ? [] : happened.filter((e) => e.area === area);
+    const cells = Array.from({ length: n }, (_, i) => {
+      const [from, to] = [edges[i], edges[i + 1]];
+      const down = checks.filter((c) => c.outages.some(during(from, to)));
+      const failing = checks.filter(
+        (c) =>
+          !down.includes(c) &&
+          ((c.state === "failing" && c.since && c.since < to) ||
+            c.recent.some((r) => !r.ok && r.at >= from && r.at < to)),
+      );
+      const watched = checks.some((c) => (c.recent.length || c.outages.length) && !(c.watched >= to));
       return {
-        area,
-        down: mine.reduce((sum, o) => sum + ((o.to || end) - Math.max(+o.from, start)), 0),
-        outages: mine.map((o) => ({
-          ...o,
-          ms: (o.to || end) - o.from,
-          left: x(o.from),
-          width: x(o.to || end) - x(o.from),
-        })),
-        events: [...hours.values()].map((group) => ({
-          events: group,
-          at: new Date(group[0].at),
-          left: x(new Date(group[0].at)),
-          bad: group.some((e) => e.tone === "red"),
-        })),
+        from: new Date(from),
+        to: new Date(Math.min(to, now)),
+        state: down.length ? "down" : failing.length ? "failing" : watched ? "up" : "unknown",
+        checks: [...down, ...failing],
+        events: own.filter((e) => e.at >= from && e.at < to),
       };
     });
-  return { hourly, days: days.map((at) => ({ at, left: x(at) })), rows, start, end };
+    return {
+      area,
+      check,
+      problems: mine.length,
+      down: mine.reduce((sum, o) => sum + ((o.to || now) - Math.max(o.from, start)), 0),
+      cells,
+    };
+  });
+  return { hourly, days, rows, start, end };
 }
 
 // ── The apps, the tools and the chores ───────────────────────────────────
@@ -1234,7 +1303,7 @@ function appList(apps, checks) {
       name: link.name,
       state: row.state,
       source: "app",
-      ms: row.check?.failing ? null : (row.check?.ms ?? null),
+      ms: row.check?.failing ? null : (row.check?.most ?? null),
       row,
     };
   });
@@ -1377,7 +1446,7 @@ export function checkList(checks) {
     state: c.state,
     source: c.source,
     area: c.area ?? null,
-    ms: c.ms,
+    ms: c.failing ? null : c.most,
     recent: c.recent.length ? c.recent.filter((r) => r.ok).length / c.recent.length : null,
     row: c,
   }));
@@ -1573,7 +1642,7 @@ function timeline(snap, checks, areas, now) {
         source: e.source,
         by: e.by,
         who: e.who,
-        mark: { icon: e.icon, tone: e.tone || "ink" },
+        mark: { icon: e.icon, tone: eventTone(e) },
         text: e.text,
       });
     }
@@ -1581,7 +1650,18 @@ function timeline(snap, checks, areas, now) {
   items.sort((a, b) => b.at - a.at);
   return {
     items,
-    lanes: { "24h": week(snap, checks, areas, now, true), "7d": week(snap, checks, areas, now) },
+    lanes: Object.fromEntries(
+      [
+        ["24h", true],
+        ["7d", false],
+      ].map(([range, hourly]) => [
+        range,
+        {
+          areas: lanesOf(areaLanes(areas), snap.events, now, hourly),
+          checks: lanesOf(checkLanes(checks), snap.events, now, hourly),
+        },
+      ]),
+    ),
   };
 }
 
@@ -1630,9 +1710,10 @@ const minute = (ms) => {
 };
 
 /** The view as the address's query, "" where it is as it opens. */
-export function timelineQuery({ range, kind, area, source, q, at }) {
+export function timelineQuery({ range, lanes, kind, area, source, q, at }) {
   const p = new URLSearchParams();
-  for (const [k, v] of Object.entries({ range, kind, area, source, q, at: at && minute(at) })) if (v) p.set(k, v);
+  for (const [k, v] of Object.entries({ range, lanes, kind, area, source, q, at: at && minute(at) }))
+    if (v) p.set(k, v);
   // A colon is fine in a query, and reads as the plan writes the moment.
   const s = p.toString().replaceAll("%3A", ":");
   return s ? `?${s}` : "";
@@ -1643,6 +1724,7 @@ export function parseTimeline(query) {
   const p = new URLSearchParams(query);
   const view = {};
   if (p.get("range") in RANGES) view.range = p.get("range");
+  if (p.get("lanes") === "checks") view.lanes = "checks";
   if (KINDS.includes(p.get("kind"))) view.kind = p.get("kind");
   if (AREAS.includes(p.get("area"))) view.area = p.get("area");
   if (p.get("source")) view.source = p.get("source");
