@@ -406,6 +406,7 @@ screen.
 
 - **Looks:** one `section`, a line-1 edge, `radius-4`; the figures in a row inside it, 20 px
   inside each, separated by line-1 rules; at least 160 px each, wrapping when there is less.
+- **Rail:** the overview's four go two to a row, with no line between the rows.
 - **Phone:** two to a row; the change goes under the number.
 - **On:** areas, close-ups, Today.
 

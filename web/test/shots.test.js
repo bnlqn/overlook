@@ -508,8 +508,8 @@ async function visit(name, path, [width, height], theme, whole = true, before = 
   try {
     await Promise.all([to("Page.enable"), to("Network.enable"), to("Runtime.enable"), to("Log.enable")]);
     await to("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width < 500 });
-    // A phone is pressed with a finger, so its targets are a finger's.
-    if (width < 500) await to("Emulation.setTouchEmulationEnabled", { enabled: true });
+    // A phone is pressed with a finger, and so is a tablet, which shows the rail, so their targets are a finger's.
+    if (width < 500 || name.startsWith("rail-")) await to("Emulation.setTouchEmulationEnabled", { enabled: true });
     await to("Emulation.setEmulatedMedia", {
       features: [
         { name: "prefers-color-scheme", value: theme },
@@ -663,6 +663,14 @@ const tried = () => `(async () => {
     await until(() => adapter.querySelector(".answer .pill"));
   }
 })()`;
+// The demo with no chore but the requests its sources would let the owner approve.
+const REQUESTS = `{ const ask = globalThis.fetch;
+  globalThis.fetch = async (url, how) => {
+    const answer = await ask(url, how);
+    if (!String(url).endsWith("snapshot.json")) return answer;
+    const taken = await answer.json();
+    return Response.json({ ...taken, updates: [], chores: taken.chores.filter((c) => c.thing) });
+  }; }`;
 const typed = (words, scope = "") =>
   `${PALETTE}; ${scope ? `document.querySelector('[data-scope="${scope}"]').click();` : ""}
   const q = document.getElementById("palette-q"); q.value = ${JSON.stringify(words)}; q.dispatchEvent(new Event("input"))`;
@@ -706,6 +714,8 @@ for (const [width, size] of Object.entries(WIDTHS)) {
 }
 for (const theme of THEMES) {
   list.push([`rail-${theme}`, "/network", [900, 800], theme, false]);
+  for (const [lab, home] of Object.entries(HOMELABS))
+    list.push([`rail-overview-${lab}-${theme}`, home || "/", [900, 800], theme, true]);
   list.push([`bottom-bar-${theme}`, "/network", [390, 844], theme, false, "", "", 3]);
 }
 // The controls' frame: a guest's close-up with its controls, signed in and not;
@@ -848,6 +858,9 @@ for (const [width, size] of Object.entries(WIDTHS)) {
         `controls.show({ adapter: "adguard", control: "pause", source: "Primary DNS", thing: "Primary DNS", done: true, said: "adguard.control.pause.done", name: "Primary DNS", args: {}, took: 1e9 }, () => {})`,
       ),
     ]);
+    // The overview where a chore that waits has a control, which the demo's first five haven't.
+    list.push([at("overview"), "/", size, theme, true, REQUESTS, controlsAct(SIGNED)]);
+    list.push([at("overview-signedout"), "/", size, theme, true, REQUESTS, controlsAct({ ...SIGNED, signed: false })]);
     // A request approved from the Chores screen: offered, signed out, running, done and not.
     list.push([at("chores"), "/chores", size, theme, false, "", controlsAct(SIGNED, TO_REQUEST)]);
     list.push([
@@ -1279,6 +1292,20 @@ test("the frame is the design's: its groups, its trail, its freshness and band, 
     await run(`document.dispatchEvent(new KeyboardEvent("keydown", { key: "g" }))`);
     await run(`document.dispatchEvent(new KeyboardEvent("keydown", { key: "u" }))`);
     assert.equal(await run(`location.pathname`), "/servers/guests");
+    // The overview narrows with its window: how many area tiles, and how many of today's figures, stand in the first row.
+    const across = (path) =>
+      run(
+        `[...document.querySelectorAll("${path}")].map((e) => Math.round(e.getBoundingClientRect().top)).filter((y, _, all) => y === all[0]).length`,
+      );
+    for (const [size, tiles, figures] of [
+      [WIDTHS.desktop, 3, 4],
+      [[900, 800], 2, 2],
+      [WIDTHS.phone, 1, 2],
+    ]) {
+      await open("/", size);
+      for (let i = 0; i < 200 && !(await across("#today .fig")); i++) await new Promise((r) => setTimeout(r, 50));
+      assert.deepEqual([await across(".area-tile"), await across("#today .fig")], [tiles, figures], `${size[0]} px`);
+    }
     // A phone: five entries along the bottom, in the design's order.
     await open("/", WIDTHS.phone);
     assert.deepEqual(

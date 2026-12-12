@@ -22,9 +22,9 @@ The specimen's invented homelab is not the demo's, so other names, other numbers
 | --- | --- | --- | --- | --- | --- | --- |
 | A1 | overview | all | a section's title, count and links stand in a head inside its tile | the heading stands on the canvas, above its tile, but for Needs you (#227) | #229 | fixed |
 | A2 | lists, area pages, Settings | all | a section's head is its title and a line beneath, with no box | a 40 px icon box beside every title | #231 | fixed |
-| A3 | all | all | ember marks a problem, and nothing else | ember on counts of failing checks and missing sources (both gone with #225), failing reasons, failing results, and what a source says of its own things (F6, F7, R9, R10, L20, C6) | #231, #232, #233 | open |
+| A3 | all | all | ember marks a problem, and nothing else | ember on counts of failing checks and missing sources (both gone with #225), failing reasons, failing results, and what a source says of its own things (F6, F7, R9, R10, L20, C6) | #231, #232, #233; each of those rows is closed | fixed |
 | A4 | lists, close-ups | all | up is the green icon alone, its word in `ink-2` | the word Up is green too | #231 | fixed |
-| A5 | overview | all | blue means new, and nothing else | the Backups tile's bars are blue | #228 | open |
+| A5 | overview | all | blue means new, and nothing else | the Backups tile's bars are blue | #228, with the tile; what is left of blue on the overview is the mark of a new thing | fixed |
 | A6 | all | all | Geist Mono for what a machine wrote: an address, a MAC, an image | list cells set addresses in Geist; a palette result sets an app's plain words in Mono | #231 set the lists'; #235 the palette's | fixed |
 
 ### The frame
@@ -124,12 +124,19 @@ The specimen's invented homelab is not the demo's, so other names, other numbers
 | O8 | overview | all | Since you looked is a section with a row a change, its mark and its time | a lone box under a bare heading; on the first visit, "The first look." | #229 | fixed |
 | O9 | overview | all | the pinned apps are a short row of chips with their logo and state | all ten apps as tiles with a sparkline and a pin, and a second list of the pinned ones | #229; pinning moves to the Apps screen | fixed |
 | O10 | overview | all | order: headline, Needs you, areas, Today, the chart, Notices beside Chores, Since you looked, Pinned | headline, Problems, Today, Areas, Since you looked, charts beside events, week, Apps beside Chores | #229 | fixed |
-| O11 | overview | rail, phone | one column of full-width sections; the page is 2,125 and 2,605 px tall | 5,006 and 6,662 px tall, mostly tiles, apps and chores | #230 | open |
+| O11 | overview | rail, phone | one column of full-width sections; the page is 2,125 and 2,605 px tall | 5,006 and 6,662 px tall, mostly tiles, apps and chores | #230: one column, the area tiles two across on the rail and one on a phone, today's figures two across on both. 2,887 and 3,539 px, for the demo has three failing checks, five notices, five chores and Since you looked where the picture has one, two, three and none | fixed |
 | O12 | overview | light | sections white on paper, with the line as their edge | the same surfaces and edges, so only the rows above differ | matches; here so that it stays | fixed |
 | O13 | overview | all | the fourth figure is the photos added today, with its change on yesterday | every photo there is, and how many were added this week | stays: no source says how many were added in a day | deliberate |
 | O14 | overview | all | every figure's change is on yesterday | only the lookups have one, over today's whole hours and the same ones yesterday, and it says from how many sources | stays: only a resolver that keeps more than a day has yesterday's hours, and the page remembers nothing itself (ADR 0004) | deliberate |
 | O15 | overview | all | two notices; the plan of screens has five, then a way to the Timeline's notices | five, the worst first, then the rest unfolds in its place | stays: a notice has no moment, so the Timeline has no notices to show | deliberate |
 | O16 | overview | all | a notice says when, such as 03:14 | where it came from, and what its source says of it, which is a time where the source gives one | stays: sources say what is wrong, and most don't say since when | deliberate |
+| O17 | overview | rail | today's figures are two across, with no line between the rows | four across, down to a line of words each in two | #230 | fixed |
+| O18 | overview | all | a row's two lines are 2 px apart, so a row is 56 px; under a check, who watches it is in `small` and since when in `meta`; failing is in the plain weight | no gap, 52 and 54 px, all in `meta`, and failing as heavy as the name | #230 | fixed |
+| O19 | overview | phone | sections 12 px apart, the first 16 px under the bar; on a desktop 28 | 16, 20 and 32 | #230, the space under the bar on every screen | fixed |
+| O20 | overview | all | a figure's line is in `small`, its change 8 px before it | in `meta`, 4 px | #230; from how many sources is a line of its own beneath, since the two no longer fit in one | fixed |
+| O21 | overview | desktop, rail | a chore's button is its word alone: "Update" | the same control as on the Chores screen, with its icon | #230 | fixed |
+| O22 | overview | all | the chevron at a row's end is 14 px | 12 px | stays: the README has an icon at 12, 16 or 20 px only | deliberate |
+| O23 | overview | rail | not drawn: every target is 44 px under a finger, as on a phone | the rail's entries 36 px, its mark 40, and the band's way to Sources a line of words | #230: 44 px under a finger, at every width, and the smoke test presses the rail with one | fixed |
 
 ## Lists
 

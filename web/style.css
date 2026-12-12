@@ -147,6 +147,7 @@ span[class^="tone-"] {
   align-items: center;
   justify-content: space-between;
   gap: var(--o-space-2);
+  margin-bottom: 2px;
   padding: 0 var(--o-space-1) 18px;
 }
 .ws-name {
@@ -518,11 +519,6 @@ span[class^="tone-"] {
 }
 .kbd-btn kbd {
   margin-left: auto;
-  height: 20px;
-  padding: 0 6px;
-  border-radius: var(--o-radius-2);
-  background: var(--o-sunk);
-  box-shadow: inset 0 0 0 1px var(--o-line-2);
 }
 /* The overview's menu is for a phone, which the bottom bar has no room to serve. */
 .bar .more {
@@ -638,7 +634,7 @@ main {
   width: 100%;
   max-width: var(--o-content-max);
   margin: 0 auto;
-  padding: var(--o-space-8) var(--o-gutter) var(--o-space-16);
+  padding: 28px var(--o-gutter) var(--o-space-16);
 }
 /* At the panel's foot, however short the page, under a hairline as wide as
    the page's column: which Overlook this is, and the look and the language
@@ -823,7 +819,7 @@ main {
 }
 @media (max-width: 860px) {
   main {
-    padding: 20px max(16px, env(safe-area-inset-left)) 40px max(16px, env(safe-area-inset-right));
+    padding: 16px max(16px, env(safe-area-inset-left)) 40px max(16px, env(safe-area-inset-right));
   }
   .foot {
     width: calc(100% - 32px);
@@ -1672,11 +1668,21 @@ main {
   border-top: 1px solid var(--o-line-1);
 }
 .need:hover,
-a.chore:hover {
+a.chore:hover,
+.chore:has(.title a):hover {
   background: var(--o-hover);
 }
 :is(.need, .chore) .copy {
   flex: 1;
+  gap: 2px;
+}
+/* Who watches a check and what it holds up read on from since when. */
+.needs .detail {
+  font: var(--o-type-small);
+  text-wrap: pretty;
+}
+.needs .detail > span {
+  font: var(--o-type-meta);
 }
 /* A notice, like a chore, says what it is in plain words, which no name leads. */
 .need .title:not(.strong),
@@ -1684,7 +1690,8 @@ a.chore:hover {
   font: var(--o-type-body);
   color: var(--o-ink-1);
 }
-.need .title::after {
+.need .title::after,
+.chore .title a::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -1697,6 +1704,9 @@ a.chore:hover {
   display: inline;
   font: var(--o-type-name);
   text-transform: lowercase;
+}
+.need .state.tone-orange {
+  font-weight: 400;
 }
 .need .action {
   position: relative;
@@ -1721,6 +1731,12 @@ a.chore:hover {
    however many areas the homelab has. */
 #areas-block {
   margin-top: var(--o-gap);
+}
+/* A phone's sections stand a little closer. */
+@media (max-width: 719.98px) {
+  .overview > :is(.lst, .pair, #areas-block) {
+    margin-top: var(--o-space-3);
+  }
 }
 .area-tiles {
   display: grid;
@@ -1886,6 +1902,16 @@ a.chore:hover {
 #today .fstrip:has(+ [hidden]) {
   border-bottom: 0;
 }
+/* Its four are two and two until there is room for a row of them, with no
+   line between the two rows. */
+#today .fig {
+  box-shadow: -1px 0 0 var(--o-line-1);
+}
+@media (max-width: 1099.98px) {
+  #today .fstrip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 /* Today's lookups by the hour, under its figures. */
 #today-chart {
   padding: var(--o-space-4) var(--o-space-5) 18px;
@@ -1915,8 +1941,13 @@ a.chore:hover {
   color: var(--o-ink-3);
 }
 .fig .sub {
-  font: var(--o-type-meta);
+  font: var(--o-type-small);
   color: var(--o-ink-3);
+}
+/* How many of its sources keep the yesterday it is set against. */
+.fig .from {
+  display: block;
+  font: var(--o-type-meta);
 }
 .fig .viz {
   display: flex;
@@ -1985,6 +2016,7 @@ a.chore:hover {
   align-items: center;
   gap: 2px;
   height: 22px;
+  margin-inline-end: 4px;
   padding: 0 var(--o-space-2) 0 6px;
   border: 1px solid var(--o-line-1);
   border-radius: var(--o-radius-round);
@@ -2646,6 +2678,10 @@ a.chore:hover {
 .chore .open {
   font: var(--o-type-label);
   color: var(--o-ink-1);
+}
+/* On the overview a chore's one control is its word alone. */
+.overview .chore .action .ic {
+  display: none;
 }
 @media (max-width: 719.98px) {
   .overview .chore :is(.meta, .cu-controls) {
@@ -5769,7 +5805,18 @@ pre .k {
    drawn (docs/design/README.md, On a phone). Last, so that it has the final word. */
 @media (pointer: coarse) {
   :is(.icon-btn, .action, .link, .cu-out, .toggle, .kbd-btn, .fresh, .chip.fold, .tn, .pinned-app)::after,
-  :is(.tied a, .trail a, .demo-band a, .feed .more a, .tbl th button, .readme, .reads a, .plate .eyebrow a)::after,
+  :is(
+    .tied a,
+    .trail a,
+    .demo-band a,
+    .band a,
+    .ws-name,
+    .feed .more a,
+    .tbl th button,
+    .readme,
+    .reads a,
+    .plate .eyebrow a
+  )::after,
   .c-sel input::before {
     content: "";
     position: absolute;
@@ -5779,6 +5826,8 @@ pre .k {
     .tied a,
     .trail a,
     .demo-band a,
+    .band a,
+    .ws-name,
     .feed .more a,
     .tbl th button,
     .readme,
@@ -5819,7 +5868,8 @@ pre .k {
   .amap > a {
     pointer-events: none;
   }
-  .tbl th {
+  .tbl th,
+  .nav {
     height: var(--o-target);
   }
 }

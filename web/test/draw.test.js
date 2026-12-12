@@ -1136,7 +1136,7 @@ test("what needs the owner: a row opens its close-up and leads to its moment, an
   const one = needRows({ problems: [row("<dns>", { holds: 2 })], failing: [] }, now);
   assert.match(one, /href="#problem\/Gatus\/<dns>"|href="#problem\/Gatus\/&lt;dns&gt;"/);
   assert.match(one, /&lt;dns&gt;/, "a name is escaped");
-  assert.match(one, /since 09:04 · 25 min · Gatus · 2 rely on it/);
+  assert.match(one, /since 09:04 · 25 min<\/span> · Gatus · 2 rely on it/);
   assert.match(one, /href="timeline\?at=x">Around 09:04/);
 
   const failing = needRows(

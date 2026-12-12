@@ -117,8 +117,8 @@ export const rise = (html) => html.replace(/\+(\d[\d.,]*)/g, (_, n) => `<span cl
 
 /**
  * How a figure stands to yesterday's: which way and by how much in a pill,
- * with "on yesterday" beside it, and from how many of its sources where not
- * all of them keep yesterday. A change that rounds to none is said as one.
+ * with "on yesterday" beside it, and beneath, from how many of its sources
+ * where not all of them keep yesterday. A change that rounds to none is said as one.
  */
 function onYesterday({ share, of, total }) {
   const n = Math.round(100 * share);
@@ -126,9 +126,8 @@ function onYesterday({ share, of, total }) {
   const pill = n
     ? `<span class="change"><span class="spoken">${t(n < 0 ? "change.down" : "change.up", { change })}</span>${svg(n < 0 ? "down" : "up")}<span aria-hidden="true">${change}</span></span>`
     : change;
-  return [`${pill} ${t("change.yesterday")}`, of < total && t("figure.of_sources", { n: of, total })]
-    .filter(Boolean)
-    .join(" · ");
+  const from = of < total ? ` <span class="from">${t("figure.of_sources", { n: of, total })}</span>` : "";
+  return `${pill} ${t("change.yesterday")}${from}`;
 }
 
 /** A key's hint, such as the arrows or Return, drawn; a letter is typed, and several make one chord. The key's word is beside it. */
@@ -1017,9 +1016,11 @@ export function needRows({ problems, failing }, now) {
       : c.threshold
         ? t("needs.failing_of", { run: c.run, threshold: c.threshold })
         : say(c.health);
+    const since = [c.since && t("needs.since", { at: c.since }), c.problem && c.since && span(now - c.since)].filter(
+      Boolean,
+    );
     const said = [
-      c.since && t("needs.since", { at: c.since }),
-      c.problem && c.since && span(now - c.since),
+      since.length && `<span>${since.join(" · ")}</span>`,
       esc(c.source),
       c.problem && holds > 0 && t("needs.holds", { n: holds }),
     ].filter(Boolean);

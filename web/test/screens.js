@@ -163,6 +163,19 @@ export const SCREENS = {
     ],
   },
 
+  // The overview where a chore that waits has a control: one to its row, and
+  // none on a phone, whose row leads to where the chore is done (#230).
+  overviewControls: {
+    visits: /^controls-overview-desktop-/,
+    shows: [["a chore's one control", "#waiting .chore [data-control]", 2]],
+    without: [["an icon in it", "#waiting .chore .action svg"]],
+  },
+  overviewControlsPhone: {
+    visits: /^controls-overview(-signedout)?-phone-/,
+    shows: [["the chore's way to where it is done", "#waiting .chore .title a", 2]],
+    without: [["its control", "#waiting .chore .action"]],
+  },
+
   // The overview of a homelab where all is quiet: a sentence on the canvas (#226).
   quiet: {
     visits: /^small-(desktop|phone)-/,
