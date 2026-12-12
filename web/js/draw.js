@@ -3,9 +3,26 @@
 // hour as bars or areas, and shares. Every value from the snapshot is escaped
 // here or by t().
 
-import { AREAS, factColumn, narrow, RECENT, STATES, thingAddress, VIEWS, WHATS } from "./page.js";
+import { AREAS, factColumn, NOT_WELL, narrow, RECENT, STATES, thingAddress, VIEWS, WHATS } from "./page.js";
 import { PAGES, to } from "./pages.js";
-import { ago, clock, code, compact, day, esc, list, ms, number, say, sayCode, span, t, weekday, when } from "./text.js";
+import {
+  ago,
+  clock,
+  code,
+  compact,
+  day,
+  esc,
+  inSentence,
+  list,
+  ms,
+  number,
+  say,
+  sayCode,
+  span,
+  t,
+  weekday,
+  when,
+} from "./text.js";
 
 // The page's icons are one sprite, sprite.svg, drawn on a 24 px grid in a
 // 1.6 px stroke (docs/design/README.md section 7) and shown at 16 or 12 px.
@@ -34,7 +51,10 @@ const ICON = {
   expand: "expand",
   eye: "eye",
   film: "film",
+  filter: "filter",
   globe: "globe",
+  key: "key",
+  laptop: "laptop",
   language: "language",
   monitor: "tv",
   moon: "moon",
@@ -219,7 +239,7 @@ export const shareColour = (s, i, start = 0) =>
 /** An icon's address: a URL as given, or a file the server has in icons/. */
 const iconSrc = (icon) => (/^(https?:)?\/\//.test(icon) ? icon : to(`icons/${icon}`));
 
-/** An app's or a tool's logo on its tile; size is xs, sm, md or lg. */
+/** An app's or a tool's logo on its tile; size is xs, sm, md, lg or xl. */
 export const badge = (s, size = "md") =>
   `<span class="app-icon ${size}">${
     s.icon ? `<img src="${esc(iconSrc(s.icon))}" alt="" decoding="async">` : svg("apps")
@@ -294,7 +314,7 @@ export const figureMeter = (m) =>
 /**
  * The kind of thing each section lists, by its title's key, as the icon its
  * rows lead with. A section of a kind not here has its rows lead with their
- * names, and its source's logo in its head says whose it is.
+ * names.
  */
 const KIND = {
   "immich.photos": "photos",
@@ -302,9 +322,9 @@ const KIND = {
   "backuprun.section": "archive",
   "pbs.backups": "archive",
   "syncthing.folders": "refresh",
-  "syncthing.devices": "server",
+  "syncthing.devices": "laptop",
   "section.hosts": "server",
-  "proxmox.guests": "stack",
+  "proxmox.guests": "box",
   "docker.containers": "box",
   "portainer.environments": "stack",
   "radarr.films": "film",
@@ -316,31 +336,65 @@ const KIND = {
   "mediaserver.section": "play",
   "paperless.documents": "document",
   "nextcloud.files": "cloud",
-  "nut.ups": "plug",
-  "unifi.internet": "network",
-  "unifi.devices": "network",
-  "npm.domains": "network",
-  "npm.streams": "network",
-  "traefik.routing": "network",
-  "section.certificates": "shield",
-  "resolver.section": "shield",
-  "resolver.top_clients": "network",
-  "resolver.top_domains": "network",
-  "resolver.top_blocked": "shield",
+  "nut.ups": "bolt",
+  "unifi.internet": "globe",
+  "unifi.devices": "switch",
+  "npm.domains": "globe",
+  "npm.streams": "globe",
+  "traefik.routing": "globe",
+  "section.certificates": "key",
+  "resolver.section": "dns",
 };
 
-/** The state a row's tone stands for, so that its value has an icon too. */
-const OF_TONE = { green: "up", orange: "failing", red: "down", gray: "unknown", blue: "new" };
+/**
+ * The state a row's tone stands for, so that its value has an icon too. What
+ * a source says is wrong of its own things is a notice at most: only a check
+ * says a thing is down.
+ */
+const OF_TONE = { green: "up", orange: "notice", red: "notice", gray: "unknown", blue: "new" };
+
+/** What a source says of its own thing, its tone's icon before it, in yellow at most. */
+const toned = (tone, said) =>
+  OF_TONE[tone]
+    ? `<span class="state tone-${TONE[OF_TONE[tone]]}">${stateIcon(OF_TONE[tone], false, 12)}${said}</span>`
+    : said;
+
+/** How many ticks a bar list's bar has. */
+const TICKS = 20;
 
 /**
- * A section of the snapshot, as the design's section: its source's logo, its
- * title and its source in its head, then its rows, each a title (and a line
+ * A resolver's top list as the design's bar list: each name, a bar of ticks
+ * for its count beside the greatest, the count, and its share of all the
+ * lookups where the source says it. "Show all" leads to the resolver's close-up.
+ */
+function barList(s, i, product) {
+  const value = (r) => r.value?.args?.n ?? 0;
+  const most = Math.max(...s.rows.map(value), 1);
+  const shares = s.rows.some((r) => r.value?.args?.share !== undefined);
+  const rows = s.rows.map((r) => {
+    const on = Math.round((TICKS * value(r)) / most);
+    const ticks = Array.from({ length: TICKS }, (_, k) => (k < on ? '<i class="on"></i>' : "<i></i>")).join("");
+    const share = r.value?.args?.share;
+    const address = r.detail ? ` data-tip="${tip(say(r.title), [], sayCode(r.detail))}"` : "";
+    return `<li><span class="title"${address}>${say(r.title)}</span><span class="tickbar" aria-hidden="true">${ticks}</span><span class="n">${number(value(r))}</span>${shares ? `<span class="share">${share === undefined ? "" : t("percent", { n: share })}</span>` : ""}</li>`;
+  });
+  const all = product
+    ? `<a class="link" href="${link("resolver", s.source, s.source, product)}">${t("list.show_all")}${svg("out")}</a>`
+    : "";
+  return `<section class="lst" style="--i:${i}"><header class="lst-head"><div><h2>${say(s.title)}</h2><p>${esc(s.source)}</p></div>${all}</header><ul class="blist${shares ? " shared" : ""}">${rows.join("")}</ul></section>`;
+}
+
+/**
+ * A section of the snapshot, as the design's section: its title and its
+ * source in its head, then its rows, each a title (and a line
  * under it) and its value, which leads with its state's icon where the row has
  * a tone. With a meter, the meter runs under both and the line goes under the
  * meter, so every row's bar has the same edges. It carries its place among
- * the page's sections, i, so a page in one column can keep their order.
+ * the page's sections, i, so a page in one column can keep their order. A
+ * resolver's top list is a bar list; product is its resolver's, for its link.
  */
-export function section(s, i) {
+export function section(s, i, product = "") {
+  if (s.title.key?.startsWith("resolver.top_")) return barList(s, i, product);
   // Past twelve rows, a section shows those with a tone that says something
   // is wrong, a nearly full disk's meter too, then its first rows up to
   // twelve; the rest wait behind "Show N more", in their order.
@@ -353,12 +407,7 @@ export function section(s, i) {
   const lead = kind ? `<span class="kind">${svg(kind)}</span>` : "";
   const rows = order.map((r) => {
     const title = `<span class="title">${say(r.title)}</span>`;
-    const state = OF_TONE[r.tone] ? stateIcon(OF_TONE[r.tone], false, 12) : "";
-    const value = r.value
-      ? r.tone
-        ? `<span class="state tone-${r.tone}">${state}${say(r.value)}</span>`
-        : say(r.value)
-      : "";
+    const value = r.value ? toned(r.tone, say(r.value)) : "";
     const detail = r.detail ? say(r.detail) : "";
     if (r.meter) {
       return `<div class="row">${lead}<span class="copy">${title}</span><span class="value">${value}</span>${meter(r.meter.used, r.meter.total, r.meter.tone)}${detail ? `<span class="detail under">${detail}</span>` : ""}</div>`;
@@ -368,153 +417,171 @@ export function section(s, i) {
     const meters = r.meters?.length ? `<span class="meters under">${r.meters.map(figureMeter).join("")}</span>` : "";
     return `<div class="row">${lead}<span class="copy">${title}${detail ? `<span class="detail">${detail}</span>` : ""}</span><span class="value">${value}</span>${meters}</div>`;
   });
-  return `<section class="lst${kind ? " kinds" : ""}" style="--i:${i}"><header class="lst-head">${badge(s, "lg")}<div><h2>${say(s.title)}</h2><p>${esc(s.source ?? "")}</p></div></header>${more(rows, kept.size)}</section>`;
+  return `<section class="lst${kind ? " kinds" : ""}" style="--i:${i}"><header class="lst-head"><div><h2>${say(s.title)}</h2><p>${esc(s.source ?? "")}</p></div></header>${more(rows, kept.size)}</section>`;
 }
 
 /** How many rows a list draws before "N more" and "Show all". */
 export const LIMIT = 200;
 
 /**
- * The design's table: a head of buttons that sort, rows under it, and, past
- * LIMIT rows, "N more" with "Show all". columns are { id, label, num } with
- * a message key for each label; a row is { id, cells } with each column's
- * cell, already drawn. view is { sort, desc, all }; unsorted, a list is in
- * the order it opens in, by state. caption is what the list is, with its
+ * The design's table: a head of buttons that sort, rows of one line under it,
+ * and, past LIMIT rows, "N more" with "Show all". columns are { id, label,
+ * num, opt, words } with a message key for each label: num is right-aligned
+ * figures, opt is left out on a phone, and words is a source's own words, cut
+ * with an ellipsis, since its thing's close-up has them whole. A row is { id,
+ * cells } with each column's cell, already drawn. view is { sort, desc, all };
+ * unsorted, a list is in the order it opens in, by state, which is the icon
+ * before each name and no column. caption is what the list is, with its
  * count, which the table says aloud with how it is sorted.
  */
 export function table(columns, rows, view, caption) {
-  const sort = view.sort ?? "state";
-  const sorted = columns.find((c) => c.id === sort);
-  const way = t(view.desc ? "list.descending" : "list.ascending");
+  const cls = (c) => `c-${c.id}${["num", "opt", "words"].map((k) => (c[k] ? ` ${k}` : "")).join("")}`;
   const head = columns
     .map((c) => {
-      const on = c.id === sort;
-      if (c.plain) return `<th scope="col" class="c-${c.id}">${t(c.label)}</th>`;
-      return `<th scope="col" class="c-${c.id}${c.num ? " num" : ""}"${on ? ` aria-sort="${view.desc ? "descending" : "ascending"}"` : ""}><button type="button" data-sort="${c.id}">${t(c.label)}${on ? svg(view.desc ? "down" : "up", "ic arrow") : ""}</button></th>`;
+      const on = c.id === view.sort;
+      if (c.plain) return `<th scope="col" class="${cls(c)}">${t(c.label)}</th>`;
+      return `<th scope="col" class="${cls(c)}"${on ? ` aria-sort="${view.desc ? "descending" : "ascending"}"` : ""}><button type="button" data-sort="${c.id}">${t(c.label)}${on ? svg(view.desc ? "down" : "up", "ic arrow") : ""}</button></th>`;
     })
     .join("");
   const shown = view.all ? rows : rows.slice(0, LIMIT);
   const body = shown
     .map(
       (r) =>
-        `<tr tabindex="-1" data-id="${esc(r.id)}">${columns.map((c) => `<td class="c-${c.id}${c.num ? " num" : ""}">${r.cells[c.id] ?? ""}</td>`).join("")}</tr>`,
+        `<tr tabindex="-1" data-id="${esc(r.id)}">${columns.map((c) => `<td class="${cls(c)}">${r.cells[c.id] ?? ""}</td>`).join("")}</tr>`,
     )
     .join("");
   const rest = rows.length - shown.length;
-  return `<div class="tbl"><table><caption class="spoken">${esc(t("list.caption", { list: caption, column: t(sorted.label), way }))}</caption><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>${
+  return `<div class="tbl"><table><caption class="spoken">${esc(sortedBy(columns, view, caption))}</caption><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>${
     rest > 0
       ? `<div class="more-rows"><span>${t("list.more", { n: rest })}</span><button type="button" class="action" data-all>${t("list.show_all")}</button></div>`
       : ""
   }`;
 }
 
+/** What a list is and how it is sorted, as a screen reader is told it. */
+const sortedBy = (columns, view, caption) =>
+  t("list.caption", {
+    list: caption,
+    column: t(columns.find((c) => c.id === view.sort)?.label ?? "col.state"),
+    way: t(view.desc ? "list.descending" : "list.ascending"),
+  });
+
 /**
- * The bar above a table: the search field, a chip for each column worth
- * filtering by, with a menu of its values and their counts, the count of rows
- * shown, and Clear while anything is set. chips are { id, label, options:
- * [[value, said, count]] }; the view's value for a chip is under its id.
+ * A filter chip: a column's name and the value it keeps to, as wide as its
+ * words, under a select that takes the clicks and the keyboard and that a
+ * phone opens as its own picker. Set, it ends in a button that lets the value
+ * go (shell.js). c is { id, label, options: [[value, said, count]] }; the
+ * view's value for it is under its id.
+ */
+export function chip(c, view) {
+  const on = view[c.id];
+  const options = c.options
+    .map(([v, said, n]) => `<option value="${esc(v)}"${on === v ? " selected" : ""}>${said} (${n})</option>`)
+    .join("");
+  const value = on ? (c.options.find(([v]) => v === on)?.[1] ?? esc(on)) : t("list.any");
+  const name = t(c.label);
+  return `<span class="chip${on ? " kept" : ""}"><span class="k">${name}</span><span class="v">${value}</span><select data-filter="${c.id}" aria-label="${esc(name)}"><option value="">${t("list.any")}</option>${options}</select>${
+    on
+      ? `<button type="button" data-unset aria-label="${esc(`${t("list.clear")}: ${name}`)}">${svg("close")}</button>`
+      : svg("caret")
+  }</span>`;
+}
+
+/** A chip's column over some rows: each value they have, in order's order or as met, said and counted. */
+const chipOf = (rows, id, label, said = esc, order = null) => {
+  const n = counts(rows, id);
+  const values = order ?? [...n.keys()].filter((v) => v !== null && v !== undefined && v !== "").sort();
+  return { id, label, options: values.filter((v) => n.has(v)).map((v) => [v, said(v), n.get(v)]) };
+};
+
+/** The chip of the states some rows have, the worst first. */
+const stateChip = (rows) => chipOf(rows, "state", "col.state", word, STATES);
+
+/**
+ * The bar above a table: the search field, which / reaches (shell.js), a chip
+ * for each column worth filtering by, with a menu of its values and their
+ * counts, the count of rows shown, and Clear while anything is set. A phone
+ * folds the chips not set behind one, Filter, which shell.js opens.
  */
 export function listBar({ label, chips, view, shown, total }) {
-  const set = chips.some((c) => view[c.id]) || view.q;
-  const chip = (c) => {
-    const options = c.options
-      .map(([v, said, n]) => `<option value="${esc(v)}"${view[c.id] === v ? " selected" : ""}>${said} (${n})</option>`)
-      .join("");
-    return `<label class="chip${view[c.id] ? " set" : ""}"><span>${t(c.label)}</span><select data-filter="${c.id}"><option value="">${t("list.any")}</option>${options}</select>${svg("caret", "ic caret")}</label>`;
-  };
-  return `<div class="list-bar"><label class="search">${svg("search")}<input type="search" data-search value="${esc(view.q ?? "")}" placeholder="${esc(t("list.search", { list: label }))}" aria-label="${esc(t("list.search", { list: label }))}" autocomplete="off"></label><span class="chips">${chips.map(chip).join("")}</span><span class="list-count">${t("list.count", { shown, total })}</span>${set ? `<button type="button" class="link" data-clear>${t("list.clear")}</button>` : ""}</div>`;
+  const set = chips.some((c) => view[c.id]) || view.q || view.view;
+  const search = esc(t("list.search", { list: inSentence(label) }));
+  const fold = chips.length
+    ? `<button type="button" class="chip fold" data-chips aria-expanded="false">${svg("filter")}${t("list.filter")}</button>`
+    : "";
+  return `<div class="list-bar"><label class="search">${svg("search")}<input type="search" data-search value="${esc(view.q ?? "")}" placeholder="${search}" aria-label="${search}" autocomplete="off">${key("/")}</label>${fold}${chips.map((c) => chip(c, view)).join("")}<span class="list-end"><span class="list-count">${t("list.count", { shown, total })}</span>${set ? `<button type="button" class="link" data-clear>${t("list.clear")}</button>` : ""}</span></div>`;
 }
 
 /**
- * A list's fixed views above it (the design's saved views): a switch of "All"
- * and each view with how many of the rows it shows, the one in force pressed.
- * Past four they are a filter chip instead, as the list bar's. views are
- * page.js's VIEWS of the list; none gives nothing.
+ * A list's fixed views above its bar (the design's saved views): a switch of
+ * each view that shows a row, with how many, the one in force pressed, which
+ * a second press lets go. Past four they are a filter chip instead, as the
+ * list bar's. views are page.js's VIEWS of the list; none gives nothing.
  */
 export function viewsBar({ views, rows, view }) {
-  if (!views.length) return "";
-  const on = view.view ?? "";
-  const label = esc(t("views.label"));
   const count = (v) => rows.filter(v.is).length;
-  if (views.length > 4) {
-    const options = views
-      .map((v) => `<option value="${v.id}"${on === v.id ? " selected" : ""}>${t(v.words)} (${count(v)})</option>`)
-      .join("");
-    return `<div class="views"><label class="chip${on ? " set" : ""}"><span>${label}</span><select data-view-select><option value="">${t("list.any")}</option>${options}</select>${svg("caret", "ic caret")}</label></div>`;
-  }
-  const choice = (id, name, n) =>
-    `<button type="button" data-view="${id}" aria-pressed="${on === id}">${name} <span class="count">${n}</span></button>`;
-  return `<div class="views"><div class="switch" role="group" aria-label="${label}">${choice("", t("views.all"), rows.length)}${views.map((v) => choice(v.id, `${v.icon ? stateIcon(v.icon, false, 12) : ""}${t(v.words)}`, count(v))).join("")}</div></div>`;
+  const kept = views.map((v) => [v, count(v)]).filter(([v, n]) => n || v.id === view.view);
+  if (!kept.length) return "";
+  const choices =
+    kept.length > 4
+      ? chip({ id: "view", label: "views.label", options: kept.map(([v, n]) => [v.id, t(v.words), n]) }, view)
+      : `<div class="switch" role="group" aria-label="${esc(t("views.label"))}">${kept
+          .map(
+            ([v, n]) =>
+              `<button type="button" data-view="${v.id}" aria-pressed="${view.view === v.id}">${v.icon ? stateIcon(v.icon, false, 12) : ""}${t(v.words)}<span class="count">${n}</span></button>`,
+          )
+          .join("")}</div>`;
+  return `<div class="views">${choices}</div>`;
 }
 
+// A name that is only an address a machine wrote, as a client's with no name is.
+const MAC = /^([0-9a-f]{2}:){5}[0-9a-f]{2}$/i;
+
 /**
- * The Servers area's hosts as the design's list: a head, the list bar, the
- * table and a line a screen reader is told when the list changes. bar and
- * body are apart, so that typing in the search field redraws the rows and
- * not the field. Where only one source reads hosts, its column is left out,
- * as is a meter no host has.
+ * A row's name: its state, its kind, then the name, as written or a message,
+ * dotted under as it opens, and what marks it.
+ */
+const named = (state, icon, name, href, mark = "") =>
+  `<span class="nm">${stateIcon(state, true, 12)}${svg(icon)}<a class="name" ${href}>${typeof name === "string" ? (MAC.test(name) ? code(name) : esc(name)) : say(name)}</a>${mark}</span>`;
+
+/**
+ * The Servers area's hosts as the design's list. Where only one source reads
+ * hosts, its column is left out, as is a meter no host has.
  */
 export function hostsTable(all, view) {
   const sources = [...new Set(all.rows.map((r) => r.source))];
   const has = (k) => all.rows.some((r) => r[k] !== null);
   const columns = [
-    { id: "state", label: "col.state" },
     { id: "name", label: "col.host" },
-    sources.length > 1 && { id: "source", label: "col.source" },
-    { id: "up", label: "col.up", num: true },
+    sources.length > 1 && { id: "source", label: "col.source", opt: true },
+    { id: "says", label: "closeup.details", opt: true, words: true, plain: true },
     has("cpu") && { id: "cpu", label: "col.cpu", num: true },
     has("ram") && { id: "ram", label: "col.ram", num: true },
-    has("disk") && { id: "disk", label: "col.disk", num: true },
+    has("disk") && { id: "disk", label: "col.disk", num: true, opt: true },
+    { id: "up", label: "col.up", num: true, opt: true },
   ].filter(Boolean);
-  // An address can name a column this list doesn't have.
-  if (view.sort && !columns.some((c) => c.id === view.sort)) view = { ...view, sort: undefined, desc: false };
   const rows = narrow(all.rows, view);
   const percent = (f) => (f === null ? "" : t("percent", { n: Math.round(100 * f) }));
   const cells = rows.map((r) => ({
-    id: `${r.source}/${r.ref}`,
-    cells: {
-      state: `<span class="state tone-${TONE[r.state]}">${stateIcon(r.state, false, 12)}${word(r.state)}</span>`,
-      name: `<a class="name" href="${thingAddress("host", r.source, r.ref)}">${esc(r.name)}</a>${r.detail ? `<span class="detail">${say(r.detail)}</span>` : ""}<span class="detail also">${[esc(r.source), r.up !== null && span(r.up)].filter(Boolean).join(" · ")}</span>${r.tone && r.says ? `<span class="detail">${reading(r)}</span>` : ""}`,
-      source: esc(r.source),
-      up: r.up === null ? "" : span(r.up),
-      cpu: percent(r.cpu),
-      ram: percent(r.ram),
-      disk: percent(r.disk),
-    },
+    name: named(r.state, "server", r.name, `href="${thingAddress("host", r.source, r.ref)}"`),
+    source: esc(r.source),
+    says: [r.tone && r.says && reading(r), r.detail && say(r.detail)].filter(Boolean).join(" · "),
+    up: r.up === null ? "" : span(r.up),
+    cpu: percent(r.cpu),
+    ram: percent(r.ram),
+    disk: percent(r.disk),
   }));
-  const title = t("section.hosts");
-  const counted = `${title}, ${t("list.count", { shown: rows.length, total: all.rows.length })}`;
-  const count = (key) => {
-    const n = new Map();
-    for (const r of all.rows) n.set(r[key], (n.get(r[key]) ?? 0) + 1);
-    return n;
-  };
-  const states = count("state");
-  const chips = [
-    {
-      id: "state",
-      label: "col.state",
-      options: STATES.filter((s) => states.has(s)).map((s) => [s, word(s), states.get(s)]),
-    },
-    sources.length > 1 && {
-      id: "source",
-      label: "col.source",
-      options: [...count("source")].map(([s, n]) => [s, esc(s), n]),
-    },
-  ].filter(Boolean);
-  const sorted = columns.find((c) => c.id === (view.sort ?? "state"));
-  return {
-    head: `<span class="ibox">${svg("server")}</span><div><h2 id="hosts-title">${title}</h2><p>${esc(list(sources))}</p></div>`,
-    bar: listBar({ label: title, chips, view, shown: rows.length, total: all.rows.length }),
-    body: rows.length
-      ? table(columns, cells, view, counted)
-      : `${table(columns, [], view, counted)}<p class="empty">${t("list.empty")}</p>`,
-    said: t("list.caption", {
-      list: counted,
-      column: t(sorted.label),
-      way: t(view.desc ? "list.descending" : "list.ascending"),
-    }),
-  };
+  return listOf({
+    id: "hosts",
+    title: t("section.hosts"),
+    sources,
+    columns,
+    all: all.rows,
+    rows,
+    cells,
+    chips: [stateChip(all.rows), chipOf(all.rows, "source", "col.source")],
+    view,
+  });
 }
 
 // The page each kind of thing is listed on, and what it is called there.
@@ -536,9 +603,11 @@ const homeOf = (kind) =>
   PAGES.find((p) => p.kind === kind) ??
   PAGES.find((p) => p.area === "apps");
 
+/** An area's icon, which leads its checks; one of no area has the check's. */
+const areaIcon = (area) => PAGES.find((p) => area && p.area === area)?.icon ?? "check";
+
 /** The icon of a kind of thing, which a list's tab has. */
-export const kindIcon = (kind) =>
-  LISTED[kind]?.[2] ?? NETWORK_KINDS[kind] ?? STORAGE_KINDS[kind] ?? SECURITY_KINDS[kind] ?? homeOf(kind).icon;
+export const kindIcon = (kind) => LISTED[kind]?.[2] ?? (kind === "person" ? "people" : homeOf(kind).icon);
 
 /** What a kind of thing is called, as its list is. */
 export const kindWords = (kind) => LISTED[kind]?.[1] ?? (kind === "app" ? "kind.app" : `things.${kind}`);
@@ -812,9 +881,8 @@ export function appCloseup(c) {
   });
 }
 
-// The facts whose values a machine wrote, in code. UniFi's own words are kept
-// for a Segment's VLAN and subnet, as the source names them.
-const MACHINE_FACTS = new Set(["unifi.fact.address", "unifi.fact.vlan", "unifi.fact.subnet"]);
+// The facts whose values a machine wrote, in code. A VLAN is a plain number.
+const MACHINE_FACTS = new Set(["unifi.fact.address", "unifi.fact.subnet"]);
 
 /** Where a fact the owner's is kept, said: the config's, which can't be changed on the page, or set on it. */
 export const keptIn = (from) => (from === "config" ? t("tie.config") : t("tie.set"));
@@ -903,22 +971,6 @@ export function presence(hours, now) {
     <span></span>${ticks}${rows.join("")}</div>`;
 }
 
-// The Network's kinds of thing, by the icon each is drawn with, and a person's.
-// ponytail: every client is a phone, since no source says what kind of device
-// one is; take its own icon once one does.
-const NETWORK_KINDS = {
-  client: "phone",
-  device: "switch",
-  port: "plug",
-  wifi: "wifi",
-  segment: "network",
-  person: "people",
-};
-// Storage's kinds of thing, and the icon each leads with.
-const STORAGE_KINDS = { store: "storage", backup: "archive", backuprun: "archive", folder: "refresh" };
-// Security's kinds of thing, by the icon each is drawn with.
-const SECURITY_KINDS = { certificate: "shield" };
-
 /**
  * The facts a client has from Overlook's memory: when it was first and last
  * seen, or, where there is no memory, that there is none, why, and where it
@@ -944,7 +996,7 @@ function remembered(h, memory, now) {
  */
 export function thingView(c, tool, now = Date.now(), range = Number.POSITIVE_INFINITY) {
   const { thing: h } = c;
-  const own = h.kind in STORAGE_KINDS;
+  const own = homeOf(h.kind).of === "storage";
   const client = h.kind === "client";
   const given = h.facts.map((f) => [
     f.label.key,
@@ -1008,7 +1060,7 @@ export function thingView(c, tool, now = Date.now(), range = Number.POSITIVE_INF
     ],
   });
   return frame({
-    area: own ? "storage" : h.kind in SECURITY_KINDS ? "security" : "network",
+    area: homeOf(h.kind).of,
     list: `things.${h.kind}`,
     h,
     kind: h.kind,
@@ -1034,56 +1086,56 @@ export function listTabs(here, unwatched, findings) {
 }
 
 /**
- * The same tabs for the Servers area's three lists, each shown where it has
- * rows or is the one in view, counted by its rows. With one only, none.
+ * The tabs of an area: its overview, then each of its lists that has rows or
+ * is the one in view, counted by them, so that every list of the area leads
+ * to the others. Each is a link to a page of its own. With no list, none.
  */
-export function serverTabs(here, hosts, guests, stacks) {
-  const shown = [
-    ["servers/hosts", hosts],
-    ["servers/guests", guests],
-    ["servers/stacks", stacks],
-  ].filter(([page, n]) => n || page === here);
-  return shown.length > 1 ? tabBar("servers.tabs", shown, here) : "";
+export function areaTabs(a, here) {
+  const rows = (p) =>
+    p.list === "hosts"
+      ? (a.lists?.find((l) => l.kind === p.kind) ?? a[`${p.kind}s`])?.rows.length
+      : a[p.list]?.rows.length;
+  const lists = PAGES.filter((p) => p.of === a.area && p.list)
+    .map((p) => [p.href, rows(p)])
+    .filter(([href, n]) => n || href === here);
+  return lists.length ? tabBar("list.kinds", [[a.area], ...lists], here) : "";
 }
 
 function tabBar(label, tabs, here) {
-  const words = {
-    "servers/hosts": "section.hosts",
-    "servers/guests": "page.guests",
-    "servers/stacks": "page.stacks",
-    "checks/unwatched": "page.unwatched",
-    "checks/findings": "page.findings",
+  const words = (href) => {
+    const p = PAGES.find((x) => x.href === href);
+    return p.area ? "page.overview" : (p.words ?? `page.${p.page}`);
   };
-  const tab = ([page, count]) =>
-    `<a href="${to(page)}"${page === here ? ' aria-current="page"' : ""}>${t(words[page] ?? `page.${page}`)}${count ? `<span class="count">${number(count)}</span>` : ""}</a>`;
+  const tab = ([href, count]) =>
+    `<a href="${to(href)}"${href === here ? ' aria-current="page"' : ""}>${t(words(href))}${count ? `<span class="count">${number(count)}</span>` : ""}</a>`;
   return `<nav class="tabs" aria-label="${esc(t(label))}">${tabs.map(tab).join("")}</nav>`;
 }
 
 /**
- * A list of a kind of thing, as hostsTable draws one: its head, the list bar
- * and the table, with what a screen reader is told when it changes. rows are
- * those narrowed already and cells theirs, each by column.
+ * A list of a kind of thing: its head, its views and the list bar, the table,
+ * what a screen reader is told when it changes, and what it holds, which is
+ * the line under its screen's title. bar and body are apart, so that typing
+ * in the search field redraws the rows and not the field. all are the list's
+ * rows, rows those narrowed already and cells theirs, each by column. sub and
+ * holds are lines of the list's own, in place of its sources.
  */
-function listOf({ id, icon, title, sub, columns, all, rows, cells, chips, view, views = "" }) {
+function listOf({ id, title, sources = [], sub, holds, columns, all, rows, cells, chips, view, views = "" }) {
+  // An address can name a column this list doesn't have.
   if (view.sort && !columns.some((c) => c.id === view.sort)) view = { ...view, sort: undefined, desc: false };
-  const counted = `${title}, ${t("list.count", { shown: rows.length, total: all })}`;
-  const sorted = columns.find((c) => c.id === (view.sort ?? "state"));
+  const n = all.length;
+  const counted = `${title}, ${t("list.count", { shown: rows.length, total: n })}`;
   const body = cells.map((cs, i) => ({
     id: `${rows[i].source}/${rows[i].ref ?? rows[i].id ?? rows[i].name}`,
     cells: cs,
   }));
+  // A column whose rows all say one thing has nothing to narrow.
+  const worth = chips.filter((c) => c.id === "state" || c.options.length > 1 || view[c.id]);
   return {
-    head: `<span class="ibox">${svg(icon)}</span><div><h2 id="${id}-title">${title}</h2><p>${sub}</p></div>`,
-    views,
-    bar: listBar({ label: title, chips, view, shown: rows.length, total: all }),
-    body: rows.length
-      ? table(columns, body, view, counted)
-      : `${table(columns, [], view, counted)}<p class="empty">${t("list.empty")}</p>`,
-    said: t("list.caption", {
-      list: counted,
-      column: t(sorted.label),
-      way: t(view.desc ? "list.descending" : "list.ascending"),
-    }),
+    head: `<div><h2 id="${id}-title">${title}</h2><p>${sub ?? esc(list(sources))}</p></div>`,
+    holds: holds ?? sub ?? t("list.holds", { n, sources }),
+    bar: `${views}${listBar({ label: title, chips: worth, view, shown: rows.length, total: n })}`,
+    body: `${table(columns, body, view, counted)}${rows.length ? "" : `<p class="empty">${t("list.empty")}</p>`}`,
+    said: sortedBy(columns, view, counted),
   };
 }
 
@@ -1099,10 +1151,7 @@ const counts = (rows, key) => {
  * source gives it. It is the source's reading, never the thing's state, which
  * is its check's (ADR 0018 (ties)). Nothing where the source says nothing is wrong.
  */
-const reading = (r) => `<span${r.tone ? ` class="tone-${r.tone}"` : ""}>${say(r.says)}</span>`;
-
-const stateCell = (state) =>
-  `<span class="state tone-${TONE[state]}">${stateIcon(state, false, 12)}${word(state)}</span>`;
+const reading = (r) => toned(r.tone, say(r.says));
 
 /**
  * The Checks screen's list: every check, its results said in words as the
@@ -1111,59 +1160,39 @@ const stateCell = (state) =>
  */
 export function checksTable(all, view) {
   const engines = [...new Set(all.rows.map((r) => r.source))];
-  const areas = counts(all.rows, "area");
+  const areaName = (a) => (a ? t(`area.${a}`) : "");
+  // Why one fails, and what its engine says of its health.
+  const says = (c) => [c.health && say(c.health), c.failing && esc(c.why || "")].filter(Boolean).join(" · ");
   const columns = [
-    { id: "state", label: "col.state" },
     { id: "name", label: "col.check" },
-    { id: "area", label: "col.area" },
+    all.rows.some((r) => says(r.row)) && { id: "says", label: "closeup.details", opt: true, words: true, plain: true },
+    engines.length > 1 && { id: "source", label: "col.engine", opt: true },
+    { id: "area", label: "col.area", opt: true },
     { id: "recent", label: "col.recent" },
-    all.rows.some((r) => r.ms !== null) && { id: "ms", label: "col.response", num: true },
-    engines.length > 1 && { id: "source", label: "col.engine" },
+    all.rows.some((r) => r.ms !== null) && { id: "ms", label: "col.response", num: true, opt: true },
   ].filter(Boolean);
   const rows = narrow(all.rows, view);
-  const areaName = (a) => (a ? t(`area.${a}`) : "");
   const cells = rows.map(({ row: c }) => ({
-    state: stateCell(c.state),
-    name: `<a class="name" href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.name)}${by(c)}</a>${[
-      c.health && say(c.health),
-      c.failing && esc(c.why || ""),
-    ]
-      .filter(Boolean)
-      .map((d) => `<span class="detail">${d}</span>`)
-      .join("")}<span class="detail also">${[areaName(c.area), esc(c.source)].filter(Boolean).join(" · ")}</span>`,
+    name: named(c.state, areaIcon(c.area), c.name, `href="${esc(c.url)}" target="_blank" rel="noopener"`, by(c)),
+    says: says(c),
     area: areaName(c.area),
     recent: strip(c.recent, c.lately),
     ms: c.failing ? "" : ms(c.ms),
     source: esc(c.source),
   }));
-  const states = counts(all.rows, "state");
-  const chips = [
-    {
-      id: "state",
-      label: "col.state",
-      options: STATES.filter((s) => states.has(s)).map((s) => [s, word(s), states.get(s)]),
-    },
-    {
-      id: "area",
-      label: "col.area",
-      options: AREAS.filter((a) => areas.has(a)).map((a) => [a, areaName(a), areas.get(a)]),
-    },
-    engines.length > 1 && {
-      id: "source",
-      label: "col.engine",
-      options: [...counts(all.rows, "source")].map(([s, n]) => [s, esc(s), n]),
-    },
-  ].filter((c) => c !== false && c.options.length);
   return listOf({
     id: "list",
-    icon: "check",
     title: t("page.checks"),
-    sub: esc(list(engines)),
+    sources: engines,
     columns,
-    all: all.rows.length,
+    all: all.rows,
     rows,
     cells,
-    chips,
+    chips: [
+      stateChip(all.rows),
+      chipOf(all.rows, "area", "col.area", areaName, AREAS),
+      chipOf(all.rows, "source", "col.engine"),
+    ],
     view,
   });
 }
@@ -1175,34 +1204,31 @@ export function checksTable(all, view) {
  */
 export function appsTable(all, view) {
   const columns = [
-    { id: "state", label: "col.state" },
     { id: "name", label: "col.name" },
+    all.rows.some((r) => r.row.link.description) && {
+      id: "says",
+      label: "closeup.details",
+      opt: true,
+      words: true,
+      plain: true,
+    },
     all.rows.some((r) => r.ms !== null) && { id: "ms", label: "col.response", num: true },
   ].filter(Boolean);
   const rows = narrow(all.rows, view);
   const cells = rows.map((r) => ({
-    state: stateCell(r.state),
-    name: `<a class="name" href="${thingAddress("app", r.source, r.name)}">${esc(r.name)}</a>${r.row.link.description ? `<span class="detail">${esc(r.row.link.description)}</span>` : ""}${r.ms === null ? "" : `<span class="detail also">${ms(r.ms)}</span>`}`,
+    name: named(r.state, "apps", r.name, `href="${thingAddress("app", r.source, r.name)}"`),
+    says: esc(r.row.link.description ?? ""),
     ms: ms(r.ms),
   }));
-  const states = counts(all.rows, "state");
-  const chips = [
-    {
-      id: "state",
-      label: "col.state",
-      options: STATES.filter((s) => states.has(s)).map((s) => [s, word(s), states.get(s)]),
-    },
-  ];
   return listOf({
     id: "hosts",
-    icon: "apps",
     title: t("side.apps"),
     sub: t("apps.list_hint"),
     columns,
-    all: all.rows.length,
+    all: all.rows,
     rows,
     cells,
-    chips,
+    chips: [stateChip(all.rows)],
     view,
   });
 }
@@ -1213,30 +1239,31 @@ export function appsTable(all, view) {
  */
 export function unwatchedTable(all, view) {
   const columns = [
-    { id: "state", label: "col.state" },
     { id: "name", label: "col.name" },
+    all.rows.some((r) => r.row.description) && {
+      id: "says",
+      label: "closeup.details",
+      opt: true,
+      words: true,
+      plain: true,
+    },
     { id: "source", label: "col.kind" },
-  ];
+  ].filter(Boolean);
   const rows = narrow(all.rows, view);
   const kind = (k) => t(`kind.${k}`);
   const cells = rows.map(({ row: l, source }) => ({
-    state: stateCell("unknown"),
-    name: `<a class="name" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.name)}</a>${l.description ? `<span class="detail">${esc(l.description)}</span>` : ""}<span class="detail also">${kind(source)}</span>`,
+    name: named("unknown", "apps", l.name, `href="${esc(l.url)}" target="_blank" rel="noopener"`),
+    says: esc(l.description ?? ""),
     source: kind(source),
   }));
-  const kinds = counts(all.rows, "source");
-  const chips =
-    kinds.size > 1 ? [{ id: "source", label: "col.kind", options: [...kinds].map(([k, n]) => [k, kind(k), n]) }] : [];
   return listOf({
     id: "list",
-    icon: "eye",
     title: t("page.unwatched"),
-    sub: t("unwatched.hint"),
     columns,
-    all: all.rows.length,
+    all: all.rows,
     rows,
     cells,
-    chips,
+    chips: [chipOf(all.rows, "source", "col.kind", kind)],
     view,
   });
 }
@@ -1252,17 +1279,15 @@ const WHILE = { "new-clients": "new_clients" };
  */
 export function findingsTable(all) {
   const columns = [
-    { id: "state", label: "col.state", plain: true },
-    { id: "address", label: "col.address", plain: true },
-    { id: "fails", label: "col.fails_while", plain: true },
-    { id: "says", label: "col.found", plain: true },
+    { id: "name", label: "col.address", plain: true },
+    { id: "fails", label: "col.fails_while", plain: true, opt: true },
+    { id: "says", label: "col.found", plain: true, opt: true },
     { id: "copy", label: "col.copy", plain: true },
   ];
   const body = all.rows.map(({ row: f, state }) => ({
     id: f.address,
     cells: {
-      state: stateCell(state),
-      address: `${code(`/${f.address}`)}<span class="detail also">${say(f.says)}</span>`,
+      name: `<span class="nm">${stateIcon(state, true, 12)}${code(`/${f.address}`)}</span>`,
       fails: t(`finding.while.${WHILE[f.kind] ?? f.kind}`, { n: Number(/days=(\d+)/.exec(f.address)?.[1]) || 0 }),
       says: say(f.says),
       copy: `<button type="button" class="action" data-copy="${esc(to(f.address))}">${svg("copy")}<span>${t("finding.copy")}</span></button>`,
@@ -1271,96 +1296,124 @@ export function findingsTable(all) {
   const title = t("page.findings");
   const counted = `${title}, ${t("list.count", { shown: body.length, total: body.length })}`;
   return {
-    head: `<span class="ibox">${svg("search")}</span><div><h2 id="list-title">${title}</h2><p>${t("findings.hint")}</p></div>`,
     bar: "",
     body: table(columns, body, {}, counted),
     said: counted,
   };
 }
 
-/**
- * The tabs of an area's lists, one for each kind of thing it has, with its
- * count, the kind in view marked as current. Each is a link to the area's
- * page with that list, so that it works without a script and the address
- * keeps it.
- */
-export function kindTabs(lists, kind) {
-  const tab = (l) =>
-    `<a href="${to(PAGES.find((p) => p.kind === l.kind).href)}" data-kind="${l.kind}"${l.kind === kind ? ' aria-current="page"' : ""}>${t(`things.${l.kind}`)}<span class="count">${number(l.rows.length)}</span></a>`;
-  return `<nav class="tabs" aria-label="${esc(t("list.kinds"))}">${lists.map(tab).join("")}</nav>`;
-}
+// What a phone's row of each kind shows beside its name: the one or two
+// columns that tell its rows apart. The rest are left out there.
+const ON_PHONE = {
+  client: ["joins"],
+  device: ["up"],
+  port: ["speed"],
+  wifi: ["clients"],
+  segment: ["subnet"],
+  store: ["room"],
+  certificate: ["until"],
+};
 
 /**
- * One list of an area's things as the design's list, as hostsTable draws the
- * hosts: a state, a name that opens the close-up, then the columns the kind
- * has, the processor, memory and uptime of a device and each fact the source
- * gives. of is { kind, rows } as page() says it.
+ * One list of an area's things as the design's list: a name that opens the
+ * close-up, then the columns the kind has, each fact the source gives, what it
+ * says of the thing, and the processor, memory and uptime of a device. A
+ * client's are whose it is, what it joins through, its address and when it was
+ * last seen; its segment is a chip. of is { kind, rows } as page() says it,
+ * and now the moment a client was last seen before.
  */
-export function thingsTable(of, view) {
+export function thingsTable(of, view, now) {
   const { kind, rows: all } = of;
+  const client = kind === "client";
   const sources = [...new Set(all.map((r) => r.source))];
-  const has = (k) => all.some((r) => r[k] !== null);
-  const facts = [...new Set(all.flatMap((r) => r.facts.map((f) => f.label.key)))];
+  const has = (k) => all.some((r) => r[k] !== null && r[k] !== undefined);
+  // A source's words of a thing that isn't well, then what it adds of it. A
+  // client's is its MAC address, and a certificate's is a column already.
+  const said = (r) =>
+    client || kind === "certificate"
+      ? ""
+      : [
+          r.value && (NOT_WELL.has(r.tone) || (homeOf(kind).of === "storage" && kind !== "store"))
+            ? toned(r.tone, say(r.value))
+            : "",
+          r.detail && sayCode(r.detail),
+        ]
+          .filter(Boolean)
+          .join(" · ");
+  const facts = [...new Map(all.flatMap((r) => r.facts.map((f) => [f.label.key, f]))).values()]
+    .map(({ label }) => ({ id: factColumn(label), label: label.key }))
+    // Who issued a certificate can be as long as its every domain.
+    .map((c) => ({
+      ...c,
+      words: c.id === "issuer",
+      num: typeof all.find((r) => r[c.id] !== undefined)[c.id] === "number",
+    }));
+  const fact = (id) => facts.find((c) => c.id === id);
   const columns = [
-    { id: "state", label: "col.state" },
     { id: "name", label: "col.name" },
+    ...(client
+      ? [has("person") && { id: "person", label: "col.person" }, fact("joins"), fact("address")]
+      : facts.filter((c) => !c.num)),
     sources.length > 1 && { id: "source", label: "col.source" },
-    has("up") && { id: "up", label: "col.up", num: true },
+    all.some(said) && { id: "value", label: "closeup.details", words: true, plain: true },
+    ...(client ? [] : facts.filter((c) => c.num)),
     has("cpu") && { id: "cpu", label: "col.cpu", num: true },
     has("ram") && { id: "ram", label: "col.ram", num: true },
-    ...facts.map((key) => ({ id: factColumn({ key }), label: key })),
-    // What a source says of its backups, runs and folders, in its words.
-    kind in STORAGE_KINDS && kind !== "store" && { id: "value", label: "closeup.details", plain: true },
-  ].filter(Boolean);
+    !client && has("up") && { id: "up", label: "col.up", num: true },
+    client && has("last") && { id: "last", label: "col.seen", num: true },
+  ]
+    .filter(Boolean)
+    .map((c) => ({ ...c, opt: c.id !== "name" && !(ON_PHONE[kind] ?? ["value"]).includes(c.id) }));
   // A view that needs what a row has only where Overlook has a memory is left out without one.
   const fixed = (VIEWS[kind] ?? []).filter((v) => !v.needs || all.some((r) => r[v.needs]));
   // A list of certificates opens with the one that ends first.
   const sorted = kind === "certificate" && !view.sort ? { ...view, sort: "until" } : view;
   const rows = narrow(all, sorted, fixed);
-  // A store that isn't well says why first, as its source words it.
-  const said = (r) =>
-    [
-      kind === "store" && r.tone === "red" && r.value && say(r.value),
-      kind !== "certificate" && r.detail && sayCode(r.detail),
-    ]
-      .filter(Boolean)
-      .join(" · ");
   const percent = (f) => (f === null ? "" : t("percent", { n: Math.round(100 * f) }));
   const cells = rows.map((r) => ({
-    state: stateCell(r.state),
-    name: `<a class="name keep" href="${thingAddress(r.kind, r.source, r.id)}">${esc(r.name)}</a>${r.seen?.new ? newMark() : ""}${said(r) ? `<span class="detail">${said(r)}</span>` : ""}`,
+    name: named(
+      r.state,
+      kindIcon(kind),
+      r.name,
+      `href="${thingAddress(r.kind, r.source, r.id)}"`,
+      r.seen?.new ? newMark() : "",
+    ),
+    person: esc(r.person ?? ""),
     source: esc(r.source),
+    value: said(r),
     up: r.up === null ? "" : span(r.up),
+    last: r.up !== null ? t("ago.now") : r.seen ? ago(new Date(r.seen.last), now) : "",
     cpu: percent(r.cpu),
     ram: percent(r.ram),
-    value: [r.value && say(r.value), kind !== "store" && kind !== "certificate" && r.detail && sayCode(r.detail)]
-      .filter(Boolean)
-      .join(" · "),
-    ...Object.fromEntries(r.facts.map((f) => [factColumn(f.label), say(f.value)])),
+    ...Object.fromEntries(
+      r.facts.map((f) => [factColumn(f.label), (MACHINE_FACTS.has(f.label.key) ? sayCode : say)(f.value)]),
+    ),
   }));
-  const states = counts(all, "state");
-  const chips = [
-    {
-      id: "state",
-      label: "col.state",
-      options: STATES.filter((s) => states.has(s)).map((s) => [s, word(s), states.get(s)]),
-    },
-    sources.length > 1 && {
-      id: "source",
-      label: "col.source",
-      options: [...counts(all, "source")].map(([s, n]) => [s, esc(s), n]),
-    },
-  ].filter(Boolean);
+  const segments = counts(all, "segment");
+  segments.delete(undefined);
+  const fresh = all.filter((r) => r.seen?.new).length;
   return listOf({
     id: "hosts",
-    icon: STORAGE_KINDS[kind] ?? SECURITY_KINDS[kind] ?? "network",
     title: t(`things.${kind}`),
-    sub: esc(list(sources)),
+    sources,
+    holds: client
+      ? [
+          t("holds.clients", { n: all.length }),
+          segments.size && t("holds.segments", { n: segments.size }),
+          fresh && t("holds.new", { n: fresh }),
+        ]
+          .filter(Boolean)
+          .join(" · ")
+      : undefined,
     columns,
-    all: all.length,
+    all,
     rows,
     cells,
-    chips,
+    chips: [
+      stateChip(all),
+      ...(client ? [chipOf(all, "segment", "unifi.fact.segment"), chipOf(all, "wifi", "things.wifi")] : []),
+      chipOf(all, "source", "col.source"),
+    ],
     view: sorted,
     views: viewsBar({ views: fixed, rows: all, view }),
   });
@@ -1375,13 +1428,12 @@ export function thingsTable(of, view) {
 export function guestsTable(all, view, hosts) {
   const sources = [...new Set(all.rows.map((r) => r.source))];
   const columns = [
-    { id: "state", label: "col.state" },
     { id: "name", label: "col.name" },
-    { id: "what", label: "col.what" },
-    all.rows.some((r) => r.host) && { id: "host", label: "col.host" },
-    sources.length > 1 && { id: "source", label: "col.source" },
-    { id: "says", label: "col.says" },
-    all.rows.some((r) => r.up !== null) && { id: "up", label: "col.up", num: true },
+    { id: "what", label: "col.what", opt: true },
+    all.rows.some((r) => r.host) && { id: "host", label: "col.host", opt: true },
+    sources.length > 1 && { id: "source", label: "col.source", opt: true },
+    { id: "says", label: "col.says", words: true, plain: true },
+    all.rows.some((r) => r.up !== null) && { id: "up", label: "col.up", num: true, opt: true },
   ].filter(Boolean);
   const rows = narrow(all.rows, view, VIEWS.guest);
   const what = (w) => t(`what.${w}`);
@@ -1392,43 +1444,26 @@ export function guestsTable(all, view, hosts) {
         ? `<a href="${link("host", r.source, r.host)}">${esc(r.host)}</a>`
         : esc(r.host);
   const cells = rows.map((r) => ({
-    state: stateCell(r.state),
-    name: `<a class="name" href="${thingAddress("guest", r.source, r.ref)}">${esc(r.name)}</a>${r.detail ? `<span class="detail">${sayCode(r.detail)}</span>` : ""}<span class="detail also">${[what(r.what), esc(r.source), r.host && esc(r.host), r.says && say(r.says)].filter(Boolean).join(" · ")}</span>`,
+    name: named(r.state, "box", r.name, `href="${thingAddress("guest", r.source, r.ref)}"`),
     what: what(r.what),
     host: host(r),
     source: esc(r.source),
-    says: r.says ? say(r.says) : "",
+    says: r.says ? reading(r) : "",
     up: r.up === null ? "" : span(r.up),
   }));
-  const states = counts(all.rows, "state");
-  const kinds = counts(all.rows, "what");
-  const chips = [
-    {
-      id: "state",
-      label: "col.state",
-      options: STATES.filter((x) => states.has(x)).map((x) => [x, word(x), states.get(x)]),
-    },
-    {
-      id: "what",
-      label: "col.what",
-      options: WHATS.filter((w) => kinds.has(w)).map((w) => [w, what(w), kinds.get(w)]),
-    },
-    sources.length > 1 && {
-      id: "source",
-      label: "col.source",
-      options: [...counts(all.rows, "source")].map(([x, n]) => [x, esc(x), n]),
-    },
-  ].filter(Boolean);
   return listOf({
     id: "hosts",
-    icon: "box",
     title: t("page.guests"),
-    sub: esc(list(sources)),
+    sources,
     columns,
-    all: all.rows.length,
+    all: all.rows,
     rows,
     cells,
-    chips,
+    chips: [
+      stateChip(all.rows),
+      chipOf(all.rows, "what", "col.what", what, WHATS),
+      chipOf(all.rows, "source", "col.source"),
+    ],
     view,
     views: viewsBar({ views: VIEWS.guest, rows: all.rows, view }),
   });
@@ -1441,145 +1476,94 @@ export function guestsTable(all, view, hosts) {
 export function stacksTable(all, view) {
   const sources = [...new Set(all.rows.map((r) => r.source))];
   const columns = [
-    { id: "state", label: "col.state" },
     { id: "name", label: "col.stack" },
-    sources.length > 1 && { id: "source", label: "col.source" },
+    sources.length > 1 && { id: "source", label: "col.source", opt: true },
     { id: "running", label: "col.running", num: true },
   ].filter(Boolean);
   const rows = narrow(all.rows, view);
-  const running = (r) => t("stack.running", { running: r.running, n: r.total });
   const cells = rows.map((r) => ({
-    state: stateCell(r.state),
-    name: `<a class="name" href="${thingAddress("stack", r.source, r.name)}">${esc(r.name)}</a><span class="detail also">${[esc(r.source), running(r)].join(" · ")}</span>`,
+    name: named(r.state, "stack", r.name, `href="${thingAddress("stack", r.source, r.name)}"`),
     source: esc(r.source),
-    running: running(r),
+    running: t("stack.running", { running: r.running, n: r.total }),
   }));
-  const states = counts(all.rows, "state");
-  const chips = [
-    {
-      id: "state",
-      label: "col.state",
-      options: STATES.filter((x) => states.has(x)).map((x) => [x, word(x), states.get(x)]),
-    },
-    sources.length > 1 && {
-      id: "source",
-      label: "col.source",
-      options: [...counts(all.rows, "source")].map(([x, n]) => [x, esc(x), n]),
-    },
-  ].filter(Boolean);
   return listOf({
     id: "hosts",
-    icon: "stack",
     title: t("page.stacks"),
-    sub: esc(list(sources)),
+    sources,
     columns,
-    all: all.rows.length,
+    all: all.rows,
     rows,
     cells,
-    chips,
+    chips: [stateChip(all.rows), chipOf(all.rows, "source", "col.source")],
     view,
   });
 }
 
 /**
- * The Network area's resolvers as the design's list: each one's state, its
- * lookups and the share it blocked, with whether it blocks under its name,
- * and a way into its close-up. Its own name is its source, so there is no
- * column for it.
+ * The Network area's resolvers as the design's list: whether each blocks, its
+ * lookups and the share it blocked, and a way into its close-up. Its own name
+ * is its source, so there is no column for it.
  */
 export function resolversTable(all, view) {
   const columns = [
-    { id: "state", label: "col.state" },
     { id: "name", label: "col.resolver" },
-    { id: "lookups", label: "col.lookups", num: true },
+    all.rows.some((r) => r.blocking) && { id: "blocking", label: "resolver.blocking", opt: true, plain: true },
+    all.rows.some((r) => r.detail) && { id: "says", label: "closeup.details", opt: true, words: true, plain: true },
+    { id: "lookups", label: "col.lookups", num: true, opt: true },
     { id: "blocked", label: "col.blocked", num: true },
-  ];
+  ].filter(Boolean);
   const rows = narrow(all.rows, view);
   const cells = rows.map((r) => ({
-    state: stateCell(r.state),
-    name: `<a class="name" href="${thingAddress("resolver", r.source, r.name, r.product)}">${esc(r.name)}</a>${[
-      r.blocking && say(r.blocking),
-      r.detail && say(r.detail),
-    ]
-      .filter(Boolean)
-      .map((d) => `<span class="detail">${d}</span>`)
-      .join("")}`,
+    name: named(r.state, "dns", r.name, `href="${thingAddress("resolver", r.source, r.name, r.product)}"`),
+    blocking: r.blocking ? say(r.blocking) : "",
+    says: r.detail ? say(r.detail) : "",
     lookups: r.lookups === null ? "" : number(r.lookups),
     blocked: r.blocked === null ? "" : t("percent", { n: r.blocked }),
   }));
-  const states = counts(all.rows, "state");
-  const chips = [
-    {
-      id: "state",
-      label: "col.state",
-      options: STATES.filter((s) => states.has(s)).map((s) => [s, word(s), states.get(s)]),
-    },
-  ];
   return listOf({
     id: "resolvers",
-    icon: "network",
     title: t("section.resolvers"),
     sub: esc(list(all.rows.map((r) => r.name))),
     columns,
-    all: all.rows.length,
+    all: all.rows,
     rows,
     cells,
-    chips,
+    chips: [stateChip(all.rows)],
     view,
   });
 }
 
 /**
- * The Network area's routes as the design's list: each one's state, what it
- * is called and where it sends traffic, and the source where more than one
- * gives routes. A phone's row says where it sends under its name.
+ * The Security area's routes as the design's list: what each is called, where
+ * it sends traffic, what its source says of it, and the source where more than
+ * one gives routes.
  */
 export function routesTable(all, view) {
   const sources = [...new Set(all.rows.map((r) => r.source))];
+  // Its kind, and what is wrong where its source says so.
+  const says = (r) => [r.kind && toned(r.tone, say(r.kind)), r.detail && say(r.detail)].filter(Boolean).join(" · ");
   const columns = [
-    { id: "state", label: "col.state" },
     { id: "name", label: "col.route" },
     { id: "to", label: "col.sends_to" },
-    sources.length > 1 && { id: "source", label: "col.source" },
+    { id: "says", label: "closeup.details", opt: true, words: true, plain: true },
+    sources.length > 1 && { id: "source", label: "col.source", opt: true },
   ].filter(Boolean);
   const rows = narrow(all.rows, view);
   const cells = rows.map((r) => ({
-    state: stateCell(r.state),
-    name: `<a class="name" href="${thingAddress("route", r.source, r.name)}">${r.title.name ? esc(r.name) : say(r.title)}</a>${[
-      r.kind && say(r.kind),
-      r.detail && say(r.detail),
-    ]
-      .filter(Boolean)
-      .map((d) => `<span class="detail">${d}</span>`)
-      .join(
-        "",
-      )}<span class="detail also">${[code(r.to), sources.length > 1 && esc(r.source)].filter(Boolean).join(" · ")}</span>`,
+    name: named(r.state, "globe", r.title, `href="${thingAddress("route", r.source, r.name)}"`),
     to: code(r.to),
+    says: says(r),
     source: esc(r.source),
   }));
-  const states = counts(all.rows, "state");
-  const chips = [
-    {
-      id: "state",
-      label: "col.state",
-      options: STATES.filter((s) => states.has(s)).map((s) => [s, word(s), states.get(s)]),
-    },
-    sources.length > 1 && {
-      id: "source",
-      label: "col.source",
-      options: [...counts(all.rows, "source")].map(([s, n]) => [s, esc(s), n]),
-    },
-  ].filter(Boolean);
   return listOf({
     id: "routes",
-    icon: "plug",
     title: t("section.routes"),
-    sub: esc(list(sources)),
+    sources,
     columns,
-    all: all.rows.length,
+    all: all.rows,
     rows,
     cells,
-    chips,
+    chips: [stateChip(all.rows), chipOf(all.rows, "source", "col.source")],
     view,
   });
 }

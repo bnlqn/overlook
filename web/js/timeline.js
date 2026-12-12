@@ -4,6 +4,7 @@
 
 import { LIMIT, listBar, stateIcon, svg } from "./draw.js";
 import { fitLanes, lanes } from "./lanes.js";
+import { endOf } from "./lists.js";
 import { AROUND, narrowTimeline, parseTimeline, timelineQuery } from "./page.js";
 import { PAGES } from "./pages.js";
 import { start } from "./shell.js";
@@ -105,16 +106,7 @@ function draw(m, { all = true } = {}) {
     total: inRange.length,
   });
   if (all) $("record-bar").innerHTML = bar;
-  else {
-    // The count and Clear change as the owner types; the field stays.
-    const fresh = document.createElement("div");
-    fresh.innerHTML = bar;
-    const current = $("record-bar");
-    current.querySelector(".list-count").replaceWith(fresh.querySelector(".list-count"));
-    const [had, has] = [current.querySelector("[data-clear]"), fresh.querySelector("[data-clear]")];
-    if (had && !has) had.remove();
-    else if (!had && has) current.querySelector(".list-bar").append(has);
-  }
+  else $("record-bar").querySelector(".list-end").outerHTML = endOf(bar);
   $("record-body").innerHTML = body(items, m.now);
   return items;
 }

@@ -1005,7 +1005,7 @@ test("an app is pinned, kept across a reload, and nothing kept is sent to the se
   }
 });
 
-test("a fixed view is chosen above a list, kept in the address, and left with All", { skip }, async () => {
+test("a fixed view is chosen above a list, kept in the address, and left by pressing it again", { skip }, async () => {
   const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank" });
   const { sessionId } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });
   const to = (method, params) => cdp.send(method, params, sessionId);
@@ -1014,27 +1014,81 @@ test("a fixed view is chosen above a list, kept in the address, and left with Al
     return result.value;
   };
   const rows = () => run(`document.querySelectorAll("#hosts-body tbody tr").length`);
-  const pressed = () => run(`document.querySelector("#hosts-views [aria-pressed=true]")?.dataset.view`);
+  const pressed = () => run(`document.querySelector("#hosts [data-view][aria-pressed=true]")?.dataset.view`);
   try {
     await to("Page.enable");
     await to("Page.navigate", { url: `http://127.0.0.1:${server.address().port}/servers/guests` });
     await cdp.event("Page.loadEventFired", sessionId);
     for (let i = 0; i < 200 && !(await rows()); i++) await new Promise((r) => setTimeout(r, 50));
     const all = await rows();
-    assert.equal(await pressed(), "");
+    assert.equal(await pressed(), undefined);
     // Nothing offers to make a view of the owner's own.
-    assert.ok(!(await run(`!!document.querySelector("#hosts-views input, [data-view-save]")`)));
+    assert.ok(!(await run(`!!document.querySelector(".views input, [data-view-save]")`)));
     await run(`document.querySelector("[data-view=not_running]").click()`);
     assert.match(await run(`location.search`), /view=not_running/);
     assert.equal(await pressed(), "not_running");
     assert.ok((await rows()) < all);
-    await run(`document.querySelector("[data-view='']").click()`);
+    await run(`document.querySelector("[data-view=not_running]").click()`);
     assert.equal(await run(`location.search`), "");
     assert.equal(await rows(), all);
   } finally {
     await cdp.send("Target.closeTarget", { targetId });
   }
 });
+test("a list's chips, its search and its walk: / , a chip set and let go, j with the close-up after it, a phone's Filter", {
+  skip,
+}, async () => {
+  const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank" });
+  const { sessionId } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });
+  const to = (method, params) => cdp.send(method, params, sessionId);
+  const run = async (expression) => (await to("Runtime.evaluate", { expression, awaitPromise: true })).result.value;
+  const key = async (k) => {
+    await run(
+      `(document.activeElement ?? document.body).dispatchEvent(new KeyboardEvent("keydown", { key: "${k}", bubbles: true }))`,
+    );
+    await new Promise((r) => setTimeout(r, 50));
+  };
+  const rows = () => run(`document.querySelectorAll("#hosts tbody tr").length`);
+  try {
+    await to("Page.enable");
+    await to("Page.navigate", { url: `http://127.0.0.1:${server.address().port}/network/clients` });
+    await cdp.event("Page.loadEventFired", sessionId);
+    for (let i = 0; !(await rows()); i++) {
+      assert.ok(i < 200, "the list never drew");
+      await new Promise((r) => setTimeout(r, 50));
+    }
+    const all = await rows();
+    await run(
+      `const s = document.querySelector("[data-filter=wifi]"); s.value = "Guest"; s.dispatchEvent(new Event("change", { bubbles: true }))`,
+    );
+    assert.equal(await run(`location.search`), "?wifi=Guest");
+    assert.ok((await rows()) < all);
+    assert.equal(await run(`document.querySelector(".chip.kept .v").textContent`), "Guest");
+    await run(`document.querySelector("[data-unset]").click()`);
+    assert.equal(await run(`location.search`), "");
+    assert.equal(await rows(), all);
+    await run(`document.activeElement.blur()`);
+    await key("/");
+    assert.ok(await run(`document.activeElement.matches("[data-search]")`), "/ reaches the list's search");
+    await run(`document.activeElement.blur()`);
+    await key("j");
+    await key("Enter");
+    const first = await run(`location.hash`);
+    assert.match(first, /^#client\//);
+    await key("j");
+    assert.notEqual(await run(`location.hash`), first, "the close-up follows the walk");
+    await key("Escape");
+    // On a phone the chips wait behind one.
+    await to("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+    const seen = () => run(`document.querySelector("[data-filter=state]").closest(".chip").checkVisibility()`);
+    assert.equal(await seen(), false);
+    await run(`document.querySelector("[data-chips]").click()`);
+    assert.equal(await seen(), true);
+  } finally {
+    await cdp.send("Target.closeTarget", { targetId });
+  }
+});
+
 test("the frame is the design's: its groups, its trail, its freshness and band, five entries on a phone", {
   skip,
 }, async () => {
@@ -1275,6 +1329,20 @@ test("controls: none shown until offered; then pills, a band while one runs, a t
       3,
       "greyed while one runs on it",
     );
+    // On a list, the rows selected put their own bar in the list bar's place; the head selects them all.
+    await to("Page.navigate", { url: `http://127.0.0.1:${server.address().port}/servers/guests` });
+    await cdp.event("Page.loadEventFired", sessionId);
+    await wait(`!!document.querySelector("#hosts tbody tr")`, "the list never drew");
+    await run(controlsAct(SIGNED));
+    await run(`document.querySelector("[data-select]").click()`);
+    assert.match(await run(`document.querySelector(".sel-bar b").textContent`), /^1 /);
+    assert.equal(await run(`document.querySelector("#hosts .list-bar").checkVisibility()`), false);
+    assert.equal(await run(`document.querySelectorAll("tr.chosen").length`), 1);
+    await run(`document.querySelector("[data-select-all]").click()`);
+    assert.equal(await run(`document.querySelectorAll("tbody tr:not(.chosen)").length`), 0);
+    await run(`document.querySelector("[data-sel-clear]").click()`);
+    assert.equal(await run(`document.querySelectorAll(".sel-bar, tr.chosen").length`), 0);
+    assert.equal(await run(`document.querySelector("#hosts .list-bar").checkVisibility()`), true);
     // The page only reads until the owner asks: nothing it did was a write.
     assert.ok(
       asked.every((r) => r.startsWith("GET ")),
@@ -1331,13 +1399,13 @@ test("the Network's tabs show a list each, and a client's close-up opens with Re
       await new Promise((r) => setTimeout(r, 50));
     }
     assert.equal(await rows(), 40, "the clients first");
-    await run(`document.querySelector('[data-kind="segment"]').click()`);
+    await run(`document.querySelector('#tabs [href$="network/segments"]').click()`);
     await cdp.event("Page.loadEventFired", sessionId);
     for (let i = 0; i < 200 && (await rows()) !== 3; i++) await new Promise((r) => setTimeout(r, 50));
     assert.equal(await rows(), 3);
     // A tab is a link to its list's page, which the browser goes to.
     assert.equal(await run(`location.pathname`), "/network/segments");
-    await run(`document.querySelector('[data-kind="client"]').click()`);
+    await run(`document.querySelector('#tabs [href$="network/clients"]').click()`);
     await cdp.event("Page.loadEventFired", sessionId);
     for (let i = 0; i < 200 && (await rows()) !== 40; i++) await new Promise((r) => setTimeout(r, 50));
     assert.equal(await run(`location.pathname`), "/network/clients");
