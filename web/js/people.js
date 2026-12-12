@@ -21,16 +21,20 @@ let last = null;
 // Clients named in a row before "+N".
 const CHIPS = 4;
 
-/** Up to two initials, the first letters of the first two words of a name. */
-const initials = (name) =>
-  name
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((w) => [...w][0] ?? "")
-    .join("")
-    .toLocaleUpperCase();
+/** Two initials: the first letters of a name's first two words, or the first two of its only one. */
+const initials = (name) => {
+  const [one = "", two = ""] = name.trim().split(/\s+/);
+  return (two ? [...one][0] + [...two][0] : [...one].slice(0, 2).join("")).toLocaleUpperCase();
+};
 
-/** A person as a row: their face, their name, how many things are theirs, and the first of them as chips. */
+/** What a person is on now: their clients that are online, by name. */
+const now = (p) => {
+  const on = p.clients.filter((c) => c.here).map((c) => c.name);
+  if (!p.clients.length) return t("people.no_things");
+  return on.length ? t("people.on", { names: on }) : t("people.off");
+};
+
+/** A person as a row: their face, their name, what they are on now, and the first of their things as chips. */
 function row(p) {
   const chips = p.clients
     .slice(0, CHIPS)
@@ -39,7 +43,7 @@ function row(p) {
   const rest = p.clients.length - CHIPS;
   return `<a class="row person" href="${thingAddress("person", "", p.name)}">
     <span class="face" aria-hidden="true">${esc(initials(p.name))}</span>
-    <span class="who"><span class="name">${esc(p.name)}</span><span class="detail">${p.clients.length ? t("people.things", { n: p.clients.length }) : t("people.no_things")}</span></span>
+    <span class="who"><span class="name">${esc(p.name)}</span><span class="detail">${now(p)}</span></span>
     <span class="chips">${chips}${rest > 0 ? `<span class="fact-chip">${t("list.more", { n: rest })}</span>` : ""}</span>
   </a>`;
 }
@@ -105,8 +109,6 @@ function draw(m) {
       : "";
   const list = $("people");
   list.hidden = !m.people.length;
-  document.querySelector("#people .lst-head").innerHTML =
-    `<span class="ibox">${svg("people")}</span><div><h2 id="people-title">${t("page.people")}</h2><p>${t("people.summary", { n: m.people.length })}</p></div>`;
   $("people-body").innerHTML = m.people.map(row).join("");
   drawCloseup();
 }

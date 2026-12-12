@@ -368,10 +368,14 @@ export function selectable(list, kind) {
   const rows = [...list.querySelectorAll("tbody tr")];
   const offers = state.offers.filter((o) => o.kind === kind && o.level !== "stopping");
   list.querySelector(".sel-bar")?.remove();
+  bar.querySelector(".list-bar")?.removeAttribute("hidden");
   if (!state.signed || !offers.length || !rows.length) return;
   const head = list.querySelector("thead tr");
   if (head && !head.querySelector(".c-sel"))
-    head.insertAdjacentHTML("afterbegin", `<th class="c-sel"><span class="spoken">${t("control.select")}</span></th>`);
+    head.insertAdjacentHTML(
+      "afterbegin",
+      `<th class="c-sel"><input type="checkbox" data-select-all aria-label="${esc(t("control.select_all"))}"></th>`,
+    );
   for (const row of rows) {
     if (row.querySelector(".c-sel")) continue;
     const name = row.querySelector("a.name")?.textContent ?? "";
@@ -387,19 +391,26 @@ export function selectable(list, kind) {
     const some = selected.size > 0;
     bar.querySelector(".list-bar")?.toggleAttribute("hidden", some);
     if (some) bar.insertAdjacentHTML("beforeend", selectionBar(selected.size, offers));
+    for (const row of rows) {
+      const on = selected.has(row.dataset.id);
+      row.classList.toggle("chosen", on);
+      row.querySelector("[data-select]").checked = on;
+    }
+    const every = list.querySelector("[data-select-all]");
+    every.checked = selected.size === rows.length;
+    every.indeterminate = some && !every.checked;
   };
   paint();
   list.onchange = (e) => {
-    const box = e.target.closest("[data-select]");
+    const box = e.target.closest("[data-select], [data-select-all]");
     if (!box) return;
-    const id = box.closest("tr").dataset.id;
-    box.checked ? selected.add(id) : selected.delete(id);
+    const some = box.matches("[data-select]") ? [box.closest("tr")] : rows;
+    for (const { dataset } of some) box.checked ? selected.add(dataset.id) : selected.delete(dataset.id);
     paint();
   };
   bar.onclick = (e) => {
     if (e.target.closest("[data-sel-clear]")) {
       selected.clear();
-      for (const b of list.querySelectorAll("[data-select]")) b.checked = false;
       return paint();
     }
     const many = e.target.closest("[data-many]");
