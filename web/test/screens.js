@@ -21,8 +21,66 @@
 export const SCREENS = {
   // The frame round every page but sign-in and setup (#225).
   frame: {
-    visits: /^(demo|small|large)-/,
-    shows: [],
+    visits: /^(demo|small|large)-.*desktop-/,
+    shows: [
+      ["the demo's band", ".demo-band"],
+      ["the sidebar's mark", ".side .ws-mark .mark"],
+      ["the homelab's name", ".side .ws-text small"],
+      ["the sidebar's button that folds it", ".side [data-fold]"],
+      ["the sidebar's first entries", ".side .grp:first-child .nav", 3],
+      ["the areas", ".side [data-area]"],
+      ["the entry of Checks", '.side .nav[href$="checks"]'],
+      ["the entry of Sources", "#source-count"],
+      ["the entry of Settings", '.side .grp:last-child .nav[href$="settings"]'],
+      ["the trail", ".bar .crumbs"],
+      ["the freshness", ".bar #fresh"],
+      ["the search field", ".bar [data-palette] kbd"],
+    ],
+    without: [
+      ["the demo's link in the top bar", ".bar .demo-band, .bar .demo-tag"],
+      ["a button to read again", "[data-refresh]"],
+      ["the bottom bar", ".bbar"],
+    ],
+  },
+  framePhone: {
+    visits: /^(demo|small|large)-.*phone-/,
+    shows: [
+      ["the demo's band", ".demo-band"],
+      ["the bottom bar", ".bbar"],
+      ["its five entries", ".bbar .bb", 5],
+      ["the screen's name", '.bar .crumbs [aria-current="page"]'],
+      ["the freshness", ".bar #fresh"],
+      ["the search button", ".bar [data-palette]"],
+    ],
+    without: [
+      ["the demo's link in the top bar", ".bar .demo-band, .bar .demo-tag"],
+      ["a button to read again", "[data-refresh]"],
+      ["the sidebar", ".side"],
+    ],
+  },
+  // The rail the sidebar folds to, whose icons have one mark at most (conformance P4).
+  rail: {
+    visits: /^rail-/,
+    shows: [
+      ["the rail's mark", ".side .ws-mark .mark"],
+      ["the areas", ".side [data-area]"],
+      ["the trail", ".bar .crumbs"],
+      ["the freshness", ".bar #fresh"],
+      ["the search field", ".bar [data-palette] kbd"],
+    ],
+    without: [
+      ["the button that folds the sidebar", "[data-fold]"],
+      ["a group's eyebrow", ".side .eyebrow"],
+      ["a button to read again", "[data-refresh]"],
+    ],
+  },
+  // The pinned apps, which the demo has once the browser has pinned some.
+  pinned: {
+    visits: /^demo-kept-desktop-/,
+    shows: [
+      ["the group of pinned apps", "#side-pinned .eyebrow"],
+      ["a pinned app's logo", "#side-pinned .nav .app-icon", 3],
+    ],
     without: [],
   },
 
@@ -95,9 +153,26 @@ export const SCREENS = {
 
   // The lists (#231).
   lists: {
-    visits: /^(demo|large)-(servers-guests|network-clients)-/,
-    shows: [],
-    without: [],
+    visits: /^((demo|large)-servers-guests|demo-network-clients)-/,
+    shows: [
+      ["the screen's title", "main h1"],
+      ["the list tabs", "#tabs .tabs"],
+      ["the tab in view", "#tabs [aria-current=page]", 1],
+      ["the saved views", "#hosts .views"],
+      ["the list bar", "#hosts .list-bar"],
+      ["the search", "#hosts .search"],
+      ["the count line", "#hosts .list-count"],
+      ["the table's head", "#hosts thead th"],
+      ["a row's state", "#hosts td .nm > .si"],
+      ["its kind", "#hosts td .nm > .ic"],
+      ["its name", "#hosts td .nm > .name"],
+    ],
+    without: [
+      ["the area's name over the title", ".screen-head .eyebrow"],
+      ["a head repeating the title", "#hosts .lst-head"],
+      ["a State column", "#hosts .c-state"],
+      ["a second line in a row", "#hosts td .detail"],
+    ],
   },
 
   // A close-up over its list (#232).

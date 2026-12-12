@@ -105,6 +105,14 @@ export function t(key, args = {}) {
   });
 }
 
+/**
+ * A list's name inside a sentence, such as "Search clients": its capital goes
+ * where it is only the capital a title starts with, so DNS and Wi-Fi keep
+ * theirs, and German keeps every noun's.
+ */
+export const inSentence = (name) =>
+  !locale.startsWith("de") && /^\p{Lu}\p{Ll}+( \p{Ll}+)*$/u.test(name) ? name.toLocaleLowerCase(locale) : name;
+
 /** A message as the English table has it, such as a README heading. */
 export const english = (key) => words.en[key] ?? key;
 

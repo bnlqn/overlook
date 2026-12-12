@@ -62,16 +62,24 @@ function shell() {
   const count = (id, calm = false) => `<span class="count${calm ? " calm" : ""}" id="${id}" hidden></span>`;
   const areas = PAGES.filter((p) => p.area).map(
     (p) =>
-      `<a class="nav" href="${to(p.href)}"${p.area === inArea ? ' aria-current="page"' : ""} data-area="${p.area}" data-tip="${pageName(p)}" hidden>${svg(p.icon)}<span class="nm">${pageName(p)}</span><i class="slot"></i><span class="count" hidden></span></a>`,
+      `<a class="nav" href="${to(p.href)}"${p.area === inArea ? ' aria-current="page"' : ""} data-area="${p.area}" data-tip="${pageName(p)}" hidden>${svg(p.icon)}<span class="nm">${pageName(p)}</span><i class="slot"></i></a>`,
   );
   const group = (words, inner, id = "") =>
     `<div class="grp"${id ? ` id="${id}"` : ""}><p class="eyebrow">${t(words)}</p>${inner}</div>`;
   document.body.classList.toggle("folded", kept(FOLDED) === "1");
+  // The demo is most people's first sight of Overlook, reached from a link
+  // elsewhere, so a band over the page says it's a demo and leads to the
+  // repository. It is no part of the page: the frame under it is the same.
+  const demo = DEMO
+    ? `<p class="demo-band"><b>${t("demo")}</b><a href="${REPO}" target="_blank" rel="noopener">${t("demo.repo")}${svg("out")}</a></p>`
+    : "";
+  // ponytail: the config gives the homelab no name, so it has the one the
+  // design gives every homelab; when it does, its name goes in the small line.
   document.body.insertAdjacentHTML(
     "afterbegin",
-    `<aside class="side" id="side">
+    `${demo}<aside class="side" id="side">
       <div class="ws">
-        <a class="ws-name" href="${to("")}"><span class="ws-mark">${MARK()}</span><span class="ws-text"><b>Overlook</b><small id="ws-state"></small></span></a>
+        <a class="ws-name" href="${to("")}"><span class="ws-mark">${MARK()}</span><span class="ws-text"><b>Overlook</b><small>${t("homelab.name")}</small></span><span class="spoken" id="ws-state"></span></a>
         <button class="icon-btn fold" type="button" data-fold aria-pressed="${document.body.classList.contains("folded")}" aria-label="${esc(t("side.fold"))}">${svg("sidebar")}</button>
       </div>
       <nav aria-label="Overlook">
@@ -81,7 +89,7 @@ function shell() {
           ${entry(TIMELINE, HERE === TIMELINE)}
         </div>
         ${group("side.areas", areas.join(""))}
-        ${group("side.watching", entry(CHECKS, [CHECKS, ...PAGES.filter((p) => p.of === "checks")].includes(HERE), count("check-count", true)) + entry(PEOPLE, HERE === PEOPLE).replace("<a ", '<a id="nav-people" hidden '))}
+        ${group("side.watching", entry(CHECKS, [CHECKS, ...PAGES.filter((p) => p.of === "checks")].includes(HERE), count("check-count", true)) + entry(PEOPLE, HERE === PEOPLE).replace("<a ", "<a data-people hidden "))}
         <div class="grp" id="side-pinned" hidden><p class="eyebrow">${t("side.pinned")}</p><div></div></div>
         <div class="grp">${entry(SOURCES, HERE === SOURCES, count("source-count", true))}${entry(SETTINGS, HERE === SETTINGS || HERE.of === "settings")}</div>
       </nav>
@@ -94,17 +102,11 @@ function shell() {
       <a class="bb" href="${to("timeline")}"${HERE === TIMELINE ? ' aria-current="page"' : ""}>${svg("clock")}${pageName(TIMELINE)}</a>
     </nav>
     <div class="sheet" id="areas-sheet" role="group" aria-label="${t("side.areas")}"></div>
-    <div class="sheet menu" id="more-sheet" role="group" aria-label="${esc(t("bar.more"))}">${entry(CHECKS, false)}</div>
+    <div class="sheet menu" id="more-sheet" role="group" aria-label="${esc(t("bar.more"))}">${entry(CHECKS, false)}${entry(PEOPLE, false).replace("<a ", "<a data-people hidden ")}${entry(SOURCES, false)}${entry(SETTINGS, false)}</div>
     <div class="scrim" data-menu></div>`,
   );
-  // The demo is most people's first sight of Overlook, reached from a link
-  // elsewhere, so its bar, which stays in sight, says it's a demo and leads
-  // to the repository. The short words take the long ones' place on a phone.
-  const demo = DEMO
-    ? `<a class="demo-link" href="${REPO}" target="_blank" rel="noopener"><span class="demo-tag">${t("demo")}</span><span class="demo-long">${t("demo.repo")}</span><span class="demo-short">${t("demo.repo.short")}</span>${svg("out")}</a>`
-    : "";
   // The trail says where the owner is, each step a link but the last; on a
-  // phone it is the way back to the parent.
+  // phone it is the last alone, after a way back to the parent.
   const trail = [PARENT, HERE].filter(Boolean);
   const steps = trail
     .map((p, i) =>
@@ -114,7 +116,7 @@ function shell() {
     )
     .join("");
   const back = PARENT
-    ? `<a class="back" href="${to(PARENT.href)}">${svg("chevron", "ic flip")}${pageName(PARENT)}</a>`
+    ? `<a class="icon-btn back" href="${to(PARENT.href)}" aria-label="${esc(pageName(PARENT))}">${svg("chevron", "ic flip")}</a>`
     : "";
   // The ⋯ menu is the overview's, where a phone finds what the bottom bar has no room for.
   const more =
@@ -124,11 +126,9 @@ function shell() {
   const screen = document.createElement("div");
   screen.className = "screen";
   screen.innerHTML = `<div class="top"><header class="bar">
-      <nav class="crumbs" aria-label="${esc(t("bar.where"))}"><ol>${steps}</ol></nav>${back}
+      ${back}<nav class="crumbs" aria-label="${esc(t("bar.where"))}"><ol>${steps}</ol></nav>
       <span class="bar-end">
-        ${demo}
-        <span class="fresh" id="fresh"></span><span class="spoken" id="fresh-said" role="status"></span>
-        <button class="icon-btn spin" type="button" data-refresh aria-label="${t("refresh")}">${svg("refresh")}</button>
+        <a class="fresh" id="fresh" href="${to(SOURCES.href)}"></a><span class="spoken" id="fresh-said" role="status"></span>
         <button class="kbd-btn" type="button" data-palette>${svg("search")}<span>${t("search")}</span>${key("command", "K")}</button>${more}
         <button class="icon-btn who" type="button" data-signout hidden data-tip="${esc(t("signout"))}" aria-label="${esc(t("signout"))}">${svg("people")}</button>
       </span></header>
@@ -145,13 +145,18 @@ function shell() {
     const open = !!id && !$(id).classList.contains("open");
     for (const s of document.querySelectorAll(".sheet")) s.classList.toggle("open", open && s.id === id);
     document.body.classList.toggle("nav-open", open);
+    // The menu hangs from the bar, which the demo's band pushes down until the page scrolls.
+    if (open) $("more-sheet").style.top = `${document.querySelector(".bar").getBoundingClientRect().bottom}px`;
     for (const b of document.querySelectorAll("[data-sheet]"))
       b.setAttribute("aria-expanded", String(open && b.dataset.sheet === id));
   };
   document.addEventListener("click", (e) => {
     const opener = e.target.closest("[data-sheet]");
     if (opener) sheet(opener.dataset.sheet);
-    else if (e.target.closest("[data-menu]")) sheet(null);
+    else if (e.target.closest("[data-band]")) {
+      const open = $("band").classList.toggle("open");
+      for (const b of document.querySelectorAll("[data-band]")) b.setAttribute("aria-expanded", String(open));
+    } else if (e.target.closest("[data-menu]")) sheet(null);
     else if (e.target.closest("[data-fold]")) {
       const folded = document.body.classList.toggle("folded");
       e.target.closest("[data-fold]").setAttribute("aria-pressed", String(folded));
@@ -172,19 +177,21 @@ function shell() {
 
 // The sidebar from what the page says: the areas shown, their state icons, the
 // counts of what waits, and the apps the browser pinned, a state icon for each
-// with a check. An icon's state is spoken, as the count's problems are.
+// with a check. An icon's state is spoken, and an area's problems after it.
 function paintShell(m) {
-  $("side").querySelector(".ws-mark").innerHTML = MARK(m.homelab.state);
-  // ponytail: the head's second line is the homelab's state, since the config
-  // gives the homelab no name; when it does, its name goes here.
+  // The mark is lit in ember while a problem is open, whatever else is up.
+  const lit = m.problems.length ? "down" : m.homelab.state;
+  $("side").querySelector(".ws-mark").innerHTML = MARK(lit);
   $("ws-state").textContent = word(m.homelab.state);
-  // The tab shows the mark in the homelab's state, and how many problems.
-  document.querySelector('link[rel="icon"]').href = tabIcon(m.homelab.state);
+  // The tab shows the same mark, and how many problems.
+  document.querySelector('link[rel="icon"]').href = tabIcon(lit);
   document.title = tabTitle(m.problems.length, HERE === HOME ? "" : pageName(HERE));
-  // An area that is up is only its name and its state, said aloud; one that
-  // isn't shows its state icon and how many problems are in it.
+  // An area that is up, or that no check judges, is only its name, and its
+  // state said aloud; one that isn't up shows its state icon.
   const stateOf = (area) =>
-    area.state === "up" ? `<span class="spoken">${word("up")}</span>` : stateIcon(area.state, true, 12);
+    area.state === "up" || !area.judged
+      ? `<span class="spoken">${word(area.state)}</span>`
+      : stateIcon(area.state, true, 12);
   const problems = (area) => (area.problems.length ? t("status.problems", { n: area.problems.length }) : "");
   // A count, with its noun said aloud, in each place it shows; nothing where nothing waits.
   const counted = (n, said, ...ids) => {
@@ -197,22 +204,19 @@ function paintShell(m) {
   for (const a of document.querySelectorAll(".side [data-area]")) {
     const area = m.areas.find((x) => x.area === a.dataset.area);
     a.hidden = !area.shown;
-    a.querySelector(".slot").innerHTML = stateOf(area);
-    const count = a.querySelector(".count");
-    count.hidden = !area.problems.length;
-    count.innerHTML = area.problems.length
-      ? `<span aria-hidden="true">${number(area.problems.length)}</span><span class="spoken">${problems(area)}</span>`
-      : "";
+    a.querySelector(".slot").innerHTML =
+      stateOf(area) + (problems(area) ? `<span class="spoken">${problems(area)}</span>` : "");
   }
   // People are in the sidebar once the owner has said who they are, and not before.
-  $("nav-people").hidden = !m.people.length;
+  for (const a of document.querySelectorAll("[data-people]")) a.hidden = !m.people.length;
   // What waits for the owner, said with its noun, beside Chores; and the checks that aren't well, beside Checks.
   const waits = m.chores.waiting;
   counted(waits, waits ? t("chores.waiting", { n: waits }) : "", "chore-count", "bar-chore-count");
   const wrong = m.problems.length + m.failing.length;
   counted(wrong, wrong ? t("side.checks_wrong", { n: wrong }) : "", "check-count");
-  // A source that didn't answer is what Sources is for, so the count sits beside it.
-  counted(m.missing.length, t("fresh.missing", { n: m.missing.length }), "source-count");
+  // How many sources were read, of how many: the one that didn't answer is the freshness's and the band's to say.
+  const read = m.sources.length - m.missing.length;
+  counted(read, t("sources.summary", { read, n: m.sources.length }), "source-count");
   counted(m.problems.length, t("status.problems", { n: m.problems.length }), "problem-count", "bar-count");
   const shown = PAGES.filter((p) => p.area)
     .map((p) => [p, m.areas.find((x) => x.area === p.area)])
@@ -252,14 +256,15 @@ document.addEventListener("overlook:pins", () => last && paintPinned(last));
 addEventListener("storage", (e) => e.key === PINNED && last && paintPinned(last));
 
 // The band under the bar, only while a source didn't answer: which one, when,
-// and which area is missing what it gives. Two at most, then how many more.
+// and which area is missing what it gives, with the way to Sources. Two at
+// most, then how many more. On a phone each is one line, whose ⋯ opens the rest.
 function paintBand(m) {
   // The reasons, a control running first: two are shown, then how many more.
   const reasons = [
     ...bandRows(current().running, Date.now()),
     ...m.missing.map(
       (s) =>
-        `<p class="silent">${stateIcon("notice", false, 16)}<span>${t(s.area ? "band.silent_area" : "band.silent", { name: s.name, at: m.read ?? m.now, area: s.area })}</span></p>`,
+        `<p class="silent">${stateIcon("notice", false, 12)}<span>${t(s.area ? "band.silent_area" : "band.silent", { name: s.name, at: m.read ?? m.now, area: s.area })}</span><a href="${to(SOURCES.href)}">${t("page.sources")}</a><button class="icon-btn" type="button" data-band aria-expanded="${$("band").classList.contains("open")}" aria-label="${esc(t("bar.more"))}">${svg("more")}</button></p>`,
     ),
   ];
   const rows = reasons.slice(0, 2);
@@ -282,7 +287,17 @@ document.addEventListener("click", (e) => {
   if (e.target.closest("[data-signout]")) signOut();
 });
 
-// The freshness in the top bar: how old the reading is, written, and
+// The freshness as it is written: in words, and as short as a phone's bar has
+// room for, after the notice's icon where something didn't answer.
+function paintFresh(long, short, missing) {
+  const el = $("fresh");
+  el.className = `fresh${missing ? " missing" : ""}`;
+  el.setAttribute("aria-label", long);
+  el.innerHTML = `${missing ? stateIcon("notice", false, 12) : ""}<span class="long">${long}</span><span class="short">${short}</span>`;
+  return el;
+}
+
+// The freshness in the top bar, which opens Sources: how old the reading is, written, and
 // counted up every second; when a source didn't answer, how many are missing.
 // A screen reader is told only when another goes missing.
 function fresh() {
@@ -290,10 +305,7 @@ function fresh() {
   const n = last.missing.length;
   const old = last.read === null ? null : Date.now() - last.read;
   const long = n ? t("fresh.missing", { n }) : old === null ? "" : t("fresh.read", { ms: old });
-  const short = n ? number(n) : old === null ? "" : age(old);
-  const el = $("fresh");
-  el.className = `fresh${n ? " missing" : ""}`;
-  el.innerHTML = `${n ? stateIcon("notice", false, 12) : svg("clock")}<span class="long">${long}</span><span class="short" aria-hidden="true">${short}</span>`;
+  const el = paintFresh(long, old === null ? "" : age(old), n > 0);
   if (last.read !== null) el.dataset.tip = when(last.read, Date.now());
   if (missed !== n) {
     if (missed !== null && n > missed) $("fresh-said").textContent = long;
@@ -490,6 +502,17 @@ function palette() {
   document.addEventListener("click", (e) => {
     if (e.target.closest("[data-palette]")) open();
   });
+  // A list's bar, wherever it is drawn: a set chip's close lets its value go,
+  // and a phone's Filter chip shows the others.
+  document.addEventListener("click", (e) => {
+    const select = e.target.closest("[data-unset]")?.parentElement.querySelector("select");
+    if (select) {
+      select.value = "";
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    const fold = e.target.closest("[data-chips]");
+    if (fold) fold.setAttribute("aria-expanded", fold.getAttribute("aria-expanded") !== "true");
+  });
   let g = 0;
   document.addEventListener("keydown", (e) => {
     const typing = e.target.closest("input, textarea, [contenteditable]");
@@ -500,9 +523,12 @@ function palette() {
       return;
     }
     if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
+    // On a list's page / searches the list, as its field says, and elsewhere everything.
     if (e.key === "/") {
       e.preventDefault();
-      open();
+      const field = document.querySelector(".list-bar:not([hidden]) [data-search]");
+      if (field) field.focus();
+      else open();
       return;
     }
     const p = Date.now() - g < 800 && pages().find((p) => p.key === e.key.toLowerCase());
@@ -597,7 +623,7 @@ function whereFocused() {
 
 /**
  * Draws the page from a new snapshot now, every minute while it shows, on
- * coming back to it, and on ↻. draw gets what page() says of the snapshot, at the moment it was
+ * coming back to it, and when something the owner did has changed it. draw gets what page() says of the snapshot, at the moment it was
  * read.
  */
 export async function start(draw) {
@@ -619,9 +645,7 @@ export async function start(draw) {
       const m = read && page(DEMO ? asIfNow(read, now) : read, now);
       answered = !!m;
       if (!m) {
-        $("fresh").className = "fresh missing";
-        $("fresh").innerHTML =
-          `${stateIcon("notice", false, 12)}<span class="long">${t("overlook.no_answer")}</span><span class="short" aria-hidden="true"></span>`;
+        paintFresh(t("overlook.no_answer"), "", true);
         return;
       }
       last = m;
@@ -640,7 +664,6 @@ export async function start(draw) {
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) run();
   });
-  document.addEventListener("click", (e) => {
-    if (e.target.closest("[data-refresh]")) run();
-  });
+  // What the owner did changed something: a control ended, or a fact was said.
+  document.addEventListener("overlook:read", run);
 }

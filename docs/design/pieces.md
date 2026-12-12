@@ -73,14 +73,15 @@ named by the state: `down`, `down-text`, `down-tint`, `down-line`.
   - **The trail** at the left: each step a link in `name` `ink-3`, the last in `ink-1`,
     separated by a 12 px chevron in `ink-ash`.
   - **At the right:** the freshness; then the search, a 36 px field on `sunk` with a line-1
-    edge, `radius-3`, 280 px wide, holding a search icon, "Search" in `small` `ink-3` and the
+    edge, `radius-3`, 280 px wide, 200 on the rail, holding a search icon, "Search" in `small` `ink-3` and the
     key hint ⌘K at its end, as in the mockups; then, signed in, the owner's initials in a 28 px
     circle that opens sign-out.
 - **Behaves:** stays at the top while the screen scrolls; gains `shadow-1` only once something
   is under it.
 - **Reads aloud:** a banner landmark; the trail as a breadcrumb navigation.
-- **Phone:** a back chevron with the parent's name, the freshness as its icon and "12 s", and
-  the search as a 40 px icon button.
+- **Phone:** a back chevron to the parent, where there is one, then the screen's own name; the
+  freshness as "12 s", and the search as a 40 px icon button. On the overview, ⋯ after it opens
+  Checks, People, Sources and Settings.
 - **On:** every screen.
 
 ### Band
@@ -118,9 +119,9 @@ named by the state: `down`, `down-text`, `down-tint`, `down-line`.
 
 **For** naming a screen and holding what works on all of it.
 
-- **Looks:** the area as an eyebrow in `ink-3` ("Network"); the screen's name in `heading`
-  `ink-1` beneath; a line in `small` `ink-3` that says what it holds ("112 clients on 4
-  segments, 3 new this week"). At the right, level with the name: the range switch where the
+- **Looks:** the screen's name in `heading` `ink-1`, with nothing over it, since the trail
+  names the area; a line in `small` `ink-3` beneath that says what it holds ("112 clients · 4
+  segments · 3 new this week"). At the right, level with the name: the range switch where the
   screen has charts, then the screen's own buttons, outlined pills, with at most one primary.
 - **Phone:** the switch and buttons wrap under the line.
 - **On:** every area's overview and list.
@@ -453,8 +454,8 @@ from the mockups' model tiles.
 **For** a titled list of rows, or a chart, on an area's page.
 
 - **Looks:** `section`, a line-1 edge, `radius-4`. A head 20 px inside: its title in `title`
-  `ink-1` with a count or a line in `small` `ink-3` beneath, and at the right one outlined pill
-  ("All 112" with a drawn arrow). Rows inside run edge to edge, separated by line-1 rules that
+  `ink-1` with a line in `small` `ink-3` beneath, and no box or logo beside it; at the right a
+  count, or one link ("Show all" with a drawn arrow). Rows inside run edge to edge, separated by line-1 rules that
   start at the rows' text.
 - **Reads aloud:** a region named by its title.
 - **On:** every area.
@@ -472,16 +473,16 @@ from the mockups' model tiles.
   browser keeps both.
 - **Reads aloud:** a table with its caption ("Clients, 38 of 112, sorted by last seen");
   `aria-sort` on the sorted head.
-- **Phone:** the name column and one or two that matter; the rest go into the row's second
-  line.
+- **Phone:** the name column and one or two that matter, one line a row; the rest are in the
+  close-up.
 - **On:** every list.
 
 ### Row
 
 **For** one thing in a table.
 
-- **Looks:** the state icon; the kind icon; the name in `name` `ink-1` with a second line in
-  `small` `ink-3` where the list has one; then its columns in `cell`. A new thing has the new icon after
+- **Looks:** one line, 48 px: the state icon; the kind icon; the name in `name` `ink-1` with a
+  dotted line beneath; then its columns in `cell`. The state has no column of its own. A new thing has the new icon after
   its name; a greyed fact from a source that didn't answer is `ink-3`, its time in a tooltip.
 - **Behaves:** the whole row opens the close-up; the name peeks after `delay-peek`; the
   checkbox, when shown, selects.
@@ -494,15 +495,18 @@ from the mockups' model tiles.
 - **Looks:** a row above the table: the search field (its icon, and the key hint `/`), filter
   chips for the list's columns ("State Any", "Segment IoT", "Wi-Fi Any"), and at the right the
   count, "38 of 112", in `meta` `ink-3`, and "Clear" as a link when anything is set.
-- **Behaves:** typing filters at once; every filter is in the address.
-- **Phone:** the search field on its own line; chips scroll sideways.
+  A chip that is set has `press` behind it and a close icon, which lets it go.
+- **Behaves:** typing filters at once; every filter is in the address. `/` goes to the search.
+- **Phone:** the search field on its own line; the chips fold into one, Filter, and only those
+  that are set stay out.
 
 ### Saved views
 
 **For** the fixed ways of looking at a list: "New this week", "Unknown", "Poor signal".
 
 - **Looks:** a segmented switch above the list bar, each choice with its count in `meta`; the new
-  icon before "New this week". Past four, they become filter chips.
+  icon before "New this week". One with nothing in it is left out, and there is no All: a view
+  is let go by pressing it again, or by Clear. Past four, they become one filter chip.
 - **On:** every list that has them in the plan.
 
 ### Selection bar
@@ -510,7 +514,8 @@ from the mockups' model tiles.
 **For** the controls that work on many rows at once.
 
 - **Looks:** replaces the list bar while rows are selected: "3 selected" in `name`, the
-  controls as outlined pills ("Mark known", "Update"), and "Clear".
+  controls as outlined pills ("Mark known", "Update"), and "Clear". The box in the table's head
+  selects every row shown; a selected row has `press` behind it.
 - **Behaves:** a control on many asks once, listing every thing it will change.
 
 ### More rows
