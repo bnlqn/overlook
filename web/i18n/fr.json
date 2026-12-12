@@ -32,6 +32,7 @@
     "other": "{up} sur {n} contrôles OK"
   },
   "area.checks_hint": "les 30 derniers résultats",
+  "homelab.name": "Homelab",
   "side.areas": "Zones",
   "side.watching": "Surveillance",
   "side.pinned": "Épinglées",
@@ -231,26 +232,50 @@
     "one": "{n} problème à traiter",
     "other": "{n} problèmes à traiter"
   },
-  "status.areas_down": "{areas:areas} en panne",
-  "status.areas_degraded": "{areas:areas} en mode dégradé",
-  "status.every_down": "Toutes les zones en panne",
-  "status.every_degraded": "Toutes les zones en mode dégradé",
+  "status.read": "lu à {at:second}",
+  "status.nothing_down": "Rien n’est en panne",
+  "status.down_since": "En panne depuis {at:stamp} : {name}.",
+  "status.checks_are_down": {
+    "one": "{names:list} est en panne.",
+    "other": "{names:list} sont en panne."
+  },
+  "status.failing_of": "{name} est en échec, {run} sur {threshold}.",
+  "status.checks_failing": {
+    "one": "{names:list} est en échec.",
+    "other": "{names:list} sont en échec."
+  },
+  "status.chores": {
+    "one": "{n} tâche d’entretien, quand vous aurez un moment.",
+    "other": "{n} tâches d’entretien, quand vous aurez un moment."
+  },
+  "status.fact_failing": {
+    "one": "<b>{n}</b> en échec",
+    "other": "<b>{n}</b> en échec"
+  },
+  "status.fact_notices": {
+    "one": "<b>{n}</b> avis",
+    "other": "<b>{n}</b> avis"
+  },
+  "status.fact_chores": {
+    "one": "<b>{n}</b> tâche",
+    "other": "<b>{n}</b> tâches"
+  },
+  "status.fact_clients": {
+    "one": "<b>{n}</b> client",
+    "other": "<b>{n}</b> clients"
+  },
+  "status.day": "Dernières 24 heures",
+  "status.day_failing": {
+    "one": "{n} heure avec des échecs",
+    "other": "{n} heures avec des échecs"
+  },
+  "status.now": "maintenant",
   "status.checks_down": "{names:list} en panne",
-  "status.quiet_since": "Calme depuis le {at:day}",
-  "status.quiet_for": "Calme depuis {ms:span}",
+  "status.quiet_for": "Tout est calme depuis {ms:span}",
   "status.checks": {
     "one": "{n} contrôle",
     "other": "{n} contrôles"
   },
-  "status.areas": {
-    "one": "dans {n} zone",
-    "other": "dans {n} zones"
-  },
-  "actions.merge": {
-    "one": "Fusionner {n} mise à jour",
-    "other": "Fusionner {n} mises à jour"
-  },
-  "actions.everything": "Tout le reste",
   "problems.title": "Problèmes",
   "problem.since": "en panne depuis {at:clock}, {ms:span}",
   "problem.open": "Ouvrir dans {source}",

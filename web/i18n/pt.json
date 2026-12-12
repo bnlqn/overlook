@@ -32,6 +32,7 @@
     "other": "{up} de {n} verificações no ar"
   },
   "area.checks_hint": "os últimos 30 resultados",
+  "homelab.name": "Homelab",
   "side.areas": "Áreas",
   "side.watching": "Vigilância",
   "side.pinned": "Fixados",
@@ -231,26 +232,50 @@
     "one": "{n} problema a resolver",
     "other": "{n} problemas a resolver"
   },
-  "status.areas_down": "{areas:areas} fora do ar",
-  "status.areas_degraded": "Degradação em {areas:areas}",
-  "status.every_down": "Todas as áreas fora do ar",
-  "status.every_degraded": "Todas as áreas degradadas",
+  "status.read": "lido às {at:second}",
+  "status.nothing_down": "Nada fora do ar",
+  "status.down_since": "Fora do ar desde {at:stamp}: {name}.",
+  "status.checks_are_down": {
+    "one": "{names:list} está fora do ar.",
+    "other": "{names:list} estão fora do ar."
+  },
+  "status.failing_of": "{name} está falhando, {run} de {threshold}.",
+  "status.checks_failing": {
+    "one": "{names:list} está falhando.",
+    "other": "{names:list} estão falhando."
+  },
+  "status.chores": {
+    "one": "{n} afazer para quando você tiver um tempinho.",
+    "other": "{n} afazeres para quando você tiver um tempinho."
+  },
+  "status.fact_failing": {
+    "one": "<b>{n}</b> falhando",
+    "other": "<b>{n}</b> falhando"
+  },
+  "status.fact_notices": {
+    "one": "<b>{n}</b> aviso",
+    "other": "<b>{n}</b> avisos"
+  },
+  "status.fact_chores": {
+    "one": "<b>{n}</b> afazer",
+    "other": "<b>{n}</b> afazeres"
+  },
+  "status.fact_clients": {
+    "one": "<b>{n}</b> cliente",
+    "other": "<b>{n}</b> clientes"
+  },
+  "status.day": "Últimas 24 horas",
+  "status.day_failing": {
+    "one": "{n} hora com falhas",
+    "other": "{n} horas com falhas"
+  },
+  "status.now": "agora",
   "status.checks_down": "{names:list} fora do ar",
-  "status.quiet_since": "Sem problemas desde {at:day}",
-  "status.quiet_for": "Sem problemas há {ms:span}",
+  "status.quiet_for": "Tudo tranquilo há {ms:span}",
   "status.checks": {
     "one": "{n} verificação",
     "other": "{n} verificações"
   },
-  "status.areas": {
-    "one": "em {n} área",
-    "other": "em {n} áreas"
-  },
-  "actions.merge": {
-    "one": "Mesclar {n} atualização",
-    "other": "Mesclar {n} atualizações"
-  },
-  "actions.everything": "Todo o resto",
   "problems.title": "Problemas",
   "problem.since": "fora do ar desde as {at:clock}, {ms:span}",
   "problem.open": "Abrir em {source}",

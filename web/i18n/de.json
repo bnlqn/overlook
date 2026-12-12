@@ -32,6 +32,7 @@
     "other": "{up} von {n} Checks OK"
   },
   "area.checks_hint": "die letzten 30 Ergebnisse",
+  "homelab.name": "Homelab",
   "side.areas": "Bereiche",
   "side.watching": "Überwachung",
   "side.pinned": "Angeheftet",
@@ -231,26 +232,50 @@
     "one": "{n} Problem braucht dich",
     "other": "{n} Probleme brauchen dich"
   },
-  "status.areas_down": "{areas:areas} ausgefallen",
-  "status.areas_degraded": "{areas:areas} eingeschränkt",
-  "status.every_down": "Alle Bereiche ausgefallen",
-  "status.every_degraded": "Alle Bereiche eingeschränkt",
+  "status.read": "gelesen um {at:second}",
+  "status.nothing_down": "Nichts ist ausgefallen",
+  "status.down_since": "{name} ist seit {at:stamp} ausgefallen.",
+  "status.checks_are_down": {
+    "one": "{names:list} ist ausgefallen.",
+    "other": "{names:list} sind ausgefallen."
+  },
+  "status.failing_of": "{name} schlägt fehl, {run} von {threshold}.",
+  "status.checks_failing": {
+    "one": "{names:list} schlägt fehl.",
+    "other": "{names:list} schlagen fehl."
+  },
+  "status.chores": {
+    "one": "{n} Aufgabe, wenn du Zeit hast.",
+    "other": "{n} Aufgaben, wenn du Zeit hast."
+  },
+  "status.fact_failing": {
+    "one": "<b>{n}</b> fehlerhaft",
+    "other": "<b>{n}</b> fehlerhaft"
+  },
+  "status.fact_notices": {
+    "one": "<b>{n}</b> Hinweis",
+    "other": "<b>{n}</b> Hinweise"
+  },
+  "status.fact_chores": {
+    "one": "<b>{n}</b> Aufgabe",
+    "other": "<b>{n}</b> Aufgaben"
+  },
+  "status.fact_clients": {
+    "one": "<b>{n}</b> Client",
+    "other": "<b>{n}</b> Clients"
+  },
+  "status.day": "Letzte 24 Stunden",
+  "status.day_failing": {
+    "one": "{n} Stunde mit Fehlern",
+    "other": "{n} Stunden mit Fehlern"
+  },
+  "status.now": "jetzt",
   "status.checks_down": "{names:list} ausgefallen",
-  "status.quiet_since": "Ruhig seit {at:day}",
-  "status.quiet_for": "Ruhig seit {ms:span}",
+  "status.quiet_for": "Seit {ms:span} alles ruhig",
   "status.checks": {
     "one": "{n} Check",
     "other": "{n} Checks"
   },
-  "status.areas": {
-    "one": "in {n} Bereich",
-    "other": "in {n} Bereichen"
-  },
-  "actions.merge": {
-    "one": "{n} Update mergen",
-    "other": "{n} Updates mergen"
-  },
-  "actions.everything": "Alles andere",
   "problems.title": "Probleme",
   "problem.since": "ausgefallen seit {at:clock}, {ms:span}",
   "problem.open": "In {source} öffnen",
