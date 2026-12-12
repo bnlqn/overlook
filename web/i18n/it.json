@@ -32,6 +32,7 @@
     "other": "{up} su {n} controlli up"
   },
   "area.checks_hint": "gli ultimi 30 risultati",
+  "homelab.name": "Homelab",
   "side.areas": "Aree",
   "side.watching": "Sorveglianza",
   "side.pinned": "Fissate",
@@ -177,9 +178,6 @@
   "closeup.charts": "Grafici",
   "closeup.first_seen": "Visto per la prima volta",
   "closeup.last_seen": "Visto per l'ultima volta",
-  "closeup.standing": "Nuovo o già noto",
-  "closeup.new": "Nuovo",
-  "closeup.known": "Noto",
   "closeup.online": "Online",
   "closeup.presence": "Online per {n} delle ultime {total} ore",
   "closeup.memory": "Memoria",
@@ -195,11 +193,13 @@
     "other": "{n} query nell'arco di {ms:span}"
   },
   "lookups.note": "Legato tramite l'indirizzo che il client ha ora.",
-  "closeup.others": "Altri host",
   "closeup.busiest": "I più attivi",
-  "closeup.others_resolvers": "Altri resolver",
-  "closeup.others_routes": "Altre route",
   "closeup.close": "Chiudi",
+  "closeup.fill": "Riempi lo schermo",
+  "closeup.copy": "Copia il suo indirizzo",
+  "closeup.more": "Altre azioni",
+  "closeup.mac": "MAC",
+  "closeup.read": "Letto da {names:list} alle {at:second}",
   "closeup.open": "Apri in {source}",
   "closeup.jump": "Parti di questa vista dettagliata",
   "closeup.address": "Indirizzo",
@@ -239,26 +239,50 @@
     "one": "{n} problema da risolvere",
     "other": "{n} problemi da risolvere"
   },
-  "status.areas_down": "{areas:areas} down",
-  "status.areas_degraded": "{areas:areas} in stato degradato",
-  "status.every_down": "Tutte le aree down",
-  "status.every_degraded": "Tutte le aree degradate",
+  "status.read": "letto alle {at:second}",
+  "status.nothing_down": "Niente è down",
+  "status.down_since": "{name}, down da: {at:stamp}.",
+  "status.checks_are_down": {
+    "one": "{names:list} è down.",
+    "other": "{names:list} sono down."
+  },
+  "status.failing_of": "{name} è in errore, {run} su {threshold}.",
+  "status.checks_failing": {
+    "one": "{names:list} è in errore.",
+    "other": "{names:list} sono in errore."
+  },
+  "status.chores": {
+    "one": "{n} faccenda, quando hai un momento.",
+    "other": "{n} faccende, quando hai un momento."
+  },
+  "status.fact_failing": {
+    "one": "<b>{n}</b> in errore",
+    "other": "<b>{n}</b> in errore"
+  },
+  "status.fact_notices": {
+    "one": "<b>{n}</b> avviso",
+    "other": "<b>{n}</b> avvisi"
+  },
+  "status.fact_chores": {
+    "one": "<b>{n}</b> faccenda",
+    "other": "<b>{n}</b> faccende"
+  },
+  "status.fact_clients": {
+    "one": "<b>{n}</b> client",
+    "other": "<b>{n}</b> client"
+  },
+  "status.day": "Ultime 24 ore",
+  "status.day_failing": {
+    "one": "{n} ora con errori",
+    "other": "{n} ore con errori"
+  },
+  "status.now": "adesso",
   "status.checks_down": "{names:list} down",
-  "status.quiet_since": "Nessun problema da {at:day}",
-  "status.quiet_for": "Nessun problema da {ms:span}",
+  "status.quiet_for": "Tutto tranquillo da {ms:span}",
   "status.checks": {
     "one": "{n} controllo",
     "other": "{n} controlli"
   },
-  "status.areas": {
-    "one": "in {n} area",
-    "other": "in {n} aree"
-  },
-  "actions.merge": {
-    "one": "Merge di {n} aggiornamento",
-    "other": "Merge di {n} aggiornamenti"
-  },
-  "actions.everything": "Tutto il resto",
   "problems.title": "Problemi",
   "problem.since": "down dalle {at:clock}, {ms:span}",
   "problem.open": "Apri in {source}",
@@ -1143,10 +1167,13 @@
   "page.settings": "Impostazioni",
   "settings.ties": "Legami",
   "closeup.called": "La sua fonte lo chiama",
-  "closeup.watched": "Sorvegliato da",
   "closeup.not_watched": "Nessun controllo lo sorveglia",
   "closeup.things": "Elementi",
   "closeup.kept": "Conservato in",
+  "tie.runs_on": "Gira su",
+  "tie.through": "Si connette tramite",
+  "tie.serves": "Serve",
+  "tie.part_of": "Fa parte di",
   "tie.person": "Appartiene a",
   "tie.same": "Stessa macchina di",
   "tie.watched": "Sorvegliato da",

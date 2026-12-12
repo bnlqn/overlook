@@ -4,6 +4,7 @@
 // page of its own beneath the area's, with that list alone. It writes what
 // page() says of the area (page.js) and decides nothing.
 
+import { answer, dress } from "./closeup.js";
 import { decorate, selectable } from "./controls.js";
 import {
   appCloseup,
@@ -124,6 +125,7 @@ const rowsOf = () => [...document.querySelectorAll("main .list tbody tr")];
 function closed() {
   const row = rowsOf().find((r) => r.dataset.id === shown);
   shown = "";
+  panel.classList.remove("full");
   row?.focus();
 }
 
@@ -147,10 +149,12 @@ function drawCloseup(m) {
   const inside = panel.contains(document.activeElement);
   const at = controls().indexOf(document.activeElement);
   const scrolled = panel.scrollTop;
+  const menu = !!panel.querySelector(":popover-open");
   const id = `${want.source}/${want.name}`;
   const tool = want.kind !== "app" && m.tools.find((x) => x.link.name === want.source)?.link;
   // What the owner says of things, for the ties a close-up draws.
   c.owned = { things: m.things, people: m.people };
+  c.read = m.read;
   panel.innerHTML = c.app
     ? appCloseup(c)
     : c.thing
@@ -179,6 +183,7 @@ function drawCloseup(m) {
       },
       m,
     );
+  dress(panel, menu && id === shown);
   if (id === shown) panel.scrollTop = scrolled;
   if (wasHidden || (inside && id !== shown)) panel.querySelector("#cu-name").focus();
   else if (inside) controls()[at]?.focus();
@@ -234,25 +239,7 @@ document.addEventListener("overlook:controls", () => {
   for (const l of LISTS) selectable($(l.id), l.id === "hosts" ? KIND : l.id.replace(/s$/, ""));
 });
 
-panel.addEventListener("click", (e) => {
-  if (e.target.closest("[data-close]")) {
-    e.preventDefault();
-    location.hash = "";
-  }
-  const jump = e.target.closest("[data-jump]");
-  if (jump) $(jump.dataset.jump).scrollIntoView({ block: "start" });
-});
-$("cu-scrim").addEventListener("click", () => {
-  location.hash = "";
-});
-
-// The section in view is the one the jump row marks.
-panel.addEventListener("scroll", () => {
-  const top = panel.getBoundingClientRect().top + panel.querySelector(".cu-jump").offsetHeight + 16;
-  const jumps = [...panel.querySelectorAll("[data-jump]")];
-  const here = jumps.findLast((b) => $(b.dataset.jump).getBoundingClientRect().top <= top) ?? jumps[0];
-  for (const b of jumps) b.toggleAttribute("aria-current", b === here);
-});
+answer(panel, $("cu-scrim"));
 
 // A list's own page names it once, at its top.
 if (HERE.list) {
@@ -268,12 +255,10 @@ for (const l of LISTS)
     if (row && !e.target.closest("a, .c-sel")) row.querySelector("a.name")?.click();
   });
 
-// j and k walk the rows of every list, the one reached showing its ring.
+// j and k walk the rows of every list, the one reached showing its ring, and
+// so do the arrow keys from a row or with a close-up open; from anywhere else
+// they scroll the page, as they do everywhere.
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && !panel.hidden && !e.defaultPrevented) {
-    location.hash = "";
-    return;
-  }
   if (e.key === "Enter" && e.target.matches("main .list tbody tr")) {
     e.target.querySelector("a.name")?.click();
     return;

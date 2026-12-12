@@ -30,6 +30,7 @@
     "other": "검사 {n}개 중 {up}개 정상"
   },
   "area.checks_hint": "최근 결과 30개",
+  "homelab.name": "홈랩",
   "side.areas": "영역",
   "side.watching": "감시",
   "side.pinned": "고정됨",
@@ -168,9 +169,6 @@
   "closeup.charts": "차트",
   "closeup.first_seen": "처음 확인",
   "closeup.last_seen": "마지막 확인",
-  "closeup.standing": "신규 또는 기존",
-  "closeup.new": "신규",
-  "closeup.known": "기존",
   "closeup.online": "온라인",
   "closeup.presence": "최근 {total}시간 중 {n}시간 온라인",
   "closeup.memory": "기록",
@@ -185,11 +183,13 @@
     "other": "최근 {ms:span} 동안 {n}건 조회"
   },
   "lookups.note": "클라이언트가 지금 쓰는 주소로 연결했습니다.",
-  "closeup.others": "다른 호스트",
   "closeup.busiest": "상위",
-  "closeup.others_resolvers": "다른 리졸버",
-  "closeup.others_routes": "다른 라우트",
   "closeup.close": "닫기",
+  "closeup.fill": "화면 채우기",
+  "closeup.copy": "주소 복사",
+  "closeup.more": "기타 작업",
+  "closeup.mac": "MAC",
+  "closeup.read": "{at:second}에 {names:list}에서 읽음",
   "closeup.open": "{source}에서 열기",
   "closeup.jump": "이 상세 보기의 각 부분",
   "closeup.address": "주소",
@@ -223,23 +223,41 @@
   "status.problems": {
     "other": "확인이 필요한 문제 {n}개"
   },
-  "status.areas_down": "{areas:areas} 다운",
-  "status.areas_degraded": "{areas:areas} 성능 저하",
-  "status.every_down": "모든 영역 다운",
-  "status.every_degraded": "모든 영역 성능 저하",
+  "status.read": "{at:second}에 읽음",
+  "status.nothing_down": "다운된 항목 없음",
+  "status.down_since": "{name}, {at:stamp}부터 다운.",
+  "status.checks_are_down": {
+    "other": "{names:list} 다운."
+  },
+  "status.failing_of": "{name} 실패 중, {threshold}회 중 {run}회.",
+  "status.checks_failing": {
+    "other": "{names:list} 실패 중."
+  },
+  "status.chores": {
+    "other": "시간 날 때 할 일이 {n}건 있습니다."
+  },
+  "status.fact_failing": {
+    "other": "실패 중 <b>{n}</b>"
+  },
+  "status.fact_notices": {
+    "other": "알림 <b>{n}</b>"
+  },
+  "status.fact_chores": {
+    "other": "할 일 <b>{n}</b>"
+  },
+  "status.fact_clients": {
+    "other": "클라이언트 <b>{n}</b>"
+  },
+  "status.day": "지난 24시간",
+  "status.day_failing": {
+    "other": "{n}시간 동안 실패"
+  },
+  "status.now": "지금",
   "status.checks_down": "{names:list} 다운",
-  "status.quiet_since": "{at:day}부터 문제 없음",
-  "status.quiet_for": "{ms:span}째 문제 없음",
+  "status.quiet_for": "{ms:span}째 이상 없음",
   "status.checks": {
     "other": "검사 {n}개"
   },
-  "status.areas": {
-    "other": "· 영역 {n}개"
-  },
-  "actions.merge": {
-    "other": "업데이트 {n}개 병합"
-  },
-  "actions.everything": "나머지 모두",
   "problems.title": "문제",
   "problem.since": "{at:clock}부터 다운, {ms:span}째",
   "problem.open": "{source}에서 열기",
@@ -1050,10 +1068,13 @@
   "page.settings": "설정",
   "settings.ties": "연결",
   "closeup.called": "소스에서 부르는 이름",
-  "closeup.watched": "이 항목을 감시하는 검사",
   "closeup.not_watched": "이 항목을 감시하는 검사가 없습니다",
   "closeup.things": "대상",
   "closeup.kept": "저장 위치",
+  "tie.runs_on": "실행 위치",
+  "tie.through": "연결 경로",
+  "tie.serves": "제공 대상",
+  "tie.part_of": "소속",
   "tie.person": "소유자",
   "tie.same": "같은 기기",
   "tie.watched": "감시하는 검사",

@@ -10,6 +10,8 @@ import {
   AREAS,
   asIfNow,
   checkList,
+  cutTrail,
+  followTrail,
   guestCloseup,
   hostCloseup,
   hostList,
@@ -102,9 +104,15 @@ test("the demo: one resolver down makes the network degraded, and it's named as 
   const m = homelab("snapshot");
   assert.equal(m.homelab.state, "degraded");
   assert.deepEqual(m.homelab.headline, { key: "status.problems", args: { n: 1 } });
+  assert.equal(m.homelab.lit, "down", "a problem lights the headline, though the homelab still works");
   assert.deepEqual(m.homelab.summary, [
-    [{ key: "status.areas_degraded", args: { areas: ["network"] } }],
-    [{ key: "source.no_answer", args: { names: ["Standby DNS"] } }],
+    [{ key: "status.down_since", args: { name: "Standby DNS", at: new Date("2026-10-28T09:04:40Z") } }],
+  ]);
+  assert.deepEqual(m.homelab.facts, [
+    { key: "status.fact_failing", args: { n: 3 } },
+    { key: "status.fact_notices", args: { n: 23 } },
+    { key: "status.fact_chores", args: { n: 17 } },
+    { key: "status.fact_clients", args: { n: 40 } },
   ]);
   assert.deepEqual(names(m.problems), ["Standby DNS"]);
   assert.deepEqual(
@@ -150,14 +158,17 @@ test("the demo: one resolver down makes the network degraded, and it's named as 
 test("the small homelab: two checks up in Apps, quiet since its engine started watching", () => {
   const m = homelab("small");
   assert.equal(m.homelab.state, "up");
-  assert.deepEqual(m.homelab.headline, { key: "status.up" });
-  assert.deepEqual(m.homelab.summary, [
-    [{ key: "status.quiet_since", args: { at: new Date("2026-10-12T16:40:00Z") } }],
-    [
-      { key: "status.checks", args: { n: 2 } },
-      { key: "status.areas", args: { n: 1 } },
-    ],
-  ]);
+  assert.deepEqual(m.homelab, {
+    state: "up",
+    lit: null,
+    headline: {
+      key: "status.quiet_for",
+      args: { ms: Date.parse("2026-10-28T09:30:00Z") - Date.parse("2026-10-12T16:40:00Z") },
+    },
+    summary: [],
+    facts: [],
+    day: null,
+  });
   assert.deepEqual(
     m.areas.filter((a) => a.shown).map((a) => a.area),
     ["apps"],
@@ -189,8 +200,7 @@ test("the large homelab: a problem in every area makes every area degraded", () 
   assert.equal(m.homelab.state, "degraded");
   assert.deepEqual(m.homelab.headline, { key: "status.problems", args: { n: 4 } });
   assert.deepEqual(m.homelab.summary, [
-    [{ key: "status.every_degraded" }],
-    [{ key: "source.no_answer", args: { names: ["Office UPS"] } }],
+    [{ key: "status.checks_are_down", args: { n: 4, names: ["Damson", "Wi-Fi garden", "Offsite copy", "Books"] } }],
   ]);
   assert.deepEqual(
     m.problems.map((c) => [c.name, c.area]),
@@ -389,36 +399,78 @@ test("an empty area's page says so, then names the check engines and the silent 
   );
 });
 
-test("areas not up are named by state, the worst first; all of them as every area", () => {
-  const m = page(
+test("past four problems, the headline names the first three and counts the rest", () => {
+  setWords(JSON.parse(readFileSync(new URL("../i18n/en/page.json", import.meta.url), "utf8")));
+  const down = (n) =>
+    page(
+      snap(
+        Array.from({ length: n }, (_, i) => check(`c${i}`, "apps", "down")),
+        { homelab: { state: "down" } },
+      ),
+      NOW,
+    ).homelab.summary[0][0].args.names;
+  assert.deepEqual(down(4), ["c0", "c1", "c2", "c3"]);
+  assert.deepEqual(down(6), ["c0", "c1", "c2", "3 more"]);
+});
+
+test("with a check failing and none down, the headline says nothing is down and what fails", () => {
+  const up = { homelab: { state: "up" }, chores: [{ name: "Dust", source: "Chores" }] };
+  const of = (...checks) => page(snap(checks, up), NOW).homelab;
+  const one = of(check("web", "apps", "failing"), check("db", "apps", "up"));
+  assert.equal(one.lit, "failing");
+  assert.deepEqual(one.headline, { key: "status.nothing_down" });
+  assert.deepEqual(one.summary, [[{ key: "status.failing_of", args: { name: "web", run: 1, threshold: 3 } }]]);
+  assert.deepEqual(one.facts, [{ key: "status.fact_chores", args: { n: 1 } }], "its line already counts what fails");
+  const unsaid = of(check("web", "apps", "failing", { threshold: 0 }));
+  assert.deepEqual(unsaid.summary, [[{ key: "status.checks_failing", args: { n: 1, names: ["web"] } }]]);
+  const two = of(check("web", "apps", "failing"), check("db", "apps", "failing"));
+  assert.deepEqual(two.summary, [[{ key: "status.checks_failing", args: { n: 2, names: ["web", "db"] } }]]);
+});
+
+test("the last 24 hours: an hour a problem touched is down, one a check failed in is failing, one nobody watched is unknown", () => {
+  const hour = (h) => new Date(NOW - h * 3600e3).toISOString();
+  const { day } = page(
     snap(
       [
-        check("web", "servers", "up"),
-        check("db", "servers", "down"),
-        check("dns", "network", "down"),
-        check("nas", "storage", "up"),
-        check("films", "apps", "down"),
-        check("shows", "apps", "up"),
+        check("web", "apps", "down", {
+          watched: hour(20),
+          since: hour(1.5),
+          outages: [
+            { from: hour(30), to: hour(26) },
+            { from: hour(10), to: hour(9.5) },
+            { from: hour(1.5), to: null },
+          ],
+        }),
+        check("db", "apps", "failing", { since: hour(4) }),
+        check("nas", "storage", "up", {
+          results: [
+            { ok: false, at: hour(6), ms: 1 },
+            { ok: true, at: hour(5.9), ms: 1 },
+          ],
+        }),
       ],
-      {
-        areas: areas({ servers: "degraded", network: "down", storage: "up", apps: "degraded" }),
-        homelab: { state: "down" },
-      },
+      { homelab: { state: "degraded" } },
     ),
     NOW,
+  ).homelab;
+  assert.equal(day.hours.length, 24);
+  assert.equal(+day.hours[23].at, NOW, "the last is this hour so far");
+  // The engine says it has watched for 20 hours, so it knows nothing of the three before.
+  assert.equal(
+    day.hours.map((h) => h.state?.[0] ?? "-").join(""),
+    "---uuuuuuuuuuduuufuffddd",
+    "the problems 10 and 1.5 hours ago over the failures 6 and 4 hours ago",
   );
-  assert.deepEqual(m.homelab.summary, [
-    [{ key: "status.areas_down", args: { areas: ["network"] } }],
-    [{ key: "status.areas_degraded", args: { areas: ["servers", "apps"] } }],
-  ]);
-  const every = page(
-    snap([check("dns", "network", "down"), check("nas", "storage", "down")], {
-      areas: areas({ network: "down", storage: "down" }),
-      homelab: { state: "down" },
-    }),
+  assert.deepEqual([day.problems, day.ms, day.failing], [2, 2 * 3600e3, 3]);
+});
+
+test("with no check watched, there is no strip of the last 24 hours", () => {
+  const m = page(
+    snap([], { sources: [{ name: "Gatus", kind: "checkengine", answered: false }], homelab: { state: "down" } }),
     NOW,
   );
-  assert.deepEqual(every.homelab.summary, [[{ key: "status.every_down" }]]);
+  assert.equal(m.homelab.lit, "down");
+  assert.equal(m.homelab.day, null);
 });
 
 test("an area's strip lines its checks up by time, at the pace of the most frequent", () => {
@@ -465,15 +517,22 @@ test("the quiet runs from the last problem's end, or from when the engine starte
   const ended = "2026-10-27T14:20:00Z";
   const up = { areas: areas({ servers: "up" }), homelab: { state: "up" } };
   const calm = page(snap([check("a", "servers", "up", { watched })], up), NOW);
-  assert.deepEqual(calm.homelab.summary[0], [{ key: "status.quiet_since", args: { at: new Date(watched) } }]);
+  assert.deepEqual(calm.homelab.headline, { key: "status.quiet_for", args: { ms: NOW - Date.parse(watched) } });
   const once = page(
     snap([check("a", "servers", "up", { watched, outages: [{ from: "2026-10-27T14:00:00Z", to: ended }] })], up),
     NOW,
   );
-  assert.deepEqual(once.homelab.summary[0], [{ key: "status.quiet_for", args: { ms: NOW - Date.parse(ended) } }]);
+  assert.deepEqual(once.homelab.headline, { key: "status.quiet_for", args: { ms: NOW - Date.parse(ended) } });
+  const unsaid = page(snap([check("a", "servers", "up")], up), NOW);
+  assert.deepEqual(unsaid.homelab.headline, { key: "status.up" }, "with neither known, only that it is up");
+  const chores = page(
+    snap([check("a", "servers", "up")], { ...up, chores: [{ name: "Dust", source: "Chores" }] }),
+    NOW,
+  );
+  assert.deepEqual(chores.homelab.summary, [[{ key: "status.chores", args: { n: 1 } }]]);
 });
 
-test("the homelab names every silent source, and an area's page those of the sources it names", () => {
+test("an area's page names the silent sources of those it names", () => {
   const every = ["Gatus", "Uptime Kuma"];
   const m = page(
     snap([check("a", "servers", "up")], {
@@ -491,14 +550,11 @@ test("the homelab names every silent source, and an area's page those of the sou
     }),
     NOW,
   );
-  assert.deepEqual(m.homelab.summary.at(-1), [
-    { key: "source.no_answer", args: { names: ["Uptime Kuma", "Office UPS"] } },
-  ]);
   assert.deepEqual(area(m, "servers").silent, ["Uptime Kuma", "Office UPS"]);
   assert.deepEqual(area(m, "network").silent, ["Uptime Kuma"]);
 });
 
-test("a silent source two areas name is named on each one's page, and once on the overview", () => {
+test("a silent source two areas name is named on each one's page", () => {
   const m = page(
     snap([check("a", "servers", "up")], {
       sources: [
@@ -517,11 +573,6 @@ test("a silent source two areas name is named on each one's page, and once on th
   );
   assert.deepEqual(area(m, "servers").silent, ["Proxmox", "Office UPS"]);
   assert.deepEqual(area(m, "storage").silent, ["Proxmox", "Backup Server"]);
-  assert.deepEqual(
-    m.homelab.summary.at(-1),
-    [{ key: "source.no_answer", args: { names: ["Proxmox", "Backup Server", "Office UPS"] } }],
-    "once each on the overview",
-  );
 });
 
 test("down with no checks, the homelab says that no check engine answered, and why", () => {
@@ -552,41 +603,27 @@ test("unknown with no check engine, the homelab names those Overlook reads, then
   );
   assert.deepEqual(m.homelab, {
     state: "unknown",
+    lit: null,
     headline: { key: "status.no_checks" },
     summary: [
       [{ key: "status.no_engine", args: { engines: m.checkEngines } }],
       [{ key: "source.no_answer", args: { names: ["Primary DNS"] } }],
     ],
+    facts: [],
+    day: null,
   });
-});
-
-test("the homelab's summary names a problem in a check in no area, after the areas", () => {
-  const mail = check("Mail", "", "down");
-  const alone = page(
-    snap([check("web", "servers", "up"), mail], { areas: areas({ servers: "up" }), homelab: { state: "degraded" } }),
-    NOW,
-  );
-  assert.deepEqual(alone.homelab.summary, [[{ key: "status.checks_down", args: { names: ["Mail"] } }]]);
-  const beside = page(
-    snap([check("web", "servers", "up"), check("dns", "network", "down"), mail], {
-      areas: areas({ servers: "up", network: "down" }),
-      homelab: { state: "down" },
-    }),
-    NOW,
-  );
-  assert.deepEqual(
-    beside.homelab.summary,
-    [
-      [{ key: "status.areas_down", args: { areas: ["network"] } }],
-      [{ key: "status.checks_down", args: { names: ["Mail"] } }],
-    ],
-    "after the areas",
-  );
 });
 
 test("unknown with nothing silent, the homelab says it has no checks, and with a check engine no more", () => {
   const m = page(snap([]), NOW);
-  assert.deepEqual(m.homelab, { state: "unknown", headline: { key: "status.no_checks" }, summary: [] });
+  assert.deepEqual(m.homelab, {
+    state: "unknown",
+    lit: null,
+    headline: { key: "status.no_checks" },
+    summary: [],
+    facts: [],
+    day: null,
+  });
   assert.deepEqual(m.checkEngines, [], "its check engine has none yet: it needs no other");
 });
 
@@ -606,8 +643,11 @@ test("with no check engine, the page names those Overlook reads, each linking it
   ]);
   assert.deepEqual(m.homelab, {
     state: "unknown",
+    lit: null,
     headline: { key: "status.no_checks" },
     summary: [[{ key: "status.no_engine", args: { engines: m.checkEngines } }]],
+    facts: [],
+    day: null,
   });
   const released = page(snap([], { sources: [], version: "0.5.0" }), NOW);
   assert.equal(released.checkEngines[0].url, `${readme}/blob/v0.5.0/README.md#gatus`, "a release's, at its tag");
@@ -625,7 +665,6 @@ test("an area shown with no checks isn't counted among those its checks judge", 
   );
   const storage = area(m, "storage");
   assert.deepEqual([storage.shown, storage.judged], [true, false]);
-  assert.deepEqual(m.homelab.summary.at(-1)[1], { key: "status.areas", args: { n: 1 } });
 });
 
 test("an area with nothing in it isn't shown", () => {
@@ -1293,11 +1332,10 @@ test("two lists of a page keep their views apart in one address, each under its 
   assert.deepEqual(parseView(query, "resolvers."), {});
 });
 
-test("a host's close-up holds its row, the others to go to, its guests and its own lines", () => {
+test("a host's close-up holds its row, its guests and its own lines", () => {
   const area = homelab("snapshot").areas.find((a) => a.area === "servers");
   const c = hostCloseup(area, "Proxmox", "pve");
   assert.equal(c.host.name, "pve");
-  assert.ok(c.others.length >= 3 && !c.others.includes(c.host));
   assert.equal(c.guests.length, 8);
   assert.ok(c.charts.length && c.charts.every((x) => x.series.length === 1 && x.series[0].label.name === "pve"));
   // No guest says it runs on one of Beszel's hosts.
@@ -1366,6 +1404,21 @@ test("a client's close-up holds its port, its Wi-Fi and its segment, and a segme
   );
   assert.equal(thingCloseup(network, "client", "UniFi", "nowhere"), null);
   assert.equal(thingCloseup(network, "client", "Omada", client.id), null);
+});
+
+test("a close-up's trail is the last five things come through by links, cut where the owner goes back", () => {
+  const at = (n) => ({ name: `n${n}`, href: `/network/clients#client/UniFi/${n}` });
+  let items = [];
+  for (let n = 1; n <= 6; n++) ({ items } = followTrail(items, at(n), `#client/UniFi/${n + 1}`));
+  assert.deepEqual(
+    items.map((x) => x.name),
+    ["n2", "n3", "n4", "n5", "n6"],
+  );
+  const kept = { to: "#client/UniFi/7", items };
+  assert.deepEqual(cutTrail(kept, "#client/UniFi/7"), items, "where the link led");
+  assert.deepEqual(cutTrail(kept, "#client/UniFi/4"), [at(2), at(3)], "back to one of them");
+  assert.deepEqual(cutTrail(kept, "#client/UniFi/99"), [], "opened from its row");
+  assert.deepEqual(cutTrail(undefined, "#client/UniFi/1"), []);
 });
 
 test("a thing's address keeps its colons, round-trips, and a view names its list", () => {
@@ -1525,7 +1578,7 @@ test("a resolver's and a route's close-ups hold their facts, their ties and wher
   const net = homelab("snapshot").areas.find((a) => a.area === "security");
   const r = thingCloseup(lab, "resolver", "Primary DNS", "Primary DNS");
   assert.equal(r.resolver.name, "Primary DNS");
-  assert.ok(r.facts.length >= 5 && r.busiest.length === 3 && r.others.length === 2);
+  assert.ok(r.facts.length >= 5 && r.busiest.length === 3);
   assert.ok(r.charts.length && r.charts.every((c) => c.source === "Primary DNS" && c.sources.length === 1));
   const route = thingCloseup(net, "route", "Nginx Proxy Manager", "photos.example.com");
   assert.equal(route.route.to, "http://10.0.20.11:2283");

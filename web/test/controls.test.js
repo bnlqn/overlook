@@ -69,7 +69,8 @@ test("nothing is offered, nothing is drawn; signed out it is a way to sign in; s
   assert.equal(headControls([restart], { signed: false, password: false }), "", "with no way to sign in, no pill");
   const on = headControls([restart], { signed: true, password: true });
   assert.match(on, /<button type="button" class="action" data-control="restart" data-source="Fixture"/);
-  assert.match(on, />Restart<\/button>/);
+  assert.match(on, /#i-restart"\/><\/svg>Restart<\/button>/, "a control with a well-known icon has it");
+  assert.doesNotMatch(headControls([stop], { signed: true, password: true }), /<svg/, "any other is its word alone");
   assert.doesNotMatch(on, /aria-disabled/);
 });
 

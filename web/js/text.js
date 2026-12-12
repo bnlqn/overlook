@@ -161,6 +161,9 @@ export const list = (items) => new Intl.ListFormat(locale).format(items);
 /** A time of day: "14:05", or "2:05 PM". */
 export const clock = (d) => new Date(d).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
 
+/** A time of day to the second, as a reading's: "14:05:31". */
+const second = (d) => new Date(d).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
 /** A day of the week, short: "Tue". */
 export const weekday = (d) => new Date(d).toLocaleDateString(locale, { weekday: "short" });
 
@@ -241,6 +244,8 @@ const FORMAT = {
   when: (d) => when(d, moment),
   day,
   clock,
+  second,
+  stamp: (d) => stamp(d, moment),
   bytes,
   ms,
   area: (a) => t(`area.${a}`),

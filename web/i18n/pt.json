@@ -32,6 +32,7 @@
     "other": "{up} de {n} verificações no ar"
   },
   "area.checks_hint": "os últimos 30 resultados",
+  "homelab.name": "Homelab",
   "side.areas": "Áreas",
   "side.watching": "Vigilância",
   "side.pinned": "Fixados",
@@ -174,9 +175,6 @@
   "closeup.charts": "Gráficos",
   "closeup.first_seen": "Visto pela primeira vez",
   "closeup.last_seen": "Visto pela última vez",
-  "closeup.standing": "Novo ou conhecido",
-  "closeup.new": "Novo",
-  "closeup.known": "Conhecido",
   "closeup.online": "Online",
   "closeup.presence": "Online em {n} das últimas {total} horas",
   "closeup.memory": "Memória",
@@ -192,11 +190,13 @@
     "other": "{n} consultas em {ms:span}"
   },
   "lookups.note": "Vinculado pelo endereço que o cliente tem agora.",
-  "closeup.others": "Outros hosts",
   "closeup.busiest": "Mais ativos",
-  "closeup.others_resolvers": "Outros resolvedores",
-  "closeup.others_routes": "Outras rotas",
   "closeup.close": "Fechar",
+  "closeup.fill": "Preencher a tela",
+  "closeup.copy": "Copiar o endereço",
+  "closeup.more": "Mais controles",
+  "closeup.mac": "MAC",
+  "closeup.read": "Lido de {names:list} às {at:second}",
   "closeup.open": "Abrir no {source}",
   "closeup.jump": "Partes desta vista detalhada",
   "closeup.address": "Endereço",
@@ -236,26 +236,50 @@
     "one": "{n} problema a resolver",
     "other": "{n} problemas a resolver"
   },
-  "status.areas_down": "{areas:areas} fora do ar",
-  "status.areas_degraded": "Degradação em {areas:areas}",
-  "status.every_down": "Todas as áreas fora do ar",
-  "status.every_degraded": "Todas as áreas degradadas",
+  "status.read": "lido às {at:second}",
+  "status.nothing_down": "Nada fora do ar",
+  "status.down_since": "Fora do ar desde {at:stamp}: {name}.",
+  "status.checks_are_down": {
+    "one": "{names:list} está fora do ar.",
+    "other": "{names:list} estão fora do ar."
+  },
+  "status.failing_of": "{name} está falhando, {run} de {threshold}.",
+  "status.checks_failing": {
+    "one": "{names:list} está falhando.",
+    "other": "{names:list} estão falhando."
+  },
+  "status.chores": {
+    "one": "{n} afazer para quando você tiver um tempinho.",
+    "other": "{n} afazeres para quando você tiver um tempinho."
+  },
+  "status.fact_failing": {
+    "one": "<b>{n}</b> falhando",
+    "other": "<b>{n}</b> falhando"
+  },
+  "status.fact_notices": {
+    "one": "<b>{n}</b> aviso",
+    "other": "<b>{n}</b> avisos"
+  },
+  "status.fact_chores": {
+    "one": "<b>{n}</b> afazer",
+    "other": "<b>{n}</b> afazeres"
+  },
+  "status.fact_clients": {
+    "one": "<b>{n}</b> cliente",
+    "other": "<b>{n}</b> clientes"
+  },
+  "status.day": "Últimas 24 horas",
+  "status.day_failing": {
+    "one": "{n} hora com falhas",
+    "other": "{n} horas com falhas"
+  },
+  "status.now": "agora",
   "status.checks_down": "{names:list} fora do ar",
-  "status.quiet_since": "Sem problemas desde {at:day}",
-  "status.quiet_for": "Sem problemas há {ms:span}",
+  "status.quiet_for": "Tudo tranquilo há {ms:span}",
   "status.checks": {
     "one": "{n} verificação",
     "other": "{n} verificações"
   },
-  "status.areas": {
-    "one": "em {n} área",
-    "other": "em {n} áreas"
-  },
-  "actions.merge": {
-    "one": "Mesclar {n} atualização",
-    "other": "Mesclar {n} atualizações"
-  },
-  "actions.everything": "Todo o resto",
   "problems.title": "Problemas",
   "problem.since": "fora do ar desde as {at:clock}, {ms:span}",
   "problem.open": "Abrir em {source}",
@@ -1141,10 +1165,13 @@
   "page.settings": "Configurações",
   "settings.ties": "Vínculos",
   "closeup.called": "A origem o chama de",
-  "closeup.watched": "Vigiado por",
   "closeup.not_watched": "Nenhuma verificação o vigia",
   "closeup.things": "Elementos",
   "closeup.kept": "Guardado em",
+  "tie.runs_on": "Roda em",
+  "tie.through": "Conecta-se por meio de",
+  "tie.serves": "Atende",
+  "tie.part_of": "Faz parte de",
   "tie.person": "Pertence a",
   "tie.same": "Mesma máquina que",
   "tie.watched": "Vigiado por",

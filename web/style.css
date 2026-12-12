@@ -1234,68 +1234,135 @@ body.folded .nav[aria-current="page"]::before {
   }
 }
 
-/* How everything is: a sentence, and what it is about beneath it. While a
-   problem is open it sits in a tile with the ember glow in its corner, the
-   one gradient on the page; degraded, the same tile without the glow; all
-   quiet, nothing round it. Nothing moves. */
+/* How everything is: the homelab's name and when it was read, a sentence, what
+   it is about and the facts beneath, and the last 24 hours beside them. While
+   something is down it sits in a tile with a square in each corner, one of
+   them ember, and the ember glow, the one gradient on the page; while a check
+   only fails, the same tile with that square yellow and no glow; all quiet,
+   nothing round it. Nothing moves. */
 .status {
-  position: relative;
-  isolation: isolate;
-  padding: var(--o-space-2) 0 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--o-space-6) var(--o-space-10);
+  align-items: end;
+  padding: var(--o-space-3) 0;
 }
-.status.problem,
-.status.tone-orange {
-  overflow: hidden;
-  padding: var(--o-space-8);
-  border-radius: var(--o-radius-4);
-  background: var(--o-section);
+.status.down,
+.status.failing {
+  --square: 3px 3px no-repeat;
+  --lit: var(--o-between);
+  --glow: linear-gradient(transparent, transparent);
+  padding: 28px var(--o-space-8);
   border: 1px solid var(--o-line-1);
+  border-radius: var(--o-radius-4);
+  background:
+    linear-gradient(var(--o-line-2) 0 0) left 10px top 10px / var(--square),
+    linear-gradient(var(--lit) 0 0) right 10px top 10px / var(--square),
+    linear-gradient(var(--o-line-2) 0 0) left 10px bottom 10px / var(--square),
+    linear-gradient(var(--o-line-2) 0 0) right 10px bottom 10px / var(--square),
+    var(--glow),
+    var(--o-section);
 }
-.status.problem::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: radial-gradient(60% 120% at 0% 0%, var(--o-ember-glow), transparent 70%);
-  pointer-events: none;
+.status.down {
+  --lit: var(--o-down);
+  --glow: radial-gradient(90% 150% at 0% 0%, var(--o-ember-glow), transparent 62%);
 }
-@media (max-width: 720px) {
-  .status.problem,
-  .status.tone-orange {
-    padding: var(--o-space-5);
-  }
-}
-.status-row {
-  display: flex;
-  align-items: stretch;
-  gap: var(--o-space-4);
+.status .eyebrow {
+  margin: 0 0 18px;
+  font: var(--o-type-eyebrow);
+  letter-spacing: var(--o-track-eyebrow);
+  text-transform: uppercase;
+  color: var(--o-ink-3);
 }
 .status h1 {
   margin: 0;
   font: var(--o-type-headline);
   letter-spacing: var(--o-track-headline);
+  text-wrap: balance;
 }
-/* The sentence ends in a full stop that stands apart, in the state's colour. */
+/* The sentence ends in a full stop that stands apart, lit as the tile is. */
 .status h1::after {
   content: ".";
-  color: var(--tone-text, var(--o-ink-1));
-}
-.status.tone-gray h1::after {
-  color: var(--o-ink-1);
+  color: var(--lit, var(--o-ink-1));
 }
 .status h1:lang(ja)::after,
 .status h1:lang(zh)::after {
   content: "。";
 }
-.status p {
+.status .about {
   margin: var(--o-space-2) 0 0;
+  text-wrap: balance;
   font: var(--o-type-heading);
   letter-spacing: var(--o-track-heading);
   color: var(--o-ink-3);
 }
+.status-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: var(--o-space-5) 0 0;
+  font: var(--o-type-meta);
+  color: var(--o-ink-3);
+}
+.status-facts b {
+  font-weight: 500;
+  color: var(--o-ink-1);
+}
+.status .about:empty,
+.status-facts:empty {
+  display: none;
+}
+/* The last 24 hours: a cell an hour, the newest at the right, and nothing
+   where no check was watched yet. */
+.last-day {
+  display: grid;
+  gap: var(--o-space-2);
+  width: 300px;
+}
+.last-day[hidden] {
+  display: none;
+}
+.last-day .cells {
+  display: flex;
+  gap: 2px;
+  height: 32px;
+}
+.last-day .cells i {
+  flex: 1;
+  border-radius: 2px;
+  background: var(--o-line-1);
+}
+.last-day .cells .unknown {
+  background: none;
+}
+.last-day .cells .failing {
+  background: var(--o-between);
+}
+.last-day .cells .down {
+  background: var(--o-down);
+}
+.last-day .ticks {
+  display: flex;
+  justify-content: space-between;
+  font: var(--o-type-micro);
+  color: var(--o-ink-3);
+}
+@media (max-width: 720px) {
+  .status {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--o-space-5);
+  }
+  .status.down,
+  .status.failing {
+    padding: var(--o-space-5);
+  }
+  .last-day {
+    width: auto;
+  }
+}
 /* A link in the summary, such as each check engine's where there is none,
    underlined, since it sits among words. */
-.status p a,
+.status .about a,
 .head p a {
   color: var(--o-ink-2);
   text-decoration: underline;
@@ -1303,15 +1370,9 @@ body.folded .nav[aria-current="page"]::before {
   text-underline-offset: 3px;
   transition: text-decoration-color var(--o-time-1);
 }
-.status p a:hover,
+.status .about a:hover,
 .head p a:hover {
   text-decoration-color: currentColor;
-}
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--o-space-2);
-  margin-top: var(--o-space-5);
 }
 /* Every control but the one to press is an outlined pill. */
 .action {
@@ -3633,25 +3694,6 @@ body.signin .action {
 .answer.good {
   color: var(--o-ink-2);
 }
-/* The state pill: its tint behind, its line as the edge, its icon and word. */
-.spill {
-  display: inline-flex;
-  align-items: center;
-  flex: none;
-  gap: 6px;
-  min-height: 22px;
-  padding: 0 var(--o-space-2);
-  border-radius: var(--o-radius-round);
-  background: var(--o-up-tint);
-  box-shadow: inset 0 0 0 1px var(--o-up-line);
-  font: var(--o-type-label);
-  color: var(--o-up-text);
-}
-.spill.notice {
-  background: var(--o-yellow-tint);
-  box-shadow: inset 0 0 0 1px var(--o-yellow-line);
-  color: var(--o-notice-text);
-}
 .answer.bad > .si {
   align-self: flex-start;
   margin-top: 2px;
@@ -3804,9 +3846,13 @@ a.name:hover {
   overscroll-behavior: contain;
   background: var(--o-raised);
   border: 1px solid var(--o-line-2);
-  border-radius: var(--o-radius-5) 0 0 var(--o-radius-5);
+  border-radius: var(--o-radius-5);
   box-shadow: var(--o-shadow-2);
   animation: closeup var(--o-time-3) var(--o-ease-out) both;
+}
+/* Filling the screen, it covers the list it came from. */
+.closeup.full {
+  width: calc(100vw - 16px);
 }
 .closeup[hidden],
 .cu-scrim[hidden] {
@@ -3832,18 +3878,29 @@ a.name:hover {
 }
 .cu-head {
   display: grid;
-  gap: var(--o-space-4);
-  padding: var(--o-space-5) var(--o-space-5) var(--o-space-4);
+  gap: 14px;
+  padding: var(--o-space-4) var(--o-space-6);
 }
 .cu-top {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--o-space-3);
+}
+.cu-top .icon-btn {
+  width: var(--o-control);
+  height: var(--o-control);
+  border-radius: var(--o-radius-3);
+  color: var(--o-ink-2);
+}
+.cu-top .icon-btn:hover,
+.cu-top .icon-btn[aria-pressed="true"] {
+  color: var(--o-ink-1);
 }
 .trail {
   display: flex;
+  flex: 1;
+  flex-wrap: wrap;
   align-items: center;
+  min-width: 0;
   gap: var(--o-space-1);
   margin: 0;
   font: var(--o-type-meta);
@@ -3856,21 +3913,6 @@ a.name:hover {
 .trail a:hover {
   color: var(--o-ink-1);
 }
-.cu-close {
-  display: grid;
-  place-items: center;
-  width: var(--o-control);
-  height: var(--o-control);
-  border: 0;
-  border-radius: var(--o-radius-round);
-  background: none;
-  color: var(--o-ink-2);
-  cursor: pointer;
-}
-.cu-close:hover {
-  background: var(--o-hover);
-  color: var(--o-ink-1);
-}
 /* The logo is as tall as what stands beside it: the name's line and the
    pill's, with the 2 px between them. */
 .cu-title {
@@ -3878,16 +3920,41 @@ a.name:hover {
   --logo: 56px;
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: var(--o-space-4);
+  gap: 14px;
   min-width: 0;
 }
 .cu-title > div {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  display: grid;
   gap: 2px;
   min-width: 0;
+}
+.cu-name {
+  display: flex;
+  align-items: center;
+  gap: var(--o-space-2);
+  min-width: 0;
+}
+.cu-name .new {
+  flex: none;
+  margin: 0;
+}
+.cu-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px var(--o-space-2);
+  min-height: 22px;
+  margin: 0;
+  font: var(--o-type-small);
+  color: var(--o-ink-3);
+}
+.cu-status a {
+  color: inherit;
+  text-decoration: none;
+}
+.cu-status a:hover {
+  color: var(--o-ink-1);
+  text-decoration: underline;
 }
 .cu-logo {
   display: grid;
@@ -3897,18 +3964,19 @@ a.name:hover {
   height: var(--logo);
   border-radius: var(--o-radius-4);
   overflow: hidden;
-  background: var(--o-carbon);
-  box-shadow: inset 0 0 0 1px var(--o-line-2);
-  color: var(--o-paper);
+  background: var(--o-sunk);
+  box-shadow: inset 0 0 0 1px var(--o-line-1);
+  color: var(--o-ink-1);
 }
 .cu-logo img {
   width: 66%;
   height: 66%;
   object-fit: contain;
 }
+/* 20 px, the sprite's largest size: the picture's 24 is off its scale. */
 .cu-logo .ic {
-  width: 50%;
-  height: 50%;
+  width: 20px;
+  height: 20px;
 }
 .cu-title h2 {
   max-width: 100%;
@@ -3924,12 +3992,7 @@ a.name:hover {
 .cu-title h2:focus {
   outline: none;
 }
-.facts .state,
-.tied .state {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
+/* A state where the state is the subject: in its own tint, edge and text. */
 .pill {
   display: inline-flex;
   align-items: center;
@@ -3938,21 +4001,85 @@ a.name:hover {
   padding: 0 var(--o-space-2);
   border-radius: var(--o-radius-round);
   box-shadow: inset 0 0 0 1px var(--o-line-2);
+  font: var(--o-type-label);
+  color: var(--o-ink-3);
   white-space: nowrap;
-}
-.cu-out {
-  align-self: center;
-  margin-left: auto;
   flex: none;
+}
+.pill > .si {
+  color: inherit;
+}
+.pill.is-up {
+  background: var(--o-up-tint);
+  box-shadow: inset 0 0 0 1px var(--o-up-line);
+  color: var(--o-up-text);
+}
+.pill.is-notice {
+  background: var(--o-yellow-tint);
+  box-shadow: inset 0 0 0 1px var(--o-yellow-line);
+  color: var(--o-notice-text);
+}
+.pill.is-failing {
+  background: var(--o-between-tint);
+  box-shadow: inset 0 0 0 1px var(--o-between-line);
+  color: var(--o-between-text);
+}
+.pill.is-down {
+  background: var(--o-down-tint);
+  box-shadow: inset 0 0 0 1px var(--o-down-line);
+  color: var(--o-down-text);
+}
+/* What tells it apart, in one line under its name. */
+.cu-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0;
+  font: var(--o-type-small);
+}
+.cu-facts div {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+}
+.cu-facts dt {
+  flex: none;
+  color: var(--o-ink-3);
+}
+.cu-facts dd {
+  min-width: 0;
+  margin: 0;
+  color: var(--o-ink-1);
+  overflow-wrap: anywhere;
+}
+.cu-facts .detail {
+  color: var(--o-ink-3);
+}
+/* The way out to its source: plain words and an arrow, always at the right. */
+.cu-out {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--o-space-1);
+  margin-left: auto;
+  font: var(--o-type-name);
+  color: var(--o-ink-1);
   text-decoration: none;
+}
+.cu-out:hover {
+  text-decoration: underline;
+}
+.cu-out .ic {
+  width: 12px;
+  height: 12px;
 }
 .cu-jump {
   position: sticky;
   top: 0;
   z-index: var(--o-layer-sticky);
   display: flex;
+  flex: none;
   gap: var(--o-space-5);
-  padding: 0 var(--o-space-5);
+  padding: 0 var(--o-space-6);
   background: var(--o-raised);
   border-bottom: 1px solid var(--o-line-1);
 }
@@ -3975,8 +4102,27 @@ a.name:hover {
 }
 .cu-body {
   display: grid;
-  gap: var(--o-space-6);
-  padding: var(--o-space-5);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+  align-content: start;
+  padding: var(--o-space-5) var(--o-space-6);
+}
+/* What it was read from, when, and its address: it stays in view. */
+.cu-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: var(--o-layer-sticky);
+  flex: none;
+  margin-top: auto;
+  padding: var(--o-space-3) var(--o-space-6);
+  background: var(--o-raised);
+  border-top: 1px solid var(--o-line-1);
+  font: var(--o-type-meta);
+  color: var(--o-ink-3);
+  overflow-wrap: anywhere;
+}
+.cu-foot code {
+  font: var(--o-type-code-small);
 }
 .cu-body h3,
 .cu-body h4 {
@@ -3992,7 +4138,7 @@ a.name:hover {
 }
 .facts {
   display: grid;
-  grid-template-columns: minmax(80px, 30%) minmax(0, 1fr);
+  grid-template-columns: fit-content(40%) minmax(0, 1fr);
   margin: 0;
 }
 .facts dt,
@@ -4001,13 +4147,18 @@ a.name:hover {
   align-items: center;
   min-height: 32px;
   margin: 0;
+  padding-block: 6px;
   border-top: 1px solid var(--o-line-1);
   font: var(--o-type-small);
 }
 .facts dt {
   color: var(--o-ink-3);
   overflow-wrap: anywhere;
-  padding-right: var(--o-space-2);
+  padding-right: var(--o-space-6);
+}
+.facts dt:first-of-type,
+.facts dd:first-of-type {
+  border-top: 0;
 }
 /* A value's own note, such as an upstream's "Upstream", beside it. */
 .facts dd {
@@ -4059,8 +4210,139 @@ a.name:hover {
   color: var(--o-ink-3);
   text-align: right;
 }
+/* A chart has no frame in a close-up, and its own title is its eyebrow, so
+   the section's is only said. */
+.cu-body #cu-charts {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.cu-body #cu-charts + .eyebrow {
+  margin-top: 0;
+}
 .cu-body .tile.chart {
-  margin-top: var(--o-space-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.cu-body .presence + .tile.chart,
+.cu-body .tile.chart + .tile.chart {
+  margin-top: 28px;
+}
+.cu-body .tile.chart .tile-title {
+  font: var(--o-type-eyebrow);
+  letter-spacing: var(--o-track-eyebrow);
+  text-transform: uppercase;
+  color: var(--o-ink-3);
+}
+/* Its charts share one range, so one switch, on the first. */
+.cu-body .tile.chart ~ .tile.chart .pills {
+  display: none;
+}
+
+/* Ties: the thing in the middle and what it is tied to round it, one step
+   out, over the dotted grid (design pieces, Ties). */
+.tie {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
+  gap: var(--o-space-5) 48px;
+  align-items: center;
+  padding: var(--o-space-3) 0;
+  background-image: radial-gradient(var(--o-line-2) 1px, transparent 1.2px);
+  background-size: 16px 16px;
+}
+.tie-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.tie-line {
+  fill: none;
+  stroke: var(--o-line-3);
+}
+.tie-side,
+.tie-mid {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--o-space-5);
+  justify-items: start;
+}
+.tie-mid {
+  justify-items: center;
+}
+.tie-side.end {
+  justify-items: end;
+}
+.tie-group,
+.tie-group ul {
+  display: grid;
+  grid-template-columns: minmax(0, auto);
+  gap: var(--o-space-2);
+  justify-items: inherit;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tie-group li {
+  max-width: 100%;
+}
+.tie-group h4 {
+  margin: 0;
+}
+.tie-group .detail {
+  margin: 0;
+}
+/* A line to a thing over or under the middle passes behind its group's name. */
+.tie-mid h4 {
+  padding: 0 var(--o-space-1);
+  background: var(--o-raised);
+}
+.tn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--o-space-2);
+  max-width: 100%;
+  height: 36px;
+  padding: 0 var(--o-space-3);
+  border: 1px solid var(--o-line-1);
+  border-radius: var(--o-radius-round);
+  background: var(--o-section);
+  font: var(--o-type-name);
+  color: var(--o-ink-1);
+  text-decoration: none;
+  white-space: nowrap;
+}
+a.tn:hover {
+  background: var(--o-hover);
+}
+.tn .ic {
+  color: var(--o-ink-3);
+}
+.tn .ic,
+.tn .si {
+  flex: none;
+}
+.tn .title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tn.me {
+  border-color: var(--o-line-3);
+  border-radius: var(--o-radius-3);
+}
+.tie + .facts,
+.tie + .eyebrow {
+  margin-top: var(--o-space-4);
 }
 /* A new client's icon, after its name. */
 .new {
@@ -4118,6 +4400,39 @@ a.name:hover {
     --logo: 52px;
     --o-closeup-line: 28px;
   }
+  /* It fills the screen already. */
+  .cu-top [data-fill] {
+    display: none;
+  }
+  .cu-top .icon-btn {
+    width: 44px;
+    height: 44px;
+    margin-block: -6px;
+  }
+  .cu-top .icon-btn:last-child {
+    margin-right: -14px;
+  }
+  .cu-foot {
+    padding-bottom: calc(var(--o-space-3) + env(safe-area-inset-bottom));
+  }
+  /* The ties are lists, one under the other, with no lines between. */
+  .tie {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tie-lines {
+    display: none;
+  }
+  .tie-mid,
+  .tie-side.end {
+    justify-items: start;
+  }
+  .tie-mid,
+  .tie-mid .me {
+    order: -1;
+  }
+  .tie-mid h4 {
+    padding: 0;
+  }
 }
 @media (forced-colors: active) {
   .closeup {
@@ -4150,9 +4465,8 @@ a.name:hover {
 /* ── Controls (ADR 0021) ─────────────────────────────────────────────────── */
 
 /* On a chore's row the controls stand at the right, where its source's name
-   would, and need none of the close-up's padding. */
+   would. */
 .chore .cu-controls {
-  padding: 0;
   flex-wrap: nowrap;
 }
 .chore .title a {
@@ -4168,7 +4482,38 @@ a.name:hover {
   display: flex;
   flex-wrap: wrap;
   gap: var(--o-space-2);
-  padding: 0 var(--o-space-5) var(--o-space-4);
+}
+.cu-controls:empty {
+  display: none;
+}
+.cu-head .action {
+  height: 28px;
+  padding: 0 var(--o-space-3);
+}
+.cu-head .cu-controls {
+  align-items: center;
+}
+/* The rest of its controls, behind the three dots (design pieces, Menu). */
+.cu-menu {
+  position: fixed;
+  inset: auto;
+  width: 240px;
+  max-width: calc(100vw - 16px);
+  margin: 0;
+  padding: var(--o-space-1);
+  border: 1px solid var(--o-line-2);
+  border-radius: var(--o-radius-4);
+  background: var(--o-raised);
+  box-shadow: var(--o-shadow-1);
+}
+.cu-menu .action {
+  display: flex;
+  width: 100%;
+  height: var(--o-control);
+  padding: 0 var(--o-space-2);
+  border-radius: var(--o-radius-3);
+  box-shadow: none;
+  font: var(--o-type-small);
 }
 .cu-controls .action[aria-disabled="true"] {
   color: var(--o-ink-3);
@@ -4383,10 +4728,6 @@ a.name:hover {
 
 /* ── What the owner says of things (ADR 0028) ───────────────────────────── */
 
-/* The buttons that say something of a thing sit among the close-up's controls. */
-.cu-yours {
-  display: contents;
-}
 /* A screen's own buttons, at the right of its head, level with the name; under
    the line on a phone. */
 .screen-head .head-end {
@@ -4441,7 +4782,7 @@ a.name:hover {
   border-radius: 0;
   background: none;
   font: var(--o-type-heading);
-  color: var(--o-paper);
+  color: var(--o-ink-1);
 }
 .who {
   display: grid;

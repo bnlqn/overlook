@@ -75,7 +75,7 @@ function source(x, m, controls) {
     .filter(Boolean)
     .map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`)
     .join("");
-  return `<li class="src"><div class="src-head">${badge(x, "xl")}<span class="who"><span class="name">${esc(x.name)}</span><span class="detail">${esc(productOf(x.adapter))}</span></span><span class="spill ${state}">${stateIcon(state, false, 12)}${t(word)}</span></div>${line ? `<p>${line}</p>` : ""}${chips ? `<div class="chips">${chips}</div>` : ""}${foot ? `<dl>${foot}</dl>` : ""}</li>`;
+  return `<li class="src"><div class="src-head">${badge(x, "xl")}<span class="who"><span class="name">${esc(x.name)}</span><span class="detail">${esc(productOf(x.adapter))}</span></span><span class="pill is-${state}">${stateIcon(state, false, 12)}${t(word)}</span></div>${line ? `<p>${line}</p>` : ""}${chips ? `<div class="chips">${chips}</div>` : ""}${foot ? `<dl>${foot}</dl>` : ""}</li>`;
 }
 
 // ponytail: tiles, with no close-up per source, since the snapshot holds no

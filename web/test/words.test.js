@@ -87,7 +87,7 @@ test("every message the page names is in the English table", () => {
     ...["vm", "lxc", "docker"].map((w) => `what.${w}`),
     ...["what", "stack", "says", "running"].map((c) => `col.${c}`),
     ...["app", "tool"].map((k) => `kind.${k}`),
-    ...["down", "degraded"].flatMap((s) => [`status.areas_${s}`, `status.every_${s}`]),
+    ...["failing", "notices", "chores", "clients"].map((f) => `status.fact_${f}`),
     // The setup page's groups past the areas; its adapters', fields' and
     // failures' words are checked by the server's tests, which know them.
     "setup.group.checkengines",

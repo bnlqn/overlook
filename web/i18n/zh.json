@@ -30,6 +30,7 @@
     "other": "{n}项检查中{up}项正常"
   },
   "area.checks_hint": "最近30次结果",
+  "homelab.name": "家庭实验室",
   "side.areas": "区域",
   "side.watching": "监控",
   "side.pinned": "已固定",
@@ -168,9 +169,6 @@
   "closeup.charts": "图表",
   "closeup.first_seen": "首次出现",
   "closeup.last_seen": "最近出现",
-  "closeup.standing": "新增或已知",
-  "closeup.new": "新",
-  "closeup.known": "已知",
   "closeup.online": "在线",
   "closeup.presence": "最近 {total} 小时中有 {n} 小时在线",
   "closeup.memory": "记录",
@@ -185,11 +183,13 @@
     "other": "过去{ms:span}内 {n} 次查询"
   },
   "lookups.note": "按客户端当前的地址关联。",
-  "closeup.others": "其他主机",
   "closeup.busiest": "最活跃",
-  "closeup.others_resolvers": "其他解析器",
-  "closeup.others_routes": "其他路由",
   "closeup.close": "关闭",
+  "closeup.fill": "铺满屏幕",
+  "closeup.copy": "复制地址",
+  "closeup.more": "更多控制",
+  "closeup.mac": "MAC",
+  "closeup.read": "{at:second}读取自{names:list}",
   "closeup.open": "在 {source} 中打开",
   "closeup.jump": "此详情页的各部分",
   "closeup.address": "地址",
@@ -223,23 +223,41 @@
   "status.problems": {
     "other": "{n}个问题需要处理"
   },
-  "status.areas_down": "{areas:areas}故障",
-  "status.areas_degraded": "{areas:areas}降级",
-  "status.every_down": "所有区域故障",
-  "status.every_degraded": "所有区域降级",
+  "status.read": "{at:second}读取",
+  "status.nothing_down": "没有故障",
+  "status.down_since": "{name}自{at:stamp}起故障。",
+  "status.checks_are_down": {
+    "other": "{names:list}故障。"
+  },
+  "status.failing_of": "{name}异常，已失败{run}/{threshold}次。",
+  "status.checks_failing": {
+    "other": "{names:list}异常。"
+  },
+  "status.chores": {
+    "other": "有{n}项待办，有空时处理。"
+  },
+  "status.fact_failing": {
+    "other": "<b>{n}</b>项异常"
+  },
+  "status.fact_notices": {
+    "other": "<b>{n}</b>条提示"
+  },
+  "status.fact_chores": {
+    "other": "<b>{n}</b>项待办"
+  },
+  "status.fact_clients": {
+    "other": "<b>{n}</b>个客户端"
+  },
+  "status.day": "过去24小时",
+  "status.day_failing": {
+    "other": "有{n}个小时出现异常"
+  },
+  "status.now": "现在",
   "status.checks_down": "{names:list}故障",
-  "status.quiet_since": "自{at:day}起无问题",
-  "status.quiet_for": "已{ms:span}无问题",
+  "status.quiet_for": "已连续{ms:span}无故障",
   "status.checks": {
     "other": "{n}项检查"
   },
-  "status.areas": {
-    "other": "覆盖{n}个区域"
-  },
-  "actions.merge": {
-    "other": "合并{n}个更新"
-  },
-  "actions.everything": "其余全部",
   "problems.title": "问题",
   "problem.since": "{at:clock}起故障，已持续{ms:span}",
   "problem.open": "在{source}中打开",
@@ -1050,10 +1068,13 @@
   "page.settings": "设置",
   "settings.ties": "关联",
   "closeup.called": "来源对它的称呼",
-  "closeup.watched": "监控它的检查",
   "closeup.not_watched": "没有检查在监控它",
   "closeup.things": "对象",
   "closeup.kept": "保存位置",
+  "tie.runs_on": "运行于",
+  "tie.through": "连接经由",
+  "tie.serves": "服务于",
+  "tie.part_of": "属于",
   "tie.person": "归属于",
   "tie.same": "与其为同一台机器",
   "tie.watched": "监控它的检查",

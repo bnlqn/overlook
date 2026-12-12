@@ -31,14 +31,38 @@ export const SCREENS = {
     visits: /^(demo|large)-(desktop|phone)-/,
     shows: [
       // The headline tile (#226).
+      ["the headline tile", ".status.down", 1],
+      ["the headline's eyebrow", ".status .eyebrow"],
+      ["the sentence", ".status h1"],
+      ["what it is about", ".status .about"],
+      ["the facts line", ".status-facts"],
+      ["a fact", ".status-facts span"],
+      ["the last 24 hours", ".last-day", 1],
+      ["an hour of them", ".last-day .cells i", 24],
       // Needs you (#227).
       // The area tiles (#228).
       // Today, Notices and Chores, Since you looked, Pinned (#229).
     ],
     without: [
+      ["the headline's buttons", ".status a, .status button"],
       // What Needs you takes in (#227).
       // The tiles by source and the Areas table (#228).
       // The second chart, the events and the week's lanes (#229).
+    ],
+  },
+
+  // The overview of a homelab where all is quiet: a sentence on the canvas (#226).
+  quiet: {
+    visits: /^small-(desktop|phone)-/,
+    shows: [
+      ["the headline's eyebrow", ".status .eyebrow"],
+      ["the sentence", ".status h1"],
+    ],
+    without: [
+      ["a tile round it", ".status.down, .status.failing"],
+      ["what it is about", ".status .about"],
+      ["the facts line", ".status-facts"],
+      ["the last 24 hours", ".last-day"],
     ],
   },
 
@@ -69,8 +93,42 @@ export const SCREENS = {
   // A close-up over its list (#232).
   closeup: {
     visits: /^(demo-client|demo-guest|demo-host|demo-certificate)-(desktop|phone)-/,
-    shows: [],
+    shows: [
+      ["the trail", "#closeup .trail"],
+      ["the button that copies its address", "#closeup [data-copy-address]"],
+      ["the close button", "#closeup button[data-close]"],
+      ["its kind's icon on a square", "#closeup .cu-logo svg"],
+      ["its name", "#closeup h2"],
+      ["the state pill", "#closeup .cu-status .pill", 1],
+      ["the facts that tell it apart", "#closeup .cu-facts"],
+      ["the jump row", "#closeup .cu-jump"],
+      ["Now", "#cu-now"],
+      ["its facts", "#closeup .facts"],
+      ["the foot", "#closeup .cu-foot"],
+      ["its address", "#closeup .cu-foot code"],
+    ],
+    // No data gives it a chain or two sources' facts side by side yet.
+    without: [["a word on passwords", "#closeup .cu-controls .detail"]],
+  },
+  closeupWide: {
+    visits: /^(demo-client|demo-guest|demo-host|demo-certificate)-desktop-/,
+    shows: [["the button that fills the screen", "#closeup [data-fill]"]],
     without: [],
+  },
+  closeupTies: {
+    visits: /^(demo-client|demo-guest|demo-host)-(desktop|phone)-/,
+    shows: [
+      ["the jump row", "#closeup .cu-jump"],
+      ["Ties", "#cu-ties"],
+      ["the drawing of its ties", "#closeup .tie"],
+      ["the thing in the middle", "#closeup .tn.me", 1],
+    ],
+    without: [],
+  },
+  closeupUntied: {
+    visits: /^demo-certificate-(desktop|phone)-/,
+    shows: [],
+    without: [["a drawing of ties it doesn't have", "#closeup .tie"]],
   },
 
   // The timeline, the worked example.

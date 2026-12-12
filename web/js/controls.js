@@ -6,7 +6,7 @@
 // each level asks are the server's, which refuses what the page forgets. The
 // words of each control are its adapter's, in web/i18n/en/<adapter>.json.
 
-import { stateIcon, svg } from "./draw.js";
+import { kindIcon, stateIcon, svg } from "./draw.js";
 import { to } from "./pages.js";
 import { age, esc, t } from "./text.js";
 
@@ -41,8 +41,8 @@ const said = (o, part, args = {}) => t(wording(o, part), args);
 /** What a kind of thing is called in a list, where it isn't things.<kind>. */
 const KIND_WORD = { host: "section.hosts", guest: "page.guests", stack: "page.stacks" };
 
-/** The kinds' icons, for the rows of a reach. */
-const KIND_ICON = { guest: "box", host: "server", stack: "stack", client: "network", app: "apps", route: "plug" };
+// The icon of a control whose icon is well known; the others are their word alone.
+const CONTROL_ICON = { block: "block", restart: "refresh" };
 
 // ── What is offered, where ───────────────────────────────────────────────
 
@@ -50,22 +50,21 @@ const KIND_ICON = { guest: "box", host: "server", stack: "stack", client: "netwo
 export const offersFor = (offers, kind, source) => offers.filter((o) => o.kind === kind && o.source === source);
 
 /**
- * The controls in a close-up's head: an outlined pill for each, or, where
+ * The controls of a thing, for its close-up's head or its chore's row: an
+ * outlined pill for each, or, where
  * the owner isn't signed in, "Sign in to …" for each, which leads to the
  * sign-in. Ungranted controls are not shown at all. A control on a thing
  * that has one running is greyed, with its reason, and still focusable.
  * busy says whether one runs on this thing.
  */
 export function headControls(offers, { signed, password }, busy = false) {
-  if (!offers.length) return "";
   const pill = (o) => {
     const data = `data-control="${esc(o.id)}" data-source="${esc(o.source)}"`;
     if (!signed) return password ? `<a class="action" href="${to("signin")}">${said(o, "signin")}</a>` : "";
     const wait = busy ? `aria-disabled="true" title="${esc(t("control.busy"))}"` : "";
-    return `<button type="button" class="action" ${data} ${wait}>${svg("bolt")}${said(o, "pill")}</button>`;
+    return `<button type="button" class="action" ${data} ${wait}>${CONTROL_ICON[o.id] ? svg(CONTROL_ICON[o.id]) : ""}${said(o, "pill")}</button>`;
   };
-  const pills = offers.map(pill).join("");
-  return pills ? `<div class="cu-controls">${pills}</div>` : "";
+  return offers.map(pill).join("");
 }
 
 /**
@@ -78,7 +77,7 @@ export function reachRows(reach) {
   return `<ul class="reach">${reach
     .map(
       (r) =>
-        `<li>${svg(KIND_ICON[r.kind] ?? "pulse")}<span>${t("control.reach", { kind: t(KIND_WORD[r.kind] ?? `things.${r.kind}`), n: r.n })}</span></li>`,
+        `<li>${svg(kindIcon(r.kind))}<span>${t("control.reach", { kind: t(KIND_WORD[r.kind] ?? `things.${r.kind}`), n: r.n })}</span></li>`,
     )
     .join("")}</ul>`;
 }
@@ -146,7 +145,7 @@ export function selectionBar(n, offers) {
   const pills = offers
     .map(
       (o) =>
-        `<button type="button" class="action" data-many="${esc(o.id)}" data-source="${esc(o.source)}">${said(o, "pill")}</button>`,
+        `<button type="button" class="action" data-many="${esc(o.id)}" data-source="${esc(o.source)}">${CONTROL_ICON[o.id] ? svg(CONTROL_ICON[o.id]) : ""}${said(o, "pill")}</button>`,
     )
     .join("");
   return `<div class="sel-bar"><b>${t("control.selected", { n })}</b>${pills}<button type="button" class="link" data-sel-clear>${t("list.clear")}</button></div>`;
@@ -332,18 +331,18 @@ const pending = new Map();
 // ── Where controls sit ───────────────────────────────────────────────────
 
 /**
- * Puts the controls of a thing into the close-up panel's head: where it
- * says "Open in …", or at the end of the title row. thing is {kind, source,
+ * Puts the controls of a thing into its close-up's head, before its way out
+ * to its source, "Open in …". thing is {kind, source,
  * id, name, reach}.
  */
 export function decorate(panel, thing) {
-  panel.querySelector(".cu-controls")?.remove();
   const offers = offersFor(state.offers, thing.kind, thing.source);
   const busy = state.running.some((r) => r.source === thing.source && r.thing === thing.id);
   const html = headControls(offers, state, busy);
   if (!html) return;
-  panel.querySelector(".cu-title").insertAdjacentHTML("afterend", html);
-  panel.querySelector(".cu-controls").addEventListener("click", (e) => {
+  const box = panel.querySelector(".cu-controls");
+  box.insertAdjacentHTML("afterbegin", html);
+  box.addEventListener("click", (e) => {
     const b = e.target.closest("[data-control]");
     if (!b || b.getAttribute("aria-disabled") === "true") return;
     const offer = offers.find((o) => o.id === b.dataset.control);

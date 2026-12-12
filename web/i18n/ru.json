@@ -36,6 +36,7 @@
     "other": "Работает {up} из {n} проверки"
   },
   "area.checks_hint": "последние 30 результатов",
+  "homelab.name": "Домашняя лаборатория",
   "side.areas": "Области",
   "side.watching": "Наблюдение",
   "side.pinned": "Закреплённые",
@@ -191,9 +192,6 @@
   "closeup.charts": "Графики",
   "closeup.first_seen": "Впервые замечен",
   "closeup.last_seen": "Последний раз замечен",
-  "closeup.standing": "Новый или известный",
-  "closeup.new": "Новый",
-  "closeup.known": "Известный",
   "closeup.online": "В сети",
   "closeup.presence": "В сети: {n} из последних {total} ч",
   "closeup.memory": "Память",
@@ -211,11 +209,13 @@
     "other": "{n} запроса за {ms:span}"
   },
   "lookups.note": "Связано по адресу, который сейчас у клиента.",
-  "closeup.others": "Другие хосты",
   "closeup.busiest": "Самые активные",
-  "closeup.others_resolvers": "Другие резолверы",
-  "closeup.others_routes": "Другие маршруты",
   "closeup.close": "Закрыть",
+  "closeup.fill": "На весь экран",
+  "closeup.copy": "Скопировать адрес",
+  "closeup.more": "Другие действия",
+  "closeup.mac": "MAC",
+  "closeup.read": "Прочитано из {names:list} в {at:second}",
   "closeup.open": "Открыть в {source}",
   "closeup.jump": "Части этой подробной карточки",
   "closeup.address": "Адрес",
@@ -272,32 +272,68 @@
     "many": "{n} проблем требуют внимания",
     "other": "{n} проблемы требуют внимания"
   },
-  "status.areas_down": "Не работает: {areas:areas}",
-  "status.areas_degraded": "Частичный сбой: {areas:areas}",
-  "status.every_down": "Не работает: все области",
-  "status.every_degraded": "Частичный сбой: все области",
+  "status.read": "прочитано в {at:second}",
+  "status.nothing_down": "Аварий нет",
+  "status.down_since": "С {at:stamp} не работает {name}.",
+  "status.checks_are_down": {
+    "one": "Не работает: {names:list}.",
+    "few": "Не работают: {names:list}.",
+    "many": "Не работают: {names:list}.",
+    "other": "Не работают: {names:list}."
+  },
+  "status.failing_of": "{name} сбоит, {run} из {threshold}.",
+  "status.checks_failing": {
+    "one": "Сбоит: {names:list}.",
+    "few": "Сбоят: {names:list}.",
+    "many": "Сбоят: {names:list}.",
+    "other": "Сбоят: {names:list}."
+  },
+  "status.chores": {
+    "one": "{n} дело, когда найдётся минутка.",
+    "few": "{n} дела, когда найдётся минутка.",
+    "many": "{n} дел, когда найдётся минутка.",
+    "other": "{n} дела, когда найдётся минутка."
+  },
+  "status.fact_failing": {
+    "one": "<b>{n}</b> сбоит",
+    "few": "<b>{n}</b> сбоят",
+    "many": "<b>{n}</b> сбоят",
+    "other": "<b>{n}</b> сбоят"
+  },
+  "status.fact_notices": {
+    "one": "<b>{n}</b> уведомление",
+    "few": "<b>{n}</b> уведомления",
+    "many": "<b>{n}</b> уведомлений",
+    "other": "<b>{n}</b> уведомления"
+  },
+  "status.fact_chores": {
+    "one": "<b>{n}</b> дело",
+    "few": "<b>{n}</b> дела",
+    "many": "<b>{n}</b> дел",
+    "other": "<b>{n}</b> дела"
+  },
+  "status.fact_clients": {
+    "one": "<b>{n}</b> клиент",
+    "few": "<b>{n}</b> клиента",
+    "many": "<b>{n}</b> клиентов",
+    "other": "<b>{n}</b> клиента"
+  },
+  "status.day": "Последние 24 часа",
+  "status.day_failing": {
+    "one": "{n} час со сбоями",
+    "few": "{n} часа со сбоями",
+    "many": "{n} часов со сбоями",
+    "other": "{n} часа со сбоями"
+  },
+  "status.now": "сейчас",
   "status.checks_down": "Не работает: {names:list}",
-  "status.quiet_since": "Без проблем с {at:day}",
-  "status.quiet_for": "Без проблем уже {ms:span}",
+  "status.quiet_for": "Всё спокойно уже {ms:span}",
   "status.checks": {
     "one": "{n} проверка",
     "few": "{n} проверки",
     "many": "{n} проверок",
     "other": "{n} проверки"
   },
-  "status.areas": {
-    "one": "в {n} области",
-    "few": "в {n} областях",
-    "many": "в {n} областях",
-    "other": "в {n} области"
-  },
-  "actions.merge": {
-    "one": "Слить {n} обновление",
-    "few": "Слить {n} обновления",
-    "many": "Слить {n} обновлений",
-    "other": "Слить {n} обновления"
-  },
-  "actions.everything": "Всё остальное",
   "problems.title": "Проблемы",
   "problem.since": "не работает с {at:clock}, {ms:span}",
   "problem.open": "Открыть в {source}",
@@ -1312,10 +1348,13 @@
   "page.settings": "Настройки",
   "settings.ties": "Связи",
   "closeup.called": "Как это называет источник",
-  "closeup.watched": "Проверяет",
   "closeup.not_watched": "Ни одна проверка за этим не следит",
   "closeup.things": "Объекты",
   "closeup.kept": "Хранится в",
+  "tie.runs_on": "Работает на",
+  "tie.through": "Подключается через",
+  "tie.serves": "Обслуживает",
+  "tie.part_of": "Входит в",
   "tie.person": "Принадлежит",
   "tie.same": "Та же машина, что",
   "tie.watched": "Проверяет",

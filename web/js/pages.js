@@ -38,7 +38,7 @@ export const PAGES = [
   { href: "servers/hosts", of: "servers", list: "hosts", kind: "host", words: "section.hosts", icon: "server" },
   { href: "servers/guests", of: "servers", list: "hosts", kind: "guest", words: "page.guests", icon: "box" },
   { href: "servers/stacks", of: "servers", list: "hosts", kind: "stack", words: "page.stacks", icon: "stack" },
-  { href: "network/clients", of: "network", list: "hosts", kind: "client", words: "things.client", icon: "laptop" },
+  { href: "network/clients", of: "network", list: "hosts", kind: "client", words: "things.client", icon: "phone" },
   { href: "network/devices", of: "network", list: "hosts", kind: "device", words: "things.device", icon: "switch" },
   { href: "network/ports", of: "network", list: "hosts", kind: "port", words: "things.port", icon: "plug" },
   { href: "network/wifi", of: "network", list: "hosts", kind: "wifi", words: "things.wifi", icon: "wifi" },

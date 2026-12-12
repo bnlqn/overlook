@@ -82,12 +82,14 @@ export function listen(lists, draw) {
 
 /**
  * The row j or k walks to from the one in focus, or from the one at from,
- * which then shows its ring; nothing where the key isn't one of them or is
- * being typed.
+ * which then shows its ring; the arrow keys too, from a row. Nothing where
+ * the key isn't one of them or is being typed.
  */
 export function walk(e, from = -1) {
-  if (e.target.closest("input, select, textarea, [contenteditable]") || e.metaKey || e.ctrlKey || e.altKey) return null;
-  const step = { j: 1, k: -1 }[e.key];
+  if (e.target.closest("input, select, textarea, [contenteditable], [popover], dialog")) return null;
+  if (e.metaKey || e.ctrlKey || e.altKey) return null;
+  const arrows = from >= 0 || e.target.matches("main .list tbody tr");
+  const step = { j: 1, k: -1, ...(arrows && { ArrowDown: 1, ArrowUp: -1 }) }[e.key];
   const rows = [...document.querySelectorAll("main .list tbody tr")];
   if (!step || !rows.length) return null;
   e.preventDefault();
