@@ -3,10 +3,6 @@
    nothing else. The page is light or dark by data-theme, which theme.js sets
    from the system's look or the owner's choice. An owner's own custom.css
    comes after this file and may change any of it. */
-:root {
-  /* A result that passed is grey, not green: only what failed has colour. */
-  --passed: var(--o-line-2);
-}
 * {
   box-sizing: border-box;
 }
@@ -1179,53 +1175,65 @@ main {
   --size: 40px;
 }
 
-/* The tooltip every chart, bar and tick shares. */
+/* The tooltip every bar and tick shares, and a chart's moment, its box beside
+   the line across it. */
+.tip-pop,
+.moment {
+  pointer-events: none;
+  min-width: 160px;
+  max-width: 280px;
+  padding: 10px 12px;
+  border-radius: var(--o-radius-3);
+  background: var(--o-raised);
+  border: 1px solid var(--o-line-2);
+  box-shadow: var(--o-shadow-1);
+  font: var(--o-type-small);
+  color: var(--o-ink-2);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
 .tip-pop {
   position: fixed;
   left: 0;
   top: 0;
   z-index: var(--o-layer-peek);
-  pointer-events: none;
-  min-width: 140px;
-  max-width: 280px;
-  padding: 8px 10px;
-  border-radius: var(--o-radius-3);
-  background: var(--o-raised);
-  border: 1px solid var(--o-line-2);
-  box-shadow: var(--o-shadow-1);
-  font: var(--o-type-meta);
-  color: var(--o-ink-2);
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
 }
 .tip-pop[hidden] {
   display: none;
 }
-.tip-pop b {
-  font-weight: 500;
-  color: var(--o-ink-1);
+.tip-pop b,
+.moment b {
+  font: var(--o-type-meta);
+  color: var(--o-ink-3);
   margin-bottom: 2px;
 }
-.tip-pop .tr {
+.tip-pop .tr,
+.moment .tr {
   display: grid;
   grid-template-columns: 8px 1fr auto;
   align-items: center;
   gap: 8px;
 }
-.tip-pop .tr i {
+.tip-pop .tr i,
+.moment .tr i {
   width: 8px;
   height: 8px;
   border-radius: 2px;
   background: var(--c);
 }
-.tip-pop .tr span:last-child {
+.tip-pop .tr span:last-child,
+.moment .tr span:last-child {
+  padding-left: 8px;
+  font: var(--o-type-meta);
   color: var(--o-ink-1);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: var(--o-figures);
   text-align: right;
 }
-.tip-pop p {
+.tip-pop p,
+.moment p {
   margin: 3px 0 0;
+  font: var(--o-type-meta);
   color: var(--o-ink-3);
   overflow-wrap: anywhere;
 }
@@ -1628,24 +1636,22 @@ main {
   border-radius: 2px;
   background: var(--c);
 }
-/* A figure's meters, such as a battery's charge: a label, the bar, how full. */
+/* A meter with its label and how full it is over its ticks, such as a
+   battery's charge. */
 .figure-meter {
   display: grid;
-  grid-template-columns: minmax(44px, auto) 1fr minmax(32px, auto);
-  align-items: center;
-  gap: 8px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--o-space-2) var(--o-space-4);
   font: var(--o-type-meta);
   color: var(--o-ink-3);
-  white-space: nowrap;
+}
+.figure-meter b {
+  font: var(--o-type-meta);
+  font-variant-numeric: var(--o-figures);
+  color: var(--o-ink-1);
 }
 .figure-meter .meter {
-  grid-column: auto;
   margin-top: 0;
-}
-.figure-meter > :last-child {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-  color: var(--o-ink-3);
 }
 .figure-tile.tone-red {
   border-color: var(--o-down-line);
@@ -1680,6 +1686,9 @@ main {
   stroke-width: 1.5;
   vector-effect: non-scaling-stroke;
   stroke-linejoin: round;
+}
+.spark .line.failing {
+  stroke: var(--o-between);
 }
 .spark .line.down {
   stroke: var(--o-down);
@@ -1738,7 +1747,7 @@ main {
   margin-top: 16px;
 }
 .tile.chart {
-  padding: 16px 16px 12px;
+  padding: var(--o-space-5);
 }
 .chart-head {
   display: flex;
@@ -1759,14 +1768,25 @@ main {
   color: var(--o-ink-3);
 }
 .chart-head .detail {
-  margin-top: 2px;
-  font: var(--o-type-meta);
+  margin: 2px 0 0;
+  font: var(--o-type-small);
   color: var(--o-ink-3);
 }
-.chart-head .detail b {
-  font-weight: 500;
-  color: var(--o-ink-2);
-  font-variant-numeric: tabular-nums;
+/* What a chart says in words, under it. */
+.says {
+  margin: var(--o-space-3) 0 0;
+  font: var(--o-type-small);
+  color: var(--o-ink-3);
+}
+/* A chart in a close-up stands under an eyebrow of its own, with no tile. */
+.chart.bare {
+  margin-top: var(--o-space-5);
+}
+.chart.bare .chart-head {
+  align-items: center;
+}
+.chart.bare .eyebrow {
+  margin: 0;
 }
 .chart-top {
   display: flex;
@@ -1787,20 +1807,17 @@ main {
 .legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 14px;
-  font: var(--o-type-meta);
-  color: var(--o-ink-3);
+  gap: 6px 18px;
+  font: var(--o-type-small);
+  color: var(--o-ink-2);
 }
 .legend i {
   display: inline-block;
   width: 8px;
   height: 8px;
-  margin-right: 6px;
-  border-radius: 2px;
+  margin-right: 8px;
+  border-radius: 50%;
   background: var(--c);
-}
-.tile.chart > .legend {
-  margin-top: 8px;
 }
 .pills {
   display: inline-flex;
@@ -1829,30 +1846,40 @@ main {
   background: var(--o-chosen);
   color: var(--o-ink-1);
 }
-/* The chart itself: dashed lines at its scale's steps, their numbers on the
-   right, the hours or days underneath, and the bars or areas between. */
+/* The chart itself: dotted lines at its scale's steps, their numbers at the
+   left, the times underneath, and the bars or lines between. Lines named at
+   their ends leave --ends for the names at the right. */
+.hour-chart {
+  --right: var(--o-space-3);
+  container-type: inline-size;
+}
+.hour-chart.lines[style] {
+  --right: calc(var(--ends) + 12px);
+  font: var(--o-type-meta);
+}
 .hour-chart .plot {
   position: relative;
-  height: 150px;
-  margin-right: 46px;
+  height: 166px;
+  margin: 22px var(--right) 0 40px;
+  touch-action: pan-y;
 }
-.hour-chart.areas .plot {
-  height: 240px;
+.chart.bare .plot {
+  height: 96px;
 }
-@media (max-width: 860px) {
-  .hour-chart.areas .plot {
-    height: 180px;
+@media (max-width: 719.98px) {
+  .hour-chart .plot {
+    height: 116px;
   }
 }
 .hour-chart .line {
   position: absolute;
   left: 0;
   right: 0;
-  border-top: 1px dotted var(--o-grid);
+  border-top: 1px dotted var(--o-line-2);
 }
 .hour-chart .scale {
   position: absolute;
-  left: calc(100% + 8px);
+  right: calc(100% + 10px);
   transform: translateY(50%);
   font: var(--o-type-micro);
   color: var(--o-ink-3);
@@ -1862,7 +1889,7 @@ main {
 .hour-chart .axis {
   position: relative;
   height: 14px;
-  margin: 6px 46px 0 0;
+  margin: 6px var(--right) 0 40px;
 }
 .hour-chart .axis span {
   position: absolute;
@@ -1871,109 +1898,150 @@ main {
   color: var(--o-ink-3);
   white-space: nowrap;
 }
-/* Bars: each hour's whole, each part within it from its foot. The one under
-   the pointer stands out. */
-.hour-chart .hour .top {
+.hour-chart .axis .last {
+  transform: translateX(-100%);
+}
+@container (max-width: 420px) {
+  .hour-chart .axis .alt {
+    display: none;
+  }
+}
+/* A stretch the check engines remember, behind the chart: ember's tint while
+   something was down, yellow's while it was failing, a line where it starts. */
+.hour-chart .wash {
   position: absolute;
-  right: 0;
+  top: 0;
+  bottom: 0;
+  min-width: 1px;
+}
+.hour-chart .wash.down {
+  background: var(--o-down-tint);
+  border-left: 1px solid var(--o-down);
+}
+.hour-chart .wash.failing {
+  background: var(--o-between-tint);
+  border-left: 1px solid var(--o-between);
+}
+.hour-chart .wash.cut {
+  border-left: 0;
+}
+/* The newest value, above its bar or its line. */
+.hour-chart .newest {
+  position: absolute;
   margin-bottom: 4px;
-  font: var(--o-type-meta);
-  color: var(--o-ink-1);
-  font-variant-numeric: var(--o-figures);
-}
-/* A line's end: a 6 px dot in ink ringed by the surface, its value beside
-   it in the margin, clear of the line. */
-.hour-chart .end {
-  position: absolute;
-  left: var(--x);
-  width: 0;
-  height: 0;
-}
-.hour-chart .end i {
-  position: absolute;
-  width: 6px;
-  height: 6px;
-  margin: -3px 0 0 -3px;
-  border-radius: 50%;
-  background: var(--o-ink-1);
-  box-shadow: 0 0 0 2px var(--o-section);
-}
-.hour-chart .end b {
-  position: absolute;
-  left: 12px;
-  transform: translateY(-50%);
   font: var(--o-type-meta);
   color: var(--o-ink-1);
   font-variant-numeric: var(--o-figures);
   white-space: nowrap;
 }
+.hour-chart .hour .newest {
+  left: 50%;
+  transform: translateX(-50%);
+}
+.hour-chart .plot > .newest {
+  right: 10px;
+}
+/* A line alone ends in a 6 px dot in ink, ringed by the surface. */
+.hour-chart .dot {
+  position: absolute;
+  right: -5px;
+  width: 6px;
+  height: 6px;
+  margin: 0 2px -3px 0;
+  border-radius: 50%;
+  background: var(--o-ink-1);
+  box-shadow: 0 0 0 2px var(--o-section);
+}
+.closeup .hour-chart .dot {
+  box-shadow: 0 0 0 2px var(--o-raised);
+}
+.hour-chart .end {
+  position: absolute;
+  left: calc(100% + 8px);
+  max-width: var(--ends);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transform: translateY(50%);
+  font: var(--o-type-meta);
+  color: var(--o-ink-2);
+}
 .hour-chart .cols {
   position: absolute;
   inset: 0;
   display: flex;
-  gap: 2px;
 }
+/* Each hour's whole, each part within it from its foot. */
 .hour-chart .hour {
   position: relative;
   flex: 1;
   min-width: 0;
-  transition: opacity var(--o-time-1);
 }
 .hour-chart .hour i {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  inset: auto 0 0;
+  width: clamp(2px, 100% - 2px, 28px);
+  margin: 0 auto;
   border-radius: 2px 2px 0 0;
   background: var(--c);
 }
-/* The newest hour is the brightest. */
+/* The newest hour is the brightest, in ink where it is the one series. */
 .hour-chart .hour:last-child .whole {
   background: var(--o-series-now-whole);
 }
-.hour-chart .hour:last-child .whole ~ i:last-child {
+.hour-chart .hour:last-child i:last-child {
   background: var(--o-series-now);
 }
-.hour-chart .cols:hover .hour {
-  opacity: 0.55;
+/* By the day: a stem with a dot at its top. */
+.hour-chart.days .hour i {
+  width: 2px;
+  border-radius: 0;
 }
-.hour-chart .cols .hour:hover {
-  opacity: 1;
+.hour-chart.days .hour i::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: inherit;
 }
-/* Lines: every other day shaded, each series a thin line, and a line
-   across the hour under the pointer. */
+.hour-chart.days .newest {
+  margin-bottom: 8px;
+}
 .hour-chart svg {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   overflow: visible;
-  touch-action: pan-y;
-}
-.hour-chart .band {
-  fill: var(--o-hover);
 }
 .hour-chart .stroke {
   fill: none;
   stroke-width: 1.5;
   stroke-linejoin: round;
+  stroke-linecap: round;
   vector-effect: non-scaling-stroke;
 }
-/* A level's line among many that isn't one of the highest. */
-.hour-chart .stroke.quiet {
-  stroke-width: 1;
-  opacity: 0.6;
-}
+/* The moment under the pointer: a line across the chart and a box beside it. */
 .hour-chart .cur {
-  stroke: var(--o-line-3);
-  vector-effect: non-scaling-stroke;
-  opacity: 0;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 1px solid var(--o-line-3);
+  visibility: hidden;
 }
-.hour-chart .col:hover .cur {
-  opacity: 1;
+.moment {
+  position: absolute;
+  top: 0;
+  z-index: 1;
+  width: max-content;
+  visibility: hidden;
 }
-.hour-chart .col:hover .hit {
-  fill: var(--o-hover);
+.hour-chart.on .cur,
+.hour-chart.on .moment {
+  visibility: visible;
 }
 /* The areas: rows that unfold into their checks. */
 .table {
@@ -2117,51 +2185,67 @@ main {
   font: var(--o-type-small);
 }
 
-/* The last results, one tick each: the newest at the right. A pass is grey,
-   a failure the state's colour, and a failed result stands taller. */
+/* The last results, a cell each, the newest at the right. A pass is grey, a
+   failure yellow, and ember once its check engine alerted. */
 .strip {
   display: flex;
+  justify-content: flex-end;
   gap: 2px;
-  align-items: center;
   height: 20px;
   min-width: 0;
+  overflow: hidden;
 }
 .strip i {
-  flex: 1;
-  max-width: 5px;
-  min-width: 2px;
-  height: 16px;
-  border-radius: var(--o-radius-1);
+  flex: none;
+  width: 4px;
+  height: 20px;
+  border-radius: 1px;
   background: var(--o-line-1);
-  transition: transform var(--o-time-1) var(--o-ease-out);
 }
 .strip i.ok {
-  background: var(--passed);
+  background: var(--o-line-2);
 }
 .strip i.bad {
+  background: var(--o-between);
+}
+.strip i.alerted {
   background: var(--o-down);
-  height: 20px;
-}
-/* An area's moment when only some of its checks failed: red as tall as
-   their share, and never so little that it can't be seen. */
-.strip i.part {
-  position: relative;
-  height: 20px;
-  background: var(--passed);
-}
-.strip i.part::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: max(4px, var(--bad) * 100%);
-  border-radius: var(--o-radius-1);
-  background: var(--o-down);
-}
-.strip i:last-child.ok {
-  background: var(--o-ink-3);
 }
 .strip i:hover {
-  transform: scaleY(1.3);
+  opacity: 0.7;
+}
+/* Response times: a bar from the least to the most, a tick at the middle and
+   the most beside it, on a scale every row shares. */
+.responses {
+  position: relative;
+  display: block;
+  height: 18px;
+  min-width: 88px;
+  margin-right: 60px;
+}
+.responses i,
+.responses b {
+  position: absolute;
+  top: 6px;
+  height: 6px;
+  min-width: 2px;
+  border-radius: var(--o-radius-round);
+  background: var(--o-series-whole);
+}
+.responses b {
+  top: 2px;
+  height: 14px;
+  border-radius: 1px;
+  background: var(--o-ink-1);
+}
+.responses span {
+  position: absolute;
+  top: 2px;
+  margin-left: 6px;
+  white-space: nowrap;
+  font: var(--o-type-micro);
+  font-variant-numeric: var(--o-figures);
+  color: var(--o-ink-3);
 }
 
 /* This week's events, newest first, each a row of the design's event row:
@@ -2246,122 +2330,104 @@ main {
   }
 }
 
-/* The week: a lane per area, its problems in ember, its events as diamonds. */
-.timeline {
-  --label: 84px;
-  position: relative;
-  padding: 0 16px 14px;
-  overflow: hidden;
-}
-.tl-row {
+/* The lanes: a row of cells for each area or check, grey while up, yellow
+   failing, ember down, an outline where nothing is known. */
+.lanes {
   display: grid;
-  grid-template-columns: max(var(--label), var(--fit, 0px)) minmax(0, 1fr);
-  gap: 12px;
-  align-items: center;
-  height: 30px;
-  margin-top: 8px;
-}
-.tl-track {
-  position: relative;
-  height: 100%;
-}
-.tl-head {
-  height: 34px;
-  margin: 0 -16px 2px;
-  padding: 0 16px;
-  border-bottom: 1px solid var(--o-line-1);
-  font: var(--o-type-meta);
-  color: var(--o-ink-3);
-}
-.tl-head .tl-track > span {
-  position: absolute;
-  top: 10px;
-  transform: translateX(6px);
-  white-space: nowrap;
-}
-.tl-head b {
-  font-weight: 500;
-  color: var(--o-ink-3);
-}
-.tl-head .today,
-.tl-head .today b {
-  color: var(--o-ink-1);
-}
-.tl-grid {
-  position: absolute;
-  top: 34px;
-  bottom: 0;
-  left: calc(28px + max(var(--label), var(--fit, 0px)));
-  right: 16px;
-  pointer-events: none;
-}
-.tl-grid i {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  border-left: 1px dotted var(--o-grid);
-}
-.tl-label {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  white-space: nowrap;
-  font: var(--o-type-label);
+  gap: var(--o-space-2);
+  font: var(--o-type-small);
   color: var(--o-ink-2);
 }
-.tl-label .ic {
-  width: 12px;
-  height: 12px;
+.lanes#week {
+  padding: var(--o-space-5);
+}
+.lane-row,
+.lanes .more {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+}
+.lanes,
+.lanes .more {
+  grid-template-columns: fit-content(40%) minmax(0, 1fr);
+}
+.lane-row {
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+.lanes .more,
+.lanes .more > summary {
+  grid-column: 1 / -1;
+}
+/* The lanes behind it are a grid of their own: a details' contents are not
+   its grid's items. */
+.lanes .more::details-content {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  gap: var(--o-space-2) 12px;
+}
+.lane-name {
+  min-width: 60px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lane-times {
+  font: var(--o-type-micro);
   color: var(--o-ink-3);
 }
-.tl-bar {
+.lane-times > :last-child {
+  position: relative;
+  height: 14px;
+}
+.lane-times span > span {
   position: absolute;
-  inset: 5px 0;
-  border-radius: var(--o-radius-1);
+  white-space: nowrap;
+}
+.lane-times .last {
+  right: 0;
+}
+.lane {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  height: 12px;
+}
+.lane i {
+  position: relative;
+  flex: 1;
+  border-radius: 2px;
   background: var(--o-line-1);
-  transform-origin: left;
 }
-@media (max-width: 600px) {
-  .timeline {
-    --label: 70px;
-  }
-  .tl-head .wd {
-    display: none;
-  }
+.lane i.failing {
+  background: var(--o-between);
 }
-.tl-out {
-  position: absolute;
-  top: 5px;
-  bottom: 5px;
-  min-width: 4px;
-  border-radius: var(--o-radius-1);
+.lane i.down {
   background: var(--o-down);
 }
-/* A problem still open runs to the edge of now, striped, and keeps still. */
-.tl-out.now {
-  box-shadow: inset 0 0 0 1px var(--o-down-line);
+.lane i.unknown {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--o-line-1);
 }
-.tl-ms {
+/* A cell with events has a tick above it. */
+.lane i.event::before {
+  content: "";
   position: absolute;
-  top: 50%;
-  width: 9px;
-  height: 9px;
-  margin: -4.5px 0 0 -4.5px;
-  transform: rotate(45deg);
-  border-radius: 2px;
-  background: var(--o-canvas);
-  box-shadow: inset 0 0 0 1.5px var(--o-ink-3);
+  top: -5px;
+  left: calc(50% - 0.5px);
+  height: 4px;
+  border-left: 1px solid var(--o-ink-3);
 }
-/* Several events in the same hour, one diamond a little larger. */
-.tl-ms.many {
-  width: 11px;
-  height: 11px;
-  margin: -5.5px 0 0 -5.5px;
-  box-shadow: inset 0 0 0 2.5px var(--o-ink-3);
-}
-.tl-ms.bad {
-  box-shadow: inset 0 0 0 1.5px var(--o-down);
-  background: var(--o-down-tint);
+@media (max-width: 719.98px) {
+  .lane {
+    gap: 1px;
+  }
+  /* Four times of day don't fit: every other one gives way. */
+  .lane-times .hour:nth-child(even) {
+    display: none;
+  }
 }
 
 /* The apps, each a door. */
@@ -2595,6 +2661,7 @@ a.chore:hover {
   }
   .trow > .strip {
     grid-column: 1 / -1;
+    justify-content: flex-start;
     margin: -8px 0 10px;
   }
   /* An area's row leaves as much above its name as under its strip; a
@@ -2698,7 +2765,34 @@ a.chore:hover {
   }
 }
 .tbl .c-recent .strip {
-  min-width: 120px;
+  justify-content: flex-start;
+  min-width: 178px;
+}
+/* A store's share of its room, as ticks beside its number. */
+.room {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--o-space-3);
+}
+.room .meter {
+  flex: none;
+  margin-top: 0;
+}
+/* Where a list is narrow only the newest results fit, so that the words keep
+   their room. */
+@media (max-width: 1199.98px) {
+  .tbl .c-recent .strip {
+    justify-content: flex-end;
+    width: 88px;
+    min-width: 0;
+  }
+}
+/* Phone: a store's number goes under its ticks. */
+@media (max-width: 719.98px) {
+  .room {
+    display: grid;
+    gap: 2px;
+  }
 }
 .by {
   color: var(--o-ink-3);
@@ -2865,7 +2959,7 @@ a.chore:hover {
 }
 .check {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) minmax(90px, 160px) 64px;
+  grid-template-columns: auto minmax(0, 1fr) 178px 64px;
   align-items: center;
   column-gap: 12px;
   min-height: 38px;
@@ -2887,41 +2981,76 @@ a.chore:hover {
   .check {
     grid-template-columns: auto minmax(0, 1fr) 56px;
   }
-  /* Their words are still spoken. */
+  /* The results go under the name. */
   .check .strip {
-    display: contents;
-  }
-  .check .strip i {
-    display: none;
-  }
-  /* At this width the checks draw no results, so their title doesn't name
-     them. */
-  #checks .lst-head p {
-    display: none;
+    grid-area: 2 / 2 / auto / -1;
+    justify-content: flex-start;
+    margin: 4px 0;
   }
 }
 
-/* Twenty ticks, 3 px wide and 2 apart: the share in the tone, the rest in
-   line-2. The mask cuts the bar into them. */
+/* A bar of --n ticks, 3 px wide and 2 apart: --on of them in the tone, the
+   rest in line-2. The mask cuts the bar into them. */
 .meter {
   display: block;
   grid-column: 1 / -1;
+  width: calc(var(--n) * 5px - 2px);
+  max-width: 100%;
   height: 14px;
   margin-top: 8px;
-  background: var(--o-line-1);
+  background: var(--o-line-2);
   overflow: hidden;
-  mask: linear-gradient(90deg, #000 calc(100% - 2px), transparent 0) 0 0 / 5% 100%;
+  mask: repeating-linear-gradient(90deg, #000 0 3px, transparent 3px 5px);
 }
 .meter > span {
   display: block;
+  width: calc(var(--on) * 5px);
   height: 100%;
   background: var(--tone-fill, var(--o-ink-2));
 }
-.meter.tone-orange > span {
+.meter.tone-orange > span,
+.gauge.tone-orange {
   --tone-fill: var(--o-between);
 }
-.meter.tone-red > span {
+.meter.tone-red > span,
+.gauge.tone-red {
   --tone-fill: var(--o-down);
+}
+/* One share, large: ticks round three quarters of a circle, and the share and
+   what it is of in the middle. */
+.gauge {
+  position: relative;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  width: 180px;
+  height: 160px;
+  margin: var(--o-space-4) auto 0;
+  padding-top: 10px;
+}
+.gauge svg {
+  position: absolute;
+  inset: 0;
+}
+.gauge line {
+  stroke: var(--o-line-2);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.gauge line.on {
+  stroke: var(--tone-fill, var(--o-ink-1));
+}
+.gauge b {
+  font: var(--o-type-figure);
+  letter-spacing: var(--o-track-display);
+}
+.gauge small {
+  font: var(--o-type-figure-small);
+  color: var(--o-ink-3);
+}
+.gauge span {
+  font: var(--o-type-small);
+  color: var(--o-ink-3);
 }
 .row > .under {
   grid-column: 1 / -1;
@@ -2956,12 +3085,14 @@ a.chore:hover {
    which leave a background unpainted. What says how a check, an area or a
    week went by colour alone is painted in theirs, a failure in their
    highlight and in a shape of its own: a tall tick and a filled
-   diamond. Charts and shares keep their own colours, as many as they need
+   cell. Charts and shares keep their own colours, as many as they need
    to tell their parts apart. */
 @media (forced-colors: active) {
   .strip i,
   .meter,
-  .tl-track,
+  .gauge,
+  .responses,
+  .lane i,
   .hour-chart,
   .legend,
   .shares,
@@ -2971,16 +3102,12 @@ a.chore:hover {
   .strip i {
     background: transparent;
   }
-  .strip i.ok,
-  .strip i:last-child.ok {
+  .strip i.ok {
+    height: 12px;
+    margin-top: 8px;
     background: CanvasText;
   }
-  .strip i.bad,
-  .strip i.part {
-    height: 20px;
-    background: Highlight;
-  }
-  .strip i.part::after {
+  .strip i.bad {
     background: Highlight;
   }
   .meter {
@@ -2994,22 +3121,30 @@ a.chore:hover {
   .meter.tone-red > span {
     background: Highlight;
   }
-  .tl-bar {
+  .gauge line {
+    stroke: GrayText;
+  }
+  .gauge line.on {
+    stroke: CanvasText;
+  }
+  .responses i {
+    background: GrayText;
+  }
+  .responses b {
+    background: CanvasText;
+  }
+  .lane i,
+  .lane i.unknown {
     background: transparent;
     box-shadow: inset 0 0 0 1px GrayText;
   }
-  .tl-out,
-  .tl-out.now {
-    background: Highlight;
+  .lane i.unknown {
     box-shadow: none;
   }
-  .tl-ms {
-    background: Canvas;
-    box-shadow: inset 0 0 0 1.5px CanvasText;
-  }
-  .tl-ms.bad {
+  .lane i.failing,
+  .lane i.down {
     background: Highlight;
-    box-shadow: inset 0 0 0 1.5px Highlight;
+    box-shadow: none;
   }
   /* What is picked, the page showing or a chart's hours, is outlined, as
      its shade is gone. */
@@ -3806,7 +3941,8 @@ body.signin .action {
 
 /* ── The timeline: the lanes, the moment looked around, and the list by day ── */
 
-.screen-head .pills {
+.screen-head .pills,
+.screen-head #range:not(:empty) {
   grid-column: 2;
   grid-row: 2;
 }
@@ -3815,27 +3951,27 @@ body.signin .action {
 }
 /* On a phone the switch wraps under the line. */
 @media (max-width: 600px) {
-  .screen-head .pills {
+  .screen-head .pills,
+  .screen-head #range:not(:empty) {
     grid-column: 1;
     grid-row: 4;
     justify-self: start;
     margin-top: var(--o-space-3);
   }
 }
-#lanes {
+#lanes-block {
   margin-top: var(--o-space-6);
 }
-#lanes .tl-track {
+#lanes .lane i {
   cursor: crosshair;
 }
 /* Ten minutes each side of the moment picked, over every lane. */
-.tl-band {
+.lane .band {
   position: absolute;
   top: -4px;
   bottom: -4px;
   min-width: 2px;
   border-radius: var(--o-radius-1);
-  background: var(--o-chosen);
   box-shadow: inset 0 0 0 1px var(--o-chosen-line);
   pointer-events: none;
 }
@@ -4268,28 +4404,6 @@ a.name:hover {
 .cu-body #cu-charts + .eyebrow {
   margin-top: 0;
 }
-.cu-body .tile.chart {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
-}
-.cu-body .presence + .tile.chart,
-.cu-body .tile.chart + .tile.chart {
-  margin-top: 28px;
-}
-.cu-body .tile.chart .tile-title {
-  font: var(--o-type-eyebrow);
-  letter-spacing: var(--o-track-eyebrow);
-  text-transform: uppercase;
-  color: var(--o-ink-3);
-}
-/* Its charts share one range, so one switch, on the first. */
-.cu-body .tile.chart ~ .tile.chart .pills {
-  display: none;
-}
-
 /* Ties: the thing in the middle and what it is tied to round it, one step
    out, over the dotted grid (design pieces, Ties). */
 .tie {
@@ -4394,39 +4508,68 @@ a.tn:hover {
   display: inline-flex;
   vertical-align: middle;
 }
-/* A client's week online: a row a day, a column an hour, as the backup grid
-   is drawn (design pieces, Presence grid). Still: nothing moves. */
-.presence {
+/* The hours of a week: a row a day, a column an hour, in squares. */
+.week-grid {
   display: grid;
-  grid-template-columns: 32px repeat(24, minmax(0, 1fr));
-  gap: var(--o-space-0);
+  grid-template-columns: 32px repeat(24, minmax(0, 16px));
+  gap: 2px;
+  align-items: center;
   margin-top: var(--o-space-2);
-}
-.presence .day,
-.presence .at {
   font: var(--o-type-micro);
   color: var(--o-ink-3);
   white-space: nowrap;
-  overflow: hidden;
-  align-self: center;
 }
-.presence i {
-  height: 14px;
+.week-grid i {
+  aspect-ratio: 1;
   border-radius: var(--o-radius-1);
+}
+.week-grid .hour {
   box-shadow: inset 0 0 0 1px var(--o-line-1);
 }
-.presence i.on {
+.week-grid .on {
   background: var(--o-series-whole);
   box-shadow: none;
 }
-.presence i.gap {
-  box-shadow: none;
+/* From the least to the most, and the key to them. */
+.scale-key {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font: var(--o-type-micro);
+  color: var(--o-ink-3);
+}
+.scale-key i {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+.seq-1 {
+  background: var(--o-seq-1);
+}
+.seq-2 {
+  background: var(--o-seq-2);
+}
+.seq-3 {
+  background: var(--o-seq-3);
+}
+.seq-4 {
+  background: var(--o-seq-4);
+}
+.seq-5 {
+  background: var(--o-seq-5);
+}
+.seq-6 {
+  background: var(--o-seq-6);
 }
 @media (forced-colors: active) {
-  .presence i {
+  .week-grid i,
+  .scale-key i {
+    forced-color-adjust: none;
+  }
+  .week-grid .hour {
     box-shadow: inset 0 0 0 1px GrayText;
   }
-  .presence i.on {
+  .week-grid .on {
     background: CanvasText;
     box-shadow: none;
   }

@@ -21,7 +21,6 @@ import {
   legend,
   more,
   needRows,
-  RED,
   rise,
   seriesColours,
   shares,
@@ -35,7 +34,7 @@ import {
   tip,
   word,
 } from "./draw.js";
-import { fitLanes, lanes } from "./lanes.js";
+import { lanes } from "./lanes.js";
 import {
   checkCloseup,
   PINNED,
@@ -124,7 +123,7 @@ function renderToday({ tiles, columns }, now) {
       <span class="head"><span class="ibox">${svg(f.icon)}</span><span class="label">${say(f.label)}</span></span>
       <span class="figure">${num(`${f.area}.${i}`, f.value)}${f.unit ? `<small> ${say(f.unit)}</small>` : ""}</span>
       <span class="sub">${rise(sub)}</span>
-      <span class="viz">${sparkline(hours, INK, tips)}${f.shares?.length || f.wide ? shares(f, f.start) : ""}${(f.meters || []).map(figureMeter).join("")}</span></a>`;
+      <span class="viz">${sparkline(hours, INK, tips)}${f.shares?.length || f.wide ? shares(f, f.start) : ""}${(f.meters || []).map((m) => figureMeter(m)).join("")}</span></a>`;
     })
     .join("");
 }
@@ -153,14 +152,18 @@ function renderHours(tiles, now) {
 
 const unfolded = new Set();
 
-// An area's moment: red when any check failed then, each named in its tooltip.
+// An area's moment: yellow when any check failed then, ember when one had alerted, each named in its tooltip.
 const moment = (r) =>
   r && {
     ...r,
     tip: tip(
       clock(r.at),
       r.failed.length
-        ? r.failed.map(({ check }) => [RED, esc(check.name) + by(check), t("areas.failed")])
+        ? r.failed.map(({ check, alerted }) => [
+            TONE_COLOUR[alerted ? "red" : "orange"],
+            esc(check.name) + by(check),
+            t("areas.failed"),
+          ])
         : [[GREEN, t("areas.all_passed", { n: r.n }), ""]],
       r.failed.length === 1 ? esc(r.failed[0].why || "") : "",
     ),
@@ -271,13 +274,11 @@ function renderPinned({ links }) {
     .join("");
 }
 
-// ── This week: each area along the last 7 days, its problems in ember, its
-// events as diamonds ──────────────────────────────────────────────────────
+// ── This week: each area along the last 7 days ───────────────────────────
 
-function renderWeek(week, now) {
+function renderWeek(week) {
   $("week-block").hidden = !week.rows.length;
-  $("week").innerHTML = lanes(week, now, (area) => page(area).icon);
-  fitLanes($("week"));
+  $("week").innerHTML = lanes(week);
 }
 
 // ── The apps: each one's door, whether it answers, and how fast lately ───
@@ -295,7 +296,13 @@ function renderApps({ links, compact, columns }) {
         ? c.recent.map((r) =>
             tip(
               clock(r.at),
-              [[r.ok ? tint : RED, r.ok ? t("apps.answered") : t("apps.failed_after"), ms(r.ms)]],
+              [
+                [
+                  r.ok ? tint : TONE_COLOUR[r.alerted ? "red" : "orange"],
+                  r.ok ? t("apps.answered") : t("apps.failed_after"),
+                  ms(r.ms),
+                ],
+              ],
               esc(r.why || ""),
             ),
           )
@@ -313,7 +320,7 @@ function renderApps({ links, compact, columns }) {
               c.recent.map((r) => r.ms),
               tint,
               tips,
-              c.recent.map((r) => !r.ok),
+              c.recent.map((r) => (r.ok ? "" : r.alerted ? "down" : "failing")),
             )
           : ""
       }</span></a><button class="icon-btn pin" type="button" data-pin="${esc(s.name)}" aria-pressed="${pinned}"${full ? " disabled" : ""} aria-label="${t(pinned ? "pin.unpin" : "pin.pin", { name: s.name })}" title="${full ? t("pin.full", { n: PINS }) : ""}">${svg("pin")}</button></div>`;
@@ -391,7 +398,7 @@ start((m) => {
   renderAreas(m.areas.filter((a) => a.judged));
   renderSince(m.timeline.items, m.now);
   renderEvents(m.events, m.now);
-  renderWeek(m.week, m.now);
+  renderWeek(m.week);
   renderPinned(m.apps);
   renderApps(m.apps);
   renderChores(m.chores, m.now);

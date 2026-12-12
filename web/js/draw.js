@@ -1,6 +1,6 @@
 // The pieces every page draws, as HTML strings: icons, state glyphs, logos,
 // tooltips, the strip of results, rows, sections, sparklines, charts by the
-// hour as bars or areas, and shares. Every value from the snapshot is escaped
+// hour as bars or lines, gauges, and shares. Every value from the snapshot is escaped
 // here or by t().
 
 import {
@@ -27,10 +27,12 @@ import {
   list,
   ms,
   number,
+  rightNow,
   say,
   sayCode,
   span,
   t,
+  today,
   weekday,
   when,
 } from "./text.js";
@@ -262,29 +264,55 @@ export const badge = (s, size = "md") =>
  */
 const meterTone = (m) => (m.tone === "orange" || m.tone === "red" ? m.tone : "ink");
 
-/** A bar of ticks for how full something is, in its meter's tone. */
-export function meter(used, total, tone) {
-  return `<span class="meter tone-${meterTone({ used, total, tone })}"><span style="width:${Math.min(100, (100 * used) / total).toFixed(1)}%"></span></span>`;
+/**
+ * A bar of ticks for how full something is, n of them, filled to the share in
+ * its meter's tone: forty on their own, twenty where they share a line.
+ */
+export function meter(used, total, tone, n = 40) {
+  const on = Math.round(Math.min(1, used / total) * n);
+  return `<span class="meter tone-${meterTone({ used, total, tone })}" style="--n:${n}"><span style="--on:${on}"></span></span>`;
+}
+
+/** The tone a check that watches a thing gives its meter: none while it is up or nothing watches it. */
+const watchedTone = (state, tone) => ({ failing: "orange", down: "red" })[state] ?? tone;
+
+/**
+ * One share on its own, large: 48 ticks round three quarters of a circle,
+ * filled to it, with the share in the middle and what it is of, said, under
+ * it. name is the thing's, for a screen reader.
+ */
+export function gauge({ used, total, tone }, name, said) {
+  const share = Math.min(1, used / total);
+  const percent = t("percent", { n: Math.round(100 * share) });
+  const ticks = Array.from({ length: 48 }, (_, i) => {
+    const a = ((135 + (i * 270) / 47) * Math.PI) / 180;
+    const at = (r, k) => `x${k}="${(90 + r * Math.cos(a)).toFixed(1)}" y${k}="${(82 + r * Math.sin(a)).toFixed(1)}"`;
+    return `<line${i < Math.round(48 * share) ? ' class="on"' : ""} ${at(66, 1)} ${at(78, 2)}/>`;
+  });
+  return `<div class="gauge tone-${meterTone({ tone })}" role="img" aria-label="${esc(name)}, ${percent}, ${said}"><svg viewBox="0 0 180 160" aria-hidden="true">${ticks.join("")}</svg><b>${percent.replace(/(\D+)$/, "<small>$1</small>")}</b><span>${said}</span></div>`;
 }
 
 /**
- * A tooltip, for a data-tip attribute, from HTML: a title, rows of a colour,
- * a label and a value, then a line.
+ * A bubble's words: a title, rows of a colour, a label and a value, then a
+ * line, as a tooltip and a chart's moment have them.
  */
-export function tip(title, rows = [], note = "") {
+function bubble(title, rows = [], note = "") {
   const lines = rows
     .map(
       ([c, label, value]) =>
         `<span class="tr"><i style="--c:${c || "transparent"}"></i><span>${label}</span><span>${value ?? ""}</span></span>`,
     )
     .join("");
-  return esc(`<b>${title}</b>${lines}${note ? `<p>${note}</p>` : ""}`);
+  return `<b>${title}</b>${lines}${note ? `<p>${note}</p>` : ""}`;
 }
 
+/** A bubble as a tooltip, for a data-tip attribute. */
+export const tip = (...said) => esc(bubble(...said));
+
 /**
- * The last RECENT results as ticks, oldest first: a short green one for a
- * result that passed, a tall red one for one that failed, so that they
- * differ by more than colour, or an empty one where there's no result yet.
+ * The last RECENT results, a cell each, the newest at the right: grey for one
+ * that passed, yellow for one that failed and ember for one its check engine
+ * had alerted on, or an empty one where there's no result yet.
  * A result may bring its own tooltip. What they say in words, lately, is
  * spoken, and shown when the keyboard reaches the row.
  */
@@ -292,14 +320,33 @@ export function strip(recent, lately = null) {
   const pad = Array(Math.max(0, RECENT - recent.length)).fill(null);
   const ticks = [...pad, ...recent.slice(-RECENT)].map((r) => {
     if (!r) return "<i></i>";
+    const kind = r.ok ? "ok" : r.alerted ? "bad alerted" : "bad";
+    const colour = r.ok ? GREEN : r.alerted ? RED : TONE_COLOUR.orange;
     const label = t(r.ok ? "result.passed" : "result.failed");
-    const tp = r.tip || tip(clock(r.at), [[r.ok ? GREEN : RED, label, ms(r.ms)]], esc(r.why || ""));
-    // An area's moment shows the share of its checks that failed then.
-    const part = !r.ok && r.bad < 1 ? ` part" style="--bad:${r.bad.toFixed(3)}` : "";
-    return `<i class="${r.ok ? "ok" : "bad"}${part}" data-tip="${tp}"></i>`;
+    const tp = r.tip || tip(clock(r.at), [[colour, label, ms(r.ms)]], esc(r.why || ""));
+    return `<i class="${kind}" data-tip="${tp}"></i>`;
   });
   const said = lately ? `<span class="spoken">${say(lately)}</span>` : "";
   return `<span class="strip">${said}${ticks.join("")}</span>`;
+}
+
+/** The slowest of the checks' highest response times, as the top of the scale their bars share. */
+export const slowest = (checks) => niceMax(Math.max(0, ...checks.map((c) => c?.most ?? 0)));
+
+/**
+ * A check's response times as a bar from the least to the most of its last
+ * results that passed, on a scale up to top, with a tick at the middle one
+ * and the most beside it. Nothing for a check that gives no times.
+ */
+export function responses(check, top) {
+  const times = check.recent
+    .filter((r) => r.ok && Number.isFinite(r.ms))
+    .map((r) => r.ms)
+    .sort((a, b) => a - b);
+  if (!times.length) return "";
+  const [low, mid, high] = [times[0], times[times.length >> 1], times.at(-1)];
+  const x = (v) => `${((100 * v) / top).toFixed(1)}%`;
+  return `<span class="responses" role="img" aria-label="${t("response.range", { low, mid, high })}"><i style="left:${x(low)};width:${x(high - low)}"></i><b style="left:${x(mid)}"></b><span style="left:${x(high)}">${ms(high)}</span></span>`;
 }
 
 /**
@@ -318,9 +365,9 @@ export function checkRows(checks) {
     .join("");
 }
 
-/** A figure's meter: its label, its bar, and how full it is. */
-export const figureMeter = (m) =>
-  `<span class="figure-meter"><span>${m.label ? say(m.label) : ""}</span>${meter(m.used, m.total, m.tone)}<span>${t("percent", { n: Math.round((100 * m.used) / m.total) })}</span></span>`;
+/** A figure's meter: its label and how full it is, over its bar of n ticks. */
+export const figureMeter = (m, n = 20) =>
+  `<span class="figure-meter"><span>${m.label ? say(m.label) : ""}</span><b>${t("percent", { n: Math.round((100 * m.used) / m.total) })}</b>${meter(m.used, m.total, m.tone, n)}</span>`;
 
 /**
  * The kind of thing each section lists, by its title's key, as the icon its
@@ -425,7 +472,9 @@ export function section(s, i, product = "") {
     }
     // Several meters, such as a host's processor and memory, sit side by side
     // under the row, each with its label.
-    const meters = r.meters?.length ? `<span class="meters under">${r.meters.map(figureMeter).join("")}</span>` : "";
+    const meters = r.meters?.length
+      ? `<span class="meters under">${r.meters.map((m) => figureMeter(m)).join("")}</span>`
+      : "";
     return `<div class="row">${lead}<span class="copy">${title}${detail ? `<span class="detail">${detail}</span>` : ""}</span><span class="value">${value}</span>${meters}</div>`;
   });
   return `<section class="lst${kind ? " kinds" : ""}" style="--i:${i}"><header class="lst-head"><div><h2>${say(s.title)}</h2><p>${esc(s.source ?? "")}</p></div></header>${more(rows, kept.size)}</section>`;
@@ -757,9 +806,18 @@ export const tiedThing = (kind, r) => ({
   href: link(kind, r.source, r.ref ?? r.id ?? r.name, r.product),
 });
 
-/** A close-up's charts, each of its own source alone, over the hours shown. */
-const ownCharts = (charts, range, now) =>
-  charts.map((x) => chart({ ...x, lacking: [], by: undefined }, range, now)).join("");
+/**
+ * A close-up's charts, each of its own source alone, over the hours shown,
+ * which one switch over them picks, with the stretches of the check that
+ * watches the thing, h. A week of counts also says which hours are busiest.
+ */
+function ownCharts(charts, h, range, now) {
+  const week = charts.find((c) => !c.measures && c.series[0].hours.length >= 168);
+  const drawn = charts.map((c) =>
+    chart({ ...c, lacking: [], stretches: h.told?.stretches }, range, now, { bare: true }),
+  );
+  return rangeSwitch(charts, range) + drawn.join("") + (week ? busiestHours(week.series[0].hours, now) : "");
+}
 
 /**
  * The close-up of a host, a guest, a stack, a resolver or a route. c is what
@@ -767,7 +825,7 @@ const ownCharts = (charts, range, now) =>
  * links one. now is the moment the charts end at, and range the hours they
  * show.
  */
-export function closeup(kind, c, tool, now, range) {
+export function closeup(kind, c, tool, now = Date.now(), range = Number.POSITIVE_INFINITY) {
   const h = c[kind];
   const says = kind === "guest" ? sayCode : say;
   const facts = {
@@ -801,7 +859,7 @@ export function closeup(kind, c, tool, now, range) {
   ];
   const meters =
     kind === "host" && h.row.meters?.length
-      ? `<div class="meters">${h.row.meters.map(figureMeter).join("")}</div>`
+      ? `<div class="meters">${h.row.meters.map((m) => figureMeter(m, 40)).join("")}</div>`
       : "";
   // What is true now: its facts, and what its source says is busiest in it.
   const busiest = (c.busiest ?? [])
@@ -847,7 +905,7 @@ export function closeup(kind, c, tool, now, range) {
     facts,
     more,
     now: meters + busiest,
-    charts: ownCharts(charts, range, now),
+    charts: ownCharts(charts, h, range, now),
     ties: ties && ties + mine.kept + lookupTies(asked),
     tool,
     read: c.read,
@@ -1039,37 +1097,55 @@ function lookupTies(clients) {
 const newMark = () => `<span class="new">${stateIcon("new", true, 12)}</span>`;
 
 /**
- * A client's week online as a grid: a row a day, oldest first, a column an hour
- * of that day, an hour it was online filled. hours are the memory's, oldest
- * first, ending with the hour of now; a cell before the first or after the
- * last is a gap.
+ * The hours of a week as squares: a row a day, oldest first, with its weekday
+ * at the left, a column an hour, and 00, 06, 12 and 18 named beneath. cell(v)
+ * is the class an hour with the value v is drawn in, and told(v), where there
+ * is one, what it says under the pointer. An hour before the first or after
+ * now is left blank.
  *
  * ponytail: the memory counts whole hours from UTC, so in a zone that is not
  * on the hour a cell is up to half an hour off the clock; shift the hours by
  * the zone's minutes if an owner is in one.
  */
-export function presence(hours, now) {
+function weekGrid(hours, now, label, cell, told = null) {
   const end = Math.floor(now / 3600e3) * 3600e3;
   const days = [];
-  hours.forEach((on, i) => {
+  hours.forEach((v, i) => {
     const at = new Date(end - (hours.length - 1 - i) * 3600e3);
     const key = at.toDateString();
     let row = days.find((d) => d.key === key);
     if (!row) {
-      row = { key, at, cells: Array(24).fill(null) };
+      row = { key, at, cells: Array(24).fill("<i></i>") };
       days.push(row);
     }
-    row.cells[at.getHours()] = on;
+    const said = told ? ` data-tip="${tip(`${weekday(at)} ${clock(at)}`, [["", told(v), ""]])}"` : "";
+    row.cells[at.getHours()] = `<i class="${cell(v)}"${said}></i>`;
   });
-  const rows = days.map(
-    (d) =>
-      `<span class="day">${weekday(d.at)}</span>${d.cells.map((c) => `<i class="${c === null ? "gap" : c ? "hour on" : "hour"}"></i>`).join("")}`,
-  );
+  const rows = days.map((d) => `<span class="day">${weekday(d.at)}</span>${d.cells.join("")}`);
   const ticks = [0, 6, 12, 18]
-    .map((h) => `<span class="at" style="grid-column:${h + 2} / span 6">${clock(new Date(2000, 0, 1, h))}</span>`)
+    .map((h) => `<span class="at" style="grid-column:${h + 2} / span 6">${String(h).padStart(2, "0")}</span>`)
     .join("");
-  return `<div class="presence" role="img" aria-label="${esc(t("closeup.presence", { n: hours.filter(Boolean).length, total: hours.length }))}">
-    <span></span>${ticks}${rows.join("")}</div>`;
+  return `<div class="week-grid" role="img" aria-label="${esc(label)}">${rows.join("")}${ticks}</div>`;
+}
+
+/**
+ * The hours a client was online over the last week: an hour online in grey, an
+ * hour offline an empty outline, since being online is no state.
+ */
+export const presence = (hours, now) =>
+  weekGrid(hours, now, t("closeup.presence", { n: hours.filter(Boolean).length, total: hours.length }), (on) =>
+    on ? "hour on" : "hour",
+  );
+
+/** The busiest hours of a week of counts, in six greys, from the least to the most. */
+export function busiestHours(hours, now) {
+  const week = hours.slice(-168);
+  const most = Math.max(...week) || 1;
+  const level = (v) => Math.max(1, Math.ceil((6 * v) / most));
+  const at = hourStart(week.indexOf(Math.max(...week)), week.length, now);
+  const label = t("chart.says_busiest", { at: `${day(at)}, ${clock(at)}`, n: Math.max(...week) });
+  const greys = [1, 2, 3, 4, 5, 6].map((k) => `<i class="seq-${k}"></i>`).join("");
+  return `<div class="chart bare"><div class="chart-head"><h4 class="eyebrow">${t("chart.busiest_hours")}</h4><span class="scale-key" aria-hidden="true">${t("chart.less")} ${greys} ${t("chart.more")}</span></div>${weekGrid(week, now, label, (v) => `seq-${level(v)}`, number)}</div>`;
 }
 
 /**
@@ -1131,9 +1207,17 @@ export function thingView(c, tool, now = Date.now(), range = Number.POSITIVE_INF
       through.length ? `${through.join(", ")}<span class="detail">${t("lookups.note")}</span>` : "",
     ),
   ];
-  // A store's room is its one meter, which its row draws with no label.
-  const bars = h.kind === "store" ? (h.row.meter ? [h.row.meter] : []) : (h.row.meters ?? []);
-  const meters = bars.length ? `<div class="meters">${bars.map(figureMeter).join("")}</div>` : "";
+  // A store's room is the one share it has, so it is drawn large.
+  const room = h.kind === "store" && h.row.meter;
+  const meters = room
+    ? gauge(
+        { ...room, tone: watchedTone(h.state, room.tone) },
+        h.name,
+        t("store.room", { used: room.used, size: room.total }),
+      )
+    : h.row.meters?.length
+      ? `<div class="meters">${h.row.meters.map((m) => figureMeter(m, 40)).join("")}</div>`
+      : "";
   // A thing's charts are its own source's.
   const kept = h.charts.map((x) => ({ ...x, sources: [{ name: h.source, hours: x.series[0].hours }] }));
   const online = h.seen ? `<h4 class="eyebrow">${t("closeup.online")}</h4>${presence(h.seen.hours, now)}` : "";
@@ -1169,7 +1253,7 @@ export function thingView(c, tool, now = Date.now(), range = Number.POSITIVE_INF
     facts,
     more,
     now: meters,
-    charts: online + ownCharts(kept, range, now),
+    charts: online + ownCharts(kept, h, range, now),
     ties: drawn && drawn + mine.kept,
     tool,
     read: c.read,
@@ -1270,15 +1354,16 @@ export function checksTable(all, view) {
     engines.length > 1 && { id: "source", label: "col.engine", opt: true },
     { id: "area", label: "col.area", opt: true },
     { id: "recent", label: "col.recent" },
-    all.rows.some((r) => r.ms !== null) && { id: "ms", label: "col.response", num: true, opt: true },
+    all.rows.some((r) => r.ms !== null) && { id: "ms", label: "col.response", opt: true },
   ].filter(Boolean);
   const rows = narrow(all.rows, view);
+  const top = slowest(all.rows.map((r) => r.row));
   const cells = rows.map(({ row: c }) => ({
     name: named(c.state, areaIcon(c.area), c.name, `href="${esc(c.url)}" target="_blank" rel="noopener"`, by(c)),
     says: says(c),
     area: areaName(c.area),
     recent: strip(c.recent, c.lately),
-    ms: c.failing ? "" : ms(c.ms),
+    ms: c.failing ? "" : responses(c, top),
     source: esc(c.source),
   }));
   return listOf({
@@ -1313,13 +1398,14 @@ export function appsTable(all, view) {
       words: true,
       plain: true,
     },
-    all.rows.some((r) => r.ms !== null) && { id: "ms", label: "col.response", num: true },
+    all.rows.some((r) => r.ms !== null) && { id: "ms", label: "col.response" },
   ].filter(Boolean);
   const rows = narrow(all.rows, view);
+  const top = slowest(all.rows.map((r) => r.row.check));
   const cells = rows.map((r) => ({
     name: named(r.state, "apps", r.name, `href="${thingAddress("app", r.source, r.name)}"`),
     says: esc(r.row.link.description ?? ""),
-    ms: ms(r.ms),
+    ms: r.ms === null ? "" : responses(r.row.check, top),
   }));
   return listOf({
     id: "hosts",
@@ -1489,6 +1575,12 @@ export function thingsTable(of, view, now) {
     ...Object.fromEntries(
       r.facts.map((f) => [factColumn(f.label), (MACHINE_FACTS.has(f.label.key) ? sayCode : say)(f.value)]),
     ),
+    // A store's room is a share, so it is drawn as one beside its number.
+    ...(kind === "store" && r.row.meter
+      ? {
+          room: `<span class="room">${meter(r.row.meter.used, r.row.meter.total, watchedTone(r.state, r.row.meter.tone), 20)}${percent(r.row.meter.used / r.row.meter.total)}</span>`,
+        }
+      : {}),
   }));
   const segments = counts(all, "segment");
   segments.delete(undefined);
@@ -1719,8 +1811,8 @@ export function lastDay({ hours, problems, ms, failing }) {
 /**
  * A thin line: values left to right, from zero, its last point a dot in ink.
  * Each point's column brings its tooltip, from tips. A stretch of points
- * that fails (fails[i]), with the points either side of it, is drawn again
- * in ember: the one place a sparkline has colour.
+ * that fails, with the points either side of it, is drawn again in what
+ * fails[i] says, failing or down: the one place a sparkline has colour.
  */
 export function sparkline(values, color, tips = [], fails = []) {
   const v = values.map((x) => (Number.isFinite(x) ? x : 0));
@@ -1733,8 +1825,8 @@ export function sparkline(values, color, tips = [], fails = []) {
   for (let i = 0; i < n; i++) {
     if (!fails[i]) continue;
     let j = i;
-    while (fails[j + 1]) j++;
-    down.push(`<path class="line down" d="M${pts.slice(Math.max(0, i - 1), Math.min(n, j + 2)).join(" L")}"/>`);
+    while (fails[j + 1] === fails[i]) j++;
+    down.push(`<path class="line ${fails[i]}" d="M${pts.slice(Math.max(0, i - 1), Math.min(n, j + 2)).join(" L")}"/>`);
     i = j;
   }
   const dot = `<path class="dot" d="M100 ${(27 - (24 * v[n - 1]) / max).toFixed(1)}h0"/>`;
@@ -1763,273 +1855,344 @@ function niceMax(v) {
   return [1, 2, 2.5, 5, 10].map((f) => f * step).find((x) => x >= v);
 }
 
-// A number on a chart's scale, short once it's long: "5,000", "250K".
-const scaleNumber = (v) => (v >= 1e5 ? compact(v) : number(v));
+// A number on a chart's scale, short once it's long: "5K".
+const scaleNumber = (v) => (v >= 1000 ? compact(v) : number(v));
 
 /** The colours of a chart's series: the whole, then each part within it. */
 export const seriesColours = (n) => [HOURS, PART, GREEN, RED].slice(0, n);
 
-/**
- * An hour's tooltip: when it was, each series' count, a part's with its
- * share of the whole, then each source's own whole where several add up.
- */
-export function hourTip(series, colours, i, from, { long = false, last = false, sources = [] } = {}) {
+// What an hour or a day of a count says: each series' count, a part's with its
+// share of the whole and before it, then each source's own whole where several
+// add up.
+function countRows(series, colours, i, sources = []) {
   const whole = series[0].hours[i];
   const rows = series.map((s, k) => {
     const v = s.hours[i];
     const share = k ? ` · ${t("percent", { n: whole ? Math.round((100 * v) / whole) : 0 })}` : "";
     return [colours[k], say(s.label), `${number(v)}${share}`];
   });
-  for (const s of sources) rows.push(["", esc(s.name), number(s.hours[i])]);
-  return tip(hourTitle(from, long), rows, last ? t("chart.so_far") : "");
+  return [...rows.reverse(), ...sources.map((s) => ["", esc(s.name), number(s.hours[i])])];
 }
 
-// An hour's tooltip title: "14:00 – 15:00", after its day over a long chart.
-const hourTitle = (from, long) => `${long ? `${day(from)}, ` : ""}${clock(from)} – ${clock(+from + 3600e3)}`;
+/** An hour's tooltip, for a figure's sparkline: when it was, and what it counted. */
+export const hourTip = (series, colours, i, from, { last = false } = {}) =>
+  tip(hourTitle(from), countRows(series, colours, i), last ? t("chart.so_far") : "");
 
-/** A chart's series by colour, in a row. */
-export const legend = (series, colours) =>
-  `<span class="legend">${series.map((s, k) => `<span><i style="--c:${colours[k]}"></i>${say(s.label)}</span>`).join("")}</span>`;
+// An hour's title: "14:00 – 15:00", after its day over a long chart.
+const hourTitle = (from, long = false) => `${long ? `${day(from)}, ` : ""}${clock(from)} – ${clock(+from + 3600e3)}`;
 
-// Where a chart's scale lines go: the bottom, its quarters or halves, the top.
-const gridOf = (max, steps) => Array.from({ length: steps + 1 }, (_, k) => (max * k) / steps);
+/**
+ * A chart's series by colour, in a row. Those past the three colours share
+ * one name, in ash, unless there is only one.
+ */
+export function legend(series, colours) {
+  const rest = series.filter((_, k) => colours[k] === OTHER);
+  const named = series.map((s, k) => [colours[k], say(s.label)]).filter(([c]) => rest.length < 2 || c !== OTHER);
+  if (rest.length > 1) named.push([OTHER, t("shares.others", { n: rest.length })]);
+  return `<span class="legend">${named.map(([c, label]) => `<span><i style="--c:${c}"></i>${label}</span>`).join("")}</span>`;
+}
 
-// A line's last point, a dot with its value beside it in the margin, clear of
-// the line. at is how far up the plot it sits, in per cent.
-const ending = (text, at, n) =>
-  `<span class="end" style="bottom:${at.toFixed(2)}%;--x:${((100 * (n - 0.5)) / n).toFixed(2)}%"><i></i><b>${text}</b></span>`;
-
-// The scale's lines and numbers, but for any number that would sit under the end label.
-const scales = (marks, end) =>
+// The scale: a dotted line and its number at the left, for each [per cent up, text].
+const scales = (marks) =>
   marks
     .map(
       ([at, text]) =>
-        `<i class="line" style="bottom:${at.toFixed(2)}%"></i>${end != null && Math.abs(at - end) < 9 ? "" : `<span class="scale" style="bottom:${at.toFixed(2)}%">${text}</span>`}`,
+        `<i class="line" style="bottom:${at}%"></i><span class="scale" style="bottom:${at}%">${text}</span>`,
     )
     .join("");
+const countScale = (max) => scales([0, 50, 100].map((at) => [at, scaleNumber((max * at) / 100)]));
 
-// A chart by the hour is drawn for the eye: its scale, its hours and its
-// tooltips say nothing to a screen reader, which hears what the figure or the
-// tile's line above it says of the hours instead.
+// The stretches within a span, from and to its ends as moments.
+const within = (stretches, from, to) => stretches.filter((s) => s.from < to && (!s.to || s.to > from));
 
 /**
- * The last day by the hour as bars, oldest first, ending with this hour, in
- * the colours its legend has: the whole of each, and each part within it
- * from its foot. Each bar brings its tooltip. Every sixth hour under them,
- * and the scale beside.
+ * The stretches the check engines remember, washed behind a chart from from
+ * to to, failing in yellow's tint and down in ember's over it, with a line
+ * where each starts.
  */
-export function bars(series, colours, now) {
+const washes = (stretches, from, to, now) =>
+  within(stretches, from, to)
+    .sort((a, b) => (a.state === "down") - (b.state === "down"))
+    .map((s) => {
+      const x = (at) => (100 * (Math.min(Math.max(at, from), to) - from)) / (to - from);
+      return `<i class="wash ${s.state}${s.from < from ? " cut" : ""}" style="left:${x(s.from).toFixed(2)}%;width:${(x(s.to ?? now) - x(s.from)).toFixed(2)}%"></i>`;
+    })
+    .join("");
+
+// The rows a moment has for the stretches within it: what was failing or down.
+const stretchRows = (stretches, from, to) =>
+  within(stretches, from, to).map((s) => [TONE_COLOUR[TONE[s.state]], esc(s.name), word(s.state)]);
+
+/**
+ * A chart's frame. moments are what each step says under the pointer, as
+ * [when it starts, its bubble], which the page's script shows beside a line
+ * across the chart (shell.js). marks are the times under it, each [per cent
+ * along, text]; every other one gives way where the chart is narrow.
+ *
+ * A chart by the hour is drawn for the eye: its scale, its hours and its
+ * moments say nothing to a screen reader, which hears the sentence beneath it.
+ */
+function plot(kind, { body, marks, moments, ends = 0 }) {
+  const names = marks.map(
+    ([at, text, lastly], i) =>
+      `<span class="${[lastly && "last", (marks.length - 1 - i) % 2 && "alt"].filter(Boolean).join(" ")}" style="left:${at.toFixed(2)}%">${text}</span>`,
+  );
+  return `<div class="hour-chart ${kind}" aria-hidden="true"${ends ? ` style="--ends:${ends}ch"` : ""} data-moments="${esc(JSON.stringify(moments))}"><div class="plot">${body}<i class="cur"></i><div class="moment"></div></div><div class="axis">${names.join("")}</div></div>`;
+}
+
+/**
+ * A count as bars, oldest first, ending with this hour: the whole of each in a
+ * quiet grey, and each part within it in front, from its foot, the newest the
+ * brightest with its number above. Over more than two days it counts by the
+ * day, a stem with a dot for each, from the first whole day it has.
+ * stretches are washed behind it, and sources are each source's own whole
+ * where several add up.
+ */
+export function bars(series, colours, now, { stretches = [], sources = [] } = {}) {
   const n = series[0].hours.length;
   if (n < 2) return "";
-  const max = niceMax(Math.max(...series[0].hours));
+  const by = byDay(n, now);
+  const steps = by ? by.starts : Array.from({ length: n }, (_, i) => +hourStart(i, n, now));
+  const shown = by ? series.map(by.sum) : series;
+  const each = sources.length > 1 ? (by ? sources.map(by.sum) : sources) : [];
+  const last = steps.length - 1;
+  const to = (i) => steps[i + 1] ?? (by ? +new Date(steps[i]).setHours(24) : steps[i] + 3600e3);
+  const max = niceMax(Math.max(...shown[0].hours));
   const pct = (v) => `${((100 * v) / max).toFixed(2)}%`;
-  const cols = series[0].hours.map((v, i) => {
-    const tp = hourTip(series, colours, i, hourStart(i, n, now), { last: i === n - 1 });
-    const parts = series
+  const cols = shown[0].hours.map((v, i) => {
+    const parts = shown
       .slice(1)
       .map((s, k) => `<i style="height:${pct(s.hours[i])};--c:${colours[k + 1]}"></i>`)
       .join("");
-    const top = i === n - 1 ? `<b class="top" style="bottom:${pct(v)}">${scaleNumber(v)}</b>` : "";
-    return `<span class="hour" style="--i:${i}" data-tip="${tp}">${top}<i class="whole" style="height:${pct(v)};--c:${HOURS}"></i>${parts}</span>`;
+    const top = i === last ? `<b class="newest" style="bottom:${pct(v)}">${number(v)}</b>` : "";
+    return `<span class="hour">${top}<i class="whole" style="height:${pct(v)};--c:${HOURS}"></i>${parts}</span>`;
   });
-  const { marks } = hourAxis(n, now);
-  const grid = scales(
-    gridOf(max, 2).map((v) => [(100 * v) / max, scaleNumber(v)]),
-    null,
-  );
-  return `<div class="hour-chart" aria-hidden="true"><div class="plot">${grid}<div class="cols">${cols.join("")}</div></div><div class="axis">${marks.join("")}</div></div>`;
+  const moments = steps.map((from, i) => [
+    from,
+    bubble(
+      by ? (i === last ? today() : day(from)) : hourTitle(from, n > 24),
+      [...countRows(shown, colours, i, each), ...stretchRows(stretches, from, Math.min(to(i), now))],
+      i === last && !by ? t("chart.so_far") : "",
+    ),
+  ]);
+  const marks = steps
+    .map((from, i) => [(100 * (i + 0.5)) / steps.length, by ? weekday(from) : clock(from), from])
+    .filter(([, , from]) => by || new Date(from).getHours() % (n > 24 ? 6 : 3) === 0)
+    .map(([at, text]) => [at, text]);
+  if (by) marks[last][1] = today();
+  return plot(by ? "days" : "bars", {
+    body: `${washes(stretches, steps[0], to(last), now)}${countScale(max)}<div class="cols">${cols.join("")}</div>`,
+    marks,
+    moments,
+  });
 }
 
-/**
- * Many hours as lines, oldest first, ending with this hour, in the colours
- * its legend has: the whole, and each part within it, each a thin line with
- * no fill, the whole ending in a dot with its value. Each hour is a
- * column that lights up under the pointer and brings its tooltip, with each
- * source's own whole when several add up. Over more than two days, the days
- * alternate in shade and are named under their middle; over fewer, every
- * sixth hour is. The scale is beside.
- */
-export function areas(series, colours, sources, now) {
-  const n = series[0].hours.length;
-  if (n < 2) return "";
-  const { long, at, bands, marks } = hourAxis(n, now);
-  const max = niceMax(Math.max(...series[0].hours));
-  const y = (v) => (100 - (100 * v) / max).toFixed(2);
-  const line = (h) => h.map((v, i) => `${i ? "L" : "M"}${i + 0.5},${y(v)}`).join("");
-  const lines = series
-    .map((s, k) => `<path class="stroke" d="${line(s.hours)}" style="stroke:${colours[k]}"/>`)
-    .join("");
-  const cols = series[0].hours
-    .map((_, i) => {
-      const tp = hourTip(series, colours, i, at(i), {
-        long,
-        last: i === n - 1,
-        sources: sources.length > 1 ? sources : [],
-      });
-      return `<g class="col"><rect class="hit" x="${i}" y="0" width="1" height="100" data-tip="${tp}"/><line class="cur" x1="${i + 0.5}" x2="${i + 0.5}" y1="0" y2="100"/></g>`;
-    })
-    .join("");
-  const last = series[0].hours[n - 1];
-  const end = (100 * last) / max;
-  const grid = scales(
-    gridOf(max, 4).map((v) => [(100 * v) / max, scaleNumber(v)]),
-    end,
-  );
-  return `<div class="hour-chart areas${long ? " long" : ""}" aria-hidden="true"><div class="plot">${grid}
-    <svg viewBox="0 0 ${n} 100" preserveAspectRatio="none" aria-hidden="true">${bands}<g class="series">${lines}</g>${cols}</svg>${ending(scaleNumber(last), end, n)}
-  </div><div class="axis">${marks.join("")}</div></div>`;
+// Over more than two days, the first whole day's start and each after it, and
+// how to add hours up by them.
+function byDay(n, now) {
+  if (n <= 48) return null;
+  const at = Array.from({ length: n }, (_, i) => i).filter((i) => hourStart(i, n, now).getHours() === 0);
+  return {
+    starts: at.map((i) => +hourStart(i, n, now)),
+    sum: (s) => ({
+      ...s,
+      hours: at.map((from, k) => s.hours.slice(from, at[k + 1] ?? n).reduce((a, v) => a + v, 0)),
+    }),
+  };
 }
 
-/**
- * The axis under n hours ending with this one: over more than two days, the
- * days alternate in shade and are named under their middle; over fewer,
- * every sixth hour is.
- */
-function hourAxis(n, now) {
-  const long = n > 48;
-  const at = (i) => hourStart(i, n, now);
-  const left = (x) => `${((100 * x) / n).toFixed(2)}%`;
-  let bands = "";
-  const marks = [];
-  if (long) {
-    const starts = [0, ...Array.from({ length: n }, (_, i) => i).filter((i) => i && at(i).getHours() === 0)];
-    starts.forEach((from, k) => {
-      const to = starts[k + 1] ?? n;
-      // Every other calendar day is shaded, so a day keeps its shade as the hours go by.
-      if (Math.round(new Date(at(from)).setHours(0, 0, 0, 0) / 864e5) % 2) {
-        bands += `<rect class="band" x="${from}" y="0" width="${to - from}" height="100"/>`;
-      }
-      if ((to - from) / n >= 0.08)
-        marks.push(`<span style="left:${left((from + to) / 2)}">${weekday(at(from))}</span>`);
-    });
-  } else {
-    for (let i = 0; i < n; i++) {
-      if (at(i).getHours() % 6 === 0) marks.push(`<span style="left:${left(i + 0.5)}">${clock(at(i))}</span>`);
-    }
-  }
-  return { long, at, bands, marks };
-}
-
-/**
- * The places of the series with the highest mean, at most most of them, in
- * their order: past most, the rest give way.
- */
+/** The places of the most series with the highest mean, in their order. */
 export function busiest(series, most) {
-  if (series.length <= most) return series.map((_, k) => k);
   const mean = (s) => s.hours.reduce((a, v) => a + v, 0) / (s.hours.length || 1);
   return series
     .map((s, k) => [mean(s), k])
     .sort((a, b) => b[0] - a[0])
-    .slice(0, most - 1)
+    .slice(0, most)
     .map(([, k]) => k)
     .sort((a, b) => a - b);
 }
 
-/** A line among many that isn't one of the highest: thin and grey. */
-const QUIET = "var(--o-ink-ash)";
+/** The lines past the three colours: ash, named together. */
+const OTHER = "var(--o-series-other)";
 
 /**
- * Each level's colour: its slot's, or past three, the highest
- * over the hours theirs and the rest grey, each keeping its place among them.
+ * Each level's colour: alone, a thin line in grey ink; up to three, their
+ * slot's; past three, the highest over the hours theirs and the rest ash.
  */
 export function lineColours(series) {
-  const kept = new Set(busiest(series, SERIES.length + 1));
+  if (series.length === 1) return ["var(--o-series-line)"];
+  const kept = new Set(busiest(series, SERIES.length));
   let slot = 0;
-  return series.map((_, k) => (kept.has(k) ? SERIES[slot++] : QUIET));
+  return series.map((_, k) => (kept.has(k) ? SERIES[slot++] : OTHER));
+}
+
+// Names at lines' ends, each [per cent up, text], moved apart where two would
+// sit on one another.
+function apart(names) {
+  const gap = 12;
+  const out = names.toSorted((a, b) => a[0] - b[0]);
+  out.forEach((e, i) => {
+    if (i) e[0] = Math.max(e[0], out[i - 1][0] + gap);
+  });
+  for (let i = out.length - 1, top = 100; i >= 0; i--, top -= gap) out[i][0] = Math.min(out[i][0], top);
+  return out;
 }
 
 /**
- * Levels by the hour as lines from 0 to 100%, oldest first, ending with this
- * hour, in the colours its legend has, such as each host's processor. Each hour is a column that lights up
- * under the pointer, its tooltip every line at that hour, highest first.
+ * Levels by the hour as lines from 0 to 100%, oldest first, ending now, in
+ * the colours its legend has, such as each host's processor. One alone ends in
+ * a dot with its value; several are named at their ends. A moment has every
+ * line, highest first. stretches are washed behind them.
  */
-export function lines(series, colours, now) {
+export function lines(series, colours, now, { stretches = [] } = {}) {
   const n = series[0].hours.length;
   if (n < 2) return "";
-  const { long, at, bands, marks } = hourAxis(n, now);
-  const path = (h) => h.map((v, i) => `${i ? "L" : "M"}${i + 0.5},${(100 - v).toFixed(2)}`).join("");
+  const at = (i) => hourStart(i, n, now);
+  const percent = (v) => t("percent", { n: Math.round(v) });
+  const path = (h) => h.map((v, i) => `${i ? "L" : "M"}${i},${(100 - v).toFixed(2)}`).join("");
   // The grey ones first, so the coloured ones are drawn over them.
-  const order = series
-    .map((_, k) => k)
-    .sort((a, b) => (colours[a] === QUIET) - (colours[b] === QUIET))
-    .reverse();
-  const strokes = order
-    .map(
-      (k) =>
-        `<path class="stroke${colours[k] === QUIET ? " quiet" : ""}" d="${path(series[k].hours)}" style="stroke:${colours[k]}"/>`,
-    )
+  const strokes = series
+    .map((s, k) => [colours[k], `<path class="stroke" d="${path(s.hours)}" style="stroke:${colours[k]}"/>`])
+    .sort((a, b) => (b[0] === OTHER) - (a[0] === OTHER))
+    .map(([, line]) => line)
     .join("");
-  const cols = Array.from({ length: n }, (_, i) => {
+  const moments = Array.from({ length: n }, (_, i) => {
     const rows = series
-      .map((s, k) => ({ v: s.hours[i], row: [colours[k], say(s.label), t("percent", { n: Math.round(s.hours[i]) })] }))
+      .map((s, k) => ({ v: s.hours[i], row: [colours[k], say(s.label), percent(s.hours[i])] }))
       .sort((a, b) => b.v - a.v)
       .map((r) => r.row);
-    return `<g class="col"><rect class="hit" x="${i}" y="0" width="1" height="100" data-tip="${tip(hourTitle(at(i), long), rows, i === n - 1 ? t("chart.so_far") : "")}"/><line class="cur" x1="${i + 0.5}" x2="${i + 0.5}" y1="0" y2="100"/></g>`;
-  }).join("");
-  // One line says its last value at its end; several are named by the legend.
-  const last = series.length === 1 ? series[0].hours[n - 1] : null;
-  const grid = scales(
-    [0, 50, 100].map((v) => [v, t("percent", { n: v })]),
-    last,
-  );
-  const end = last == null ? "" : ending(t("percent", { n: Math.round(last) }), last, n);
-  return `<div class="hour-chart areas lines${long ? " long" : ""}" aria-hidden="true"><div class="plot">${grid}
-    <svg viewBox="0 0 ${n} 100" preserveAspectRatio="none" aria-hidden="true">${bands}<g class="series">${strokes}</g>${cols}</svg>${end}
-  </div><div class="axis">${marks.join("")}</div></div>`;
+    const washed = stretchRows(stretches, +at(i), Math.min(+at(i) + 3600e3, now));
+    return [+at(i), bubble(hourTitle(at(i), n > 24), [...rows, ...washed], i === n - 1 ? t("chart.so_far") : "")];
+  });
+  let end = "";
+  let ends = 0;
+  if (series.length === 1) {
+    // Its value stands clear of the line before it.
+    const { hours } = series[0];
+    const high = Math.max(...hours.slice(-Math.ceil(n * 0.15)));
+    end = `<i class="dot" style="bottom:${hours[n - 1]}%"></i><b class="newest" style="bottom:${high}%">${percent(hours[n - 1])}</b>`;
+  } else {
+    const named = series
+      .map((s, k) => [s.hours[n - 1], say(s.label), colours[k], s.label.name?.length ?? 8])
+      .filter(([, , c]) => c !== OTHER);
+    ends = Math.min(12, Math.max(...named.map(([, , , long]) => long)));
+    end = apart(named)
+      .map(([up, label]) => `<span class="end" style="bottom:${up.toFixed(2)}%">${label}</span>`)
+      .join("");
+  }
+  return plot("lines", {
+    body: `${washes(stretches, +at(0), now, now)}${scales([0, 50, 100].map((v) => [v, percent(v)]))}
+    <svg viewBox="0 0 ${n - 1} 100" preserveAspectRatio="none" aria-hidden="true">${strokes}</svg>${end}`,
+    marks: lineMarks(n, now),
+    moments,
+    ends,
+  });
+}
+
+// The times under n hours of lines: over more than two days, each day where it
+// starts, the last named today; over fewer, every sixth hour, then now. One
+// that would run into the last gives way.
+function lineMarks(n, now) {
+  const hours = Array.from({ length: n }, (_, i) => hourStart(i, n, now));
+  const x = (i) => (100 * i) / (n - 1);
+  const long = n > 48;
+  // Past a week, one day in every so many is named, by its date.
+  const step = Math.ceil(n / 24 / 8);
+  const marks = hours
+    .map((d, i) => [x(i), d])
+    .filter(([, d]) => d.getHours() % (long ? 24 : 6) === 0)
+    .filter((_, i, all) => !long || (i < all.length - 1 && (all.length - 1 - i) % step === 0))
+    .map(([at, d]) => [at, long ? (step > 1 ? day(d) : weekday(d)) : clock(d)]);
+  return [...marks.filter(([at]) => at < (long ? 94 : 90)), [100, long ? today() : rightNow(), true]];
 }
 
 /**
- * A chart in a tile, over its last range hours or all it has: its title, the
- * range's sums and busiest hour, or for levels the highest, the switch
- * between the last day and every hour when there are more, the chart, and
- * its legend, in the colours it's drawn in.
+ * The switch over the range a screen's charts show, between the last day and
+ * every hour the longest of them has; none where there is nothing more.
  */
-export function chart(c, range, now) {
+export function rangeSwitch(charts, range) {
+  const all = Math.max(0, ...charts.map((c) => c.series[0].hours.length));
+  if (all <= 24) return "";
+  return `<div class="pills">${[24, all]
+    .map(
+      (h) =>
+        `<button type="button" data-hours="${h === all ? "all" : h}" aria-pressed="${h === 24 ? range === 24 : range !== 24}">${h === all ? t("chart.all", { ms: all * 3600e3 }) : t("chart.day")}</button>`,
+    )
+    .join("")}</div>`;
+}
+
+/**
+ * What a chart says in words, under it: a count's sums and its busiest hour or
+ * day; a level's range, its highest and where it is now, or of several, which
+ * was the highest; then whose stretches are washed behind it.
+ */
+function says(c, series, stretches, now) {
+  const n = series[0].hours.length;
+  const from = hourStart(0, n, now);
+  const on = (i) => {
+    const at = hourStart(i, n, now);
+    return n > 24 ? `${day(at)}, ${clock(at)}` : clock(at);
+  };
+  const said = [];
+  if (c.measures) {
+    const percent = (v) => t("percent", { n: Math.round(v) });
+    const [high, i, of] = series
+      .flatMap((s) => s.hours.map((v, i) => [v, i, s]))
+      .reduce((a, b) => (b[0] > a[0] ? b : a));
+    said.push(
+      series.length === 1
+        ? t("chart.says_level", {
+            low: percent(Math.min(...of.hours)),
+            high: percent(high),
+            at: on(i),
+            last: percent(of.hours[n - 1]),
+          })
+        : t("chart.says_highest", {
+            name: of.label.name ?? t(of.label.key, of.label.args),
+            high: percent(high),
+            at: on(i),
+          }),
+    );
+  } else {
+    const by = byDay(n, now);
+    const [whole, ...parts] = by ? series.map(by.sum) : series;
+    const sum = (s) => s.hours.reduce((a, v) => a + v, 0);
+    const all = sum(whole);
+    const most = Math.max(...whole.hours);
+    const i = whole.hours.indexOf(most);
+    said.push(
+      [
+        `${say(whole.label)} ${number(all)}`,
+        ...parts.map((s) => `${say(s.label)} ${t("percent", { n: all ? Math.round((1000 * sum(s)) / all) / 10 : 0 })}`),
+      ].join(" · "),
+      t("chart.says_busiest", { at: by ? day(by.starts[i]) : on(i), n: most }),
+    );
+  }
+  const washed = within(stretches, from, now);
+  if (washed.length) said.push(t("chart.washed", { names: [...new Set(washed.map((s) => s.name))] }));
+  return said.join(" · ");
+}
+
+/**
+ * A chart over its last range hours or all it has: its title and the range,
+ * its legend where it has several series, the chart, and what it says in
+ * words. bare is a close-up's, its title an eyebrow and no tile round it.
+ */
+export function chart(c, range, now, { bare = false } = {}) {
   const all = c.series[0].hours.length;
   const n = Math.min(range, all);
-  const cut = (x) => ({ ...x, hours: x.hours.slice(all - n) });
-  const series = c.series.map(cut);
-  // A count's whole is a line in ink, its parts in the greys of the bars.
-  const colours = c.measures ? lineColours(series) : ["var(--o-series-line)", ...seriesColours(series.length).slice(1)];
-  const when = (i) => {
-    const at = hourStart(i, n, now);
-    return `<b>${n > 24 ? `${day(at)}, ` : ""}${clock(at)}</b>`;
-  };
-  const sum = (hours) => hours.reduce((a, v) => a + v, 0);
-  const whole = sum(series[0].hours);
-  // Levels say which was highest and when; counts, their sums and the
-  // busiest hour.
-  const [top, topAt, topOf] = series
-    .flatMap((s) => s.hours.map((v, i) => [v, i, s]))
-    .reduce((a, b) => (b[0] > a[0] ? b : a));
-  const sums = c.measures
-    ? [`${t("chart.highest")} <b>${say(topOf.label)} ${t("percent", { n: Math.round(top) })}</b>`, when(topAt)]
-    : [
-        `${say(series[0].label)} <b>${number(whole)}</b>`,
-        ...series
-          .slice(1)
-          .map(
-            (s) =>
-              `${say(s.label)} <b>${t("percent", { n: whole ? Math.round((1000 * sum(s.hours)) / whole) / 10 : 0 })}</b>`,
-          ),
-        `${t("chart.busiest")} ${when(series[0].hours.indexOf(Math.max(...series[0].hours)))}`,
-      ];
-  // Where its history began is as far back as it has hours, whatever range it shows.
-  sums.push(t("chart.began", { at: +hourStart(0, all, now) }));
-  if (c.lacking.length) sums.push(fromSources(c));
-  const pills =
-    all > 24
-      ? `<div class="pills">${[24, all]
-          .map(
-            (h) =>
-              `<button type="button" data-hours="${h === all ? "all" : h}" aria-pressed="${h === n}">${h === all ? t("chart.all", { ms: all * 3600e3 }) : t("chart.day")}</button>`,
-          )
-          .join("")}</div>`
-      : "";
-  return `<section class="tile chart">
-    <div class="chart-head"><div><h2 class="tile-title">${say(c.title)}${by(c)}</h2><div class="detail">${sums.join(" · ")}</div></div>${pills}</div>
-    ${c.measures ? lines(series, colours, now) : areas(series, colours, c.sources.map(cut), now)}
-    ${legend(series, colours)}</section>`;
+  const last = (x) => ({ ...x, hours: x.hours.slice(all - n) });
+  const series = c.series.map(last);
+  const colours = c.measures ? lineColours(series) : seriesColours(series.length);
+  const stretches = c.stretches ?? [];
+  const over = n <= 24 ? t("chart.day") : t("chart.all", { ms: n * 3600e3 });
+  const head = bare
+    ? `<h4 class="eyebrow">${say(c.title)} · ${over}</h4>`
+    : `<div><h2 class="tile-title">${say(c.title)}${by(c)}</h2><p class="detail">${[over, fromSources(c)].filter(Boolean).join(" · ")}</p></div>`;
+  return `<section class="${bare ? "chart bare" : "tile chart"}">
+    <div class="chart-head">${head}${series.length > 1 ? legend(series, colours) : ""}</div>
+    ${c.measures ? lines(series, colours, now, { stretches }) : bars(series, colours, now, { stretches, sources: c.sources.map(last) })}
+    <p class="says">${says(c, series, stretches, now)}</p></section>`;
 }
 
 /**

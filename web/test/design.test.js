@@ -120,7 +120,7 @@ test("the home-screen icon is a square image, 512 px", () => {
 });
 
 test("no chart is drawn with a gradient or an area colour", () => {
-  const chartRule = /^(\.spark|\.hour-chart|\.strip|\.tl-|\.legend)/;
+  const chartRule = /^(\.spark|\.hour-chart|\.strip|\.lane|\.legend)/;
   const rules = [...code(stylesheet).matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, sel]) => chartRule.test(sel.trim()));
   assert.ok(rules.length > 10);
   for (const [, sel, body] of rules) assert.doesNotMatch(body, /gradient|fill-opacity/, sel.trim());
@@ -128,8 +128,8 @@ test("no chart is drawn with a gradient or an area colour", () => {
 
 test("a failed result stands taller than a passed one in forced colours", () => {
   const forced = code(stylesheet).slice(code(stylesheet).indexOf("@media (forced-colors: active)"));
-  const tall = Number(forced.match(/\.strip i\.part \{[^}]*?height: (\d+)px/)?.[1]);
-  const short = Number(code(stylesheet).match(/\.strip i \{[^}]*?height: (\d+)px/)?.[1]);
+  const tall = Number(code(stylesheet).match(/\.strip i \{[^}]*?height: (\d+)px/)?.[1]);
+  const short = Number(forced.match(/\.strip i\.ok \{[^}]*?height: (\d+)px/)?.[1]);
   assert.ok(tall > short, `${tall} against ${short}`);
 });
 

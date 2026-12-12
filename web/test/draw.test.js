@@ -4,7 +4,6 @@ import { test } from "node:test";
 import {
   appCloseup,
   appsTable,
-  areas,
   areaTabs,
   badge,
   bars,
@@ -15,6 +14,7 @@ import {
   closeup,
   figureMeter,
   fold,
+  gauge,
   guestsTable,
   judgedCloseup,
   lastDay,
@@ -24,7 +24,10 @@ import {
   MARK,
   meter,
   needRows,
+  presence,
+  rangeSwitch,
   resolversTable,
+  responses,
   rise,
   section,
   seriesColours,
@@ -43,11 +46,21 @@ import {
   viewsBar,
   word,
 } from "../js/draw.js";
+import { cells } from "../js/lanes.js";
 import { guestCloseup, hostCloseup, page, RECENT, stackCloseup, thingCloseup } from "../js/page.js";
 import { setWords } from "../js/text.js";
 
 setWords(
   {
+    "response.range": "{low:ms} to {high:ms}, middle {mid:ms}",
+    "shares.others": { one: "{n} other", other: "{n} others" },
+    "chart.day": "24 hours",
+    "chart.all": "{ms:span}",
+    "chart.says_busiest": "Busiest {at}, with {n}",
+    "chart.says_level": "From {low} to {high}, highest {at}, now {last}",
+    "chart.says_highest": "Highest: {name}, {high}, {at}",
+    "chart.washed": "Shaded while failing or down: {names:list}",
+    "span.days": "{n} days",
     "result.passed": "Passed",
     "result.failed": "Failed",
     ms: "{n} ms",
@@ -92,7 +105,8 @@ test("a tooltip is safe inside an attribute", () => {
 test("a strip always shows RECENT ticks, empty where there's no result yet", () => {
   const html = strip([{ ok: false, at: new Date(2026, 9, 28, 10, 0), ms: null, why: "timeout" }]);
   assert.equal(html.match(/<i[ >]/g).length, RECENT);
-  assert.equal(html.match(/class="bad"/g).length, 1);
+  assert.equal(html.match(/class="bad"/g).length, 1, "a failed one is not yet an alerted one");
+  assert.match(strip([{ ok: false, alerted: true, at: new Date(), ms: null }]), /class="bad alerted"/);
   assert.doesNotMatch(html, /spoken/, "with nothing to say, nothing spoken");
 });
 
@@ -222,53 +236,125 @@ test("a row's meters sit side by side under it, each with its label", () => {
     ],
   });
   assert.match(html, /<span class="meters under"><span class="figure-meter"><span>CPU<\/span>.*25%/);
-  assert.match(html, /<span>RAM<\/span><span class="meter tone-ink".*81%<\/span><\/span><\/span><\/div>/);
+  assert.match(html, /<span>RAM<\/span><b>81%<\/b><span class="meter tone-ink"/);
 });
 
 test("a figure's meter names itself and says how full it is", () => {
   const html = figureMeter({ label: { name: "<b>Battery</b>" }, used: 96.6, total: 100, tone: "red" });
   assert.match(
     html,
-    /^<span class="figure-meter"><span>&lt;b&gt;Battery&lt;\/b&gt;<\/span><span class="meter tone-red">/,
+    /^<span class="figure-meter"><span>&lt;b&gt;Battery&lt;\/b&gt;<\/span><b>97%<\/b><span class="meter tone-red"/,
   );
-  assert.match(html, /<span>97%<\/span><\/span>$/);
+});
+
+test("a lane's cell says who was down in it, also while the problem lasts", () => {
+  const from = new Date(2026, 9, 28, 14);
+  const to = new Date(2026, 9, 28, 15);
+  const check = (name, outages) => ({ name, outages });
+  const checks = [check("Photos", [{ from, to: null }]), check("Disk", [])];
+  const html = cells({ cells: [{ from, to, state: "down", checks, events: [] }] });
+  assert.match(html, /class="down"/);
+  assert.match(html, /--o-down[^/]*&gt;[^/]*\/i&gt;&lt;span&gt;Photos/);
+  assert.match(html, /--o-between[^/]*&gt;[^/]*\/i&gt;&lt;span&gt;Disk/);
+});
+
+test("a meter is ticks, filled to the share", () => {
+  assert.match(meter(45, 100), /--n:40"><span style="--on:18"/);
+  assert.match(meter(45, 100, null, 20), /--n:20"><span style="--on:9"/);
+  assert.match(meter(5, 4), /--on:40"/, "more than full is full");
+});
+
+test("a gauge has 48 ticks, those up to its share in ink, and says its share and what it is of", () => {
+  const html = gauge({ used: 45, total: 100 }, "Pool tank", "45 of 100");
+  assert.equal(html.match(/<line/g).length, 48);
+  assert.equal(html.match(/<line class="on"/g).length, 22);
+  assert.match(html, /aria-label="Pool tank, 45%, 45 of 100"/);
+  assert.match(html, /<b>45<small>%<\/small><\/b>/);
+  assert.match(html, /gauge tone-ink/, "grey, however full");
+});
+
+test("a check's response times are a bar from its least to its most, with a tick at the middle", () => {
+  const times = [310, 42, 88, null].map((ms) => ({ ok: true, ms }));
+  const html = responses({ recent: [...times, { ok: false, ms: 5000 }] }, 1000);
+  assert.match(html, /aria-label="42 ms to 310 ms, middle 88 ms"/);
+  assert.match(html, /<i style="left:4\.2%;width:26\.8%"><\/i><b style="left:8\.8%">/);
+  assert.equal(responses({ recent: [{ ok: true, ms: null }] }, 1000), "", "a check with no times has no bar");
+});
+
+test("a client's week is squares, an hour online filled, its hours named beneath", () => {
+  const html = presence([true, false, true], new Date(2026, 9, 28, 14, 30));
+  assert.equal(html.match(/class="hour on"/g).length, 2);
+  assert.equal(html.match(/class="hour"/g).length, 1);
+  assert.deepEqual(
+    [...html.matchAll(/class="at"[^>]*>(\d\d)</g)].map((m) => m[1]),
+    ["00", "06", "12", "18"],
+  );
 });
 
 const lookups = (n, v = 5) => ({ label: { name: "Lookups" }, hours: Array(n).fill(v) });
 const blocked = (n) => ({ label: { name: "<b>Blocked</b>" }, hours: Array(n).fill(1) });
 const now = new Date(2026, 9, 28, 14, 30);
-const axis = (html) => html.match(/class="axis">(.*?)<\/div>/s)[1].match(/<span/g)?.length ?? 0;
+// The times under a chart, and what it says under the pointer at each step.
+const axis = (html) => [...html.match(/class="axis">(.*?)<\/div>/s)[1].matchAll(/>([^<]+)<\/span>/g)].map((m) => m[1]);
+const plain = (html) => html.replaceAll("&quot;", '"').replaceAll("&#39;", "'").replaceAll("&amp;", "&");
+const moments = (html) =>
+  JSON.parse(
+    plain(
+      html
+        .match(/data-moments="([^"]*)"/)[1]
+        .replaceAll("&lt;", "<")
+        .replaceAll("&gt;", ">"),
+    ),
+  );
 
-test("a day as bars: each hour's whole with its part inside, every sixth hour named", () => {
+test("a day as bars: each hour's whole with its part in front, the scale at round numbers", () => {
   const html = bars([lookups(24, 24), blocked(24)], seriesColours(2), now);
   assert.equal(html.match(/class="hour"/g).length, 24);
-  assert.equal(
-    html.match(/<i style="height:[\d.]+%;--c:var\(--o-series-part\)">/g).length,
-    24,
-    "each hour's part, inside it",
-  );
-  assert.equal(axis(html), 4, "00:00, 06:00, 12:00 and 18:00");
-  assert.match(html, /class="scale" style="bottom:100.00%">25</, "the scale rounds up the busiest hour");
-  assert.doesNotMatch(html, /<b>Blocked/, "a label is escaped in its tooltip");
+  assert.equal(html.match(/<i style="height:[\d.]+%;--c:var\(--o-series-part\)">/g).length, 24);
   assert.match(html, /class="whole" style="height:[\d.]+%;--c:var\(--o-series-whole\)"/, "the whole in the quiet grey");
+  assert.equal(axis(html).length, 8, "every third hour");
+  assert.match(html, /class="scale" style="bottom:100%">25</, "the scale rounds up the busiest hour");
+  assert.doesNotMatch(html, /<b>Blocked/, "a label is escaped in its moment");
+  const said = moments(html);
+  assert.equal(said.length, 24);
+  assert.match(said[0][1], /Blocked.*Lookups/, "the part before the whole");
   assert.equal(bars([lookups(1)], seriesColours(1), now), "");
 });
 
-test("a week as areas: the days named and shaded, each source in the tooltip when several add up", () => {
+test("over more than two days a count is by the day, from the first whole day, today last", () => {
   const sources = [
     { name: "Primary", hours: Array(168).fill(3) },
     { name: "<i>Standby</i>", hours: Array(168).fill(2) },
   ];
-  const html = areas([lookups(168), blocked(168)], seriesColours(2), sources, now);
-  assert.match(html, /class="hour-chart areas long"/);
-  assert.equal(axis(html), 7, "a day each, its first part too short to name");
-  assert.ok(html.match(/class="band"/g).length >= 3, "every other day shaded");
-  assert.equal(html.match(/class="stroke"/g).length, 2, "a line for the whole and one for its part");
-  assert.match(html, /Primary/);
+  const html = bars([lookups(168), blocked(168)], seriesColours(2), now, { sources });
+  assert.match(html, /class="hour-chart days"/);
+  assert.deepEqual(axis(html), ["Thu", "Fri", "Sat", "Sun", "Mon", "Tue", "Today"]);
+  assert.match(html, /class="newest"[^>]*>75</, "today's fifteen hours so far, five each");
+  const said = moments(html);
+  assert.match(said[0][1], /Primary.*72/);
+  assert.match(said[0][1], /&amp;lt;i&amp;gt;Standby|&lt;i&gt;Standby|<i>Standby/);
   assert.doesNotMatch(html, /<i>Standby/, "a source's name is escaped");
-  const alone = areas([lookups(24)], seriesColours(1), [sources[0]], now);
-  assert.doesNotMatch(alone, /Primary/, "one source needs no naming");
-  assert.equal(axis(alone), 4, "a day names its hours instead");
+});
+
+test("the stretches the check engines remember are washed behind a chart, a line where each starts", () => {
+  const at = (h) => new Date(2026, 9, 28, h);
+  const stretches = [
+    { name: "Photos", state: "down", from: at(12), to: at(13) },
+    { name: "Disk", state: "failing", from: new Date(2026, 9, 20), to: null },
+    { name: "Old", state: "down", from: new Date(2026, 9, 20), to: new Date(2026, 9, 21) },
+  ];
+  const one = [{ label: { name: "Memory" }, hours: Array(24).fill(40) }];
+  const html = lines(one, lineColours(one), now, { stretches });
+  const washed = [...html.matchAll(/class="wash ([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(washed, ["failing cut", "down"], "down over failing; one that began before has no line");
+  const said = moments(html).find(([from]) => from === +at(12));
+  assert.match(said[1], /Photos.*Down/);
+  const drawn = chart(
+    { title: { name: "Memory" }, measures: true, sources: [], lacking: [], series: one, stretches },
+    24,
+    now,
+  );
+  assert.match(drawn, /Shaded while failing or down: Photos and Disk<\/p>/);
 });
 
 test("past eight shares, the smallest fold into one; toned ones never fold", () => {
@@ -294,11 +380,10 @@ test("past eight shares, the smallest fold into one; toned ones never fold", () 
   assert.equal(fold(guests).length, 47, "each guest backed up or not means something");
 });
 
-test("past most lines, the highest keep their places and the rest give way", () => {
+test("the busiest lines are those with the highest mean, in their order", () => {
   const line = (n) => ({ label: { name: `h${n}` }, hours: [n, n] });
   assert.deepEqual(busiest([line(1), line(2)], 8), [0, 1]);
-  const ten = [3, 9, 1, 7, 5, 8, 2, 6, 4, 0].map(line);
-  assert.deepEqual(busiest(ten, 8), [0, 1, 3, 4, 5, 7, 8], "the seven highest, in their order");
+  assert.deepEqual(busiest([3, 9, 1, 7, 5].map(line), 3), [1, 3, 4]);
 });
 
 test("shares are as wide as their values, in their tone or the next colour, their names escaped", () => {
@@ -340,22 +425,27 @@ test("a tile's shares may start further on in the colours, and go round", () => 
   assert.match(shares(two, 7), /--c:var\(--o-series-other\).*--c:var\(--o-series-other\)/, "after the third, grey");
 });
 
-test("levels are lines from 0 to 100%, past three the highest coloured and the rest grey", () => {
+test("levels are lines from 0 to 100%, three coloured and named at their ends, the rest ash", () => {
   const line = (name, v) => ({ label: { name }, hours: [v, v, v] });
   const two = [line("alder", 18), line("<b>birch</b>", 27)];
   const html = lines(two, lineColours(two), new Date(2026, 9, 28, 12));
-  assert.match(html, /class="stroke" d="M0\.5,82\.00L1\.5,82\.00L2\.5,82\.00" style="stroke:var\(--o-series-1\)"/);
+  assert.match(html, /class="stroke" d="M0,82\.00L1,82\.00L2,82\.00" style="stroke:var\(--o-series-1\)"/);
   assert.match(html, /style="stroke:var\(--o-series-2\)"/);
   assert.doesNotMatch(html, /<b>birch/, "names are escaped");
-  assert.match(html, /<span class="scale" style="bottom:100.00%">100%<\/span>/);
-  const ten = Array.from({ length: 10 }, (_, k) => line(`h${k}`, k));
-  const colours = lineColours(ten);
-  assert.equal(colours.filter((c) => c === "var(--o-ink-ash)").length, 7, "seven give way");
-  assert.equal(colours[9], "var(--o-series-3)", "the highest keeps a colour, the third of them");
-  assert.equal(colours[0], "var(--o-ink-ash)", "the lowest is grey");
+  assert.match(html, /class="scale" style="bottom:100%">100%<\/span>/);
+  const ends = [...html.matchAll(/class="end" style="bottom:([\d.]+)%"/g)].map((m) => +m[1]);
+  assert.ok(ends[1] - ends[0] >= 12, "names that would touch stand apart");
+  const four = Array.from({ length: 4 }, (_, k) => line(`h${k}`, k));
+  assert.deepEqual(
+    lineColours(four),
+    ["var(--o-series-other)", "var(--o-series-1)", "var(--o-series-2)", "var(--o-series-3)"],
+    "a fourth is ash, and none has no colour",
+  );
+  assert.equal(lines(four, lineColours(four), now).match(/class="end"/g).length, 3);
+  assert.deepEqual(lineColours(four.slice(0, 1)), ["var(--o-series-line)"], "one alone is grey");
 });
 
-test("a chart's legend is in the colours it's drawn in, over the hours picked", () => {
+test("a chart's legend is in its colours over the hours picked, those past three named together", () => {
   const cpu = {
     title: { name: "Processor" },
     measures: true,
@@ -364,38 +454,29 @@ test("a chart's legend is in the colours it's drawn in, over the hours picked", 
     series: Array.from({ length: 10 }, (_, k) => ({ label: { name: `h${k}` }, hours: Array(48).fill(k) })),
   };
   const html = chart(cpu, 24, now);
-  const strokes = [...html.matchAll(/class="stroke[^"]*" d="[^"]*" style="stroke:([^"]+)"/g)].map((m) => m[1]);
-  const legend = [...html.matchAll(/<span><i style="--c:([^"]+)"><\/i>/g)].map((m) => m[1]);
-  assert.equal(legend.length, 10);
-  assert.deepEqual(legend.toSorted(), strokes.toSorted(), "each line's colour is its name's, the grey ones too");
-  assert.match(html, /d="M0\.5,[\d.]+L1\.5,[\d.]+(L[\d.]+,[\d.]+){22}"/, "the last day of two");
-  assert.match(html, /data-hours="24" aria-pressed="true"/);
+  const legend = [...html.matchAll(/<span><i style="--c:([^"]+)"><\/i>([^<]+)/g)].map((m) => [m[1], m[2]]);
+  assert.deepEqual(legend, [
+    ["var(--o-series-1)", "h7"],
+    ["var(--o-series-2)", "h8"],
+    ["var(--o-series-3)", "h9"],
+    ["var(--o-series-other)", "7 others"],
+  ]);
+  assert.match(html, /d="M0,[\d.]+(L[\d.]+,[\d.]+){23}"/, "the last day of two");
+  assert.match(html, /<p class="says">Highest: h9, 9%, /);
+  assert.equal(rangeSwitch([cpu], 24).match(/data-hours="24" aria-pressed="true"/).length, 1);
   const lookups = {
     title: { name: "Lookups" },
     adds: true,
     sources: [{ name: "Primary", hours: Array(24).fill(1) }],
     lacking: ["<i>IoT</i>"],
-    series: [{ label: { name: "Lookups" }, hours: Array(24).fill(1) }],
+    series: [{ label: { name: "Lookups" }, hours: [...Array(23).fill(1), 1000] }],
   };
   const added = chart(lookups, Number.POSITIVE_INFINITY, now);
   assert.match(added, /figure\.of_sources/, "it says it's from some of its sources");
   assert.doesNotMatch(added, /<i>IoT/, "and names the others, escaped");
-  assert.doesNotMatch(added, /class="pills"/, "a day has no other range");
-});
-
-test("a chart says when its history began, whatever range it shows", () => {
-  const room = {
-    title: { name: "Room used" },
-    measures: true,
-    sources: [{ name: "Proxmox" }],
-    lacking: [],
-    series: [{ label: { name: "Room used" }, hours: Array(72).fill(41) }],
-  };
-  for (const range of [24, Number.POSITIVE_INFINITY]) {
-    const html = chart(room, range, now);
-    // 72 hours, this one the last: it began 71 hours before this hour, three days earlier.
-    assert.match(html, /chart\.began/, `at ${range}`);
-  }
+  assert.match(added, /<p class="says">Lookups 1,023 · Busiest 14:00, with 1,000<\/p>/);
+  assert.doesNotMatch(added, /class="legend"/, "one series needs no legend");
+  assert.equal(rangeSwitch([lookups], 24), "", "a day has no other range");
 });
 
 test("a store's close-up draws the room the memory kept, under Charts", () => {
@@ -409,7 +490,7 @@ test("a store's close-up draws the room the memory kept, under Charts", () => {
   };
   assert.match(
     thingView({ ...base, thing: { ...store, charts: [kept] } }, undefined, now),
-    /cu-charts[\s\S]*class="tile chart"/,
+    /cu-charts[\s\S]*class="chart bare"/,
   );
 });
 
@@ -487,32 +568,18 @@ test("an icon is 16 px where it leads a row and 12 beside a word, never smaller"
   assert.match(stateIcon("up", false, 12), /class="si s12 /);
 });
 
-test("a chart is thin marks: no area fill, and a line's end is a dot with its value beside it", () => {
-  const html = areas([lookups(168)], seriesColours(1), [], now);
+test("a line alone ends in a dot with its value, and no chart has an area fill", () => {
+  const one = [{ label: { name: "CPU" }, hours: Array(168).fill(40) }];
+  const html = lines(one, lineColours(one), now);
   assert.doesNotMatch(html, /fill-opacity|<path[^>]*fill:/, "no area colour");
-  assert.match(
-    html,
-    /class="end" style="bottom:[\d.]+%;--x:[\d.]+%"><i><\/i><b>5<\/b>/,
-    "the newest value, at the line's end",
-  );
-  assert.match(
-    lines([{ label: { name: "CPU" }, hours: Array(24).fill(40) }], ["var(--o-series-1)"], now),
-    /class="end"/,
-  );
-  assert.doesNotMatch(
-    lines(
-      [0, 1].map(() => ({ label: { name: "CPU" }, hours: Array(24).fill(40) })),
-      lineColours([0, 1]),
-      now,
-    ),
-    /class="end"/,
-    "several lines are named by the legend, not at an end",
-  );
+  assert.match(html, /class="dot" style="bottom:40%"><\/i><b class="newest" style="bottom:40%">40%<\/b>/);
+  assert.doesNotMatch(html, /class="end"|class="band"/, "one needs no name, and no day is shaded");
+  assert.equal(axis(html).at(-1), "Today");
 });
 
 test("the newest hour of a count chart says its value above its bar", () => {
   const html = bars([lookups(24, 24), blocked(24)], seriesColours(2), now);
-  assert.equal(html.match(/class="top"/g).length, 1);
+  assert.equal(html.match(/class="newest"/g).length, 1);
 });
 
 test("the last 24 hours are a cell an hour, lit only where something went wrong, and said in words", () => {
@@ -533,8 +600,9 @@ test("a sparkline ends in a dot, and only a failing stretch is drawn apart", () 
   const plain = sparkline([1, 2, 3], "var(--o-ink-3)");
   assert.match(plain, /class="dot"/);
   assert.doesNotMatch(plain, /class="line down"/);
-  const failed = sparkline([1, 2, 3, 4], "var(--o-ink-3)", [], [false, true, true, false]);
-  assert.equal(failed.match(/class="line down"/g).length, 1, "one failing stretch, joined to its neighbours");
+  const failed = sparkline([1, 2, 3, 4], "var(--o-ink-3)", [], ["", "failing", "failing", "down"]);
+  assert.equal(failed.match(/class="line failing"/g).length, 1, "one failing stretch, joined to its neighbours");
+  assert.equal(failed.match(/class="line down"/g).length, 1, "and apart from the one that alerted");
 });
 
 const COLUMNS = [
@@ -979,7 +1047,8 @@ test("an app's close-up draws its facts and a way out, escaped, and its list a r
   assert.match(html, /Open in Photos &lt;b&gt;/);
   assert.doesNotMatch(html, /class="trail"><span>/, "the trail is only the list, which is the area's name");
   assert.equal(thingCloseup({ apps: { rows: [row] } }, "app", "x", "Nowhere"), null);
-  const list = appsTable({ rows: [row] }, {});
+  const watched = { ...row, row: { ...row.row, check: { recent: [{ ok: true, ms: 40 }], most: 40 } } };
+  const list = appsTable({ rows: [watched] }, {});
   assert.match(list.body, /href="#app\/Photos%20%3Cb%3E"/);
   assert.match(list.body, />40 ms</);
 });

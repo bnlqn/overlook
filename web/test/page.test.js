@@ -571,8 +571,8 @@ test("an area's strip lines its checks up by time, at the pace of the most frequ
     "failing from ten minutes ago until its next result passed, and not two hours ago",
   );
   assert.deepEqual(
-    [strip[19].at.getTime(), strip[19].bad, strip[19].failed.map((f) => f.check.name)],
-    [NOW - 10 * 60e3, 0.5, ["copy"]],
+    [strip[19].at.getTime(), strip[19].ok, strip[19].failed.map((f) => f.check.name)],
+    [NOW - 10 * 60e3, false, ["copy"]],
   );
   const fresh = every("new", 1);
   fresh.results = fresh.results.slice(-1);
@@ -1153,50 +1153,100 @@ test("this week's events are newest first, at most eight, outages and updates am
   );
 });
 
-test("the week runs from midnight six days ago to now, each area's outages cut to it", () => {
+test("the week is cells of four hours from midnight six days ago to now, each in its worst state", () => {
   const now = new Date(2026, 9, 28, 12, 0);
-  const start = new Date(2026, 9, 22);
   const at = (d, h) => new Date(2026, 9, d, h).toISOString();
   const read = snap(
     [
       check("nas", "storage", "down", {
+        watched: at(10, 0),
         outages: [{ from: at(20, 0), to: at(23, 0) }, { from: at(28, 11) }],
       }),
-      check("web", "servers", "up", { outages: [{ from: at(10, 0), to: at(11, 0) }] }),
+      check("copy", "storage", "failing", { since: at(28, 5), watched: at(24, 9) }),
+      check("web", "servers", "up", { watched: at(24, 9), outages: [{ from: at(10, 0), to: at(11, 0) }] }),
     ],
     {
-      events: [
-        { at: at(27, 2), area: "storage", text: { key: "backuprun.event_made" } },
-        {
-          at: new Date(2026, 9, 27, 2, 30).toISOString(),
-          area: "storage",
-          text: { key: "backuprun.event_made" },
-          tone: "red",
-        },
-        { at: at(26, 2), area: "storage", text: { key: "backuprun.event_made" } },
-      ],
+      events: [{ at: at(27, 2), area: "storage", text: { key: "backuprun.event_made" }, tone: "red" }],
     },
   );
-  const { days, rows } = page(read, +now).week;
+  const { days, rows, start, end } = page(read, +now).week;
   assert.equal(days.length, 7);
-  assert.deepEqual(days[0], { at: start, left: 0 });
+  assert.deepEqual(days[0], { at: new Date(2026, 9, 22), left: 0 });
   assert.ok(days.every((d, i) => !i || d.left > days[i - 1].left) && days[6].left < 1);
   const [servers, storage] = rows;
-  assert.deepEqual(servers.outages, [], "an outage before the week isn't on it");
-  assert.equal(storage.outages.length, 2);
-  const [cut, ongoing] = storage.outages;
-  assert.equal(cut.left, 0, "one that began before the week starts with it");
-  assert.equal(cut.ms, 3 * 864e5, "and still lasted as long as it did");
-  assert.equal(ongoing.to, null);
-  assert.equal(ongoing.left + ongoing.width, 1, "one still going runs to now");
-  assert.equal(storage.down, 864e5 + 3600e3, "down in all, within the week");
+  assert.equal(storage.cells.length, 6 * 6 + 4, "six whole days, and today up to the cell now is in");
+  assert.deepEqual([start, end], [+new Date(2026, 9, 22), +new Date(2026, 9, 28, 16)], "cell after cell by the clock");
+  assert.equal(servers.problems, 0, "an outage before the week isn't on it");
+  assert.equal(servers.cells[0].state, "unknown", "nothing watched it yet");
+  assert.equal(servers.cells.at(-1).state, "up");
+  const states = storage.cells.map((c) => c.state);
+  assert.deepEqual(states.slice(0, 6), Array(6).fill("down"), "one that began before the week starts with it");
+  assert.equal(states[6], "up", "and ends where it ended");
+  assert.deepEqual(states.slice(-4), ["up", "failing", "down", "down"], "a problem over a failing check");
   assert.deepEqual(
-    storage.events.map((e) => [e.events.length, e.bad]),
+    storage.cells.at(-1).checks.map((c) => c.name),
+    ["nas", "copy"],
+    "the worst named first",
+  );
+  assert.equal(storage.down, 864e5 + 3600e3, "down in all, within the week");
+  assert.equal(storage.cells.flatMap((c) => c.events).length, 1);
+});
+
+test("the lanes are the areas, or the checks, those that need the owner first", () => {
+  const checks = [check("b", "apps", "up"), check("a", "apps", "up"), check("z", "apps", "failing")];
+  const { lanes } = page(snap(checks), NOW).timeline;
+  assert.equal(lanes["24h"].areas.rows[0].cells.length, 24, "an hour each over a day");
+  assert.deepEqual(
+    lanes["24h"].checks.rows.map((r) => r.check.name),
+    ["z", "a", "b"],
+  );
+});
+
+test("a failed result alerted from the threshold on, and only in a stretch that did", () => {
+  const at = (m) => new Date(NOW - (10 - m) * 60e3).toISOString();
+  const results = [1, 0, 1, 0, 0, 0, 0].map((ok, m) => ({ ok: !!ok, at: at(m), ms: 1 }));
+  const read = snap([
+    { ...check("dns", "network", "down"), results, threshold: 3, run: 4, outages: [{ from: at(3), to: null }] },
+  ]);
+  const m = page(read, NOW);
+  const alerted = [false, false, false, false, false, true, true];
+  assert.deepEqual(
+    m.checks[0].recent.map((r) => r.alerted),
+    alerted,
+  );
+  assert.deepEqual(
+    area(m, "network")
+      .strip.filter(Boolean)
+      .map((r) => r.alerted),
+    alerted,
+    "an area's moment as its worst check's",
+  );
+});
+
+test("an event that went wrong is a notice at most, never a problem's colour", () => {
+  const e = { at: new Date(NOW - 3600e3).toISOString(), area: "apps", icon: "pr", tone: "red", text: { name: "x" } };
+  const m = page(snap([], { events: [e] }), NOW);
+  assert.equal(m.events.items[0].mark.tone, "orange");
+  assert.equal(m.timeline.items[0].mark.tone, "orange");
+});
+
+test("a chart has the stretches of its area's checks, the ones that alerted and the one failing now", () => {
+  const at = (h) => new Date(NOW - h * 3600e3).toISOString();
+  const chart = { area: "network", title: { key: "x" }, source: "DNS", adds: true, series: [{ hours: [1, 2] }] };
+  const read = snap(
     [
-      [2, true],
-      [1, false],
+      check("dns", "network", "up", { outages: [{ from: at(5), to: at(4) }] }),
+      check("loss", "network", "failing", { since: at(2) }),
+      check("web", "apps", "up", { outages: [{ from: at(5), to: at(4) }] }),
     ],
-    "events in the same hour are one, bad when any is",
+    { charts: [chart] },
+  );
+  assert.deepEqual(
+    area(page(read, NOW), "network").charts[0].stretches.map((s) => [s.name, s.state, s.to && +s.to]),
+    [
+      ["dns", "down", NOW - 4 * 3600e3],
+      ["loss", "failing", null],
+    ],
   );
 });
 
