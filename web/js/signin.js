@@ -3,7 +3,7 @@
 // field, and is never kept, logged or put in an address.
 
 import { choices, listen } from "./choices.js";
-import { MARK } from "./draw.js";
+import { MARK, stateIcon } from "./draw.js";
 import { loadWords, t, translate } from "./text.js";
 
 const $ = (id) => document.getElementById(id);
@@ -30,11 +30,9 @@ async function signIn(form) {
   if (r?.ok) return location.assign("./");
   form.elements.password.value = "";
   form.elements.password.focus();
-  const wait = Number(r?.headers.get("Retry-After"));
-  if (r?.status === 429) answer.innerHTML = t("signin.wait", { n: wait });
-  else if (r?.status === 401) answer.innerHTML = t("signin.wrong");
-  else if (r?.status === 403) answer.innerHTML = t("signin.expired");
-  else answer.innerHTML = t("overlook.no_answer");
+  const why = { 401: "signin.wrong", 403: "signin.expired", 429: "signin.wait" }[r?.status] ?? "overlook.no_answer";
+  const said = t(why, { n: Number(r?.headers.get("Retry-After")) });
+  answer.innerHTML = `${stateIcon("down", false, 12)}<span>${said}</span>`;
 }
 
 async function start() {

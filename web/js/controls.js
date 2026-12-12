@@ -64,6 +64,8 @@ export function headControls(offers, { signed, password }, busy = false) {
     const wait = busy ? `aria-disabled="true" title="${esc(t("control.busy"))}"` : "";
     return `<button type="button" class="action" ${data} ${wait}>${CONTROL_ICON[o.id] ? svg(CONTROL_ICON[o.id]) : ""}${said(o, "pill")}</button>`;
   };
+  // Signed out, one pill in the controls' place, for the one most asked for.
+  if (!signed && offers.length) offers = [offers.find((o) => o.id === "restart") ?? offers[0]];
   return offers.map(pill).join("");
 }
 

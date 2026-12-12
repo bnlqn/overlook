@@ -285,18 +285,18 @@ Looked at for a client, a guest, a host, a store, a certificate, a route, a segm
 
 | Id | Screen | Where | The picture | The page | Fixed by | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| E1 | small's Network and Storage | all | a tile with an icon in a box, a square in each corner, "Nothing reads your network yet.", the sources that would fill it as chips, and "Copy the YAML to add one" | "Nothing here yet" under the title, on a bare canvas | #237 | open |
-| E2 | small's People | all | the same tile | one sentence under the title | #237 | open |
-| E3 | small's overview | all | a section with nothing in it says so with the up mark: "No chores waiting" | "A quiet week: nothing went down." in a box, with no mark; Chores is left out | #237 | open |
-| E4 | a list where nothing matches | all | one line, and the way out beside it | "Nothing matches." 16 px from the edge while the rows begin at 20, with Clear far off in the bar | #237 | open |
-| E5 | any, while it reads | all | the screen's shape in still grey, and "Waiting on UniFi…" when it takes long | not seen: the demo's snapshot is there at once, and the page has no such piece in its code | #237 | open |
-| E6 | Network with Standby DNS missing | all | its last figure in `ink-3` with "read 14:02", or a dash and why | the figures left are added up, with "from 2 of 3 sources" in one tile and nothing elsewhere | #237 | open |
-| E7 | a close-up, signed out | all | one pill in the control's place: "Sign in to restart" | a pill for every control, "Sign in to start", "Sign in to shut down", and "Sign in to say more of it" | #237 | open |
-| E8 | sign-in | all | the mark's field of squares lies behind the name, fading to every side | it starts at the top left corner and fades to the right, so the name stands beside it | #237 | open |
-| E9 | sign-in | all | the tile is 360 px with 20 px inside, 24 px under the name | the tile stands closer, with 14 px inside | #237 | open |
-| E10 | set-up | all | each step a tile: "Step 1 of 3", its title, its fields, the primary button, corner squares | the title and the words stand on the canvas, and the tile holds one field and Continue; no step is counted | #237 | open |
-| E11 | set-up | all | "Try it", then a pill that says Reading and what was read | not seen past the first step, which asks for the code from the log | #237 looks at it against a running Overlook | open |
-| E12 | set-up | desktop, rail | a 560 px column, the mark's field behind its head | the column is 560 px; the field is E8's | #237 | open |
+| E1 | small's Network and Storage | all | a tile with an icon in a box, a square in each corner, "Nothing reads your network yet.", the sources that would fill it as chips, and "Copy the YAML to add one" | a tile with the sources Overlook has an adapter for; it copies the YAML of the first | #237 | fixed |
+| E2 | small's People | all | the same tile | the tile, with no source to add: people come from the owner, so the page's own button adds one | #237 | deliberate |
+| E3 | small's overview | all | a section with nothing in it says so with the up mark: "No chores waiting" | each says so with the up mark, on the overview, Chores and Unwatched | #237 | fixed |
+| E4 | a list where nothing matches | all | one line, and the way out beside it | one line at 20 px, with Clear beside it | #237 | fixed |
+| E5 | any, while it reads | all | the screen's shape in still grey, and "Waiting on UniFi…" when it takes long | the shape in still grey, and the sources a read still waits on once it takes three seconds | #237 | fixed |
+| E6 | Network with Standby DNS missing | all | its last figure in `ink-3` with "read 14:02", or a dash and why | a dash and why, in `ink-3`, in the DNS list and the chart. Overlook keeps no last figure, so none is shown | #237 | fixed |
+| E7 | a close-up, signed out | all | one pill in the control's place: "Sign in to restart" | one pill, for a restart where there is one | #237 | fixed |
+| E8 | sign-in | all | the mark's field of squares lies behind the name, fading to every side | the field lies behind the name and fades to every side | #237 | fixed |
+| E9 | sign-in | all | the tile is 360 px with 20 px inside, 24 px under the name | 360 px, 20 px inside, 24 px under the name | #237 | fixed |
+| E10 | set-up | all | each step a tile: "Step 1 of 3", its title, its fields, the primary button, corner squares | three numbered tiles with corner squares | #237 | fixed |
+| E11 | set-up | all | "Try it", then a pill that says Reading and what was read | seen against a running Overlook: the same pill and words. They stand under the button, whose line also links to the key's README section, and the step holds every adapter, since a homelab runs several | #237 | deliberate |
+| E12 | set-up | desktop, rail | a 560 px column, the mark's field behind its head | E8's field, fainter, since setup has a sentence to read over it | #237 | deliberate |
 
 ## On a phone
 

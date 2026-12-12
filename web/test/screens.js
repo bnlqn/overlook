@@ -210,12 +210,64 @@ export const SCREENS = {
   // Signing in and setting up (#237).
   signin: {
     visits: /^signin-/,
-    shows: [],
+    shows: [
+      ["the mark", ".hello .mark", 1],
+      ["the name", ".hello h1", 1],
+      ["the tile", ".tile", 1],
+      ["the password's field", ".tile input", 1],
+      ["the one button", ".tile .action.strong", 1],
+    ],
     without: [],
   },
   setup: {
-    visits: /^setup-/,
-    shows: [],
+    visits: /^setup-(desktop|phone)-/,
+    shows: [
+      ["the mark", ".hello .mark", 1],
+      ["the title", ".hello h1", 1],
+      ["the step's tile", ".step.squares", 1],
+      ["the step's number", ".step > .eyebrow", 1],
+      ["the step's title", ".step > h2", 1],
+      ["its primary button", ".step .action.strong", 1],
+    ],
     without: [],
+  },
+  // Setup once two sources have been tried, one of which answered.
+  tried: {
+    visits: /^setup-tried-/,
+    shows: [
+      ["the second step", "#read.squares", 1],
+      ["the source that answered", ".pill.is-up", 1],
+      ["the source that didn't", ".pill.is-down", 1],
+      ["the third step", "#files.squares", 1],
+      ["the two files", ".file", 2],
+    ],
+    without: [["the code's step", "#code"]],
+  },
+
+  // What a screen shows until the first snapshot comes, and where nothing fills it (#237).
+  waiting: {
+    visits: /^waiting-/,
+    shows: [
+      ["the head's shape", ".wait-head", 1],
+      ["the section's shape", ".wait-rows", 1],
+      ["the source waited on", ".wait-on", 1],
+    ],
+    without: [["the screen's own head", ".screen-head"]],
+  },
+  nothing: {
+    visits: /^small-(network|storage|servers)-/,
+    shows: [
+      ["the tile", ".nothing.squares", 1],
+      ["the area's icon", ".nothing .ibox", 1],
+      ["the sentence", ".nothing h2", 1],
+      ["a source that would fill it", ".nothing .fact-chip"],
+      ["the way to add one", ".nothing [data-copy-yaml]", 1],
+    ],
+    without: [["a list", ".tbl"]],
+  },
+  nobody: {
+    visits: /^small-people-/,
+    shows: [["the tile", ".nothing.squares", 1]],
+    without: [["a way to add a source", ".nothing .action"]],
   },
 };

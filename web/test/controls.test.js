@@ -67,6 +67,9 @@ test("nothing is offered, nothing is drawn; signed out it is a way to sign in; s
   assert.match(out, /<a class="action" href="[^"]*signin">Sign in to restart<\/a>/);
   assert.doesNotMatch(out, /data-control/);
   assert.equal(headControls([restart], { signed: false, password: false }), "", "with no way to sign in, no pill");
+  const several = headControls([stop, restart], { signed: false, password: true });
+  assert.equal(several.match(/Sign in to/g).length, 1, "one pill stands for them all");
+  assert.match(several, /Sign in to restart/);
   const on = headControls([restart], { signed: true, password: true });
   assert.match(on, /<button type="button" class="action" data-control="restart" data-source="Fixture"/);
   assert.match(on, /#i-restart"\/><\/svg>Restart<\/button>/, "a control with a well-known icon has it");

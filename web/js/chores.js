@@ -4,7 +4,7 @@
 // nothing.
 
 import { ask, current, headControls, offersFor } from "./controls.js";
-import { choreRow, more, stateIcon, svg } from "./draw.js";
+import { choreRow, more, quiet, stateIcon, svg } from "./draw.js";
 import { start } from "./shell.js";
 import { ago, day, esc, number, t } from "./text.js";
 
@@ -37,7 +37,6 @@ let shown;
 
 function draw({ chores, now }) {
   shown = { chores, now };
-  $("summary").textContent = chores.waiting ? t("chores.waiting", { n: chores.waiting }) : t("chores.nothing");
   const mark = stateIcon("chore");
   const groups = [
     [
@@ -49,6 +48,12 @@ function draw({ chores, now }) {
     [t("chores.due"), chores.due.map((c) => row(mark, c, detail(c.note)))],
     [t("chores.week"), chores.week.map((c) => row(mark, c, detail(c.note, day(c.from))))],
   ].filter(([, rows]) => rows.length);
+  // With no chore to list, the tile says that nothing waits.
+  $("summary").textContent = chores.waiting
+    ? t("chores.waiting", { n: chores.waiting })
+    : groups.length
+      ? t("chores.nothing")
+      : "";
   $("chores").innerHTML =
     groups
       .map(
@@ -58,7 +63,7 @@ function draw({ chores, now }) {
       .join("") ||
     // With nothing due or this week, the screen says when the next one
     // comes, if one does.
-    (chores.next ? `<p class="empty">${t("chores.next", { name: chores.next.name, at: chores.next.from })}</p>` : "");
+    `<section class="lst">${quiet(chores.next ? t("chores.next", { name: chores.next.name, at: chores.next.from }) : t("chores.nothing"))}</section>`;
 }
 
 // What is offered, and what is running, changes the controls the rows hold.

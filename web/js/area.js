@@ -43,6 +43,7 @@ import {
 import { HERE, PAGES, to } from "./pages.js";
 import { pageName, start } from "./shell.js";
 import { t } from "./text.js";
+import { nothing } from "./waiting.js";
 import { decorate as decorateYours } from "./yours.js";
 
 // The area the page is of, and the kind of thing its list holds: an area's
@@ -269,6 +270,21 @@ function draw(m) {
     : "";
   document.getElementById("summary").innerHTML = [state, summary(a.summary)].filter(Boolean).join(" · ");
   for (const l of LISTS) drawList(l, a);
+  // Nothing in the area, or not what this list holds: what would fill it.
+  const bare = alone ? LISTS.every((l) => $(l.id).hidden) : !a.shown;
+  // Something of the area is read, or would be had its source answered.
+  const some = a.shown || m.sources.some((s) => s.area === AREA);
+  nothing(
+    $("nothing"),
+    bare && {
+      icon: HERE.icon,
+      title: t(some ? "area.empty" : `empty.${AREA}`),
+      about: t(`empty.${AREA}_about`),
+      fills: (x) =>
+        HERE.list === "resolvers" ? x.kind === "resolver" : x.area === AREA || (AREA === "storage" && x.storage),
+    },
+    m.version,
+  );
   document.getElementById("charts").innerHTML = alone ? "" : a.charts.map((c) => chart(c, range, m.now)).join("");
   // The sections in the order their sources gave them, each source's
   // together, flowing down two columns of about the same height.

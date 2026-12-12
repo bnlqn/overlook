@@ -371,6 +371,13 @@ export function section(s, i) {
   return `<section class="lst${kind ? " kinds" : ""}" style="--i:${i}"><header class="lst-head">${badge(s, "lg")}<div><h2>${say(s.title)}</h2><p>${esc(s.source ?? "")}</p></div></header>${more(rows, kept.size)}</section>`;
 }
 
+/** A section with nothing wrong or waiting in it: one line with the up mark (docs/design/pieces.md, All quiet). */
+export const quiet = (words) => `<p class="quiet">${stateIcon("up")}${words}</p>`;
+
+/** A list where nothing matches: one line, and the way out beside it. */
+export const noMatch = () =>
+  `<p class="empty no-match">${t("list.empty")}<button type="button" class="link" data-clear>${t("list.clear")}</button></p>`;
+
 /** How many rows a list draws before "N more" and "Show all". */
 export const LIMIT = 200;
 
@@ -411,7 +418,8 @@ export function table(columns, rows, view, caption) {
 /**
  * The bar above a table: the search field, a chip for each column worth
  * filtering by, with a menu of its values and their counts, the count of rows
- * shown, and Clear while anything is set. chips are { id, label, options:
+ * shown, and Clear while anything is set and a row is left; with none, Clear is
+ * beside the line that says so (noMatch). chips are { id, label, options:
  * [[value, said, count]] }; the view's value for a chip is under its id.
  */
 export function listBar({ label, chips, view, shown, total }) {
@@ -422,7 +430,7 @@ export function listBar({ label, chips, view, shown, total }) {
       .join("");
     return `<label class="chip${view[c.id] ? " set" : ""}"><span>${t(c.label)}</span><select data-filter="${c.id}"><option value="">${t("list.any")}</option>${options}</select>${svg("caret", "ic caret")}</label>`;
   };
-  return `<div class="list-bar"><label class="search">${svg("search")}<input type="search" data-search value="${esc(view.q ?? "")}" placeholder="${esc(t("list.search", { list: label }))}" aria-label="${esc(t("list.search", { list: label }))}" autocomplete="off"></label><span class="chips">${chips.map(chip).join("")}</span><span class="list-count">${t("list.count", { shown, total })}</span>${set ? `<button type="button" class="link" data-clear>${t("list.clear")}</button>` : ""}</div>`;
+  return `<div class="list-bar"><label class="search">${svg("search")}<input type="search" data-search value="${esc(view.q ?? "")}" placeholder="${esc(t("list.search", { list: label }))}" aria-label="${esc(t("list.search", { list: label }))}" autocomplete="off"></label><span class="chips">${chips.map(chip).join("")}</span><span class="list-count">${t("list.count", { shown, total })}</span>${set && shown ? `<button type="button" class="link" data-clear>${t("list.clear")}</button>` : ""}</div>`;
 }
 
 /**
@@ -506,9 +514,7 @@ export function hostsTable(all, view) {
   return {
     head: `<span class="ibox">${svg("server")}</span><div><h2 id="hosts-title">${title}</h2><p>${esc(list(sources))}</p></div>`,
     bar: listBar({ label: title, chips, view, shown: rows.length, total: all.rows.length }),
-    body: rows.length
-      ? table(columns, cells, view, counted)
-      : `${table(columns, [], view, counted)}<p class="empty">${t("list.empty")}</p>`,
+    body: rows.length ? table(columns, cells, view, counted) : `${table(columns, [], view, counted)}${noMatch()}`,
     said: t("list.caption", {
       list: counted,
       column: t(sorted.label),
@@ -677,7 +683,7 @@ export const tiedThing = (kind, r) => ({
 
 /** A close-up's charts, each of its own source alone, over the hours shown. */
 const ownCharts = (charts, range, now) =>
-  charts.map((x) => chart({ ...x, lacking: [], by: undefined }, range, now)).join("");
+  charts.map((x) => chart({ ...x, lacking: [], silent: [], by: undefined }, range, now)).join("");
 
 /**
  * The close-up of a host, a guest, a stack, a resolver or a route. c is what
@@ -1076,9 +1082,7 @@ function listOf({ id, icon, title, sub, columns, all, rows, cells, chips, view, 
     head: `<span class="ibox">${svg(icon)}</span><div><h2 id="${id}-title">${title}</h2><p>${sub}</p></div>`,
     views,
     bar: listBar({ label: title, chips, view, shown: rows.length, total: all }),
-    body: rows.length
-      ? table(columns, body, view, counted)
-      : `${table(columns, [], view, counted)}<p class="empty">${t("list.empty")}</p>`,
+    body: rows.length ? table(columns, body, view, counted) : `${table(columns, [], view, counted)}${noMatch()}`,
     said: t("list.caption", {
       list: counted,
       column: t(sorted.label),
@@ -1504,8 +1508,8 @@ export function resolversTable(all, view) {
       .filter(Boolean)
       .map((d) => `<span class="detail">${d}</span>`)
       .join("")}`,
-    lookups: r.lookups === null ? "" : number(r.lookups),
-    blocked: r.blocked === null ? "" : t("percent", { n: r.blocked }),
+    lookups: r.silent ? gone(r.name) : r.lookups === null ? "" : number(r.lookups),
+    blocked: r.silent ? `<span class="gone">—</span>` : r.blocked === null ? "" : t("percent", { n: r.blocked }),
   }));
   const states = counts(all.rows, "state");
   const chips = [
@@ -1608,6 +1612,9 @@ export const fromSources = (p) =>
   p.lacking.length
     ? `<span data-tip="${tip(esc(list(p.lacking)), [], t("figure.gave_none"))}">${t("figure.of_sources", { n: p.sources.length, total: p.sources.length + p.lacking.length })}</span>`
     : "";
+
+/** What stands where a source's value would, while the source doesn't answer and nothing of it is kept. */
+const gone = (name) => `<span class="gone">— ${t("source.no_answer", { names: [name] })}</span>`;
 
 /** A summary's parts: each part's texts one after the other, the parts apart. */
 export const summary = (parts) => parts.map((part) => part.map(say).join(" ")).join(" · ");
@@ -1932,6 +1939,7 @@ export function chart(c, range, now) {
   // Where its history began is as far back as it has hours, whatever range it shows.
   sums.push(t("chart.began", { at: +hourStart(0, all, now) }));
   if (c.lacking.length) sums.push(fromSources(c));
+  if (c.silent.length) sums.push(`<span class="gone">${t("source.no_answer", { names: c.silent })}</span>`);
   const pills =
     all > 24
       ? `<div class="pills">${[24, all]

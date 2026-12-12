@@ -106,7 +106,8 @@ export function inspect({ screens, problems, later }) {
   const MACHINE = "code, pre, input, textarea";
   // What a machine wrote is never just a number, a time or a name under a domain.
   // ponytail: a name of one word can't be told from a command; the homelab's names would tell them apart.
-  const PLAIN = /^([+−-]?\d+([.,]\d+)?\s?(%|[a-z]{1,3})?|\d{1,2}:\d{2}(:\d{2})?|([\w-]+\.)+[a-z]{2,})$/i;
+  // A YAML file's name reads as a domain's, but is a path.
+  const PLAIN = /^(?!.*\.yaml$)([+−-]?\d+([.,]\d+)?\s?(%|[a-z]{1,3})?|\d{1,2}:\d{2}(:\d{2})?|([\w-]+\.)+[a-z]{2,})$/i;
   for (const el of document.querySelectorAll("body, body *")) {
     if (!seen(el)) continue;
     for (const pseudo of [null, "::before", "::after", "::placeholder"]) {

@@ -359,6 +359,7 @@ test("a chart's legend is in the colours it's drawn in, over the hours picked", 
     measures: true,
     sources: [{ name: "Cluster" }],
     lacking: [],
+    silent: [],
     series: Array.from({ length: 10 }, (_, k) => ({ label: { name: `h${k}` }, hours: Array(48).fill(k) })),
   };
   const html = chart(cpu, 24, now);
@@ -373,11 +374,13 @@ test("a chart's legend is in the colours it's drawn in, over the hours picked", 
     adds: true,
     sources: [{ name: "Primary", hours: Array(24).fill(1) }],
     lacking: ["<i>IoT</i>"],
+    silent: ["<b>Standby</b>"],
     series: [{ label: { name: "Lookups" }, hours: Array(24).fill(1) }],
   };
   const added = chart(lookups, Number.POSITIVE_INFINITY, now);
   assert.match(added, /figure\.of_sources/, "it says it's from some of its sources");
   assert.doesNotMatch(added, /<i>IoT/, "and names the others, escaped");
+  assert.match(added, /<span class="gone">source\.no_answer<\/span>/, "and that one didn't answer");
   assert.doesNotMatch(added, /class="pills"/, "a day has no other range");
 });
 
@@ -387,6 +390,7 @@ test("a chart says when its history began, whatever range it shows", () => {
     measures: true,
     sources: [{ name: "Proxmox" }],
     lacking: [],
+    silent: [],
     series: [{ label: { name: "Room used" }, hours: Array(72).fill(41) }],
   };
   for (const range of [24, Number.POSITIVE_INFINITY]) {

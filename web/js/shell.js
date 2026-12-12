@@ -9,6 +9,7 @@ import { badge, by, key, kindIcon, kindWords, MARK, stateIcon, svg, tabIcon, lin
 import { asIfNow, everyThing, OPENED, PINNED, page, readOpened, readPins, searchThings } from "./page.js";
 import { HERE, PAGES, to } from "./pages.js";
 import { age, code, drawnAt, esc, loadWords, matches, number, t, tabTitle, translate, when } from "./text.js";
+import { wait } from "./waiting.js";
 
 /** A page's name. */
 export const pageName = (p) => t(p.words ?? (p.area ? `area.${p.area}` : p.page ? `page.${p.page}` : "page.overview"));
@@ -617,6 +618,7 @@ export async function start(draw) {
   translate(document);
   shell();
   load();
+  const waits = wait(document.querySelector("main"));
   const run = async () => {
     document.body.classList.add("loading");
     try {
@@ -632,11 +634,13 @@ export async function start(draw) {
       answered = !!m;
       if (!m) {
         paintFresh(t("overlook.no_answer"), "", true);
+        waits.failed();
         return;
       }
       last = m;
       const place = whereFocused();
       paintShell(m);
+      waits.done();
       draw(m);
       place?.();
     } finally {

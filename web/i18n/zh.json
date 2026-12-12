@@ -21,6 +21,19 @@
   "area.security": "安全",
   "area.no_checks": "没有检查",
   "area.empty": "这里还没有内容",
+  "empty.servers": "还没有数据源读取你的服务器",
+  "empty.servers_about": "虚拟机管理程序、容器引擎或UPS的信息会显示在此页面。",
+  "empty.network": "还没有数据源读取你的网络",
+  "empty.network_about": "网络控制器或DNS解析器的信息会显示在此页面。",
+  "empty.storage": "还没有数据源读取你的存储",
+  "empty.storage_about": "虚拟机管理程序、备份服务器或同步工具的信息会显示在此页面。",
+  "empty.apps": "还没有数据源读取你的应用",
+  "empty.apps_about": "媒体服务器、照片库或其他带API的应用的信息会显示在此页面。",
+  "empty.security": "还没有数据源读取你的对外入口",
+  "empty.security_about": "反向代理的路由和证书会显示在此页面。",
+  "empty.reads": "Overlook支持读取：",
+  "empty.copy": "复制YAML以添加数据源",
+  "wait.sources": "正在等待{names:list}…",
   "area.checks_up": {
     "other": "{n}项检查正常"
   },
@@ -210,7 +223,6 @@
   },
   "source.no_answer": "{names:list}未响应",
   "source.no_answer_why": "{error}。它自己的页面可能有更多信息。",
-  "status.reading": "正在读取检查",
   "status.up": "一切正常",
   "status.no_checks": "没有检查",
   "status.no_engine": "问题只来自检查引擎，而配置中没有：请添加一个，例如{engines:choice}",
@@ -339,6 +351,8 @@
   "signin.expired": "此页面已打开太久。请刷新后再试。",
   "setup.title": "设置Overlook",
   "setup.intro": "Overlook还没有配置。请输入其日志中的设置码，选择你的家庭实验室中运行的工具，逐一测试，然后保存此页面生成的两个文件。",
+  "setup.step": "第{n}步，共{of}步",
+  "setup.read": "选择要读取的内容",
   "setup.code": "日志中的设置码",
   "setup.code_ask": "Overlook启动时在日志中写入了一个设置码，这样只有能查看其日志的人才能设置它。可通过<code>docker compose logs overlook</code>查看。",
   "setup.code_ask_unraid": "Overlook启动时在日志中写入了一个设置码，这样只有能查看其日志的人才能设置它。在Unraid的Docker页面点击Overlook的图标，然后点击<b>Logs</b>（日志）。",
@@ -367,7 +381,9 @@
   "setup.why.timeout": "10秒内无响应：{name:adapter}是否位于Overlook可访问的网络中？",
   "setup.why.key": "{name:adapter}拒绝了该密钥或登录信息。其README章节说明了该创建哪一种。",
   "setup.why.not_found": "该地址有响应，但不是{name:adapter}：请检查端口，如果它位于某个路径下，也请检查路径。",
-  "setup.answered": "已响应",
+  "setup.reading": "读取成功",
+  "setup.didnt": "未响应",
+  "setup.read_from": "已从{from}读取{what:list}",
   "setup.answered_empty": "已响应，但暂无可显示的内容",
   "setup.found.checks": {
     "other": "{n}项检查"
@@ -391,7 +407,7 @@
     "other": "{n}项待办"
   },
   "setup.files": "你的配置",
-  "setup.files_hint": "已响应的数据源",
+  "setup.files_hint": "已响应的数据源，整理成Overlook要读取的两个文件。",
   "setup.copy": "复制",
   "setup.copied": "已复制",
   "setup.selected": "已选中：按⌘C或Ctrl+C复制",
@@ -1101,7 +1117,8 @@
   "people.summary": {
     "other": "{n}人"
   },
-  "people.none": "还没有人。可在客户端详情中把它分配给某人，或在此添加。",
+  "people.none_title": "还没有人",
+  "people.none": "可在客户端的详情页中把它分配给某人，或在此添加。",
   "people.add": "添加人员",
   "people.add_title": "添加人员",
   "people.add_ask": "姓名",

@@ -72,7 +72,9 @@ export const keyOf = (x) => `${x.kind}/${x.source}/${x.id}`;
  */
 export function decorate(panel, thing, m) {
   if (!can(m)) {
-    if (needsSignin(m)) place(panel, `<a class="action" href="${to("signin")}">${t("yours.signin")}</a>`);
+    // One pill asks for the sign-in: a control's, where the thing has one.
+    if (needsSignin(m) && !panel.querySelector(".cu-controls a[href$='signin']"))
+      place(panel, `<a class="action" href="${to("signin")}">${t("yours.signin")}</a>`);
     return;
   }
   const buttons = [];
