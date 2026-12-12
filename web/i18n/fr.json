@@ -1238,7 +1238,7 @@
   "sources.none": "Aucune source n'est encore lue.",
   "sources.reading": "Lecture en cours",
   "sources.no_answer": "Sans réponse",
-  "sources.read_in": "Lu en",
+  "sources.read_in": "Lue en",
   "sources.didnt": "{name} n'a pas répondu :",
   "sources.in_config": "Les sources restent dans la config, qu'Overlook n'écrit jamais. Ajoutez, modifiez ou retirez-en une là.",
   "lookups.toggle": "Attribuer les requêtes aux clients",

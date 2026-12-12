@@ -1238,7 +1238,7 @@
   "sources.none": "Nessuna origine è ancora letta.",
   "sources.reading": "In lettura",
   "sources.no_answer": "Nessuna risposta",
-  "sources.read_in": "Letto in",
+  "sources.read_in": "Letta in",
   "sources.didnt": "{name} non ha risposto:",
   "sources.in_config": "Le origini restano nella configurazione, che Overlook non scrive mai. Aggiungine, cambiane o toglinene una lì.",
   "lookups.toggle": "Assegna le query ai client",

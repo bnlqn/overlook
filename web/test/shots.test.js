@@ -1055,7 +1055,7 @@ test("a list's chips, its search and its walk: / , a chip set and let go, j with
     );
     assert.equal(await run(`location.search`), "?wifi=Guest");
     assert.ok((await rows()) < all);
-    assert.equal(await run(`document.querySelector(".chip.set .v").textContent`), "Guest");
+    assert.equal(await run(`document.querySelector(".chip.kept .v").textContent`), "Guest");
     await run(`document.querySelector("[data-unset]").click()`);
     assert.equal(await run(`location.search`), "");
     assert.equal(await rows(), all);

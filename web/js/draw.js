@@ -478,7 +478,7 @@ export function chip(c, view) {
     .join("");
   const value = on ? (c.options.find(([v]) => v === on)?.[1] ?? esc(on)) : t("list.any");
   const name = t(c.label);
-  return `<span class="chip${on ? " set" : ""}"><span class="k">${name}</span><span class="v">${value}</span><select data-filter="${c.id}" aria-label="${esc(name)}"><option value="">${t("list.any")}</option>${options}</select>${
+  return `<span class="chip${on ? " kept" : ""}"><span class="k">${name}</span><span class="v">${value}</span><select data-filter="${c.id}" aria-label="${esc(name)}"><option value="">${t("list.any")}</option>${options}</select>${
     on
       ? `<button type="button" data-unset aria-label="${esc(`${t("list.clear")}: ${name}`)}">${svg("close")}</button>`
       : svg("caret")
@@ -1281,7 +1281,12 @@ export function thingsTable(of, view, now) {
           .join(" · ");
   const facts = [...new Map(all.flatMap((r) => r.facts.map((f) => [f.label.key, f]))).values()]
     .map(({ label }) => ({ id: factColumn(label), label: label.key }))
-    .map((c) => ({ ...c, num: typeof all.find((r) => r[c.id] !== undefined)[c.id] === "number" }));
+    // Who issued a certificate can be as long as its every domain.
+    .map((c) => ({
+      ...c,
+      words: c.id === "issuer",
+      num: typeof all.find((r) => r[c.id] !== undefined)[c.id] === "number",
+    }));
   const fact = (id) => facts.find((c) => c.id === id);
   const columns = [
     { id: "name", label: "col.name" },
