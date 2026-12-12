@@ -5,7 +5,7 @@
 // (controls.js), and decides nothing.
 
 import { ask, controlIcon, current, offersFor, said } from "./controls.js";
-import { key, kindIcon, kindWord, stateIcon, svg, TONE, word } from "./draw.js";
+import { key, kindIcon, kindWord, statePill, svg } from "./draw.js";
 import { aboutThing, parseThing, reachOf, timelineQuery } from "./page.js";
 import { to } from "./pages.js";
 import { clock, code, esc, say, t } from "./text.js";
@@ -28,7 +28,7 @@ export function peekHtml(a, href) {
   const facts = a.facts
     .slice(0, 2)
     .map(([label, value, machine]) => [say(label), machine && value.name ? code(value.name) : say(value)]);
-  return `<p class="peek-name">${svg(kindIcon(a.kind))}<span>${esc(a.name)}</span><span class="state pill tone-${TONE[a.state]}">${stateIcon(a.state, false, 12)}${word(a.state)}</span></p>
+  return `<p class="peek-name">${svg(kindIcon(a.kind))}<span>${esc(a.name)}</span>${statePill(a.state)}</p>
     <dl>${[first, ...facts].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>
     <a class="peek-open" href="${esc(href)}" tabindex="-1"><span>${t("peek.open")}</span><kbd>Enter</kbd></a>`;
 }
@@ -92,6 +92,7 @@ export function keysHtml(pages, name) {
         [t("keys.walk"), key("j") + key("k")],
         [t("peek.open"), key("Enter")],
         [t("keys.peek"), key(t("keys.space"))],
+        [t("search"), key("/")],
       ],
     ],
     [
@@ -104,7 +105,7 @@ export function keysHtml(pages, name) {
     [
       t("keys.anywhere"),
       [
-        [t("keys.find"), key("command", "K") + key("/")],
+        [t("keys.find"), key("command", "K")],
         [t("keys.every"), key("?")],
       ],
     ],

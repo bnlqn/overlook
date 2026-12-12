@@ -31,6 +31,7 @@ import {
   stackCloseup,
   thingAddress,
   thingCloseup,
+  thingLists,
   timelineQuery,
   togglePin,
   VIEWS,
@@ -117,8 +118,8 @@ test("the demo: one resolver down makes the network degraded, and it's named as 
   assert.deepEqual(
     m.areas.map((a) => [a.area, a.shown, a.state]),
     [
-      ["servers", true, "up"],
       ["network", true, "degraded"],
+      ["servers", true, "up"],
       ["storage", true, "up"],
       ["apps", true, "up"],
       ["security", true, "unknown"],
@@ -256,7 +257,7 @@ test("each check, area and the homelab is in the state the snapshot carries", ()
   );
   assert.deepEqual(
     m.areas.map((a) => a.state),
-    ["unknown", "degraded", "down", "unknown", "unknown"],
+    ["degraded", "unknown", "down", "unknown", "unknown"],
   );
   assert.equal(m.homelab.state, "down");
   assert.deepEqual(names(area(m, "network").problems), ["dns2"]);
@@ -1279,6 +1280,48 @@ test("a view round-trips through the address, and a head sorts then reverses", (
   assert.deepEqual(nextSort({ sort: "cpu", desc: true }, "cpu"), { sort: "cpu" });
   assert.deepEqual(nextSort({}, "name"), { sort: "name" });
   assert.deepEqual(nextSort({ sort: "name" }, "name"), { sort: "name", desc: true });
+});
+
+test("a client's list narrows by its segment and its Wi-Fi, says whose it is and when it was last seen", () => {
+  const client = (name, joins, segment, more = {}) => ({
+    title: { name },
+    ...more,
+    thing: {
+      kind: "client",
+      id: name,
+      facts: [
+        { label: { key: "unifi.fact.joins" }, value: joins },
+        { label: { key: "unifi.fact.segment" }, value: { name: segment } },
+      ],
+      ...more.thing,
+    },
+  });
+  const on = (wifi) => ({ key: "unifi.joins_wifi", args: { device: "ap-hall", wifi } });
+  const rows = thingLists(
+    [
+      {
+        source: "UniFi",
+        title: { key: "unifi.clients" },
+        rows: [
+          client("tablet", on("Home"), "Kids", { value: { key: "unifi.up_for", args: { ms: 5000 } } }),
+          client("plug", on("IoT"), "IoT", {
+            thing: { seen: { first: "2026-10-01T00:00:00Z", last: "2026-10-02T00:00:00Z", new: false } },
+          }),
+          client("nas", { key: "unifi.joins_port", args: { device: "switch", port: 1 } }, "LAN"),
+        ],
+      },
+    ],
+    new Map([["client/UniFi/tablet", { state: "up", person: "Noor" }]]),
+  )[0].rows;
+  const names = (view) => narrow(rows, view).map((r) => r.name);
+  assert.deepEqual(names({ segment: "Kids" }), ["tablet"]);
+  assert.deepEqual(names({ wifi: "IoT" }), ["plug"]);
+  assert.deepEqual(names({ sort: "person" }), ["tablet", "nas", "plug"], "nobody's come last");
+  // Here now comes before any moment, and what no memory says comes last.
+  assert.deepEqual(names({ sort: "last", desc: true }), ["tablet", "plug", "nas"]);
+  const view = { segment: "Kids", wifi: "Home", sort: "last", desc: true };
+  assert.deepEqual(parseView(viewQuery(view)), view);
+  assert.deepEqual(nextSort({ wifi: "Home", all: true }, "name"), { wifi: "Home", sort: "name" });
 });
 
 test("two lists of a page keep their views apart in one address, each under its prefix", () => {

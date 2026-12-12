@@ -62,7 +62,7 @@ test("every message the page names is in the English table", () => {
   const named = [
     ...keysGiven(sources),
     // Texts written as data; a page's shortcut, also a key, is one letter.
-    ...[...sources.matchAll(/\bkey: "([\w.]{2,})"/g)].map((m) => m[1]),
+    ...[...sources.matchAll(/\bkey: "([\w.]{2,})"/g)].map((m) => m[1]).filter((k) => k !== "key"),
     ...[...sources.matchAll(/data-t="([\w.]+)"/g)].map((m) => m[1]),
     ...[...sources.matchAll(/(?:group|pageName)\([^)]*"([\w.]+)"\)/g)].map((m) => m[1]),
     // The messages the page names by a variable's value.
@@ -86,7 +86,6 @@ test("every message the page names is in the English table", () => {
     ].map((k) => `finding.${k}`),
     ...["vm", "lxc", "docker"].map((w) => `what.${w}`),
     ...["what", "stack", "says", "running"].map((c) => `col.${c}`),
-    "servers.tabs",
     ...["app", "tool"].map((k) => `kind.${k}`),
     ...["failing", "notices", "chores", "clients"].map((f) => `status.fact_${f}`),
     // The setup page's groups past the areas; its adapters', fields' and

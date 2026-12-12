@@ -42,7 +42,7 @@ setWords({
   "control.answered": "{source} answered in {took:age}",
   "control.event.failed": "{name}: failed.",
   "state.degraded": "Degraded",
-  "control.selected": "Selected: {n}",
+  "control.selected": "{n} selected",
   "control.error.other": "Overlook couldn't ask for that.",
   "list.clear": "Clear",
   "closeup.close": "Close",
@@ -197,7 +197,7 @@ test("a toast says what came of it and how long its source took; a failure says 
 
 test("the selection bar counts the rows and offers each control that works on many", () => {
   const html = selectionBar(3, [restart]);
-  assert.match(html, /Selected: 3/);
+  assert.match(html, /3 selected/);
   assert.match(html, /data-many="restart" data-source="Fixture"/);
   assert.match(html, /data-sel-clear>Clear<\/button>/);
 });

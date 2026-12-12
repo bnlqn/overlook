@@ -21,36 +21,38 @@ The specimen's invented homelab is not the demo's, so other names, other numbers
 | Id | Screen | Where | The picture | The page | Fixed by | Status |
 | --- | --- | --- | --- | --- | --- | --- |
 | A1 | overview | all | a section's title, count and links stand in a head inside its tile | the heading stands on the canvas, above its tile | #227, #229 | open |
-| A2 | lists, area pages, Settings | all | a section's head is its title and a line beneath, with no box | a 40 px icon box beside every title | #231 | open |
-| A3 | all | all | ember marks a problem, and nothing else | ember on counts of failing checks and missing sources, failing reasons, failing results, and what a source says of its own things (F6, F7, R9, R10, L20, C6) | #225, #231, #232, #233 | open |
-| A4 | lists, close-ups | all | up is the green icon alone, its word in `ink-2` | the word Up is green too | #231 | open |
+| A2 | lists, area pages, Settings | all | a section's head is its title and a line beneath, with no box | a 40 px icon box beside every title | #231 | fixed |
+| A3 | all | all | ember marks a problem, and nothing else | ember on counts of failing checks and missing sources (both gone with #225), failing reasons, failing results, and what a source says of its own things (F6, F7, R9, R10, L20, C6) | #231, #232, #233 | open |
+| A4 | lists, close-ups | all | up is the green icon alone, its word in `ink-2` | the word Up is green too | #231 | fixed |
 | A5 | overview | all | blue means new, and nothing else | the Backups tile's bars are blue | #228 | open |
-| A6 | all | all | Geist Mono for what a machine wrote: an address, a MAC, an image | list cells set addresses in Geist; a palette result sets an app's plain words in Mono | #231 for the cells; #235 fixed the palette | open |
+| A6 | all | all | Geist Mono for what a machine wrote: an address, a MAC, an image | list cells set addresses in Geist; a palette result sets an app's plain words in Mono | #231 set the lists'; #235 the palette's | fixed |
 
 ### The frame
 
 | Id | Screen | Where | The picture | The page | Fixed by | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| F1 | all | desktop | the line under Overlook names the homelab: "Home lab" | the homelab's state: "Degraded", "Up" | #225 | open |
-| F2 | all | desktop, rail | the mark's corner square is ember while a problem is open | yellow, though Standby DNS is down | #225 | open |
+| F1 | all | desktop | the line under Overlook names the homelab: "Home lab" | the homelab's state: "Degraded", "Up" | #225 | fixed |
+| F2 | all | desktop, rail | the mark's corner square is ember while a problem is open | yellow, though Standby DNS is down | #225 | fixed |
 | F3 | all | desktop, rail | a Pinned group under Watching, each app with its logo and its state | the same once the browser has pinned an app; the demo pins none, so the group is absent, as #225 asks | matches; here so that it stays | fixed |
-| F4 | all | all | areas run Network, Servers, Storage, Apps, Security | Servers, Network, Storage, Apps, Security, in the sidebar, the palette and the phone's sheet | #225 | open |
-| F5 | all | desktop | an area shows one mark at its right: its state, only when it isn't up | Network shows a state icon and an ember count side by side; Security shows a question mark for having no checks | #225 | open |
-| F6 | all | desktop, rail, phone | a count is neutral; ember only when it counts problems | Checks shows 4 in ember, and three of the four are failing, not problems | #225 | open |
-| F7 | all | desktop, rail | Sources shows how many are read, 22, neutral | how many are missing, 1, in ember, though a missing source is a notice | #225 | open |
-| F8 | all | desktop, rail | Sources and Settings sit at the sidebar's foot | they follow Watching after a gap, with the rest of the sidebar empty beneath | #225 | open |
-| F9 | all | rail | one mark at an icon's top right corner, its state | a state icon at the corner and a count beneath it, the two touching on Network | #225 (see P4) | open |
-| F10 | all | rail | groups parted by space | a line between the groups | #225 | open |
-| F11 | all | all | the top bar holds where you are, the freshness and the search | a "Demo, Overlook on GitHub" pill takes the middle of the bar and, at 900 px, pushes the freshness against the search | #225, which gives the demo its own band | open |
-| F12 | all | all | the freshness alone says when the page was read | a refresh button stands beside it | #225 | open |
-| F13 | all, signed in | rail | everything in the bar fits | the search and the account button run off the right edge at 900 px | #225 | open |
-| F14 | all | desktop, rail | the search field's key hint is an outlined box | a filled box with no edge; the field itself matches | #225 | open |
-| F15 | all | all | the band under the bar ends in "Sources", and says what is shown instead: "Network shows its last reading" | no link; it says "Network is missing what it gives." | #225 | open |
-| F16 | all | phone | the bar holds the screen's name, "12 s" and the search | the demo pill, a warning with 1, refresh, the search and, on the overview, ⋯ | #225 | open |
-| F17 | all | phone | the band keeps to one line and ends in ⋯, which opens the rest | cut after "Network is", and nothing opens the rest | #225 | open |
+| F4 | all | all | areas run Network, Servers, Storage, Apps, Security | Servers, Network, Storage, Apps, Security, in the sidebar, the palette and the phone's sheet | #225 | fixed |
+| F5 | all | desktop | an area shows one mark at its right: its state, only when it isn't up | Network shows a state icon and an ember count side by side; Security shows a question mark for having no checks | #225 | fixed |
+| F6 | all | desktop, rail, phone | a count is neutral; ember only when it counts problems | Checks shows 4 in ember, and three of the four are failing, not problems | #225 | fixed |
+| F7 | all | desktop, rail | Sources shows how many are read, 22, neutral | how many are missing, 1, in ember, though a missing source is a notice | #225 | fixed |
+| F8 | all | desktop, rail | Sources and Settings sit at the sidebar's foot | they follow Watching after a gap, with the rest of the sidebar empty beneath | #225 | fixed |
+| F9 | all | rail | one mark at an icon's top right corner, its state | a state icon at the corner and a count beneath it, the two touching on Network | #225 (see P4) | fixed |
+| F10 | all | rail | the entries stand evenly, the groups parted by neither line nor gap, with Sources and Settings at the foot | a line between the groups | #225 | fixed |
+| F11 | all | all | the top bar holds where you are, the freshness and the search | a "Demo, Overlook on GitHub" pill takes the middle of the bar and, at 900 px, pushes the freshness against the search | #225, which gives the demo its own band | fixed |
+| F12 | all | all | the freshness alone says when the page was read | a refresh button stands beside it | #225 | fixed |
+| F13 | all, signed in | rail | everything in the bar fits | the search and the account button run off the right edge at 900 px | #225 | fixed |
+| F14 | all | desktop, rail | the search field's key hint is an outlined box | a filled box with no edge; the field itself matches | #225 | fixed |
+| F15 | all | all | the band under the bar ends in "Sources" | no link | #225 | fixed |
+| F15a | all | all | the band says what is shown instead: "Network shows its last reading" | "Network is missing what it gives" | stays: Overlook keeps no last reading of a source that didn't answer, so the picture's words would be untrue; they follow when the memory keeps one (ADR 0022) | deliberate |
+| F16 | all | phone | the bar holds the screen's name, "12 s" and the search | the demo pill, a warning with 1, refresh, the search and, on the overview, ⋯ | #225 | fixed |
+| F16a | overview | phone | no ⋯ in the bar | ⋯ opens Checks, People, Sources and Settings | stays: the plan puts them there, and the bottom bar has no room for them (P7) | deliberate |
+| F17 | all | phone | the band keeps to one line and ends in ⋯, which opens the rest | cut after "Network is", and nothing opens the rest | #225 | fixed |
 | F18 | all | phone | five entries, a count on Overview and Chores | the same five entries, with the same counts | matches; here so that it stays | fixed |
-| F19 | all but the overview | all | a screen head: the title, and a line that says what the screen holds, "112 clients on 4 segments, 3 new this week" | the line says the area's state, "Degraded · Standby DNS down · Standby DNS didn't answer", on every list of the area | #231 | open |
-| F20 | all but the overview | all | the title stands alone under the trail | the area's name is repeated as an eyebrow over the title, right under a trail that already says it | #231 | open |
+| F19 | all but the overview | all | a screen head: the title, and a line that says what the screen holds, "112 clients on 4 segments, 3 new this week" | the line says the area's state, "Degraded · Standby DNS down · Standby DNS didn't answer", on every list of the area | #231. Clients names its segments and what is new, as the picture; every other list says how many it holds and what they are read from | fixed |
+| F20 | all but the overview | all | the title stands alone under the trail | the area's name is repeated as an eyebrow over the title, right under a trail that already says it | #231 | fixed |
 | F21 | all | all | no footer | "Powered by Overlook", the look and the language at the foot of every screen | stays: the owner's way to a look and a language from any screen, sign-in and set-up included, and the only place the version and the repository are named | deliberate |
 | F22 | all | all | times as 14:02 | 10:34 AM | stays: the browser's own language decides, and the shots were taken in American English | deliberate |
 
@@ -121,38 +123,38 @@ The specimen draws Clients in full, and a blocked list, guests and people as row
 
 | Id | Screen | Where | The picture | The page | Fixed by | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| L1 | lists | all | the state is an icon in front of the name, with no column | a State column first, icon and word, which says Unknown forty times over on Clients | #231 | open |
-| L2 | lists | all | the kind's icon stands between the state and the name | none | #231 | open |
-| L3 | lists | all | the name has a dotted line beneath, which says it peeks | plain, underlined while the pointer rests on it | #231 | open |
-| L4 | lists | desktop, rail | one line a row, 48 px | two lines, 60 px: the MAC, the image or the size under the name | #231 | open |
-| L5 | lists | all | every column head is an eyebrow | heads over figures (Up for, Room, CPU, RAM, Response, Lookups, Blocked) are larger and wider set than the rest | #231 | open |
-| L6 | Clients | all | the new mark directly after the name | at the far end of the name's column, and on a line of its own on a phone | #231 | open |
-| L7 | Clients | all | an icon, a gap, "New this week" | the mark touches the word in the saved view | #231 | open |
-| L8 | Clients | all | columns Name, Person, Address, Joins through, Today, Seen | State, Name, Up for, Address, Joins through, Segment: no Person, no Today, no Seen | #231; a column shows only where the snapshot has its value | open |
-| L9 | Clients | all | four signal bars before the access point's name | words only | #231 | open |
-| L10 | lists | all | saved views open the section, with no head over them | a head repeating the screen's title, "Clients, UniFi", with its icon box | #231 | open |
-| L11 | Clients | all | saved views New this week, Unknown, Busiest today, Poor signal | All, New this week, Unknown 0: no Busiest today, no Poor signal, and empty views shown with a zero | #231 (see P2) | open |
-| L12 | lists | all | the views and the bar share one line beneath them | a line under the head, one under the views, one under the bar, and a heavier one under the column heads | #231 | open |
-| L13 | lists | all | the search is a 32 px pill, "Search clients" in `small`, with `/` as a key hint | 36 px tall, small corners, "Search Clients" at body size, no hint | #231 | open |
-| L14 | lists | all | a filter chip is as wide as its words, "State Any", with its chevron close behind | as wide as its longest choice, so the chevron floats far from the value | #231 | open |
-| L15 | lists | all | a set chip has `press` behind it and a close icon: "Segment Kids ×" | it grows to 250 px, its label climbs to the top edge and away from its value, and has no close icon | #231 | open |
-| L16 | Clients | all | chips for State, Segment and Wi-Fi | State only | #231 | open |
-| L17 | lists | phone | name and one or two columns, everything readable | the table is cut at the right edge: Joins through reads "JOIN", VLAN is gone, and only a sideways swipe finds them | #231 | open |
-| L18 | lists | phone | one line a row (P5) | the second line breaks MACs, images and host names inside the word, over two to six lines | #231 | open |
-| L19 | lists | phone, rail | the chips fold into one Filter chip on a phone | they wrap to the right, one under another, with the count on a line of its own; on the rail Guests' and Hosts' wrap beneath the search | #231 | open |
-| L20 | area pages, sections from one source | all | the state a source gives its own things is a notice at most, in yellow | an ember octagon: garage-pi Down, Failing, Missing files, Offline, Routers 18, Middleware in error, 1 of 2 servers down | #231 | open |
-| L21 | area pages | all | a row's icon is its thing's kind | every row in a section has the area's icon | #231 | open |
-| L22 | Network, the resolvers' top lists | all | a bar list: the name, a tick bar, the value, the share, and "All" | "112,480 · 17.5%" at the right, with no bar and no "All" | #231 | open |
-| L23 | Network, Security | all | the list tabs stay over every list of the area | DNS at `/network/dns` and Certificates at `/security/certificates` have no tabs, so nothing leads to the area's other lists | #231 | open |
-| L24 | lists | phone | tabs scroll sideways and fade at the edge | they scroll, but are cut hard at the edge, and the chosen one can lie beyond it: Segments shows as "Seg" | #231 | open |
-| L25 | Guests with three chosen | all | the selection bar takes the list bar's place: "3 chosen", its controls, Clear | "Selected: 3", and every control has the same bolt for an icon | #231 | open |
-| L26 | Chores | all | one section a kind, the count in its head, one button a row where Overlook can do it | the count is a line under the title, and each row ends in a link, "Do it in GitHub" | #231 | open |
-| L27 | Chores | all | filter chips for the kind | none | #231 | open |
-| L28 | People | all | a row says what the person is doing now, with chips for their things | "3 things" | #231; only where the snapshot says what they do | open |
-| L29 | People | all | two letters on the avatar | one | #231 | open |
-| L30 | Sources | all | a tile a source: its logo, name and kind, a state pill, a line on what it gives, chips for its areas, and Read in, Every, Since | one table of rows, state icon first, Standby DNS in ember | #231; a Sources screen is a list, and no ticket names its tile | open |
-| L31 | Checks | all | the state in front of the name, then the engine, the area, the strip, the response | a State column, the engine and the area as plain cells, and a strip that leaves the table on a phone | #231 | open |
-| L32 | Findings | phone | the address to copy in Mono, kept whole | `/checks/notices/servers` breaks inside "servers" | #231 | open |
+| L1 | lists | all | the state is an icon in front of the name, with no column | a State column first, icon and word, which says Unknown forty times over on Clients | #231 | fixed |
+| L2 | lists | all | the kind's icon stands between the state and the name | none | #231 | fixed |
+| L3 | lists | all | the name has a dotted line beneath, which says it peeks | plain, underlined while the pointer rests on it | #231 | fixed |
+| L4 | lists | desktop, rail | one line a row, 48 px | two lines, 60 px: the MAC, the image or the size under the name | #231; what stood under the name is in the close-up, and a long cell ends in an ellipsis | fixed |
+| L5 | lists | all | every column head is an eyebrow | heads over figures (Up for, Room, CPU, RAM, Response, Lookups, Blocked) are larger and wider set than the rest | #231 | fixed |
+| L6 | Clients | all | the new mark directly after the name | at the far end of the name's column, and on a line of its own on a phone | #231 | fixed |
+| L7 | Clients | all | an icon, a gap, "New this week" | the mark touches the word in the saved view | #231 | fixed |
+| L8 | Clients | all | columns Name, Person, Address, Joins through, Today, Seen | State, Name, Up for, Address, Joins through, Segment: no Person, no Today, no Seen | stays in part: Name, Person, Address, Joins through and Seen are drawn (#231). No source gives what a client used today, so there is no Today; its segment is a chip | deliberate |
+| L9 | Clients | all | four signal bars before the access point's name | words only | stays: no adapter reads a client's signal, and new data is outside #222 | deliberate |
+| L10 | lists | all | saved views open the section, with no head over them | a head repeating the screen's title, "Clients, UniFi", with its icon box | #231; a list among others on an area's page keeps its head, which names it | fixed |
+| L11 | Clients | all | saved views New this week, Unknown, Busiest today, Poor signal | All, New this week, Unknown 0: no Busiest today, no Poor signal, and empty views shown with a zero | stays in part: the views in the plan that the snapshot fills, with none shown empty and no All (#231). No source gives use or signal, so neither view is there | deliberate |
+| L12 | lists | all | the views and the bar share one line beneath them | a line under the head, one under the views, one under the bar, and a heavier one under the column heads | #231 | fixed |
+| L13 | lists | all | the search is a 32 px pill, "Search clients" in `small`, with `/` as a key hint | 36 px tall, small corners, "Search Clients" at body size, no hint | #231 | fixed |
+| L14 | lists | all | a filter chip is as wide as its words, "State Any", with its chevron close behind | as wide as its longest choice, so the chevron floats far from the value | #231 | fixed |
+| L15 | lists | all | a set chip has `press` behind it and a close icon: "Segment Kids ×" | it grows to 250 px, its label climbs to the top edge and away from its value, and has no close icon | #231 | fixed |
+| L16 | Clients | all | chips for State, Segment and Wi-Fi | State only | #231. A chip holds one value | fixed |
+| L17 | lists | phone | name and one or two columns, everything readable | the table is cut at the right edge: Joins through reads "JOIN", VLAN is gone, and only a sideways swipe finds them | #231. A client's row keeps its name and how it joins; its address and when it was seen are in its close-up | fixed |
+| L18 | lists | phone | one line a row (P5) | the second line breaks MACs, images and host names inside the word, over two to six lines | #231 | fixed |
+| L19 | lists | phone, rail | the chips fold into one Filter chip on a phone | they wrap to the right, one under another, with the count on a line of its own; on the rail Guests' and Hosts' wrap beneath the search | #231 | fixed |
+| L20 | area pages, sections from one source | all | the state a source gives its own things is a notice at most, in yellow | an ember octagon: garage-pi Down, Failing, Missing files, Offline, Routers 18, Middleware in error, 1 of 2 servers down | #231 | fixed |
+| L21 | area pages | all | a row's icon is its thing's kind | every row in a section has the area's icon | #231. A check leads with its area's icon | fixed |
+| L22 | Network, the resolvers' top lists | all | a bar list: the name, a tick bar, the value, the share, and "All" | "112,480 · 17.5%" at the right, with no bar and no "All" | #231; its link is "Show all" and opens the resolver | fixed |
+| L23 | Network, Security | all | the list tabs stay over every list of the area | DNS at `/network/dns` and Certificates at `/security/certificates` have no tabs, so nothing leads to the area's other lists | #231 | fixed |
+| L24 | lists | phone | tabs scroll sideways and fade at the edge | they scroll, but are cut hard at the edge, and the chosen one can lie beyond it: Segments shows as "Seg" | #231 | fixed |
+| L25 | Guests with three chosen | all | the selection bar takes the list bar's place: "3 chosen", its controls, Clear | "Selected: 3", and every control has the same bolt for an icon | #231 | fixed |
+| L26 | Chores | all | one section a kind, the count in its head, one button a row where Overlook can do it | the count is a line under the title, and each row ends in a link, "Do it in GitHub" | #231. A chore Overlook can't do keeps its link, as the plan has | fixed |
+| L27 | Chores | all | filter chips for the kind | none | #231 | fixed |
+| L28 | People | all | a row says what the person is doing now, with chips for their things | "3 things" | stays in part: a row says which clients the person is on now, with chips for their things (#231). What they watch is left out, since a media server's name for them is only a guess (ADR 0028) | deliberate |
+| L29 | People | all | two letters on the avatar | one | #231 | fixed |
+| L30 | Sources | all | a tile a source: its logo, name and kind, a state pill, a line on what it gives, chips for its areas, and Read in, Every, Since | one table of rows, state icon first, Standby DNS in ember | stays in part: the tile is drawn (#231), with Read in, and the controls granted of those it could have. The snapshot has no Every and no Since | deliberate |
+| L31 | Checks | all | the state in front of the name, then the engine, the area, the strip, the response | a State column, the engine and the area as plain cells, and a strip that leaves the table on a phone | #231 | fixed |
+| L32 | Findings | phone | the address to copy in Mono, kept whole | `/checks/notices/servers` breaks inside "servers" | #231 | fixed |
 | L33 | Settings | all | no picture. [docs/screens](../screens/settings.md) has a list of parts | parts in a column at the left, as a row of chips on a phone, with the chosen one on `press` | stays, in the design's pieces, but for its icon boxes (A2) | deliberate |
 | L34 | lists | all | tabs over the title | under the title | stays: pieces.md puts list tabs under the screen head, and the specimen's plate shows the piece alone | deliberate |
 | L35 | lists | all | "105 more" and "Show all" at the foot | nothing in the demo, whose longest list has 40 rows | stays: the piece appears past 200 rows, as pieces.md says | deliberate |
@@ -256,8 +258,8 @@ Looked at for a client, a guest, a host, a store, a certificate, a route, a segm
 | V15 | toast | all | says what came of it: "immich-server restarted" and "Portainer answered in 3.1 s" | says what was asked, "Restart jellyfin", then "jellyfin is running again · 14 s" | #235 | fixed |
 | V16 | toast, failed | all | the down icon in ember | the same octagon in yellow | #235, in ember as P6 asks | fixed |
 | V17 | toast, done | all | Undo alone; it goes by itself | Undo and a close icon | #235 | fixed |
-| V18 | any | all | `?` opens every key, in groups | nothing opens | #235. `/` is under Anywhere, as it opens the palette on every screen; the picture has it search the list | fixed |
-| V19 | any, while a control runs | all | a band that says "Restarting immich-server", with a line that moves along its foot | the same, over the band for a missing source | matches; on a phone it covers the missing source's band instead of standing over it, which is #225's (F15) | open |
+| V18 | any | all | `?` opens every key, in groups | nothing opens | #235 | fixed |
+| V19 | any, while a control runs | all | a band that says "Restarting immich-server", with a line that moves along its foot | the same, over the band for a missing source, each a line of its own on a phone too | #225 (F15) | fixed |
 
 ## Controls and fields
 
@@ -325,6 +327,8 @@ Each is written down so that the ticket it touches says what it did. The right-h
 | P4 | pieces.md: on the rail a count stands beneath its icon | the rail shows one mark, at the corner | the picture, and the words in pieces.md follow it in #238 |
 | P5 | the plan for Clients and pieces.md's table: two lines a row on a phone, the name, then how it joins and when it was seen | one line, with the name and one column | the picture |
 | P6 | README.md: ember is for a problem, which is a check that alerts; pieces.md: a failed control has the down icon | a failed toast in ember | the picture and pieces.md: the control the owner asked for did not happen |
+| P7 | the plan: Checks, People, Sources and Settings are in a menu at the top right of the overview on a phone | the phone's bar ends in the search | the plan, since it says where they are reached from |
+| P8 | the plan of screens: `/` is search, from anywhere | `/` is a key hint in a list's own search | the picture: `/` goes to the list's search where the screen is a list, and to the palette everywhere else; ⌘K is the palette on both |
 
 ## Levelled in the specimen
 
