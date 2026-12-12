@@ -180,6 +180,7 @@ The specimen draws Clients in full, and a blocked list, guests and people as row
 | L32 | Findings | phone | the address to copy in Mono, kept whole | `/checks/notices/servers` breaks inside "servers" | #231 | fixed |
 | L32a | Findings | rail | every column in view | what a finding says ran off the side, and the button that copies its address with it | #238: its words wrap, since a finding has no close-up to hold the rest | fixed |
 | L33 | Settings | all | no picture. [docs/screens](../screens/settings.md) has a list of parts | parts in a column at the left, as a row of chips on a phone, with the chosen one on `press` | stays, in the design's pieces, but for its icon boxes (A2) | deliberate |
+| L33a | Sync folders | all | blue, and its mark, are for what is new | a folder that was syncing had both | #238: its words are plain | fixed |
 | L34 | lists | all | tabs over the title | under the title | stays: pieces.md puts list tabs under the screen head, and the specimen's plate shows the piece alone | deliberate |
 | L35 | lists | all | "105 more" and "Show all" at the foot | nothing in the demo, whose longest list has 40 rows | stays: the piece appears past 200 rows, as pieces.md says | deliberate |
 | L36 | Network | all | tabs Map, DNS, VPN and Internet among the others | Map, Clients, Devices, Ports, Wi-Fi, Segments | Map came with #234, and DNS is L23. VPN and Internet stay out: no source gives them a list yet, and pages without data are outside #222 | deliberate |

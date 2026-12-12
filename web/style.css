@@ -3646,6 +3646,7 @@ a.chore:hover,
 /* A finding has no close-up to read the rest in, so its words wrap. */
 .tbl td.c-fails,
 .tbl .c-fails ~ td.c-says {
+  padding-block: var(--o-space-2);
   white-space: normal;
 }
 .tbl .state {

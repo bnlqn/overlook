@@ -6,7 +6,7 @@
 
 Your whole homelab on one page, laid out for you.
 
-[![The overview of a homelab that doesn't exist, in the light look: "1 problem needs you", Standby DNS down, so Network is degraded; the problems; and today's figures](docs/overview.png)](https://bnlqn.github.io/overlook/)
+[![The overview of a homelab that doesn't exist, in the light look: "1 problem needs you", Standby DNS down, so Network is degraded; the hours of the last day that went wrong; what needs you; and the five areas, each with one figure](docs/overview.png)](https://bnlqn.github.io/overlook/)
 
 What's wrong, how each area of the homelab is, and what it did today and
 this week, on a page that is the same for every homelab. Overlook reads

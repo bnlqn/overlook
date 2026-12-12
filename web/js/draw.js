@@ -426,9 +426,10 @@ const KIND = {
 /**
  * The state a row's tone stands for, so that its value has an icon too. What
  * a source says is wrong of its own things is a notice at most: only a check
- * says a thing is down.
+ * says a thing is down. Blue, which a source gives what is under way, has none,
+ * since on the page blue is for what is new.
  */
-const OF_TONE = { green: "up", orange: "notice", red: "notice", gray: "unknown", blue: "new" };
+const OF_TONE = { green: "up", orange: "notice", red: "notice", gray: "unknown" };
 
 /** What a source says of its own thing, its tone's icon before it, in yellow at most. */
 const toned = (tone, said) =>
