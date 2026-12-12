@@ -233,6 +233,7 @@ const FORMAT = {
   when: (d) => when(d, moment),
   day,
   clock,
+  second: (d) => new Date(d).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
   bytes,
   ms,
   area: (a) => t(`area.${a}`),

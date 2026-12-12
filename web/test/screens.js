@@ -52,8 +52,42 @@ export const SCREENS = {
   // A close-up over its list (#232).
   closeup: {
     visits: /^(demo-client|demo-guest|demo-host|demo-certificate)-(desktop|phone)-/,
-    shows: [],
+    shows: [
+      ["the trail", "#closeup .trail"],
+      ["the button that copies its address", "#closeup [data-copy-address]"],
+      ["the close button", "#closeup button[data-close]"],
+      ["its kind's icon on a square", "#closeup .cu-logo svg"],
+      ["its name", "#closeup h2"],
+      ["the state pill", "#closeup .cu-status .pill", 1],
+      ["the facts that tell it apart", "#closeup .cu-facts"],
+      ["the jump row", "#closeup .cu-jump"],
+      ["Now", "#cu-now"],
+      ["its facts", "#closeup .facts"],
+      ["the foot", "#closeup .cu-foot"],
+      ["its address", "#closeup .cu-foot code"],
+    ],
+    // No data gives it a chain or two sources' facts side by side yet.
+    without: [["a word on passwords", "#closeup .cu-controls .detail"]],
+  },
+  closeupWide: {
+    visits: /^(demo-client|demo-guest|demo-host|demo-certificate)-desktop-/,
+    shows: [["the button that fills the screen", "#closeup [data-fill]"]],
     without: [],
+  },
+  closeupTies: {
+    visits: /^(demo-client|demo-guest|demo-host)-(desktop|phone)-/,
+    shows: [
+      ["the jump row", "#closeup .cu-jump"],
+      ["Ties", "#cu-ties"],
+      ["the drawing of its ties", "#closeup .tie"],
+      ["the thing in the middle", "#closeup .tn.me", 1],
+    ],
+    without: [],
+  },
+  closeupUntied: {
+    visits: /^demo-certificate-(desktop|phone)-/,
+    shows: [],
+    without: [["a drawing of ties it doesn't have", "#closeup .tie"]],
   },
 
   // The timeline, the worked example.
