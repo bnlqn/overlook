@@ -21,7 +21,6 @@ export const PROBLEMS = [
 export const LATER = [
   // What a source says of a thing, such as exited, is not its state.
   { ticket: 231, rule: "ember", at: "td .detail > .tone-red", why: "it is ember, with no icon, in a list" },
-  { ticket: 232, rule: "ember", at: ".facts dd > .tone-red", why: "it is ember, with no icon, in a close-up" },
 ];
 
 /**

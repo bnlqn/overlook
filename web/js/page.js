@@ -1147,9 +1147,8 @@ function tiedCloseup(area, kind, source, id) {
 
 /**
  * What a host's close-up holds, from its area as page() says it: the host's
- * row, its charts (the lines of its own, one chart each), the other hosts of
- * its area to go to next, and the guests that say they run on it. Null where
- * no such host is read, which an address can name (ADR 0018 (ties)).
+ * row, its charts (the lines of its own, one chart each) and the guests that
+ * say they run on it. Null where no such host is read, which an address can name (ADR 0018 (ties)).
  *
  * ponytail: the host's lines are found by its name, so two sources' hosts of
  * one name share them; `same:` and the source in each series say which.
@@ -1160,7 +1159,6 @@ export function hostCloseup(area, source, ref) {
   if (!host) return null;
   return {
     host,
-    others: rows.filter((r) => r !== host),
     guests: (area.guests?.rows ?? []).filter((g) => g.source === source && g.host === ref),
     charts: area.charts
       .filter((c) => c.measures && c.sources.some((x) => x.name === source))
@@ -1327,14 +1325,12 @@ export function routeList(sections) {
   return rows.length ? { rows } : null;
 }
 
-/** What a close-up of a resolver or a route holds, as a host's does: the row, the others of its kind, and what its source says of it. */
+/** What a close-up of a resolver or a route holds, as a host's does: the row, and what its source says of it. */
 function rowCloseup(area, kind, source, name) {
-  const rows = area[`${kind}s`]?.rows ?? [];
-  const row = rows.find((r) => r.source === source && r.name === name);
+  const row = area[`${kind}s`]?.rows.find((r) => r.source === source && r.name === name);
   if (!row) return null;
   return {
     [kind]: row,
-    others: rows.filter((r) => r !== row),
     facts: row.facts ?? [],
     busiest: row.busiest ?? [],
     // The clients that look up through a resolver, by the address each holds, where lookups are on.
@@ -1418,6 +1414,24 @@ export const thingAddress = (kind, source, name, product = "") =>
         : `#${kind}/${encodeURIComponent(source)}/${
             THING_KINDS.includes(kind) ? encodeURIComponent(name).replaceAll("%3A", ":") : encodeURIComponent(name)
           }`;
+
+/** How many things a close-up's trail names. */
+const TRAIL = 5;
+
+/**
+ * The trail of the close-up at an address, as { name, href }s, from the one
+ * kept, { to, items }: what the owner came through by links. Going back to one
+ * of them cuts it there, and a thing opened any other way starts with none.
+ */
+export function cutTrail(kept, hash) {
+  if (!Array.isArray(kept?.items)) return [];
+  if (kept.to === hash) return kept.items;
+  const at = kept.items.findIndex((x) => x.href.endsWith(hash));
+  return at < 0 ? [] : kept.items.slice(0, at);
+}
+
+/** The trail to keep as a link in the close-up of from, { name, href }, leads to another's. */
+export const followTrail = (items, from, to) => ({ to, items: [...items, from].slice(-TRAIL) });
 
 /**
  * An adapter's product, as its address says it: the name the setup page gives

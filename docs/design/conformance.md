@@ -164,32 +164,33 @@ Looked at for a client, a guest, a host, a store, a certificate, a route, a segm
 
 | Id | Screen | Where | The picture | The page | Fixed by | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| C1 | close-up | all | three icon buttons: fill the screen, copy the address, close | close alone | #232 | open |
-| C2 | close-up | all | the square at the head holds the thing's kind icon, or an app's logo | the source's logo: a phone, a guest and a certificate all show a tool | #232 | open |
-| C3 | close-up | light | the head's square is `hover` grey with a dark icon | a black square | #232 | open |
-| C4 | close-up | all | the state pill, then in `ink-3` the check that gives it and since when | one pill, "Unknown · UniFi", naming the source and not a check | #232 | open |
-| C5 | close-up | all | the new mark after the name | not in the head; "New or known" is a row of facts | #232 | open |
-| C6 | a guest's close-up | all | what a source says of its own thing is plain | "Exited (1)" in ember | #232 | open |
-| C7 | close-up | all | three to five facts in one line under the name | none; they are in the list beneath | #232 | open |
-| C8 | close-up | all | one or two controls, the rest behind ⋯ | up to seven pills over three rows, in from the left edge, each with a bolt | #232 | open |
-| C9 | close-up | all | "Open in UniFi" at the right of the controls, plain words and an arrow | an outlined pill beside the name; on a phone under it, at the right; a client's and a guest's have none | #232 | open |
-| C10 | close-up with no password set | all | no control is shown | a paragraph on passwords and YAML stands between the head and the jump row | #232, #237; the reason belongs in Settings | open |
-| C11 | close-up | all | the facts begin with what this kind of thing is known by | State, Source and Watched by come first on every kind, repeating the head | #232 | open |
-| C12 | close-up | all | a MAC is called MAC | the row is called More | #232 | open |
-| C13 | a client's close-up | all | signal bars beside the access point, its band and its strength | "ap-hall · Home" | #232 | open |
-| C14 | close-up | all | a chart under its own eyebrow, "Traffic · 24 h", with no frame | a framed tile inside the close-up, with its own range switch, under a second eyebrow | #232, #233 | open |
-| C15 | close-up | all | a foot that stays: when it was read, from what, and its address in Mono | none | #232 | open |
-| C16 | close-up | all | ties drawn one step out: the thing in the middle, what it runs on, what it serves | rows of names with a question mark in front of each | #232 | open |
-| C17 | a route's close-up | all | ties only of this thing | Other routes lists every other route of the proxy, none of them tied to it | #232 | open |
+| C1 | close-up | all | three icon buttons: fill the screen, copy the address, close | close alone | #232 | fixed |
+| C2 | close-up | all | the square at the head holds the thing's kind icon, or an app's logo | the source's logo: a phone, a guest and a certificate all show a tool | #232. Every client has the phone's icon, as no source says what kind of device one is | fixed |
+| C3 | close-up | light | the head's square is `hover` grey with a dark icon | a black square | #232 | fixed |
+| C4 | close-up | all | the state pill, then in `ink-3` the check that gives it and since when | one pill, "Unknown · UniFi", naming the source and not a check | #232 | fixed |
+| C5 | close-up | all | the new mark after the name | not in the head; "New or known" is a row of facts | #232 | fixed |
+| C6 | a guest's close-up | all | what a source says of its own thing is plain | "Exited (1)" in ember | #232 | fixed |
+| C7 | close-up | all | three to five facts in one line under the name | none; they are in the list beneath | #232 | fixed |
+| C8 | close-up | all | one or two controls, the rest behind ⋯ | up to seven pills over three rows, in from the left edge, each with a bolt | #232. Two stand in the head; only a control with a well-known icon has one | fixed |
+| C9 | close-up | all | "Open in UniFi" at the right of the controls, plain words and an arrow | an outlined pill beside the name; on a phone under it, at the right; a client's and a guest's have none | #232. Only a source the config links has a way out, so a client's has none in the demo | fixed |
+| C10 | close-up with no password set | all | no control is shown | a paragraph on passwords and YAML stands between the head and the jump row | #232; Settings gives the reason | fixed |
+| C11 | close-up | all | the facts begin with what this kind of thing is known by | State, Source and Watched by come first on every kind, repeating the head | #232 | fixed |
+| C12 | close-up | all | a MAC is called MAC | the row is called More | #232 | fixed |
+| C13 | a client's close-up | all | signal bars beside the access point, its band and its strength | "ap-hall · Home" | stays: no adapter reads a client's signal or band, and new data is outside #222 | deliberate |
+| C14 | close-up | all | a chart under its own eyebrow, "Traffic · 24 h", with no frame | a framed tile inside the close-up, with its own range switch, under a second eyebrow | #232 took the frame and the second eyebrow; one range switch stays for all its charts, as docs/screens gives a close-up's charts 24 h, 7 d and 30 d | fixed |
+| C15 | close-up | all | a foot that stays: when it was read, from what, and its address in Mono | none | #232 | fixed |
+| C16 | close-up | all | ties drawn one step out: the thing in the middle, what it runs on, what it serves | rows of names with a question mark in front of each | #232. Beside the four groups, "Same machine as" and "Watched by" are drawn, which the plan has | fixed |
+| C17 | a route's close-up | all | ties only of this thing | Other routes lists every other route of the proxy, none of them tied to it | #232 | fixed |
 | C18 | close-up of a thing two sources read | all | their facts side by side, each under its source | one list, from the source that was opened | stays: "From each source" is outside #222, and the snapshot doesn't hold each source's own facts. #232 draws the piece only if that changes | deliberate |
 | C19 | close-up | all | Timeline in the jump row, and the thing's events | none | stays: outside #222, as events aren't tied to a thing yet | deliberate |
 | C20 | an app's close-up | all | the chain, from the person to the backup | none | stays: a chain worked out from ties is outside #222, and #232 leaves the piece out where the data is missing | deliberate |
-| C21 | an app's close-up | all | its ties and its check's strip | Now alone, with four rows | #232 | open |
+| C21 | an app's close-up | all | its ties and its check's strip | Now alone, with four rows | #232 | fixed |
 | C22 | close-up | desktop | the list stays in view, with no scrim | the same | matches; here so that it stays | fixed |
 | C23 | close-up | rail | 600 px over a scrim | the same width and scrim | matches; here so that it stays | fixed |
-| C24 | close-up | phone | fills the screen; controls wrap under the facts | fills the screen; controls are indented 20 px from everything else | #232 | open |
-| C25 | close-up | all | the trail shows the last five things opened, and the arrow keys walk the list behind it | j and k walk the list and the close-up follows; the arrow keys don't, and the trail names only the area and the list | #232 | open |
-| C26 | close-up | phone | a swipe from the left edge closes it | closed by its icon, or by going back | #232 | open |
+| C24 | close-up | phone | fills the screen; controls wrap under the facts | fills the screen; controls are indented 20 px from everything else | #232 | fixed |
+| C25 | close-up | all | the trail shows the last five things opened, and the arrow keys walk the list behind it | j and k walk the list and the close-up follows; the arrow keys don't, and the trail names only the area and the list | #232 | fixed |
+| C26 | close-up | phone | a swipe from the left edge closes it | closed by its icon, or by going back | #232 | fixed |
+| C27 | close-up | desktop, rail | all four corners are rounded, 8 px in from the edge | rounded at the left only | #232; pieces.md said left only, and the picture wins for look | fixed |
 
 ## Charts and figures
 

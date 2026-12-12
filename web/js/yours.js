@@ -68,13 +68,11 @@ export const keyOf = (x) => `${x.kind}/${x.source}/${x.id}`;
  * The buttons of a thing's close-up that say something of it, in the place
  * the controls sit. thing is its row, with its kind, source, id, name, called
  * and told. Nothing where the owner can't set a fact; a link to sign in where
- * that is all that is missing, and the reason where no password is set.
+ * that is all that is missing. Where no password is set, Settings says why.
  */
 export function decorate(panel, thing, m) {
-  panel.querySelector(".cu-yours")?.remove();
   if (!can(m)) {
     if (needsSignin(m)) place(panel, `<a class="action" href="${to("signin")}">${t("yours.signin")}</a>`);
-    else if (needsPassword(m)) place(panel, `<span class="detail">${t("yours.password")}</span>`);
     return;
   }
   const buttons = [];
@@ -100,14 +98,12 @@ export function decorate(panel, thing, m) {
   });
 }
 
-/** Puts buttons at the end of the close-up's controls, or makes them where there are none. */
-function place(panel, html) {
-  let box = panel.querySelector(".cu-controls");
-  if (!box) {
-    panel.querySelector(".cu-title").insertAdjacentHTML("afterend", `<div class="cu-controls"></div>`);
-    box = panel.querySelector(".cu-controls");
-  }
-  box.insertAdjacentHTML("beforeend", `<span class="cu-yours" role="presentation">${html}</span>`);
+/** Puts buttons after the close-up's controls, before its way out to its source. */
+export function place(panel, html) {
+  const box = panel.querySelector(".cu-controls");
+  const out = box.querySelector(".cu-out");
+  if (out) out.insertAdjacentHTML("beforebegin", html);
+  else box.insertAdjacentHTML("beforeend", html);
 }
 
 // ── The question ─────────────────────────────────────────────────────────
