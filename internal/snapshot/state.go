@@ -83,14 +83,23 @@ func linked(links []Link, checks []Check) []Link {
 	return out
 }
 
+// measured says whether any of checks has a result, or is a problem, which its
+// check engine can say with none: until one has, nothing says whether what
+// they watch works.
+func measured(checks []Check) bool {
+	return slices.ContainsFunc(checks, func(c Check) bool { return checkState(c) != "unknown" })
+}
+
 // areaOf is an area's state (CONTEXT.md, Degraded), down when every check in
 // it is a problem, degraded with any, up with none, and unknown with no
-// checks, since nothing says whether it works; and the sources it names.
+// checks, or none with a result yet, since nothing says whether it works; and
+// the sources it names.
 func areaOf(area string, snap Snapshot) Area {
-	checks, problems := 0, 0
+	var checks []Check
+	problems := 0
 	for _, c := range snap.Checks {
 		if c.Area == area {
-			checks++
+			checks = append(checks, c)
 			if c.Problem {
 				problems++
 			}
@@ -98,11 +107,11 @@ func areaOf(area string, snap Snapshot) Area {
 	}
 	a := Area{Area: area, State: "degraded", Sources: []string{}}
 	switch {
-	case checks == 0:
+	case !measured(checks):
 		a.State = "unknown"
 	case problems == 0:
 		a.State = "up"
-	case problems == checks:
+	case problems == len(checks):
 		a.State = "down"
 	}
 	for _, s := range snap.Sources {
@@ -115,8 +124,8 @@ func areaOf(area string, snap Snapshot) Area {
 
 // homelabState is the homelab's state (CONTEXT.md, Degraded): down when an
 // area is down or it has check engines and none answered, degraded with any
-// other problem, one in a check in no area too, unknown with no checks, and
-// up otherwise. Only a check engine gives checks, so down with none can only
+// other problem, one in a check in no area too, unknown with no checks or
+// none with a result yet, and up otherwise. Only a check engine gives checks, so down with none can only
 // mean that no check engine answered.
 func homelabState(snap Snapshot) string {
 	engines, answered := false, false
@@ -128,7 +137,7 @@ func homelabState(snap Snapshot) string {
 	switch {
 	case engines && !answered:
 		return "down"
-	case len(snap.Checks) == 0:
+	case !measured(snap.Checks):
 		return "unknown"
 	case !slices.ContainsFunc(snap.Checks, func(c Check) bool { return c.Problem }):
 		return "up"

@@ -47,7 +47,7 @@ const instructions = "Overlook reads the tools a homelab already runs and shows 
 	"A check is up when its last result passed, failing while it fails short of a problem, down while it is a problem, " +
 	"and unknown with no result yet. An app or a tool has the state of the check that says whether it answers, " +
 	"in the check engine its engine names. An area or the homelab is up with no problem, degraded while it still works " +
-	"with one, down when it doesn't work, and unknown with no checks, since nothing says whether it works; " +
+	"with one, down when it doesn't work, and unknown with no checks or none with a result yet, since nothing says whether it works; " +
 	"the homelab is down with no checks when no check engine answered. " +
 	"Overlook only reads: it changes nothing in the homelab."
 

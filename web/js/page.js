@@ -356,12 +356,13 @@ function homelab(snap, checks, areas, silence, readable, waiting, now) {
       summary: [[{ key: "source.no_answer_why", args: { error } }]],
       facts: facts(),
     };
+  // Checks with no result yet say nothing of the homelab, so nothing is quiet.
   }
   if (state === "unknown") {
     const how = readable.length ? [[{ key: "status.no_engine", args: { engines: readable } }]] : [];
     return {
       ...bare,
-      headline: { key: "status.no_checks" },
+      headline: { key: checks.length ? "check.no_results" : "status.no_checks" },
       summary: [...how, ...(silence.length ? [[silentText]] : [])],
     };
   }
@@ -461,6 +462,9 @@ function lastDay(checks, now) {
     failing: hours.filter((h) => h.state === "failing").length,
   };
 }
+/** Whether some checks say anything: one of them has a result, or is a problem. */
+const measured = (checks) => checks.some((c) => c.state !== "unknown");
+
 
 /**
  * When the last problem ended, or, with none remembered, since when the
@@ -469,7 +473,10 @@ function lastDay(checks, now) {
 function quietSince(checks) {
   const ends = checks.flatMap((c) => c.outages.map((o) => o.to)).filter(Boolean);
   if (ends.length) return Math.max(...ends);
-  const starts = checks.map((c) => c.watched).filter(Boolean);
+  const starts = checks
+    .filter((c) => c.state !== "unknown")
+    .map((c) => c.watched)
+    .filter(Boolean);
   return starts.length ? Math.min(...starts) : null;
 }
 
@@ -552,12 +559,20 @@ function areaOf(area, snap, checks, engines, told) {
     silent: silence,
   };
 }
+/** How many of some checks are up, of how many where some aren't, or that none has a result yet. */
+const howMany = (checks, up) =>
+  !measured(checks)
+    ? { key: "check.no_results" }
+    : up === checks.length
+      ? { key: "area.checks_up", args: { n: up } }
+      : { key: "area.checks_up_of", args: { up, n: checks.length } };
+
 
 /**
  * What an area's own page says of it after its state, as parts, each texts
  * said one after the other, as the homelab's summary is: with nothing in the
  * area, none, since its page's tile says so; with no checks, that it has
- * none; with problems, their checks down; else how
+ * none; with problems, their checks down; with no result yet, that; else how
  * many of its checks are up, of how many where some aren't. Then, with no
  * check engine, those Overlook reads, and the sources that didn't answer.
  */
@@ -566,9 +581,7 @@ function areaSummary(shown, mine, problems, up, engines, silence) {
     ? { key: "area.no_checks" }
     : problems.length
       ? { key: "status.checks_down", args: { names: problems.map((c) => c.name) } }
-      : up === mine.length
-        ? { key: "area.checks_up", args: { n: up } }
-        : { key: "area.checks_up_of", args: { up, n: mine.length } };
+      : howMany(mine, up);
   return [
     ...(shown ? [[said]] : []),
     ...(engines.length ? [[{ key: "status.no_engine", args: { engines } }]] : []),
@@ -719,14 +732,7 @@ function tileFoot(area, notices, fresh, checked, now) {
   if (!checks.length) return { mark: null, text: [{ key: "area.no_checks" }] };
   const since = checked && quietSince(checks);
   if (since) return { mark: null, text: [{ key: "status.quiet_for", args: { ms: now - since } }] };
-  return {
-    mark: null,
-    text: [
-      up === checks.length
-        ? { key: "area.checks_up", args: { n: up } }
-        : { key: "area.checks_up_of", args: { up, n: checks.length } },
-    ],
-  };
+  return { mark: null, text: [howMany(checks, up)] };
 }
 
 /** A check's states (CONTEXT.md, Check), in the order an area counts them. */

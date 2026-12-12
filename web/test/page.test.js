@@ -604,6 +604,16 @@ test("the quiet runs from the last problem's end, or from when the engine starte
   const ended = "2026-10-27T14:20:00Z";
   const up = { areas: areas({ servers: "up" }), homelab: { state: "up" } };
   const calm = page(snap([check("a", "servers", "up", { watched })], up), NOW);
+test("checks with no result yet say nothing works, so neither the homelab nor its area is quiet", () => {
+  const watched = "2026-10-20T08:00:00Z";
+  const m = page(snap([check("a", "servers", "unknown", { watched }), check("b", "servers", "unknown")]), NOW);
+  assert.deepEqual(m.homelab.headline, { key: "check.no_results" });
+  assert.deepEqual(area(m, "servers").summary[0], [{ key: "check.no_results" }]);
+  assert.deepEqual(tileOf(m, "servers").foot, { mark: null, text: [{ key: "check.no_results" }] });
+  const one = page(snap([check("a", "servers", "unknown", { watched }), check("b", "servers", "up")]), NOW);
+  assert.deepEqual(area(one, "servers").summary[0], [{ key: "area.checks_up_of", args: { up: 1, n: 2 } }]);
+});
+
   assert.deepEqual(calm.homelab.headline, { key: "status.quiet_for", args: { ms: NOW - Date.parse(watched) } });
   const once = page(
     snap([check("a", "servers", "up", { watched, outages: [{ from: "2026-10-27T14:00:00Z", to: ended }] })], up),

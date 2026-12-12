@@ -265,10 +265,11 @@ _Avoid_: Degraded (an area's or the homelab's state), warning
 **Degraded**:
 An area that still works while it has a problem, such as DNS with one of two
 resolvers down. An area that doesn't work is down, one whose checks have no
-problem is up, and one with no checks is unknown, since nothing says whether
-it works. The homelab is down when an area is down or it has check engines
-and none answered, degraded with any other problem, one in a check in no
-area too, unknown with no checks, and up otherwise.
+problem is up, and one with no checks, or none with a result yet, is unknown,
+since nothing says whether it works. The homelab is down when an area is down
+or it has check engines and none answered, degraded with any other problem,
+one in a check in no area too, unknown with no checks or none with a result
+yet, and up otherwise.
 _Avoid_: Warning, partial outage
 
 **State**:

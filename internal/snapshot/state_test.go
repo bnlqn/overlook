@@ -41,6 +41,8 @@ func TestAreaState(t *testing.T) {
 	}{
 		{"it has no checks: nothing says whether it works", nil, "unknown"},
 		{"it has only checks of other areas", []Check{check("a", "apps", 3, true), check("b", "", 3, true)}, "unknown"},
+		{"no check has a result yet", []Check{{Name: "a", Area: "network"}, {Name: "b", Area: "network"}}, "unknown"},
+		{"one check of two has a result", []Check{{Name: "a", Area: "network"}, check("b", "network", 0, false)}, "up"},
 		{"no check is a problem", []Check{check("a", "network", 0, false), check("b", "network", 1, false)}, "up"},
 		{"one check of two is a problem", []Check{check("a", "network", 3, true), check("b", "network", 0, false)}, "degraded"},
 		{"every check is a problem", []Check{check("a", "network", 3, true), check("b", "network", 4, true)}, "down"},
@@ -92,6 +94,7 @@ func TestHomelabState(t *testing.T) {
 		{"it has check engines and none answered", []SourceRead{silent}, nil, "down"},
 		{"one check engine of two answered", []SourceRead{silent, gatus}, []Check{check("a", "apps", 0, false)}, "up"},
 		{"it has no checks", []SourceRead{gatus}, nil, "unknown"},
+		{"no check has a result yet", []SourceRead{gatus}, []Check{{Name: "a", Area: "apps"}, {Name: "b"}}, "unknown"},
 		{"it has no check engine, and a resolver didn't answer", []SourceRead{resolver}, nil, "unknown"},
 		{"no check is a problem", []SourceRead{gatus}, []Check{check("a", "apps", 0, false), check("b", "", 2, false)}, "up"},
 		{"an area is degraded", []SourceRead{gatus}, []Check{check("a", "apps", 3, true), check("b", "apps", 0, false)}, "degraded"},
