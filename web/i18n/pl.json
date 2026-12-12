@@ -36,6 +36,7 @@
     "other": "Działa: {up} z {n} testu"
   },
   "area.checks_hint": "ostatnie 30 wyników",
+  "homelab.name": "Homelab",
   "side.areas": "Obszary",
   "side.watching": "Nadzór",
   "side.pinned": "Przypięte",
@@ -258,32 +259,68 @@
     "many": "{n} problemów do rozwiązania",
     "other": "{n} problemu do rozwiązania"
   },
-  "status.areas_down": "Nie działa: {areas:areas}",
-  "status.areas_degraded": "Działa częściowo: {areas:areas}",
-  "status.every_down": "Żaden obszar nie działa",
-  "status.every_degraded": "Wszystkie obszary działają częściowo",
+  "status.read": "odczytano o {at:second}",
+  "status.nothing_down": "Brak awarii",
+  "status.down_since": "{name} nie działa od {at:stamp}.",
+  "status.checks_are_down": {
+    "one": "Nie działa: {names:list}.",
+    "few": "Nie działają: {names:list}.",
+    "many": "Nie działają: {names:list}.",
+    "other": "Nie działają: {names:list}."
+  },
+  "status.failing_of": "{name} zawodzi, {run} z {threshold}.",
+  "status.checks_failing": {
+    "one": "Zawodzi: {names:list}.",
+    "few": "Zawodzą: {names:list}.",
+    "many": "Zawodzą: {names:list}.",
+    "other": "Zawodzą: {names:list}."
+  },
+  "status.chores": {
+    "one": "{n} obowiązek, gdy znajdziesz chwilę.",
+    "few": "{n} obowiązki, gdy znajdziesz chwilę.",
+    "many": "{n} obowiązków, gdy znajdziesz chwilę.",
+    "other": "{n} obowiązku, gdy znajdziesz chwilę."
+  },
+  "status.fact_failing": {
+    "one": "<b>{n}</b> zawodzi",
+    "few": "<b>{n}</b> zawodzą",
+    "many": "<b>{n}</b> zawodzi",
+    "other": "<b>{n}</b> zawodzi"
+  },
+  "status.fact_notices": {
+    "one": "<b>{n}</b> uwaga",
+    "few": "<b>{n}</b> uwagi",
+    "many": "<b>{n}</b> uwag",
+    "other": "<b>{n}</b> uwagi"
+  },
+  "status.fact_chores": {
+    "one": "<b>{n}</b> obowiązek",
+    "few": "<b>{n}</b> obowiązki",
+    "many": "<b>{n}</b> obowiązków",
+    "other": "<b>{n}</b> obowiązku"
+  },
+  "status.fact_clients": {
+    "one": "<b>{n}</b> klient",
+    "few": "<b>{n}</b> klientów",
+    "many": "<b>{n}</b> klientów",
+    "other": "<b>{n}</b> klienta"
+  },
+  "status.day": "Ostatnie 24 godziny",
+  "status.day_failing": {
+    "one": "błędy w {n} godzinie",
+    "few": "błędy w {n} godzinach",
+    "many": "błędy w {n} godzinach",
+    "other": "błędy w {n} godziny"
+  },
+  "status.now": "teraz",
   "status.checks_down": "Nie działa: {names:list}",
-  "status.quiet_since": "Bez problemów od {at:day}",
-  "status.quiet_for": "Bez problemów od {ms:span}",
+  "status.quiet_for": "Od {ms:span} spokój",
   "status.checks": {
     "one": "{n} test",
     "few": "{n} testy",
     "many": "{n} testów",
     "other": "{n} testu"
   },
-  "status.areas": {
-    "one": "w {n} obszarze",
-    "few": "w {n} obszarach",
-    "many": "w {n} obszarach",
-    "other": "w {n} obszaru"
-  },
-  "actions.merge": {
-    "one": "Scal {n} aktualizację",
-    "few": "Scal {n} aktualizacje",
-    "many": "Scal {n} aktualizacji",
-    "other": "Scal {n} aktualizacji"
-  },
-  "actions.everything": "Wszystko inne",
   "problems.title": "Problemy",
   "problem.since": "nie działa od {at:clock}, {ms:span}",
   "problem.open": "Otwórz w {source}",

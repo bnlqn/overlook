@@ -16,6 +16,7 @@ import {
   fold,
   guestsTable,
   kindTabs,
+  lastDay,
   lineColours,
   lines,
   listBar,
@@ -509,6 +510,20 @@ test("a chart is thin marks: no area fill, and a line's end is a dot with its va
 test("the newest hour of a count chart says its value above its bar", () => {
   const html = bars([lookups(24, 24), blocked(24)], seriesColours(2), now);
   assert.equal(html.match(/class="top"/g).length, 1);
+});
+
+test("the last 24 hours are a cell an hour, lit only where something went wrong, and said in words", () => {
+  setWords(JSON.parse(readFileSync(new URL("../i18n/en/page.json", import.meta.url), "utf8")), {}, "en-GB");
+  const states = [null, ...Array(21).fill("up"), "failing", "down"];
+  const hours = states.map((state, i) => ({ at: new Date(2026, 9, 28, i), state }));
+  const html = lastDay({ hours, problems: 1, ms: 18 * 60e3, failing: 1 });
+  assert.deepEqual(
+    [...html.matchAll(/<i class="(\w+)">/g)].map((m) => m[1]),
+    ["unknown", ...Array(21).fill("up"), "failing", "down"],
+  );
+  assert.match(html, /1 problem · 18 min in all · failing in 1 hour</);
+  const quiet = lastDay({ hours, problems: 0, ms: 0, failing: 0 });
+  assert.match(quiet, /class="spoken">No problems</);
 });
 
 test("a sparkline ends in a dot, and only a failing stretch is drawn apart", () => {

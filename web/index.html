@@ -33,11 +33,14 @@
 </head>
 <body>
 <main class="overview">
-  <section class="status tone-gray" id="status">
-    <div class="status-row">
-      <div class="status-copy"><h1 id="headline" data-t="loading"></h1><p id="summary" data-t="status.reading"></p></div>
+  <section class="status" id="status">
+    <div>
+      <p class="eyebrow" id="status-read"></p>
+      <h1 id="headline" aria-live="polite" data-t="loading"></h1>
+      <p class="about" id="summary" data-t="status.reading"></p>
+      <p class="status-facts" id="status-facts"></p>
     </div>
-    <div class="actions" id="actions"></div>
+    <div class="last-day" id="status-day" hidden></div>
   </section>
 
   <section class="block" id="problems" hidden>
