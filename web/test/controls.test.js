@@ -139,7 +139,7 @@ test("a stopping control asks for the name typed, and its button waits for it", 
   const html = dialog(stop, [{ name: "dns-standby" }], []);
   assert.match(html, /Type dns-standby to confirm\./);
   assert.match(html, /data-typed/);
-  assert.match(html, /data-go disabled>Stop dns-standby<\/button>/);
+  assert.match(html, /data-go disabled><svg.*<\/svg>Stop dns-standby<\/button>/);
 });
 
 test("a name from a source is escaped wherever it is drawn", () => {

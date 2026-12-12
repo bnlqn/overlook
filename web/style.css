@@ -676,10 +676,9 @@ main {
   width: 16px;
   height: 16px;
 }
-/* The language: a pill like the looks', the language it shows, over the
-   browser's own list, unseen, which takes the clicks and the keyboard.
-   Its 16px keeps a phone from zooming
-   in on it. */
+/* The language: a pill like the looks', the language it shows, over a
+   select, unseen, which takes the clicks and the keyboard. Its 16px keeps a
+   phone from zooming in on it. */
 .language {
   position: relative;
   display: inline-flex;
@@ -4765,28 +4764,6 @@ a.tn:hover {
 .cu-head .cu-controls {
   align-items: center;
 }
-/* The rest of its controls, behind the three dots (design pieces, Menu). */
-.cu-menu {
-  position: fixed;
-  inset: auto;
-  width: 240px;
-  max-width: calc(100vw - 16px);
-  margin: 0;
-  padding: var(--o-space-1);
-  border: 1px solid var(--o-line-2);
-  border-radius: var(--o-radius-4);
-  background: var(--o-raised);
-  box-shadow: var(--o-shadow-1);
-}
-.cu-menu .action {
-  display: flex;
-  justify-content: flex-start;
-  width: 100%;
-  height: var(--o-control);
-  padding: 0 var(--o-space-2);
-  border-radius: var(--o-radius-3);
-  box-shadow: none;
-  font: var(--o-type-small);
 /* The control dialog: raised, 440 px, over a scrim; on a phone a sheet from the bottom. */
 .ctl {
   width: min(440px, calc(100vw - 32px));
