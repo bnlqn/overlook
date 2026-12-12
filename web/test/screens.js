@@ -196,6 +196,7 @@ export const SCREENS = {
       ["the screen's title", "main h1"],
       ["the range switch", "#range"],
       ["the range's choices", "#range button", 2],
+      ["the lanes' switch, areas or checks", "#lanes-by button", 2],
       ["the lanes", "#lanes"],
       ["the list bar", "#record .list-bar"],
       ["the count line", "#record .list-count"],

@@ -10,7 +10,9 @@ export const PROBLEMS = [
   ["the headline, while something is down", ".status.down"],
   ["the mark's far corner, while a problem is open", ".ws-mark"],
   ["a count of problems", "#problem-count, #bar-count"],
-  ["the stretch of a problem in a lane", ".tl-out"],
+  ["the cells of a problem in a lane", ".lane .down"],
+  ["the results a check engine had alerted on", ".strip .alerted, .spark .line.down"],
+  ["the stretch of a problem behind a chart", ".wash.down"],
   ["a port that should answer and doesn't", ".front .port .dn"],
   ["the line to a thing that is down, on the map", ".tree li.dn"],
 ];
@@ -19,14 +21,7 @@ export const PROBLEMS = [
  * What breaks a rule today and is redrawn by a later ticket, which takes its
  * line out of here. The test fails on a line that nothing on the page needs.
  */
-export const LATER = [
-  // The design draws a failed result in yellow, and in ember only one that alerted.
-  { ticket: 233, rule: "ember", at: ".strip .bad", why: "every failed result is ember, alerted or not" },
-  { ticket: 233, rule: "ember", at: ".spark .line.down", why: "so is every failed answer along an app's line" },
-  // An event that went wrong, such as a failed run, is a notice at most.
-  { ticket: 233, rule: "ember", at: ".tl-ms.bad", why: "its mark in a lane is ember" },
-  { ticket: 233, rule: "ember", at: ".feed .mark > .tone-red", why: "its icon in a list of events is ember" },
-];
+export const LATER = [];
 
 /**
  * What is wrong with the page as it stands: each piece of the screens that is

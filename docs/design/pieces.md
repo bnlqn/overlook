@@ -682,14 +682,16 @@ hours.
   where unknown. Events as 1 px ticks above. Hours along the top in `micro` `ink-3`, the newest
   at the right with "now".
 - **Behaves:** drag across to choose a stretch; click a moment for "around it".
-- **Phone:** one lane of the worst state at each hour, above the list.
+- **Over a week:** a cell is four hours, and its hours are named by the day, the last "Today". A
+  switch at the head changes the lanes between areas and checks.
+- **Phone:** the same lanes, their cells 1 px apart.
 - **On:** the timeline, the headline.
 
 ### Result strip
 
 **For** a check's last results, one cell each.
 
-- **Looks:** 90 cells, 4 px wide, 2 px apart, 20 px tall, `radius-1`: passing in `line-2` (grey,
+- **Looks:** a cell for each result the snapshot keeps, 30 of them, 4 px wide, 2 px apart, 20 px tall, `radius-1`: passing in `line-2` (grey,
   not green), failing in `between`, alerted in `down`. Newest at the right.
 - **Behaves:** each cell shows its time and result on hover.
 - **On:** Checks, a check's close-up.
@@ -708,10 +710,9 @@ hours.
 **For** the hours a client was online over the last week (the memory, ADR 0022).
 
 - **Looks:** as the backup grid: a row per day, oldest first, with its weekday at the left in
-  `micro` `ink-3`; a column per hour of the day, 14 px tall, 2 px apart, `radius-1`, the width
-  shared; an hour online in `series-whole`, an hour offline an empty `line-1` outline, an hour before
-  the first reading or after now left blank. The hours 00:00, 06:00, 12:00 and 18:00 are named
-  along the top in `micro` `ink-3`. It is grey, since being online is no state.
+  `micro` `ink-3`; a column per hour of the day, squares up to 16 px, 2 px apart, `radius-1`; an hour online in `series-whole`, an hour offline an empty `line-1` outline, an hour before
+  the first reading or after now left blank. The hours 00, 06, 12 and 18 are named
+  along the foot in `micro` `ink-3`. It is grey, since being online is no state.
 - **Reads aloud:** one image named "Online in 96 of the last 168 hours".
 - **On:** a client's close-up, under Charts.
 
@@ -719,7 +720,7 @@ hours.
 
 **For** how full a store or a disk is, in a row.
 
-- **Looks:** a bar of 20 ticks, 3 px wide, 2 px apart, 14 px tall, filled to the share in `ink-2`,
+- **Looks:** a bar of 40 ticks, 20 in a row or a tile, 3 px wide, 2 px apart, 14 px tall, filled to the share in `ink-2`,
   the rest in `line-2`. It stays grey however full it is; it takes `between` or `down` only while
   a check that watches the store is failing or down, since Overlook draws no line of its own for
   too full. Beside it: "1.8 of 4 TB" in `meta` `ink-1` with "45 %" in `ink-3`, and the days until
@@ -752,10 +753,10 @@ Drawn from the mockups' fastest-to-slowest bars.
 
 **For** the busiest hours: 24 cells of one day, or 7 × 24 of a week.
 
-- **Looks:** as the mockups' busiest hours: 14 px squares, 2 px apart, `radius-1`, in the six
-  greys `seq-1` to `seq-6`, more being further from the surface; under it "Less", the six steps
+- **Looks:** as the mockups' busiest hours: squares up to 16 px, 2 px apart, `radius-1`, in the six
+  greys `seq-1` to `seq-6`, more being further from the surface; at its head "Less", the six steps
   and "More" in `micro` `ink-3`.
-- **On:** DNS, Media, a client's close-up.
+- **On:** a resolver's close-up, over a week of its lookups.
 
 ### Share ring
 
@@ -789,7 +790,7 @@ the mockups' ring with its legend.
 
 **For** naming the series of a chart that has two or more.
 
-- **Looks:** above the chart, left-aligned, or beside a share ring: an 8 px dot, `radius-1`, then
+- **Looks:** at the chart's top right, or beside a share ring: a round 8 px dot, then
   the name in `small` `ink-2`, and where it helps the value in `meta` `ink-1`.
 - **Behaves:** hovering a name brings its series forward and dims the rest to 30 %.
 

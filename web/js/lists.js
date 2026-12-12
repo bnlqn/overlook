@@ -36,6 +36,12 @@ export function endOf(bar) {
   return fresh.querySelector(".list-end").outerHTML;
 }
 
+/** Keeps the lists' views in the address, and the range its charts show, "24h" or none for all their hours. */
+export function keep(lists, range = new URLSearchParams(location.search).get("range")) {
+  const q = [...lists.map((l) => viewQuery(l.view, l.prefix).slice(1)), range && `range=${range}`].filter(Boolean);
+  history.replaceState(null, "", `${location.pathname}${q.length ? `?${q.join("&")}` : ""}${location.hash}`);
+}
+
 /**
  * Listens to the lists of a page, [{ id, prefix, view }], each an element
  * whose changes make its next view: kept in the address, the other lists'
@@ -46,9 +52,7 @@ export function listen(lists, draw) {
     const el = $(l.id);
     const change = (next, focus, typing = false) => {
       l.view = next;
-      const q = lists.map((x) => viewQuery(x.view, x.prefix).slice(1)).filter(Boolean);
-      const query = q.length ? `?${q.join("&")}` : "";
-      history.replaceState(null, "", `${location.pathname}${query}${location.hash}`);
+      keep(lists);
       draw(l, { typing, said: true });
       if (focus) el.querySelector(focus)?.focus();
     };
