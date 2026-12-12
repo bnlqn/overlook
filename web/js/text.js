@@ -126,6 +126,10 @@ export const say = (x) => (x.key ? t(x.key, x.args) : esc(x.name));
  */
 export const code = (s) => (s ? `<code>${esc(s)}</code>` : "");
 
+/** YAML as code, each name in it apart from what it holds. */
+export const yamlCode = (s) =>
+  `<code>${esc(s).replace(/^(\s*(?:- )?)([\w-]+:)/gm, '$1<span class="k">$2</span>')}</code>`;
+
 /** A snapshot's text where its name is machine text, such as an image: a message stays words. */
 export const sayCode = (x) => (x.key ? t(x.key, x.args) : code(x.name));
 

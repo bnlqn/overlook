@@ -284,8 +284,10 @@ let chrome;
 let cdp;
 let scratch;
 // Overlook itself with no config, serving its setup page, which the static
-// demo can't: the page asks the server for what each adapter wants.
+// demo can't: the page asks the server for what each adapter wants. The code
+// is the one in its log.
 let setupAt;
+let setupCode;
 let setupServer;
 
 before(async () => {
@@ -349,15 +351,21 @@ before(async () => {
   await new Promise((resolve) => free.close(resolve));
   setupAt = `http://127.0.0.1:${port}`;
   setupServer = spawn(binary, ["-config", join(scratch, "none", "overlook.yaml"), "-listen", `127.0.0.1:${port}`], {
-    stdio: "ignore",
+    stdio: ["ignore", "ignore", "pipe"],
+  });
+  let log = "";
+  setupServer.stderr.on("data", (d) => {
+    log += d;
+    setupCode ??= /code=(\S+)\s/.exec(log)?.[1];
   });
   for (let i = 0; ; i++) {
     assert.ok(i < 200, "the setup page never came up");
     if (
-      await fetch(`${setupAt}/setup`).then(
+      setupCode &&
+      (await fetch(`${setupAt}/setup`).then(
         (r) => r.ok,
         () => false,
-      )
+      ))
     )
       break;
     await new Promise((r) => setTimeout(r, 50));
@@ -378,6 +386,11 @@ before(async () => {
   server = createServer((req, res) => {
     asked.push(`${req.method} ${req.url}`);
     let path = new URL(req.url, "http://x").pathname;
+    // What a Gatus would answer, for setup to try: one check, passing.
+    if (path === "/api/v1/endpoints/statuses") {
+      const results = [{ success: true, duration: 42e6, timestamp: new Date(NOW).toISOString() }];
+      return res.end(JSON.stringify([{ name: "Photos", group: "apps", key: "apps_photos", results }]));
+    }
     // A folder's address with no slash is sent to the one with, as Pages does,
     // and takes the name before a .html of it does.
     if (!path.endsWith("/") && !extname(path) && existsSync(join(site, path, "index.html"))) {
@@ -492,6 +505,8 @@ async function visit(name, path, [width, height], theme, whole = true, before = 
   try {
     await Promise.all([to("Page.enable"), to("Network.enable"), to("Runtime.enable"), to("Log.enable")]);
     await to("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width < 500 });
+    // A phone is pressed with a finger, so its targets are a finger's.
+    if (width < 500) await to("Emulation.setTouchEmulationEnabled", { enabled: true });
     await to("Emulation.setEmulatedMedia", {
       features: [
         { name: "prefers-color-scheme", value: theme },
@@ -516,7 +531,7 @@ async function visit(name, path, [width, height], theme, whole = true, before = 
     // moments' motion is over. A page that never gets there fails by what is
     // missing.
     const probe = `document.fonts.ready.then(() => ({
-      drawn: !document.documentElement.classList.contains("boot") && !document.body.classList.contains("loading"),
+      drawn: ${name.startsWith("waiting-")} ? !!document.querySelector(".wait-on")?.textContent : !document.documentElement.classList.contains("boot") && !document.body.classList.contains("loading"),
       images: [...document.images].every((img) => img.complete && img.naturalWidth > 0),
       heading: (document.querySelector("h1")?.textContent ?? "").trim() !== "",
       nav: ${path === "/signin" || path.startsWith("http")} || document.querySelector('.nav[aria-current="page"]') !== null,
@@ -534,7 +549,7 @@ async function visit(name, path, [width, height], theme, whole = true, before = 
     await new Promise((r) => setTimeout(r, 300));
     // What the owner does before the page is looked at, such as opening the palette.
     if (act) {
-      await to("Runtime.evaluate", { expression: act, awaitPromise: true });
+      await to("Runtime.evaluate", { expression: typeof act === "function" ? act() : act, awaitPromise: true });
       await new Promise((r) => setTimeout(r, 300));
     }
     seen = await look();
@@ -595,12 +610,56 @@ for (const [width, size] of Object.entries(WIDTHS)) {
 }
 // The sign-in page has no sidebar, so it has no place in it to find.
 for (const [width, size] of Object.entries(WIDTHS)) {
-  for (const theme of THEMES) list.push([`signin-${width}-${theme}`, "/signin", size, theme, true]);
+  for (const theme of THEMES) {
+    list.push([`signin-${width}-${theme}`, "/signin", size, theme, true]);
+    // A password the server refuses, which is played here.
+    list.push([
+      `signin-refused-${width}-${theme}`,
+      "/signin",
+      size,
+      theme,
+      true,
+      "",
+      `globalThis.fetch = async () => new Response("", { status: 401 });
+       const form = document.getElementById("signin-form");
+       form.elements.password.value = "wrong"; form.requestSubmit();`,
+    ]);
+  }
 }
 // The palette open, with its key hints, over the overview and a list; the
 // setup page; the rail the sidebar folds to at 900 px; and the phone's bottom
 // bar at three times the size, to judge its icons by.
 const PALETTE = `document.querySelector("[data-palette]").click()`;
+const click = (selector) => `document.querySelector(${JSON.stringify(selector)}).click()`;
+const keyed = (key, on) =>
+  `${on}.dispatchEvent(new KeyboardEvent("keydown", { key: ${JSON.stringify(key)}, bubbles: true, cancelable: true }))`;
+// Space held on a name, with its row in view, as the peek goes when the page scrolls.
+const PEEK = keyed(" ", `document.querySelector("tbody a.name")`);
+// A read that never ends, with one source still waited on.
+const SLOW = `{ const ask = globalThis.fetch;
+  globalThis.fetch = (url, how) => String(url).endsWith("snapshot.json") ? new Promise(() => {})
+    : String(url).endsWith("sources.json") ? Promise.resolve(Response.json({ waiting: ["UniFi"], adapters: [] }))
+    : ask(url, how); }`;
+// Setup past its first step: the log's code given, then two sources tried, one
+// that answers, with its checks, and one where nothing listens.
+const tried = () => `(async () => {
+  const until = async (done) => { for (let i = 0; i < 100 && !done(); i++) await new Promise((r) => setTimeout(r, 50)); };
+  const send = (form, fields) => {
+    for (const [name, value] of Object.entries(fields)) form.elements[name].value = value;
+    form.requestSubmit();
+  };
+  send(document.getElementById("code-form"), { code: ${JSON.stringify(setupCode)} });
+  await until(() => !document.getElementById("read").hidden);
+  for (const [key, fields] of ${JSON.stringify([
+    ["gatus", { url: `http://127.0.0.1:${server.address().port}` }],
+    ["uptimekuma", { url: "http://127.0.0.1:1", page: "homelab" }],
+  ])}) {
+    const adapter = document.getElementById("adapter-" + key);
+    adapter.open = true;
+    send(adapter.querySelector("form"), fields);
+    await until(() => adapter.querySelector(".answer .pill"));
+  }
+})()`;
 const typed = (words, scope = "") =>
   `${PALETTE}; ${scope ? `document.querySelector('[data-scope="${scope}"]').click();` : ""}
   const q = document.getElementById("palette-q"); q.value = ${JSON.stringify(words)}; q.dispatchEvent(new Event("input"))`;
@@ -624,7 +683,22 @@ for (const [width, size] of Object.entries(WIDTHS)) {
       "",
       PALETTE,
     ]);
+    // What else opens over the page: a peek, a thing's menu and every key.
+    list.push([`peek-${width}-${theme}`, "/network/clients", size, theme, false, "", PEEK]);
+    list.push([`menu-${width}-${theme}`, "/apps#app/Films", size, theme, false, "", click("[data-more]")]);
+    list.push([`keys-${width}-${theme}`, "/", size, theme, false, "", keyed("?", "document.body")]);
+    list.push([
+      `palette-controls-${width}-${theme}`,
+      "/",
+      size,
+      theme,
+      false,
+      "",
+      controlsAct(SIGNED, typed(">re ba")),
+    ]);
     list.push([`setup-${width}-${theme}`, () => `${setupAt}/`, size, theme, true]);
+    list.push([`setup-tried-${width}-${theme}`, () => `${setupAt}/`, size, theme, true, "", tried]);
+    list.push([`waiting-${width}-${theme}`, "/chores", size, theme, true, SLOW]);
   }
 }
 for (const theme of THEMES) {
@@ -637,7 +711,6 @@ for (const theme of THEMES) {
 // that answers; rows selected, with the bar that works on them; and the
 // Timeline's Controls.
 const GUEST = "/servers#guest/Docker/bazarr";
-const click = (selector) => `document.querySelector(${JSON.stringify(selector)}).click()`;
 for (const [width, size] of Object.entries(WIDTHS)) {
   for (const theme of THEMES) {
     const at = (name) => `controls-${name}-${width}-${theme}`;
@@ -1305,10 +1378,7 @@ test("controls: none shown until offered; then pills, a band while one runs, a t
     await cdp.event("Page.loadEventFired", sessionId);
     await wait(`!!document.querySelector("#closeup .cu-title")`, "the close-up never drew");
     // Nothing offered, so nothing: no pill, no checkbox, and no request for them.
-    assert.equal(
-      await run(`document.querySelector(".cu-controls button, .cu-controls a, [data-select], .sel-bar") === null`),
-      true,
-    );
+    assert.equal(await run(`document.querySelector(".cu-controls .action, [data-select], .sel-bar") === null`), true);
     await run(controlsAct(SIGNED));
     // Each control as a pill in the head, the stopping one asking for the name typed.
     assert.deepEqual(
@@ -1321,9 +1391,19 @@ test("controls: none shown until offered; then pills, a band while one runs, a t
       ["Same machine as", "Watched by"],
     );
     // Two stand in the head and the rest open from its three dots.
-    assert.equal(await run(`document.querySelectorAll(".cu-controls > .action").length`), 2);
-    await run(click("[popovertarget]"));
-    assert.equal(await run(`document.querySelectorAll(".cu-menu:popover-open .action").length`), 3);
+    assert.equal(await run(`document.querySelectorAll(".cu-controls > .action:not([hidden])").length`), 2);
+    await run(click("[data-more]"));
+    assert.deepEqual(
+      await run(
+        `[...document.querySelectorAll(".thing-menu:popover-open [role=menuitem] > span")].map((x) => x.textContent)`,
+      ),
+      ["Restart", "Stop", "Pause", "Same machine as", "Watched by", "Copy its address"],
+    );
+    // What the close-up has no room for is pressed from the menu, which closes.
+    await run(`[...document.querySelectorAll(".thing-menu [role=menuitem]")][4].click()`);
+    assert.equal(await run(`document.querySelector(".thing-menu:popover-open") === null`), true);
+    assert.match(await run(`document.querySelector("dialog[open]").textContent`), /watch/i);
+    await run(click("dialog[open] [data-cancel]"));
     await run(click('[data-control="stop"]'));
     assert.equal(await run(`document.querySelector("dialog.ctl[open]") !== null`), true);
     assert.equal(await run(`document.activeElement.matches("[data-cancel]")`), true, "focus starts on Cancel");
@@ -1336,12 +1416,11 @@ test("controls: none shown until offered; then pills, a band while one runs, a t
     assert.equal(await run(`document.querySelector("dialog.ctl") === null`), true);
     // Signed out, a pill leads to the sign-in and nothing can be asked for.
     await run(controlsAct({ ...SIGNED, signed: false }));
-    // What the owner may say of it asks for the sign-in too, once.
-    assert.equal(await run(`document.querySelectorAll(".cu-controls a[href$='signin']").length`), 4);
+    assert.equal(await run(`document.querySelectorAll(".cu-controls a[href$='signin']").length`), 1);
     assert.equal(await run(`document.querySelectorAll(".cu-controls .action:not(a)").length`), 0);
     // With no password no control is shown: Settings says why.
     await run(controlsAct(NOPASSWORD));
-    assert.equal(await run(`document.querySelectorAll(".cu-controls > :not(.cu-out)").length`), 0);
+    assert.equal(await run(`document.querySelectorAll(".cu-controls .action").length`), 0);
     // A control running is in the band, above the source that didn't answer, and greys the thing's own controls.
     await run(controlsAct(RUNNING));
     assert.match(await run(`document.querySelector("#band .run").textContent`), /Restarting bazarr/);

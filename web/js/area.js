@@ -49,6 +49,7 @@ import {
 import { HERE, PAGES, to } from "./pages.js";
 import { pageName, start } from "./shell.js";
 import { clock, esc, inSentence, ms, number, t } from "./text.js";
+import { nothing } from "./waiting.js";
 import { decorate as decorateYours } from "./yours.js";
 
 // The area the page is of, and the kind of thing its list holds: an area's
@@ -157,7 +158,6 @@ function drawCloseup(m) {
   const inside = panel.contains(document.activeElement);
   const at = controls().indexOf(document.activeElement);
   const scrolled = panel.scrollTop;
-  const menu = !!panel.querySelector(":popover-open");
   const id = `${want.source}/${want.name}`;
   const tool = want.kind !== "app" && m.tools.find((x) => x.link.name === want.source)?.link;
   // What the owner says of things, for the ties a close-up draws.
@@ -191,7 +191,7 @@ function drawCloseup(m) {
       },
       m,
     );
-  dress(panel, menu && id === shown);
+  dress(panel);
   if (id === shown) panel.scrollTop = scrolled;
   if (wasHidden || (inside && id !== shown)) panel.querySelector("#cu-name").focus();
   else if (inside) controls()[at]?.focus();
@@ -259,6 +259,21 @@ function draw(m) {
   // A list's screen says what it holds, and the area's how it is.
   $("summary").innerHTML =
     alone && lists.length ? lists[0].holds : [state, summary(a.summary)].filter(Boolean).join(" · ");
+  // Nothing in the area, or not what this list holds: what would fill it.
+  const bare = alone ? LISTS.every((l) => $(l.id).hidden) : !a.shown;
+  // Something of the area is read, or would be had its source answered.
+  const some = a.shown || m.sources.some((s) => s.area === AREA);
+  nothing(
+    $("nothing"),
+    bare && {
+      icon: HERE.icon,
+      title: t(some ? "area.empty" : `empty.${AREA}`),
+      about: t(`empty.${AREA}_about`),
+      fills: (x) =>
+        HERE.list === "resolvers" ? x.kind === "resolver" : x.area === AREA || (AREA === "storage" && x.storage),
+    },
+    m.version,
+  );
   $("range").innerHTML = alone ? "" : rangeSwitch(a.charts, range);
   document.getElementById("charts").innerHTML = alone ? "" : a.charts.map((c) => chart(c, range, m.now)).join("");
   // The sections in the order their sources gave them, each source's

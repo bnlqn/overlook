@@ -5,7 +5,7 @@
 // overview.js, area.js, timeline.js and shell.js only write what page() returns.
 
 import { anchor, readme } from "./config.js";
-import { english, t } from "./text.js";
+import { english, span, t } from "./text.js";
 
 const DAY = 864e5;
 
@@ -512,14 +512,10 @@ function areaOf(area, snap, checks, engines, told) {
     ms: times.length ? times[times.length >> 1] : null,
     strip,
     lately: lately(strip, true),
-    charts: joinCharts(snap.charts.filter((c) => c.area === area)).map((c) => ({
-      ...c,
-      stretches: stretches(mine),
-      lacking: missing(
-        snap,
-        c.sources.map((s) => s.name),
-      ),
-    })),
+    charts: joinCharts(snap.charts.filter((c) => c.area === area)).map((c) => {
+      const names = c.sources.map((s) => s.name);
+      return { ...c, stretches: stretches(mine), lacking: missing(snap, names), silent: missing(snap, names, false) };
+    }),
     sections: snap.sections
       .filter((s) => s.area === area && !LISTED.has(s.title.key) && !s.rows.some((r) => r.thing))
       // A section of only routes is the routes list's.
@@ -551,21 +547,22 @@ function areaOf(area, snap, checks, engines, told) {
 
 /**
  * What an area's own page says of it after its state, as parts, each texts
- * said one after the other, as the homelab's summary is: with no checks, that
- * it has none, or nothing at all; with problems, their checks down; else how
+ * said one after the other, as the homelab's summary is: with nothing in the
+ * area, none, since its page's tile says so; with no checks, that it has
+ * none; with problems, their checks down; else how
  * many of its checks are up, of how many where some aren't. Then, with no
  * check engine, those Overlook reads, and the sources that didn't answer.
  */
 function areaSummary(shown, mine, problems, up, engines, silence) {
   const said = !mine.length
-    ? { key: shown ? "area.no_checks" : "area.empty" }
+    ? { key: "area.no_checks" }
     : problems.length
       ? { key: "status.checks_down", args: { names: problems.map((c) => c.name) } }
       : up === mine.length
         ? { key: "area.checks_up", args: { n: up } }
         : { key: "area.checks_up_of", args: { up, n: mine.length } };
   return [
-    [said],
+    ...(shown ? [[said]] : []),
     ...(engines.length ? [[{ key: "status.no_engine", args: { engines } }]] : []),
     ...(silence.length ? [[{ key: "source.no_answer", args: { names: silence } }]] : []),
   ];
@@ -737,12 +734,13 @@ const silent = (snap, names) =>
  * The sources of the same kind as those a part adds up that answered but gave
  * none of it, such as a Pi-hole that keeps its counts by the day beside
  * AdGuard Homes (ADR 0012). A part of sources with no kind, such as hosts'
- * guests, lacks none: each of its adapter's sources gives it.
+ * guests, lacks none: each of its adapter's sources gives it. Or, with
+ * answered false, those of its kind that didn't answer.
  */
-function missing(snap, names) {
+function missing(snap, names, answered = true) {
   const kind = snap.sources.find((s) => s.name === names[0])?.kind;
   return snap.sources
-    .filter((s) => kind && s.answered && s.kind === kind && !names.includes(s.name))
+    .filter((s) => kind && s.answered === answered && s.kind === kind && !names.includes(s.name))
     .map((s) => s.name);
 }
 
@@ -1488,6 +1486,7 @@ export function resolverList(sources, sections) {
         tone: noticed ? "orange" : null,
         icon: s.icon ?? null,
         detail: s.answered ? null : { name: s.error ?? "" },
+        silent: !s.answered,
         blocking: find("resolver.blocking")?.value ?? null,
         lookups: find("resolver.lookups")?.value?.args?.n ?? null,
         blocked: find("resolver.blocked")?.value?.args?.n ?? null,
@@ -2044,7 +2043,8 @@ function timeline(snap, checks, areas, now) {
 
 /**
  * What a thing holds up, from its close-up's ties: the things tied to it the
- * other way, as [{kind, n}] (docs/screens/controls.md, What it will touch). A
+ * other way, as [{kind, n, state}], the state being the worst of theirs
+ * (docs/screens/controls.md, What it will touch). A
  * host holds up its guests and a stack its guests; any other thing the things
  * its close-up says are held. It is empty where the ties say nothing, which a
  * control's confirmation then says, rather than guess.
@@ -2053,11 +2053,93 @@ export function reachOf(c) {
   // A guest's close-up holds its host and stack, which it runs on, not holds up.
   if (c.guest) return [];
   const held = c.host
-    ? [{ kind: "guest", n: c.guests?.length ?? 0 }]
+    ? [{ kind: "guest", rows: c.guests ?? [] }]
     : c.stack
-      ? [{ kind: "guest", n: c.stack.guests?.length ?? 0 }]
-      : (c.held ?? []).map((x) => ({ kind: x.kind, n: x.rows.length }));
-  return held.filter((r) => r.n > 0);
+      ? [{ kind: "guest", rows: c.stack.guests ?? [] }]
+      : (c.held ?? []);
+  return held
+    .filter((x) => x.rows.length)
+    .map(({ kind, rows }) => ({
+      kind,
+      n: rows.length,
+      state: STATES.find((s) => rows.some((r) => r.state === s)) ?? "unknown",
+    }));
+}
+
+/**
+ * The facts whose values a machine wrote, drawn in code. UniFi's own words are
+ * kept, as the source names them; a VLAN is a plain number.
+ */
+export const MACHINE_FACTS = new Set(["unifi.fact.address", "unifi.fact.subnet"]);
+
+/**
+ * What a peek, a menu and the palette say of a thing without its close-up
+ * open: want is { kind, source, name } as parseThing() gives it, and m what
+ * page() says. Null where no such thing is read. c is what its close-up holds,
+ * since and by when and by which check engine its trouble began, url the page
+ * its source or its app has for it, and facts what the peek draws, [label,
+ * value], each a text of the snapshot or one of ours, a value a machine wrote
+ * marked as code. What it is tied to comes first, then what its source says.
+ */
+export function aboutThing(m, want) {
+  if (want.kind === "check" || want.kind === "problem") return aboutCheck(m, want);
+  const c = m.areas.map((a) => thingCloseup(a, want.kind, want.source, want.name)).find(Boolean);
+  if (!c) return null;
+  const row = c.thing ?? c[want.kind];
+  const check = want.kind === "app" ? row.row.check : m.checks.find((x) => row.told?.check === `${x.source}/${x.name}`);
+  const facts = [];
+  const add = (label, value, code = false) => value && facts.push([label, value, code]);
+  if (want.kind === "guest") add({ key: "col.host" }, (c.host?.name ?? row.host) && { name: c.host?.name ?? row.host });
+  for (const x of c.ties ?? []) add(x.role, { name: x.row.name });
+  if (want.kind === "app") {
+    add(
+      { key: "col.response" },
+      row.ms !== null && (row.ms < 1 ? { key: "ms.under" } : { key: "ms", args: { n: Math.round(row.ms) } }),
+    );
+    add({ key: "col.address" }, { name: row.row.link.url.replace(/^https?:\/\/|\/$/g, "") }, true);
+    add({ key: "col.check" }, row.row.check && { name: row.row.check.name });
+  }
+  if (want.kind === "stack")
+    add({ key: "col.running" }, { key: "stack.running", args: { running: row.running, n: row.total } });
+  if (want.kind === "route") add({ key: "col.sends_to" }, row.to && { name: row.to }, true);
+  if (want.kind === "resolver") for (const r of c.facts) add(r.title, r.value);
+  else if (c.thing) for (const f of row.facts) add(f.label, f.value, MACHINE_FACTS.has(f.label.key));
+  if (want.kind === "guest") add({ key: "col.says" }, row.says);
+  if (row.up > 0) add({ key: "col.up" }, { name: span(row.up) });
+  if (want.kind !== "app" && want.kind !== "resolver") add({ key: "col.source" }, { name: row.source });
+  return {
+    ...want,
+    name: row.name,
+    ref: want.name,
+    state: row.state,
+    c,
+    facts,
+    since: check?.failing && check.since ? check.since : null,
+    by: check?.failing ? check.source : "",
+    url: want.kind === "app" ? row.row.link.url : (m.tools.find((x) => x.link.name === row.source)?.link.url ?? null),
+  };
+}
+
+/** The same of a check or a problem of it, whose own trouble it is, and whose page is its check engine's. */
+function aboutCheck(m, want) {
+  const c = checkCloseup(m, want);
+  if (!c) return null;
+  const { check, stretch } = c;
+  const going = check.failing && check.since && !stretch?.to;
+  return {
+    ...want,
+    name: check.name,
+    ref: want.name,
+    state: check.state,
+    c,
+    facts: [
+      ...(check.area ? [[{ key: "col.area" }, { key: `area.${check.area}` }, false]] : []),
+      [{ key: "col.source" }, { name: check.source }, false],
+    ],
+    since: going ? check.since : null,
+    by: going ? check.source : "",
+    url: check.url || null,
+  };
 }
 
 /**

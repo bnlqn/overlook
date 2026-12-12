@@ -25,7 +25,7 @@ The specimen's invented homelab is not the demo's, so other names, other numbers
 | A3 | all | all | ember marks a problem, and nothing else | ember on counts of failing checks and missing sources (both gone with #225), failing reasons, failing results, and what a source says of its own things (F6, F7, R9, R10, L20, C6) | #231, #232, #233 | open |
 | A4 | lists, close-ups | all | up is the green icon alone, its word in `ink-2` | the word Up is green too | #231 | fixed |
 | A5 | overview | all | blue means new, and nothing else | the Backups tile's bars are blue | #228 | open |
-| A6 | all | all | Geist Mono for what a machine wrote: an address, a MAC, an image | list cells set addresses in Geist; a palette result sets an app's plain words in Mono | #231 set the lists'; #235 | open |
+| A6 | all | all | Geist Mono for what a machine wrote: an address, a MAC, an image | list cells set addresses in Geist; a palette result sets an app's plain words in Mono | #231 set the lists'; #235 the palette's | fixed |
 
 ### The frame
 
@@ -86,7 +86,7 @@ The specimen's invented homelab is not the demo's, so other names, other numbers
 | N7 | overview | all | a failing row says what fails and how often, "2 of the last 3" | "failed 1 of 3" and the area beneath, no reason | #227 | fixed |
 | N8 | overview | phone | the pill leaves and the chevron stays | the link out takes a line of its own in every row | #227 | fixed |
 | N9 | large's overview | all | problems, then failing, then notices, each group with its own mark | four problems and four failing checks run on in one list with no break | #227 | fixed |
-| N10 | overview | all | nothing for a quiet homelab: the rows are gone | the section stays, with "No check is down or failing" beneath its title | stays: #227 asks for the one line | deliberate |
+| N10 | overview | all | nothing for a quiet homelab: the rows are gone | the section stays, with "No check is down or failing" in one line, with the up mark | stays: #227 asks for the one line | deliberate |
 | N11 | overview | all | Needs you holds problems and failing checks, and Notices stand beside Chores | no Notices section, as before #227, which says notices move into Needs you; the headline counts them | #229 draws them beside Chores (see P1) | open |
 | N12 | overview | all | rows parted by hairlines alone | the same; the plan also leaves a gap between two problems that began more than ten minutes apart | stays: the picture decides the layout, and each row says when it began | deliberate |
 | N13 | overview, past five problems or five failing checks | all | not drawn | the first five of each, then "6 more", to Checks with that state | stays: the plan says so of problems, and a failing check is listed the same way | deliberate |
@@ -252,62 +252,63 @@ Looked at for a client, a guest, a host, a store, a certificate, a route, a segm
 
 | Id | Screen | Where | The picture | The page | Fixed by | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| V1 | palette | all | scopes All, Things, Screens and Controls | no Controls, and no control in the results | #235 | open |
-| V2 | palette | all | Esc as a key hint in the field | in the foot: "esc close" | #235 | open |
-| V3 | palette | all | the foot: the arrows move, Enter opens, ⌘ Enter opens in its source, `>` controls | move, open, close | #235 | open |
-| V4 | palette | all | the state icon, then the kind: "Guest" | the kind, then the icon, and a question mark on most rows; Films is listed twice, as a thing and as an app | #235 | open |
-| V5 | palette | all | key hints as outlined boxes, "g o" in lower case | filled boxes, G O, which vanish into the chosen row | #235 | open |
-| V6 | palette | all | the list scrolls under the foot with a whole last row | the last row is cut through its middle by the foot | #235 | open |
-| V7 | palette | phone | the field, the scopes and the results fill the screen | the same; key hints at the right and the foot still show, with no keyboard to use them | #235 | open |
-| V8 | lists, any name | desktop, rail | a peek after a short rest: the state pill, three facts, Open | nothing opens | #235 | open |
-| V9 | lists, any name | phone | a long press peeks | nothing | #235 | open |
-| V10 | a close-up's ⋯, a row, a filter chip | all | a menu of rows with icons and key hints, the chosen value ticked | no menu; a filter is the browser's own list of choices | #235 | open |
-| V11 | dialog | all | the control's own icon in the box | a bolt, whatever the control | #235 | open |
-| V12 | dialog | all | what it touches as rows with state icons in an outlined box, with no heading | an eyebrow, "What it will touch", and a line: "Overlook doesn't know what else depends on this." | #235; the sentence stays where nothing is known | open |
-| V13 | dialog | all | 24 px around each part, buttons of 32 px with 16 px inside | the parts stand further apart, and the button's words sit against its edge | #235 | open |
+| V1 | palette | all | scopes All, Things, Screens and Controls | no Controls, and no control in the results | #235. Controls are there once the owner is signed in and has granted one | fixed |
+| V2 | palette | all | Esc as a key hint in the field | in the foot: "esc close" | #235 | fixed |
+| V3 | palette | all | the foot: the arrows move, Enter opens, ⌘ Enter opens in its source, `>` controls | move, open, close | #235 | fixed |
+| V4 | palette | all | the state icon, then the kind: "Guest" | the kind, then the icon, and a question mark on most rows; Films is listed twice, as a thing and as an app | #235. The question mark stays, as the picture's printer has it: no check watches that thing | fixed |
+| V5 | palette | all | key hints as outlined boxes, "g o" in lower case | filled boxes, G O, which vanish into the chosen row | #235 | fixed |
+| V6 | palette | all | the list scrolls under the foot with a whole last row | the last row is cut through its middle by the foot | #235 | fixed |
+| V7 | palette | phone | the field, the scopes and the results fill the screen | the same; key hints at the right and the foot still show, with no keyboard to use them | #235, which hides the hints and the foot on a phone | fixed |
+| V8 | lists, any name | desktop, rail | a peek after a short rest: the state pill, three facts, Open | nothing opens | #235 | fixed |
+| V9 | lists, any name | phone | a long press peeks | nothing | #235 | fixed |
+| V10 | a close-up's ⋯, a row, a filter chip | all | a menu of rows with icons and key hints, the chosen value ticked | no menu; a filter is the browser's own list of choices | #235. A filter's menu is drawn by the browser from the page's styles; one that doesn't know `appearance: base-select` shows its own list, which works. A row's menu opens with `.`, as a ⋯ on every row would be a column of them | deliberate |
+| V11 | dialog | all | the control's own icon in the box | a bolt, whatever the control | #235. A control whose icon isn't known keeps the bolt | fixed |
+| V12 | dialog | all | what it touches as rows with state icons in an outlined box, with no heading | an eyebrow, "What it will touch", and a line: "Overlook doesn't know what else depends on this." | #235; the sentence stays where nothing is known | fixed |
+| V13 | dialog | all | 24 px around each part, buttons of 32 px with 16 px inside | the parts stand further apart, and the button's words sit against its edge | #235 | fixed |
 | V14 | dialog | phone | a sheet from the bottom, the primary on top | the same | matches; here so that it stays | fixed |
-| V15 | toast | all | says what came of it: "immich-server restarted" and "Portainer answered in 3.1 s" | says what was asked, "Restart jellyfin", then "jellyfin is running again · 14 s" | #235 | open |
-| V16 | toast, failed | all | the down icon in ember | the same octagon in yellow | #235 (see P6) | open |
-| V17 | toast, done | all | Undo alone; it goes by itself | Undo and a close icon | #235 | open |
-| V18 | any | all | `?` opens every key, in groups | nothing opens | #235 | open |
+| V15 | toast | all | says what came of it: "immich-server restarted" and "Portainer answered in 3.1 s" | says what was asked, "Restart jellyfin", then "jellyfin is running again · 14 s" | #235 | fixed |
+| V16 | toast, failed | all | the down icon in ember | the same octagon in yellow | #235, in ember as P6 asks | fixed |
+| V17 | toast, done | all | Undo alone; it goes by itself | Undo and a close icon | #235 | fixed |
+| V18 | any | all | `?` opens every key, in groups | nothing opens | #235 | fixed |
 | V19 | any, while a control runs | all | a band that says "Restarting immich-server", with a line that moves along its foot | the same, over the band for a missing source, each a line of its own on a phone too | #225 (F15) | fixed |
 
 ## Controls and fields
 
 | Id | Screen | Where | The picture | The page | Fixed by | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| K1 | any | all | a button has 14 px either side of its words, 12 px when small | 8 px at the left and 12 at the right, with or without an icon, so a button with no icon stands off centre: Cancel, Open in Proxmox | #236 | open |
-| K2 | any | all | the primary button carries the control's icon | Merge 4 updates has one; a dialog's has none | #236 | open |
-| K3 | any | all | a running button is grey and says "Restarting…"; one that can't be pressed is grey too | only the band says it is running | #236 | open |
-| K4 | any | all | plain links, "Show all", "Open in UniFi" with its arrow, have no edge | links out are outlined pills in a close-up, plain elsewhere | #236, #232 | open |
-| K5 | saved views, ranges, scopes, the look | light | the chosen part is white, raised, with an edge | a grey fill with no edge | #236 | open |
-| K6 | the same | all | the switch is a `sunk` well with a line around it | no well in either look, only a line | #236 | open |
-| K7 | the same | phone | a switch wider than the screen scrolls inside its own ends | it is cut through a word, "Resta", with no fade | #236 | open |
+| K1 | any | all | a button has 14 px either side of its words, 12 px when small | 8 px at the left and 12 at the right, with or without an icon, so a button with no icon stands off centre: Cancel, Open in Proxmox | #236. Small in a section, a close-up's head and a toast, as the picture's Update | fixed |
+| K2 | any | all | the primary button carries the control's icon | Merge 4 updates has one; a dialog's has none | #236. A control with no icon of its own goes without | fixed |
+| K3 | any | all | a running button is grey and says "Restarting…"; one that can't be pressed is grey too | only the band says it is running | #236 | fixed |
+| K4 | any | all | plain links, "Show all", "Open in UniFi" with its arrow, have no edge | links out are outlined pills in a close-up, plain elsewhere | #236, #232. Show all under a list stays a small pill, as the picture of a list has it | fixed |
+| K5 | saved views, ranges, scopes, the look | light | the chosen part is white, raised, with an edge | a grey fill with no edge | #236 | fixed |
+| K6 | the same | all | the switch is a `sunk` well with a line around it | no well in either look, only a line | #236 | fixed |
+| K7 | the same | phone | a switch wider than the screen scrolls inside its own ends | it is cut through a word, "Resta", with no fade | #236. Its ends cut the part, under the well's own line, with no fade, as in the picture | fixed |
 | K8 | Settings, Lookups | all | a toggle 36 by 20 px, ink when on | the same | matches; here so that it stays | fixed |
 | K9 | lists, signed in | all | a 16 px checkbox, ink with a drawn tick | the same | matches; here so that it stays | fixed |
 | K10 | sign-in, set-up, a close-up's forms | all | a 36 px field in `sunk` with a line-3 edge, its label over it, its help under it | the same | matches; the wrong value is K11 | fixed |
-| K11 | sign-in, set-up | all | a wrong value: an ember edge, the down icon and the reason under the field | not seen: the demo has no server to refuse one | #236 looks at it against a running Overlook | open |
-| K12 | lists | all | a choice opens a menu in the design's look | the browser's own | #236, with V10 | open |
-| K13 | Settings, Ties | all | a copy block: `sunk`, names in `ink-3`, values in `ink-1`, Copy at the top right | the same on a desktop; on a phone Copy covers the first line and long lines are cut | #236 | open |
+| K11 | sign-in, set-up | all | a wrong value: an ember edge, the down icon and the reason under the field | not seen: the demo has no server to refuse one | #236, seen against a running Overlook with a wrong code, a wrong address and a refused key. The reason is under the field it is about; one about no field stays by the button | fixed |
+| K12 | lists | all | a choice opens a menu in the design's look | the browser's own | #235 for a chip's, #236 for a field's and the language's; a browser that can't be given a menu's look shows its own | fixed |
+| K13 | Settings, Ties | all | a copy block: `sunk`, names in `ink-3`, values in `ink-1`, Copy at the top right | the same on a desktop; on a phone Copy covers the first line and long lines are cut | #236. On a phone the lines begin under Copy, and scroll sideways inside the block | fixed |
 | K14 | a guest's close-up | all | a log: the time, a notice's mark, the line, and a Follow toggle | none | stays: no adapter reads a log, and new data is outside #222 | deliberate |
-| K15 | any | all | an icon button is 32 px with `radius-3`, 44 on a phone | 28 px for fold, refresh and pin, at every width; a close-up's close is 32 px and round | #236 | open |
+| K15 | any | all | an icon button is 32 px with `radius-3`, 44 on a phone | 28 px for fold, refresh and pin, at every width; a close-up's close is 32 px and round | #236. On a phone 32 px are drawn, as in the picture, and 44 answer | fixed |
+| K16 | any | all | a switch reads aloud as a radio group (pieces.md) | a group of buttons, the chosen one pressed | stays: each part is reached with Tab as every other button is, and the arrow keys walk the list | deliberate |
 
 ## Waiting and setting up
 
 | Id | Screen | Where | The picture | The page | Fixed by | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| E1 | small's Network and Storage | all | a tile with an icon in a box, a square in each corner, "Nothing reads your network yet.", the sources that would fill it as chips, and "Copy the YAML to add one" | "Nothing here yet" under the title, on a bare canvas | #237 | open |
-| E2 | small's People | all | the same tile | one sentence under the title | #237 | open |
-| E3 | small's overview | all | a section with nothing in it says so with the up mark: "No chores waiting" | "A quiet week: nothing went down." in a box, with no mark; Chores is left out | #237 | open |
-| E4 | a list where nothing matches | all | one line, and the way out beside it | "Nothing matches." 16 px from the edge while the rows begin at 20, with Clear far off in the bar | #237 | open |
-| E5 | any, while it reads | all | the screen's shape in still grey, and "Waiting on UniFi…" when it takes long | not seen: the demo's snapshot is there at once, and the page has no such piece in its code | #237 | open |
-| E6 | Network with Standby DNS missing | all | its last figure in `ink-3` with "read 14:02", or a dash and why | the figures left are added up, with "from 2 of 3 sources" in one tile and nothing elsewhere | #237 | open |
-| E7 | a close-up, signed out | all | one pill in the control's place: "Sign in to restart" | a pill for every control, "Sign in to start", "Sign in to shut down", and "Sign in to say more of it" | #237 | open |
-| E8 | sign-in | all | the mark's field of squares lies behind the name, fading to every side | it starts at the top left corner and fades to the right, so the name stands beside it | #237 | open |
-| E9 | sign-in | all | the tile is 360 px with 20 px inside, 24 px under the name | the tile stands closer, with 14 px inside | #237 | open |
-| E10 | set-up | all | each step a tile: "Step 1 of 3", its title, its fields, the primary button, corner squares | the title and the words stand on the canvas, and the tile holds one field and Continue; no step is counted | #237 | open |
-| E11 | set-up | all | "Try it", then a pill that says Reading and what was read | not seen past the first step, which asks for the code from the log | #237 looks at it against a running Overlook | open |
-| E12 | set-up | desktop, rail | a 560 px column, the mark's field behind its head | the column is 560 px; the field is E8's | #237 | open |
+| E1 | small's Network and Storage | all | a tile with an icon in a box, a square in each corner, "Nothing reads your network yet.", the sources that would fill it as chips, and "Copy the YAML to add one" | a tile with the sources Overlook has an adapter for; it copies the YAML of the first | #237 | fixed |
+| E2 | small's People | all | the same tile | the tile, with no source to add: people come from the owner, so the page's own button adds one | #237 | deliberate |
+| E3 | small's overview | all | a section with nothing in it says so with the up mark: "No chores waiting" | each says so with the up mark, on the overview, Chores and Unwatched | #237 | fixed |
+| E4 | a list where nothing matches | all | one line, and the way out beside it | one line at 20 px, with Clear beside it | #237 | fixed |
+| E5 | any, while it reads | all | the screen's shape in still grey, and "Waiting on UniFi…" when it takes long | the shape in still grey, and the sources a read still waits on once it takes three seconds | #237 | fixed |
+| E6 | Network with Standby DNS missing | all | its last figure in `ink-3` with "read 14:02", or a dash and why | a dash and why, in `ink-3`, in the DNS list and the chart. Overlook keeps no last figure, so none is shown | #237 | fixed |
+| E7 | a close-up, signed out | all | one pill in the control's place: "Sign in to restart" | one pill, for a restart where there is one | #237 | fixed |
+| E8 | sign-in | all | the mark's field of squares lies behind the name, fading to every side | the field lies behind the name and fades to every side | #237 | fixed |
+| E9 | sign-in | all | the tile is 360 px with 20 px inside, 24 px under the name | 360 px, 20 px inside, 24 px under the name | #237 | fixed |
+| E10 | set-up | all | each step a tile: "Step 1 of 3", its title, its fields, the primary button, corner squares | three numbered tiles with corner squares | #237 | fixed |
+| E11 | set-up | all | "Try it", then a pill that says Reading and what was read | seen against a running Overlook: the same pill and words. They stand under the button, whose line also links to the key's README section, and the step holds every adapter, since a homelab runs several | #237 | deliberate |
+| E12 | set-up | desktop, rail | a 560 px column, the mark's field behind its head | E8's field, fainter, since setup has a sentence to read over it | #237 | deliberate |
 
 ## On a phone
 
@@ -315,7 +316,7 @@ The phone chapter of the specimen draws the overview and a close-up again. Its d
 
 | Id | Screen | Where | The picture | The page | Fixed by | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| M1 | all | phone | every target is 44 px | pills are 32 px tall, the saved views and the language 28, the icon buttons 28, the look's switch 24 | #236 | open |
+| M1 | all | phone | every target is 44 px | pills are 32 px tall, the saved views and the language 28, the icon buttons 28, the look's switch 24 | #236. What the picture draws smaller, such as a small pill or a name in a list, answers over 44 px without being drawn so; a link in a line of words is as tall as its line. The smoke test presses each | fixed |
 
 ## Left for the last comparison
 

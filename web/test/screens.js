@@ -133,7 +133,7 @@ export const SCREENS = {
     shows: [
       ["the headline's eyebrow", ".status .eyebrow"],
       ["the sentence", ".status h1"],
-      ["Needs you's line, that nothing does", "#needs-n"],
+      ["Needs you's line, that nothing does", "#needs .quiet", 1],
       ["the tile of the one area it has", "#areas .area-tile", 1],
     ],
     without: [
@@ -271,25 +271,139 @@ export const SCREENS = {
 
   // What opens over the page: the palette, and a control's dialog (#235).
   palette: {
-    visits: /^palette-(desktop|phone)-/,
-    shows: [],
+    visits: /^palette(-servers)?-(desktop|phone)-/,
+    shows: [
+      ["the field", ".palette #palette-q"],
+      ["the way out of it", ".palette .pal-close"],
+      ["the scopes", ".palette [data-scope]", 4],
+      ["a group's eyebrow", ".palette .pal-group"],
+      ["a result", ".palette [role=option]"],
+    ],
+    without: [],
+  },
+  paletteFoot: {
+    visits: /^palette(-servers)?-desktop-/,
+    shows: [["the foot's keys", ".palette footer span > kbd:first-of-type", 4]],
+    without: [],
+  },
+  peek: {
+    visits: /^peek-(desktop|phone)-/,
+    shows: [
+      ["the kind's icon", ".peek .peek-name > svg"],
+      ["the state pill", ".peek .pill", 1],
+      ["three facts", ".peek dt", 3],
+      ["the way in", ".peek .peek-open"],
+    ],
+    without: [],
+  },
+  menu: {
+    visits: /^menu-(desktop|phone)-/,
+    shows: [
+      ["the menu", ".thing-menu", 1],
+      ["a row with its icon", ".thing-menu [role=menuitem] svg", 3],
+      ["the line between its groups", ".thing-menu hr", 1],
+    ],
     without: [],
   },
   dialog: {
-    visits: /^controls-(confirm|stopping)-/,
-    shows: [],
+    visits: /^controls-(confirm|stopping)-(desktop|phone)-/,
+    shows: [
+      ["the control's icon", "dialog.ctl .ibox svg"],
+      ["the question", "dialog.ctl h2"],
+      ["the source it goes through", "dialog.ctl .meta"],
+      ["its buttons", "dialog.ctl .ctl-foot button", 2],
+    ],
+    without: [["a heading over what it touches", "dialog.ctl .eyebrow"]],
+  },
+  toast: {
+    visits: /^controls-(toast|failed)-(desktop|phone)-/,
+    shows: [
+      ["the outcome's icon", ".toast svg"],
+      ["what came of it", ".toast b"],
+    ],
+    without: [],
+  },
+  keys: {
+    visits: /^keys-(desktop|phone)-/,
+    shows: [
+      ["the sheet's eyebrow", "dialog.keys h2.eyebrow"],
+      ["the groups", "dialog.keys h3.eyebrow", 4],
+      ["a key's hint", "dialog.keys dd kbd"],
+    ],
     without: [],
   },
 
   // Signing in and setting up (#237).
   signin: {
     visits: /^signin-/,
-    shows: [],
+    shows: [
+      ["the mark", ".hello .mark", 1],
+      ["the name", ".hello h1", 1],
+      ["the tile", ".tile", 1],
+      ["the password's field", ".tile input", 1],
+      ["the one button", ".tile .action.strong", 1],
+    ],
+    without: [],
+  },
+  // A value that was refused: a password, and an address where nothing listens (#236).
+  refused: {
+    visits: /^(signin-refused|setup-tried)-/,
+    shows: [
+      ["the field refused", '[aria-invalid="true"]', 1],
+      ["why, beneath it", ".ask + .refused", 1],
+      ["its mark", ".refused .si"],
+    ],
     without: [],
   },
   setup: {
-    visits: /^setup-/,
-    shows: [],
+    visits: /^setup-(desktop|phone)-/,
+    shows: [
+      ["the mark", ".hello .mark", 1],
+      ["the title", ".hello h1", 1],
+      ["the step's tile", ".step.squares", 1],
+      ["the step's number", ".step > .eyebrow", 1],
+      ["the step's title", ".step > h2", 1],
+      ["its primary button", ".step .action.strong", 1],
+    ],
     without: [],
+  },
+  // Setup once two sources have been tried, one of which answered.
+  tried: {
+    visits: /^setup-tried-/,
+    shows: [
+      ["the second step", "#read.squares", 1],
+      ["the source that answered", ".pill.is-up", 1],
+      ["the source that didn't", ".pill.is-down", 1],
+      ["the third step", "#files.squares", 1],
+      ["the two files", ".file", 2],
+    ],
+    without: [["the code's step", "#code"]],
+  },
+
+  // What a screen shows until the first snapshot comes, and where nothing fills it (#237).
+  waiting: {
+    visits: /^waiting-/,
+    shows: [
+      ["the head's shape", ".wait-head", 1],
+      ["the section's shape", ".wait-rows", 1],
+      ["the source waited on", ".wait-on", 1],
+    ],
+    without: [["the screen's own head", ".screen-head"]],
+  },
+  nothing: {
+    visits: /^small-(network|storage|servers)-/,
+    shows: [
+      ["the tile", ".nothing.squares", 1],
+      ["the area's icon", ".nothing .ibox", 1],
+      ["the sentence", ".nothing h2", 1],
+      ["a source that would fill it", ".nothing .fact-chip"],
+      ["the way to add one", ".nothing [data-copy-yaml]", 1],
+    ],
+    without: [["a list", ".tbl"]],
+  },
+  nobody: {
+    visits: /^small-people-/,
+    shows: [["the tile", ".nothing.squares", 1]],
+    without: [["a way to add a source", ".nothing .action"]],
   },
 };

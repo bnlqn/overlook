@@ -3,7 +3,7 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { anchor, dotenv, readme, scalar, yaml } from "../js/config.js";
+import { anchor, dotenv, example, readme, scalar, yaml } from "../js/config.js";
 import { setWords } from "../js/text.js";
 
 const adapters = [
@@ -65,6 +65,31 @@ sources:
       ca: "pve root.pem"
 
 # apps:
+`,
+  );
+});
+
+test("the YAML that adds a source has what the source can't be read without, at its example address", () => {
+  setWords({ "setup.adapter.unifi": "UniFi Network" });
+  const unifi = {
+    key: "unifi",
+    asks: [
+      { field: "name", optional: true },
+      { field: "url", example: "https://unifi.example.com" },
+      { field: "key", key: true },
+      { field: "sites", list: true, example: "home shed" },
+    ],
+  };
+  assert.equal(
+    example(unifi, readme("0.5.0")),
+    `sources:
+  unifi:
+    # UniFi Network: https://github.com/bnlqn/overlook/blob/v0.5.0/README.md#unifi-network
+    - url: https://unifi.example.com
+      key: \${UNIFI_KEY}
+      sites:
+        - home
+        - shed
 `,
   );
 });

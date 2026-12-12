@@ -7,6 +7,7 @@ import {
   AREAS,
   checkAddress,
   factColumn,
+  MACHINE_FACTS,
   NOT_WELL,
   narrow,
   RECENT,
@@ -199,10 +200,6 @@ export const stateIcon = (state, spoken = false, size = 16) =>
 
 /** A state's word. */
 export const word = (state) => t(`state.${state}`);
-
-/** A state in a pill, its icon before its word. */
-const pill = (state) =>
-  `<span class="pill is-${STATE_ICON[state]}">${stateIcon(state, false, 12)}${word(state)}</span>`;
 
 /**
  * The colours of a result that passed and one that failed, from the tokens,
@@ -485,6 +482,13 @@ export function section(s, i, product = "") {
   return `<section class="lst${kind ? " kinds" : ""}" style="--i:${i}"><header class="lst-head"><div><h2>${say(s.title)}</h2><p>${esc(s.source ?? "")}</p></div></header>${more(rows, kept.size)}</section>`;
 }
 
+/** A section with nothing wrong or waiting in it: one line with the up mark (docs/design/pieces.md, All quiet). */
+export const quiet = (words) => `<p class="quiet">${stateIcon("up")}${words}</p>`;
+
+/** A list where nothing matches: one line, and the way out beside it. */
+export const noMatch = () =>
+  `<p class="empty no-match">${t("list.empty")}<button type="button" class="link" data-clear>${t("list.clear")}</button></p>`;
+
 /** How many rows a list draws before "N more" and "Show all". */
 export const LIMIT = 200;
 
@@ -565,8 +569,10 @@ const stateChip = (rows) => chipOf(rows, "state", "col.state", word, STATES);
 /**
  * The bar above a table: the search field, which / reaches (shell.js), a chip
  * for each column worth filtering by, with a menu of its values and their
- * counts, the count of rows shown, and Clear while anything is set. A phone
- * folds the chips not set behind one, Filter, which shell.js opens.
+ * counts, the count of rows shown, and Clear while anything is set
+ * and a row is left; with none, Clear is beside the line that says so
+ * (noMatch). A phone folds the chips not set behind one, Filter, which
+ * shell.js opens.
  */
 export function listBar({ label, chips, view, shown, total }) {
   const set = chips.some((c) => view[c.id]) || view.q || view.view;
@@ -574,7 +580,7 @@ export function listBar({ label, chips, view, shown, total }) {
   const fold = chips.length
     ? `<button type="button" class="chip fold" data-chips aria-expanded="false">${svg("filter")}${t("list.filter")}</button>`
     : "";
-  return `<div class="list-bar"><label class="search">${svg("search")}<input type="search" data-search value="${esc(view.q ?? "")}" placeholder="${search}" aria-label="${search}" autocomplete="off">${key("/")}</label>${fold}${chips.map((c) => chip(c, view)).join("")}<span class="list-end"><span class="list-count">${t("list.count", { shown, total })}</span>${set ? `<button type="button" class="link" data-clear>${t("list.clear")}</button>` : ""}</span></div>`;
+  return `<div class="list-bar"><label class="search">${svg("search")}<input type="search" data-search value="${esc(view.q ?? "")}" placeholder="${search}" aria-label="${search}" autocomplete="off">${key("/")}</label>${fold}${chips.map((c) => chip(c, view)).join("")}<span class="list-end"><span class="list-count">${t("list.count", { shown, total })}</span>${set && shown ? `<button type="button" class="link" data-clear>${t("list.clear")}</button>` : ""}</span></div>`;
 }
 
 /**
@@ -672,10 +678,21 @@ const homeOf = (kind) =>
 const areaIcon = (area) => PAGES.find((p) => area && p.area === area)?.icon ?? "check";
 
 /** The icon of a kind of thing, which a list's tab has. */
-export const kindIcon = (kind) => LISTED[kind]?.[2] ?? (kind === "person" ? "people" : homeOf(kind).icon);
+export const kindIcon = (kind) =>
+  LISTED[kind]?.[2] ?? (judged(kind) ? "check" : kind === "person" ? "people" : homeOf(kind).icon);
+
+/** Whether a kind is a check or a problem of one, which is no thing of a list. */
+const judged = (kind) => kind === "check" || kind === "problem";
 
 /** What a kind of thing is called, as its list is. */
 export const kindWords = (kind) => LISTED[kind]?.[1] ?? (kind === "app" ? "kind.app" : `things.${kind}`);
+
+/** What one of a kind is called, as a peek and the palette say it. */
+export const kindWord = (kind) => (judged(kind) ? "col.check" : `kind.${kind}`);
+
+/** A state as a pill, where the state is the subject: a close-up's head and a peek. */
+export const statePill = (state) =>
+  `<span class="pill is-${STATE_ICON[state]}">${stateIcon(state, false, 12)}${word(state)}</span>`;
 
 // ── The close-up ─────────────────────────────────────────────────────────
 
@@ -741,7 +758,7 @@ export function frame({
     `<button type="button" class="icon-btn" ${data} aria-label="${esc(t(words))}">${svg(icon)}</button>`;
   return `<header class="cu-head">
     <div class="cu-top"><p class="trail">${area ? `<span>${t(`area.${area}`)}</span>${svg("chevron")}` : ""}<a href="#" data-close>${t(list)}</a></p>${button("data-fill", "expand", "closeup.fill")}${button("data-copy-address", "copy", "closeup.copy")}${button("data-close", "close", "closeup.close")}</div>
-    <div class="cu-title"><span class="cu-logo">${logo ?? svg(kindIcon(kind))}</span><div><div class="cu-name"><h2 id="cu-name" tabindex="-1">${esc(h.name)}</h2>${h.seen?.new ? newMark() : ""}</div><p class="cu-status">${h.state ? `${pill(h.state)}` : ""}${status ? `<span>${status}</span>` : ""}</p></div></div>
+    <div class="cu-title"><span class="cu-logo">${logo ?? svg(kindIcon(kind))}</span><div><div class="cu-name"><h2 id="cu-name" tabindex="-1">${esc(h.name)}</h2>${h.seen?.new ? newMark() : ""}</div><p class="cu-status">${h.state ? statePill(h.state) : ""}${status ? `<span>${status}</span>` : ""}</p></div></div>
     ${head.length ? `<dl class="cu-facts">${head.map((f) => `<div>${factRows([f])}</div>`).join("")}</dl>` : ""}
     <div class="cu-controls">${tool ? `<a class="cu-out" href="${esc(tool.url)}" target="_blank" rel="noopener">${t("closeup.open", { source: h.source })}${svg("out")}</a>` : ""}</div>
   </header>
@@ -788,7 +805,7 @@ const HELD = 12;
  */
 export function tiesDrawing(me, { left = [], top = [], bottom = [], right = [] }) {
   const inner = (x) =>
-    `${svg(x.kind === "check" ? "check" : kindIcon(x.kind))}<span class="title">${esc(x.name)}</span>${x.state ? stateIcon(x.state, true, 12) : ""}`;
+    `${svg(kindIcon(x.kind))}<span class="title">${esc(x.name)}</span>${x.state ? stateIcon(x.state, true, 12) : ""}`;
   const node = (x) =>
     `<li>${x.href ? `<a class="tn" href="${x.href}">${inner(x)}</a>` : `<span class="tn">${inner(x)}</span>`}</li>`;
   const groups = (all) =>
@@ -819,7 +836,7 @@ export const tiedThing = (kind, r) => ({
 function ownCharts(charts, h, range, now) {
   const week = charts.find((c) => !c.measures && c.series[0].hours.length >= 168);
   const drawn = charts.map((c) =>
-    chart({ ...c, lacking: [], stretches: h.told?.stretches }, range, now, { bare: true }),
+    chart({ ...c, lacking: [], silent: [], stretches: h.told?.stretches }, range, now, { bare: true }),
   );
   return rangeSwitch(charts, range) + drawn.join("") + (week ? busiestHours(week.series[0].hours, now) : "");
 }
@@ -1044,9 +1061,6 @@ export function judgedCloseup(c, now) {
 
 /** An event's mark: the state it brought, or its icon in its tone. */
 export const eventMark = (m) => (m.state ? stateIcon(m.state) : `<span class="tone-${m.tone}">${svg(m.icon)}</span>`);
-
-// The facts whose values a machine wrote, in code. A VLAN is a plain number.
-const MACHINE_FACTS = new Set(["unifi.fact.address", "unifi.fact.subnet"]);
 
 /** Where a fact the owner's is kept, said: the config's, which can't be changed on the page, or set on it. */
 export const keptIn = (from) => (from === "config" ? t("tie.config") : t("tie.set"));
@@ -1324,7 +1338,7 @@ function listOf({ id, title, sources = [], sub, holds, columns, all, rows, cells
     head: `<div><h2 id="${id}-title">${title}</h2><p>${sub ?? esc(list(sources))}</p></div>`,
     holds: holds ?? sub ?? t("list.holds", { n, sources }),
     bar: `${views}${listBar({ label: title, chips: worth, view, shown: rows.length, total: n })}`,
-    body: `${table(columns, body, view, counted)}${rows.length ? "" : `<p class="empty">${t("list.empty")}</p>`}`,
+    body: `${table(columns, body, view, counted)}${rows.length ? "" : noMatch()}`,
     said: sortedBy(columns, view, counted),
   };
 }
@@ -1715,8 +1729,12 @@ export function resolversTable(all, view) {
     name: named(r.state, "dns", r.name, `href="${thingAddress("resolver", r.source, r.name, r.product)}"`),
     blocking: r.blocking ? say(r.blocking) : "",
     says: r.detail ? say(r.detail) : "",
-    lookups: r.lookups === null ? "" : number(r.lookups),
-    blocked: r.blocked === null ? "" : t("percent", { n: r.blocked }),
+    lookups: r.silent ? `<span class="gone">—</span>` : r.lookups === null ? "" : number(r.lookups),
+    blocked: r.silent
+      ? `<span class="gone">— ${t("setup.didnt")}</span>`
+      : r.blocked === null
+        ? ""
+        : t("percent", { n: r.blocked }),
   }));
   return listOf({
     id: "resolvers",
@@ -1871,7 +1889,7 @@ export function areaTile({ area, state, holds, figure, ticks, foot }) {
     ? `<span class="tv">${figured(figure.value)}${figure.unit ? `<small> ${say(figure.unit)}</small>` : ""}</span><span class="tl">${say(figure.label)}</span>`
     : "";
   return `<a class="area-tile" data-area="${area}" href="${to(href)}">
-    <span class="tile-h"><span class="ibox">${svg(icon)}</span><span class="nm"><b>${t(`area.${area}`)}</b><span>${sideBySide(holds.map(say))}</span></span>${state ? pill(state) : ""}</span>
+    <span class="tile-h"><span class="ibox">${svg(icon)}</span><span class="nm"><b>${t(`area.${area}`)}</b><span>${sideBySide(holds.map(say))}</span></span>${state ? statePill(state) : ""}</span>
     ${what}${ticks ? hourTicks(ticks) : ""}
     <span class="ts">${foot.mark ? stateIcon(foot.mark, true, 12) : ""}<span>${foot.text.map(say).join(" · ")}</span></span></a>`;
 }
@@ -2257,9 +2275,10 @@ export function chart(c, range, now, { bare = false } = {}) {
   const colours = c.measures ? lineColours(series) : seriesColours(series.length);
   const stretches = c.stretches ?? [];
   const over = n <= 24 ? t("chart.day") : t("chart.all", { ms: n * 3600e3 });
+  const gone = c.silent.length ? `<span class="gone">${t("source.no_answer", { names: c.silent })}</span>` : "";
   const head = bare
     ? `<h4 class="eyebrow">${say(c.title)} · ${over}</h4>`
-    : `<div><h2 class="tile-title">${say(c.title)}${by(c)}</h2><p class="detail">${[over, fromSources(c)].filter(Boolean).join(" · ")}</p></div>`;
+    : `<div><h2 class="tile-title">${say(c.title)}${by(c)}</h2><p class="detail">${[over, fromSources(c), gone].filter(Boolean).join(" · ")}</p></div>`;
   return `<section class="${bare ? "chart bare" : "tile chart"}">
     <div class="chart-head">${head}${series.length > 1 ? legend(series, colours) : ""}</div>
     ${c.measures ? lines(series, colours, now, { stretches }) : bars(series, colours, now, { stretches, sources: c.sources.map(last) })}

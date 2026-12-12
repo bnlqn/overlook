@@ -2,12 +2,13 @@
 // engines give and of the apps and tools none of them watches. It writes what
 // page() says (page.js) and decides nothing.
 
-import { checksTable, findingsTable, listTabs, summary, unwatchedTable } from "./draw.js";
+import { checksTable, findingsTable, listTabs, quiet, summary, unwatchedTable } from "./draw.js";
 import { drawList, drawTabs, listen, walk } from "./lists.js";
 import { checkList, parseView } from "./page.js";
 import { HERE } from "./pages.js";
 import { start } from "./shell.js";
 import { t } from "./text.js";
+import { nothing } from "./waiting.js";
 
 // How the list is looked at, kept in the address, so that a link or a reload
 // shows the same rows.
@@ -32,14 +33,30 @@ function draw(m) {
     findings
       ? [[{ key: "findings.summary", args: { n: m.findings?.rows.length ?? 0 } }]]
       : unwatched
-        ? [[n ? { key: "unwatched.summary", args: { n } } : { key: "unwatched.none" }]]
+        ? n
+          ? [[{ key: "unwatched.summary", args: { n } }]]
+          : []
         : m.checks.length
           ? [
               [{ key: "status.checks", args: { n: m.checks.length } }],
               ...(m.problems.length ? [[{ key: "status.problems", args: { n: m.problems.length } }]] : []),
             ]
-          : [[{ key: "area.no_checks" }]],
+          : [],
   );
+  nothing(
+    $("nothing"),
+    !unwatched &&
+      !findings &&
+      !m.checks.length && {
+        icon: "check",
+        title: t("status.no_checks"),
+        about: t("setup.group.checkengines_ask"),
+        fills: (a) => a.kind === "checkengine",
+      },
+    m.version,
+  );
+  $("quiet").hidden = !unwatched || n > 0;
+  $("quiet").innerHTML = quiet(t("unwatched.none"));
   show(LIST);
 }
 

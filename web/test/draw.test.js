@@ -350,7 +350,7 @@ test("the stretches the check engines remember are washed behind a chart, a line
   const said = moments(html).find(([from]) => from === +at(12));
   assert.match(said[1], /Photos.*Down/);
   const drawn = chart(
-    { title: { name: "Memory" }, measures: true, sources: [], lacking: [], series: one, stretches },
+    { title: { name: "Memory" }, measures: true, sources: [], lacking: [], silent: [], series: one, stretches },
     24,
     now,
   );
@@ -451,6 +451,7 @@ test("a chart's legend is in its colours over the hours picked, those past three
     measures: true,
     sources: [{ name: "Cluster" }],
     lacking: [],
+    silent: [],
     series: Array.from({ length: 10 }, (_, k) => ({ label: { name: `h${k}` }, hours: Array(48).fill(k) })),
   };
   const html = chart(cpu, 24, now);
@@ -469,11 +470,13 @@ test("a chart's legend is in its colours over the hours picked, those past three
     adds: true,
     sources: [{ name: "Primary", hours: Array(24).fill(1) }],
     lacking: ["<i>IoT</i>"],
+    silent: ["<b>Standby</b>"],
     series: [{ label: { name: "Lookups" }, hours: [...Array(23).fill(1), 1000] }],
   };
   const added = chart(lookups, Number.POSITIVE_INFINITY, now);
   assert.match(added, /figure\.of_sources/, "it says it's from some of its sources");
   assert.doesNotMatch(added, /<i>IoT/, "and names the others, escaped");
+  assert.match(added, /<span class="gone">source\.no_answer<\/span>/, "and that one didn't answer");
   assert.match(added, /<p class="says">Lookups 1,023 · Busiest 14:00, with 1,000<\/p>/);
   assert.doesNotMatch(added, /class="legend"/, "one series needs no legend");
   assert.equal(rangeSwitch([lookups], 24), "", "a day has no other range");

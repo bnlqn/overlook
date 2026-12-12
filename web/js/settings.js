@@ -10,7 +10,7 @@ import { keptIn, kindWords, link, stateIcon, TONE } from "./draw.js";
 import { HERE, to } from "./pages.js";
 import { partsNav } from "./parts.js";
 import { start } from "./shell.js";
-import { code, esc, t } from "./text.js";
+import { esc, t, yamlCode } from "./text.js";
 import { can, keyOf, needsPassword, report, say } from "./yours.js";
 
 const $ = (id) => document.getElementById(id);
@@ -89,7 +89,7 @@ async function draw(m) {
     why +
     signin +
     (text
-      ? `<div class="copy-block"><button type="button" class="action" data-copy><span>${t("ties.copy")}</span></button><pre>${code(text)}</pre></div>`
+      ? `<div class="copy-block"><button type="button" class="action" data-copy><span>${t("ties.copy")}</span></button><pre>${yamlCode(text)}</pre></div>`
       : "");
   $("kept-body").dataset.text = text;
 }

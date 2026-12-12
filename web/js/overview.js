@@ -16,6 +16,7 @@ import {
   legend,
   more,
   needRows,
+  quiet,
   seriesColours,
   seriesOf,
   sparkline,
@@ -63,8 +64,8 @@ function renderStatus({ lit, headline, summary: about, facts, day }, read) {
 }
 
 // What needs the owner: the problems, then the checks failing, counted in the
-// section's head, which says alone that there is none. With no check, nothing
-// can say so, and the headline says why.
+// section's head, or one line that there is none. With no check, nothing can
+// say so, and the headline says why.
 function renderNeeds(needs, now) {
   $("needs").hidden = !needs;
   if (!needs) return;
@@ -73,9 +74,8 @@ function renderNeeds(needs, now) {
     problems.length && t("week.problems", { n: problems.length }),
     failing.length && t("needs.failing", { n: failing.length }),
   ].filter(Boolean);
-  $("needs-n").textContent = counts.length ? sideBySide(counts) : t("needs.none");
-  $("needs-list").hidden = !counts.length;
-  $("needs-list").innerHTML = needRows(needs, now);
+  $("needs-n").textContent = counts.length ? sideBySide(counts) : "";
+  $("needs-list").innerHTML = needRows(needs, now) || `<li>${quiet(t("needs.none"))}</li>`;
 }
 
 // The close-up the address names, of a problem or of a check, over the page.
@@ -120,7 +120,7 @@ function renderEvents({ items, empty }, now) {
         (it, i) => `<li style="--i:${i}">
     <time class="at" datetime="${new Date(it.at).toISOString()}" title="${when(it.at, now)}">${stamp(it.at, now)}</time><span class="mark">${eventMark(it.mark)}</span><span class="feed-text">${say(it.text)}</span><span class="from">${it.about.map(say).join(" · ")}</span></li>`,
       )
-      .join("") || `<li class="empty">${say(empty)}</li>`;
+      .join("") || `<li>${quiet(say(empty))}</li>`;
 }
 
 // ── Since the browser last looked: what the sources remember of what
@@ -243,7 +243,6 @@ function renderApps({ links, compact, columns }) {
 // marked done on its list (ADR 0010) ───────────────────────────────────────
 
 function renderChores({ updates, due, week, next }, now) {
-  $("chores-block").hidden = !updates.length && !due.length && !week.length && !next;
   const merge = `<span class="tone-ink">${svg("pr")}</span>`;
   const groups = [
     [
@@ -269,9 +268,9 @@ function renderChores({ updates, due, week, next }, now) {
     <h3 class="group-head">${mark}<span>${name}</span><span class="n">${number(rows.length)}</span></h3>${more(rows, 5)}</div>`,
       )
       .join("") ||
-    // With nothing waiting, due or this week, the block shows only for a chore
-    // after it, and with none, it's hidden.
-    (next ? `<div class="empty tile">${t("chores.next", { name: next.name, at: next.from })}</div>` : "");
+    // With nothing waiting, due or this week, the block says so, and which
+    // chore comes after it, if one does.
+    `<div class="tile">${quiet(next ? t("chores.next", { name: next.name, at: next.from }) : t("chores.nothing"))}</div>`;
 }
 
 $("apps").addEventListener("click", (e) => {

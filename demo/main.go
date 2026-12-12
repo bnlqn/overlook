@@ -24,6 +24,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/bnlqn/overlook/internal/config"
 	"github.com/bnlqn/overlook/internal/memory"
 	"github.com/bnlqn/overlook/internal/snapshot"
 	"github.com/bnlqn/overlook/web"
@@ -235,6 +236,19 @@ func draw(out string, snap []byte) error {
 		return err
 	}
 	if err := put("settings.json", settings); err != nil {
+		return err
+	}
+	// What the server says at /sources.json: no reading waits, and what each
+	// adapter asks.
+	adapters, err := config.Adapters()
+	if err != nil {
+		return err
+	}
+	sources, err := json.Marshal(map[string]any{"waiting": []string{}, "adapters": adapters})
+	if err != nil {
+		return err
+	}
+	if err := put("sources.json", sources); err != nil {
 		return err
 	}
 	// The page links an owner's custom.css, and the demo has none.

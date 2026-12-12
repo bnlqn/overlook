@@ -37,9 +37,8 @@ code {
   font: var(--o-type-code-small);
 }
 :focus-visible {
-  outline: 2px solid var(--o-ink-1);
-  outline-offset: 1px;
-  border-radius: 6px;
+  outline: 2px solid var(--o-focus);
+  outline-offset: 2px;
 }
 /* Words a screen reader says that the page shows another way, such as by a
    glyph's shape or a strip of results: out of sight, never out of the page. */
@@ -56,14 +55,14 @@ kbd {
   align-items: center;
   justify-content: center;
   gap: 2px;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 4px;
-  border-radius: 4px;
-  background: var(--o-press);
-  box-shadow: inset 0 0 0 0.5px var(--o-line-1);
+  height: 20px;
+  padding: 0 6px;
+  border: 1px solid var(--o-line-2);
+  border-radius: var(--o-radius-2);
+  background: var(--o-sunk);
   font: var(--o-type-micro);
   color: var(--o-ink-3);
+  white-space: nowrap;
 }
 kbd .ic {
   width: 12px;
@@ -187,20 +186,22 @@ span[class^="tone-"] {
   width: 20px;
   height: 20px;
 }
+/* A well-known icon to press: close, copy, more, fold. */
 .icon-btn {
+  position: relative;
   display: inline-grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   flex: none;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--o-radius-3);
   background: none;
-  color: var(--o-ink-3);
+  color: var(--o-ink-2);
   cursor: pointer;
   transition:
-    background-color var(--o-time-2),
-    color var(--o-time-2);
+    background-color var(--o-time-1),
+    color var(--o-time-1);
 }
 .icon-btn:hover {
   background: var(--o-hover);
@@ -484,7 +485,7 @@ span[class^="tone-"] {
   align-items: center;
   gap: var(--o-space-4);
 }
-/* The owner, signed in: a 28 px circle that opens sign-out. */
+/* The owner, signed in: a 32 px circle that opens sign-out. */
 .icon-btn.who {
   border-radius: var(--o-radius-round);
   box-shadow: inset 0 0 0 1px var(--o-line-2);
@@ -493,6 +494,7 @@ span[class^="tone-"] {
   display: none;
 }
 .kbd-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: var(--o-space-2);
@@ -660,29 +662,25 @@ main {
   align-items: center;
   gap: 8px;
 }
-/* The looks: the page's pills, each an icon, in the middle of a round
-   button. .pills.looks outweighs .pills button, which comes later and pads
-   its words. */
-.pills.looks button {
-  width: 28px;
+/* The looks: a switch of icons. */
+.looks button {
+  justify-content: center;
+  width: max(32px, var(--o-target));
   padding: 0;
-  display: grid;
-  place-items: center;
 }
 .looks .ic {
   width: 16px;
   height: 16px;
 }
-/* The language: a pill like the looks', the language it shows, over the
-   browser's own list, unseen, which takes the clicks and the keyboard, and
-   which a phone opens as its own picker. Its 16px keeps a phone from zooming
-   in on it. */
+/* The language: a pill like the looks', the language it shows, over a
+   select, unseen, which takes the clicks and the keyboard. Its 16px keeps a
+   phone from zooming in on it. */
 .language {
   position: relative;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 28px;
+  height: var(--o-control);
   padding: 0 9px 0 10px;
   border-radius: var(--o-radius-round);
   box-shadow: inset 0 0 0 1px var(--o-line-2);
@@ -694,8 +692,8 @@ main {
   color: var(--o-ink-1);
 }
 .language:focus-within {
-  outline: 2px solid var(--o-ink-1);
-  outline-offset: 1px;
+  outline: 2px solid var(--o-focus);
+  outline-offset: 2px;
 }
 .language .ic {
   width: 16px;
@@ -985,37 +983,26 @@ main {
 .pal-in input::placeholder {
   color: var(--o-ink-3);
 }
-.pal-scope {
-  padding: var(--o-space-2) var(--o-space-4);
-  border-bottom: 1px solid var(--o-line-1);
-}
-.pal-scope .switch {
-  display: inline-flex;
-  gap: 2px;
-  padding: 2px;
-  border-radius: var(--o-radius-round);
-  box-shadow: inset 0 0 0 1px var(--o-line-2);
-}
-.pal-scope button {
-  height: 28px;
-  padding: 0 var(--o-space-3);
+.pal-close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  padding: 0;
   border: 0;
-  border-radius: var(--o-radius-round);
+  border-radius: var(--o-radius-2);
   background: none;
   color: var(--o-ink-3);
-  font: var(--o-type-label);
   cursor: pointer;
 }
-.pal-scope button:hover {
-  color: var(--o-ink-1);
-}
-.pal-scope button[aria-pressed="true"] {
-  background: var(--o-chosen);
-  color: var(--o-ink-1);
-}
-.pal-scope button:focus-visible {
+.pal-close:focus-visible {
   outline: 2px solid var(--o-focus);
   outline-offset: 2px;
+}
+.pal-close > .ic {
+  display: none;
+}
+.pal-scope {
+  padding: 10px var(--o-space-4) 0;
 }
 .pal-item .title b {
   font-weight: inherit;
@@ -1025,12 +1012,13 @@ main {
   color: var(--o-ink-2);
 }
 .pal-kind {
-  margin-right: var(--o-space-2);
   font: var(--o-type-meta);
 }
 .pal-list {
+  position: relative;
   overflow-y: auto;
   padding: 6px 8px 8px;
+  scroll-padding: 8px;
 }
 .pal-group {
   margin: 12px 8px 6px;
@@ -1071,8 +1059,14 @@ main {
   margin-left: auto;
   display: flex;
   align-items: center;
-  gap: 3px;
+  gap: var(--o-space-2);
   color: var(--o-ink-3);
+}
+.pal-hint .state {
+  display: flex;
+}
+.pal-hint kbd + kbd {
+  margin-left: -4px;
 }
 .pal-empty {
   padding: 24px;
@@ -1085,7 +1079,7 @@ main {
   gap: 8px 18px;
   padding: 10px 16px;
   border-top: 1px solid var(--o-line-1);
-  font: var(--o-type-meta);
+  font: var(--o-type-small);
   color: var(--o-ink-3);
 }
 .palette footer span {
@@ -1107,6 +1101,185 @@ main {
   .pal-list {
     flex: 1;
   }
+  /* There are no keys to hint at, and no Esc, so the field ends in a close icon. */
+  .palette footer,
+  .palette kbd {
+    display: none;
+  }
+  .pal-close {
+    width: 44px;
+    height: 44px;
+    margin-right: -12px;
+  }
+  .pal-close > .ic {
+    display: block;
+  }
+}
+
+/* ── Beside a name: the peek, the menu and the keys ─────────────────────── */
+
+.peek {
+  position: fixed;
+  z-index: var(--o-layer-peek);
+  display: grid;
+  gap: 10px;
+  width: 280px;
+  padding: var(--o-space-4);
+  border: 1px solid var(--o-line-2);
+  border-radius: var(--o-radius-4);
+  background: var(--o-raised);
+  box-shadow: var(--o-shadow-1);
+  animation: fade var(--o-time-2) var(--o-ease-out) both;
+}
+.peek[hidden] {
+  display: none;
+}
+.peek-name {
+  display: flex;
+  align-items: center;
+  gap: var(--o-space-2);
+  margin: 0;
+  font: var(--o-type-name);
+}
+.peek-name > span:first-of-type {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.peek-name > .ic {
+  flex: none;
+  color: var(--o-ink-3);
+}
+.peek-name > .pill {
+  flex: none;
+  margin-left: auto;
+}
+.peek dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--o-space-1) var(--o-space-3);
+  margin: 0;
+  font: var(--o-type-small);
+}
+.peek dt {
+  color: var(--o-ink-3);
+}
+.peek dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.peek-open {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 10px;
+  border-top: 1px solid var(--o-line-1);
+  color: var(--o-ink-1);
+  font: var(--o-type-label);
+  text-decoration: none;
+}
+/* A press on a name peeks, so the phone's own menu of a link stays away. */
+@media (pointer: coarse) {
+  a[href*="#"] {
+    -webkit-touch-callout: none;
+  }
+}
+/* A thing's menu. A filter chip's, which looks the same, is beside the chip. */
+.thing-menu {
+  position: fixed;
+  inset: auto;
+  width: 240px;
+  margin: 0;
+  padding: var(--o-space-1);
+  border: 1px solid var(--o-line-2);
+  border-radius: var(--o-radius-4);
+  background: var(--o-raised);
+  box-shadow: var(--o-shadow-1);
+  color: var(--o-ink-1);
+  font: var(--o-type-small);
+}
+.thing-menu:popover-open {
+  animation: fade var(--o-time-2) var(--o-ease-out) both;
+}
+.thing-menu [role="menuitem"] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 32px;
+  padding: 0 var(--o-space-2);
+  border: 0;
+  border-radius: var(--o-radius-3);
+  background: none;
+  color: var(--o-ink-1);
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+.thing-menu [role="menuitem"]:hover {
+  background: var(--o-hover);
+}
+.thing-menu [role="menuitem"]:focus {
+  background: var(--o-press);
+  outline: 0;
+}
+.thing-menu [role="menuitem"]:focus-visible {
+  outline: 2px solid var(--o-focus);
+  outline-offset: -2px;
+}
+.thing-menu [aria-disabled="true"] {
+  color: var(--o-ink-3);
+  cursor: default;
+}
+.thing-menu .ic {
+  flex: none;
+  color: var(--o-ink-3);
+}
+.thing-menu kbd {
+  margin-left: auto;
+}
+.thing-menu hr {
+  margin: var(--o-space-1) 0;
+  border: 0;
+  border-top: 1px solid var(--o-line-1);
+}
+@media (max-width: 719.98px) {
+  .thing-menu [role="menuitem"] {
+    height: 44px;
+  }
+  .thing-menu kbd,
+  .peek kbd {
+    display: none;
+  }
+}
+/* Opened, it is the sheet itself that has the keyboard, which needs no ring. */
+.keys:focus {
+  outline: 0;
+}
+.keys .eyebrow {
+  margin: 0;
+}
+.keys h3.eyebrow {
+  margin-top: var(--o-space-2);
+}
+.keys dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  margin: 0;
+  color: var(--o-ink-2);
+  font: var(--o-type-small);
+}
+.keys dt,
+.keys dd {
+  display: flex;
+  align-items: center;
+  gap: var(--o-space-1);
+  height: 34px;
+  margin: 0;
+  border-bottom: 1px solid var(--o-line-1);
+}
+.keys dd {
+  justify-content: flex-end;
 }
 
 /* An area's icon in its box: a line-1 edge and the icon in ink-2. An area
@@ -1409,28 +1582,39 @@ main {
   text-decoration-color: currentColor;
 }
 /* Every control but the one to press is an outlined pill. */
+/* A button: an outlined pill, small where it stands in a section, a close-up's
+   head or a toast. */
 .action {
+  position: relative;
   display: inline-flex;
+  flex: none;
   align-items: center;
+  justify-content: center;
   gap: var(--o-space-2);
   height: var(--o-control);
-  padding: 0 var(--o-space-3) 0 var(--o-space-2);
+  padding: 0 14px;
   border: 0;
   border-radius: var(--o-radius-round);
   cursor: pointer;
   background: none;
   box-shadow: inset 0 0 0 1px var(--o-line-2);
-  font: var(--o-type-label);
+  font: var(--o-type-name);
+  white-space: nowrap;
   color: var(--o-ink-1);
   transition:
     background-color var(--o-time-1),
     color var(--o-time-1);
 }
-.action > .ic {
-  color: var(--o-ink-3);
+:is(.lst, .cu-head, .file-head, .toast) .action {
+  height: 28px;
+  padding: 0 var(--o-space-3);
+  font: var(--o-type-label);
 }
 .action:hover {
   background: var(--o-hover);
+}
+.action:active {
+  background: var(--o-press);
 }
 /* The one to press: paper on carbon, or carbon on paper. */
 .action.strong {
@@ -1440,6 +1624,14 @@ main {
 }
 .action.strong:hover {
   background: var(--o-act-fill-hover);
+}
+/* What can't be pressed now is grey, the one to press too. */
+.action:is(:disabled, [aria-disabled="true"]),
+.action:is(:disabled, [aria-disabled="true"]):hover {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--o-line-2);
+  color: var(--o-ink-3);
+  cursor: not-allowed;
 }
 .action kbd {
   margin-left: 2px;
@@ -1748,9 +1940,6 @@ main {
   .fstrip {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .fig .fv {
-    font: 400 26px / 32px var(--o-font-sans);
-  }
 }
 /* A meter with its label and how full it is over its ticks, such as a
    battery's charge. */
@@ -1932,32 +2121,58 @@ main {
   border-radius: 50%;
   background: var(--c);
 }
-.pills {
+/* The segmented switch: a well with a choice in each part, the chosen one
+   raised. Wider than its place, it scrolls inside its own ends: its edge is an
+   outline, which is drawn over the part that the end cuts. */
+.pills,
+.switch {
   display: inline-flex;
+  max-width: 100%;
+  height: var(--o-control);
   gap: 2px;
-  padding: 2px;
+  padding: 3px;
+  overflow-x: auto;
+  scrollbar-width: none;
   border-radius: var(--o-radius-round);
-  box-shadow: inset 0 0 0 1px var(--o-line-2);
+  outline: 1px solid var(--o-line-1);
+  outline-offset: -1px;
+  background: var(--o-sunk);
 }
-.pills button {
-  height: 24px;
+:is(.pills, .switch) button {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
   padding: 0 var(--o-space-3);
   border: 0;
   border-radius: var(--o-radius-round);
   cursor: pointer;
   background: none;
-  font: var(--o-type-meta);
+  font: var(--o-type-label);
+  white-space: nowrap;
   color: var(--o-ink-3);
   transition:
     background-color var(--o-time-1),
     color var(--o-time-1);
 }
-.pills button:hover {
+:is(.pills, .switch) button:hover {
   color: var(--o-ink-1);
 }
-.pills button[aria-pressed="true"] {
-  background: var(--o-chosen);
+:is(.pills, .switch) button[aria-pressed="true"] {
+  background: var(--o-raised);
+  box-shadow: inset 0 0 0 1px var(--o-line-2);
   color: var(--o-ink-1);
+}
+/* Inside its part, since the switch's ends would cut it. */
+:is(.pills, .switch) button:focus-visible {
+  outline-offset: -2px;
+}
+/* A part answers over all the switch's height. */
+:is(.pills, .switch) button::after {
+  content: "";
+  position: absolute;
+  inset: -3px 0;
 }
 /* The chart itself: dotted lines at its scale's steps, their numbers at the
    left, the times underneath, and the bars or lines between. Lines named at
@@ -2470,7 +2685,7 @@ main {
   flex: 1;
 }
 .app-cell .app-top {
-  padding-right: 28px;
+  padding-right: 32px;
 }
 .pin {
   position: absolute;
@@ -2879,8 +3094,32 @@ a.chore:hover {
   color: var(--o-ink-3);
 }
 .empty {
-  padding: 16px;
+  padding: var(--o-space-4) var(--o-space-5);
   font: var(--o-type-small);
+  color: var(--o-ink-3);
+}
+.no-match {
+  display: flex;
+  align-items: baseline;
+  gap: var(--o-space-3);
+  margin: 0;
+}
+/* Nothing wrong or waiting in a section: one line, with the up mark. */
+.quiet {
+  display: flex;
+  align-items: center;
+  gap: var(--o-space-2);
+  margin: 0;
+  padding: var(--o-space-4) var(--o-space-5);
+  font: var(--o-type-small);
+  color: var(--o-ink-2);
+}
+.feed .quiet {
+  padding: 0;
+}
+/* What would stand here, where its source doesn't answer. */
+.gone {
+  font: var(--o-type-meta);
   color: var(--o-ink-3);
 }
 .state {
@@ -2890,6 +3129,103 @@ a.chore:hover {
 /* Up is the green icon alone, its word in ink. */
 .state.tone-green {
   color: var(--o-ink-2);
+}
+
+/* ── Screens in waiting ──────────────────────────────────────────────────
+   A square in each corner, as the headline's tile has: what nothing fills,
+   and each step of setting up. */
+.squares {
+  --square: 3px 3px no-repeat;
+  border: 1px solid var(--o-line-1);
+  border-radius: var(--o-radius-4);
+  background:
+    linear-gradient(var(--o-line-2) 0 0) left 10px top 10px / var(--square),
+    linear-gradient(var(--o-line-2) 0 0) right 10px top 10px / var(--square),
+    linear-gradient(var(--o-line-2) 0 0) left 10px bottom 10px / var(--square),
+    linear-gradient(var(--o-line-2) 0 0) right 10px bottom 10px / var(--square),
+    var(--o-section);
+}
+/* A screen no source fills: what would, and the way to add it. */
+.nothing {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  margin-top: var(--o-space-6);
+  padding: var(--o-space-8);
+}
+.nothing h2 {
+  margin: 6px 0 0;
+  font: var(--o-type-title);
+  letter-spacing: var(--o-track-title);
+}
+.nothing p {
+  max-width: 46ch;
+  margin: 0;
+  color: var(--o-ink-2);
+}
+.nothing .reads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.nothing a:hover {
+  background: var(--o-hover);
+}
+/* The YAML itself, shown only where the browser won't let the page copy it. */
+.nothing pre {
+  width: 100%;
+  margin: 0;
+  padding: var(--o-space-4);
+  overflow-x: auto;
+  border-radius: var(--o-radius-3);
+  background: var(--o-sunk);
+  box-shadow: inset 0 0 0 1px var(--o-line-1);
+}
+/* Until the first snapshot comes, the screen's shape in grey, which is still,
+   in place of what it will show. */
+.waiting main > :not(.wait) {
+  display: none;
+}
+.wait i {
+  display: block;
+  width: 90%;
+  height: 10px;
+  border-radius: var(--o-radius-1);
+  background: var(--o-line-1);
+}
+.wait i.h {
+  width: 40%;
+  height: 14px;
+  background: var(--o-press);
+}
+.wait i:nth-child(3) {
+  width: 70%;
+}
+.wait i:nth-child(4) {
+  width: 82%;
+}
+.wait-head,
+.wait-rows {
+  display: grid;
+  gap: var(--o-space-3);
+}
+.wait-head {
+  max-width: 320px;
+}
+.wait-rows {
+  padding: var(--o-space-5);
+}
+.wait-on {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0 var(--o-space-5) var(--o-space-4);
+  font: var(--o-type-small);
+  color: var(--o-ink-3);
+}
+.wait-on:empty {
+  display: none;
 }
 
 /* An area page's checks, titled like the sections, in the tile under its
@@ -3012,7 +3348,7 @@ a.chore:hover {
 @keyframes pop {
   from {
     opacity: 0;
-    transform: scale(0.97) translateY(-6px);
+    transform: scale(0.98);
   }
 }
 /* In forced colours the page's colours give way to the few the owner picked,
@@ -3086,7 +3422,7 @@ a.chore:hover {
   /* What is picked, the page showing or a chart's hours, is outlined, as
      its shade is gone. */
   .nav[aria-current="page"]:not(:focus-visible),
-  .pills button[aria-pressed="true"]:not(:focus-visible) {
+  :is(.pills, .switch) button[aria-pressed="true"]:not(:focus-visible) {
     outline: 1px solid CanvasText;
     outline-offset: -1px;
   }
@@ -3129,47 +3465,9 @@ a.chore:hover {
 .views:has(+ .list-bar[hidden]) {
   padding-bottom: 14px;
 }
-.views .switch {
-  display: inline-flex;
-  max-width: 100%;
-  height: 32px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  gap: 2px;
-  padding: 2px;
-  border: 1px solid var(--o-line-1);
-  border-radius: var(--o-radius-round);
-  background: var(--o-sunk);
-}
-.views .switch button {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-  padding: 0 var(--o-space-3);
-  border: 1px solid transparent;
-  border-radius: var(--o-radius-round);
-  background: none;
-  color: var(--o-ink-3);
-  font: var(--o-type-label);
-  cursor: pointer;
-}
-.views button:hover {
-  color: var(--o-ink-1);
-}
-.views button[aria-pressed="true"] {
-  background: var(--o-raised);
-  border-color: var(--o-line-2);
-  color: var(--o-ink-1);
-}
 .views .count {
   font: var(--o-type-meta);
   color: var(--o-ink-3);
-}
-.views button:focus-visible {
-  outline: 2px solid var(--o-focus);
-  outline-offset: -2px;
 }
 .search {
   display: flex;
@@ -3255,6 +3553,53 @@ a.chore:hover {
   color: var(--o-ink-ash);
   pointer-events: none;
 }
+/* The choices of a filter chip, a field or the language as the design's menu,
+   where the browser lets a page draw them, the chosen one ticked.
+   ponytail: no menu of ours for a select, so a browser that doesn't know
+   appearance: base-select shows its own choices, until it does. */
+@supports (appearance: base-select) {
+  :is(.chip, .ask, .language) select,
+  :is(.chip, .ask, .language) select::picker(select) {
+    appearance: base-select;
+  }
+  :is(.chip, .ask, .language) select {
+    align-items: center;
+  }
+  :is(.chip, .ask, .language) select::picker-icon {
+    display: none;
+  }
+  :is(.chip, .ask, .language) select::picker(select) {
+    min-width: 200px;
+    max-height: 360px;
+    margin-block: 6px;
+    padding: var(--o-space-1);
+    border: 1px solid var(--o-line-2);
+    border-radius: var(--o-radius-4);
+    background: var(--o-raised);
+    box-shadow: var(--o-shadow-1);
+    color: var(--o-ink-1);
+    font: var(--o-type-small);
+  }
+  :is(.chip, .ask, .language) option {
+    min-height: var(--o-control);
+    padding: 0 var(--o-space-2);
+    border-radius: var(--o-radius-3);
+  }
+  :is(.chip, .ask, .language) option:hover,
+  :is(.chip, .ask, .language) option:focus {
+    background: var(--o-hover);
+  }
+  :is(.chip, .ask, .language) option::checkmark {
+    content: "";
+    order: 1;
+    width: 5px;
+    height: 9px;
+    margin: 0 4px 3px auto;
+    border: solid var(--o-ink-1);
+    border-width: 0 1.6px 1.6px 0;
+    transform: rotate(45deg);
+  }
+}
 /* Lets a set chip's value go: over the select, as tall as the chip. */
 .chip button {
   position: relative;
@@ -3291,6 +3636,7 @@ a.chore:hover {
   color: var(--o-ink-3);
 }
 .link {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -3462,7 +3808,8 @@ a.chore:hover {
     width: auto;
   }
   .tbl th:first-child,
-  .tbl td:first-child {
+  .tbl td:first-child,
+  .no-match {
     padding-left: var(--o-space-4);
   }
   .tbl :is(th, td):not(.opt, :has(~ :not(.opt))) {
@@ -3575,29 +3922,36 @@ a.chore:hover {
 body.setup {
   display: flex;
   flex-direction: column;
-  /* The field is behind it, and html's canvas colour is under both. */
-  background: none;
 }
 body.setup main {
   position: relative;
   max-width: calc(560px + 2 * var(--o-gutter));
   padding-top: var(--o-space-16);
 }
-/* Large and faint, a field of the mark's squares lies behind the page,
-   fading away from its top left corner as the mockups' pixel fields do. Two
-   stripes cut the squares out of one colour, and a gradient fades them. */
-body.setup::before {
+/* Large and faint, a field of the mark's squares lies behind its head,
+   fading to every side from the name. Two stripes cut the squares out of one
+   colour, and a gradient fades them. */
+.hello {
+  position: relative;
+  isolation: isolate;
+}
+.hello::before {
   content: "";
-  position: fixed;
+  position: absolute;
   z-index: -1;
-  inset: 0;
-  background: var(--o-line-1);
+  top: -40px;
+  bottom: -48px;
+  left: 50%;
+  width: min(480px, 100vw);
+  translate: -50%;
+  opacity: 0.3;
+  background: var(--o-ink-1);
   mask-image:
-    linear-gradient(90deg, #000 0 16px, transparent 16px), linear-gradient(#000 0 16px, transparent 16px),
-    linear-gradient(135deg, #000, transparent 45%);
+    linear-gradient(90deg, #000 0 6px, transparent 6px), linear-gradient(#000 0 6px, transparent 6px),
+    radial-gradient(closest-side, #000, transparent);
   mask-size:
-    24px 24px,
-    24px 24px,
+    12px 12px,
+    12px 12px,
     100% 100%;
   mask-composite: intersect;
   pointer-events: none;
@@ -3635,6 +3989,10 @@ body.setup .foot {
     font: var(--o-type-headline);
   }
 }
+/* Fainter behind setup's, which has a sentence to read over it. */
+body.setup:not(.signin) .hello::before {
+  opacity: 0.16;
+}
 /* The sign-in page: the mark and the name in the middle, a 360 px tile under them. */
 body.signin main {
   display: flex;
@@ -3651,23 +4009,43 @@ body.signin .hello {
   margin-bottom: var(--o-space-6);
 }
 body.signin .tile {
+  position: relative;
+  gap: 14px;
   width: 100%;
+  padding: var(--o-space-5);
 }
 body.signin .action {
   width: 100%;
-  justify-content: center;
 }
 /* The files' hint goes under their title where both don't fit. */
 .setup .block-title {
   flex-wrap: wrap;
 }
-/* What the check engines' group asks first, and why, under its title. */
-.block-ask {
-  margin: -4px 0 12px;
+/* One step of setting up: its number, its title, then what it asks. */
+.step {
+  position: relative;
+  margin-top: var(--o-space-6);
+  padding: var(--o-space-6);
+}
+.step > .eyebrow {
+  margin: 0;
+  font: var(--o-type-eyebrow);
+  letter-spacing: var(--o-track-eyebrow);
+  text-transform: uppercase;
   color: var(--o-ink-3);
 }
-/* The setup code's form is a tile of its own, with nothing above it. */
+.step > h2 {
+  margin: var(--o-space-4) 0 var(--o-space-3);
+  font: var(--o-type-heading);
+  letter-spacing: var(--o-track-heading);
+}
+/* What a step, or a group in it, asks and why, under its title. */
+.block-ask {
+  margin: 0 0 var(--o-space-4);
+  color: var(--o-ink-3);
+}
 .asks.code {
+  padding: 0;
   border-top: 0;
 }
 .adapters {
@@ -3717,7 +4095,7 @@ body.signin .action {
   min-height: 40px;
   border-top: 1px solid var(--o-line-1);
 }
-.added .where {
+.added code {
   min-width: 0;
   font: var(--o-type-code-small);
   overflow: hidden;
@@ -3735,12 +4113,13 @@ body.signin .action {
   border-top: 1px solid var(--o-line-1);
 }
 .ask {
+  position: relative;
   display: grid;
-  gap: 4px;
+  gap: 6px;
 }
 .ask > span {
   font: var(--o-type-label);
-  color: var(--o-ink-3);
+  color: var(--o-ink-2);
 }
 .ask i {
   margin-left: 6px;
@@ -3748,7 +4127,8 @@ body.signin .action {
   font-weight: 400;
   color: var(--o-ink-3);
 }
-.ask input {
+.ask :is(input, select) {
+  width: 100%;
   height: var(--o-field);
   min-width: 0;
   padding: 0 var(--o-space-3);
@@ -3757,10 +4137,60 @@ body.signin .action {
   background: var(--o-sunk);
   box-shadow: inset 0 0 0 1px var(--o-line-3);
   color: var(--o-ink-1);
-  font: var(--o-type-cell);
+  font: var(--o-type-body);
 }
 .ask input.machine {
   font: var(--o-type-code);
+}
+/* Its known answers open as it is typed in, or pressed at its end, where the
+   browser's own arrow is left undrawn. */
+.ask input::-webkit-calendar-picker-indicator {
+  opacity: 0;
+}
+/* A choice of many is a field with a chevron at its end. */
+.ask select {
+  appearance: none;
+  padding-right: 32px;
+  text-overflow: ellipsis;
+}
+.ask > .ic {
+  position: absolute;
+  right: 12px;
+  bottom: calc((var(--o-field) - 12px) / 2);
+  width: 12px;
+  height: 12px;
+  color: var(--o-ink-ash);
+  pointer-events: none;
+}
+/* A phone zooms in on a field with smaller words than 16 px. */
+@media (pointer: coarse) {
+  .ask :is(input, input.machine, select),
+  .search input,
+  .pal-in input {
+    font-size: 16px;
+  }
+}
+/* A value that was refused: a problem's edge, and why beneath the field. */
+.ask [aria-invalid="true"] {
+  box-shadow: inset 0 0 0 1px var(--o-down);
+}
+.refused {
+  display: flex;
+  gap: 6px;
+  margin: -4px 0 0;
+  font: var(--o-type-small);
+  color: var(--o-down-text);
+  overflow-wrap: anywhere;
+}
+.refused > .si {
+  margin-top: 3px;
+}
+.refused > span {
+  min-width: 0;
+}
+.refused .detail {
+  display: block;
+  color: var(--o-ink-3);
 }
 .ask input::placeholder {
   color: var(--o-ink-3);
@@ -3771,13 +4201,6 @@ body.signin .action {
   align-items: center;
   gap: 8px 14px;
   margin-top: 2px;
-}
-.asks-foot .action {
-  padding: 0 14px;
-}
-.action:disabled {
-  opacity: 0.5;
-  cursor: default;
 }
 .readme {
   display: inline-flex;
@@ -3811,13 +4234,20 @@ body.signin .action {
 .answer.good {
   color: var(--o-ink-2);
 }
+.answer.bad {
+  align-items: flex-start;
+}
 .answer.bad > .si {
-  align-self: flex-start;
   margin-top: 2px;
 }
-.answer.bad > span {
-  flex: 1;
+.answer.bad > span:not(.pill) {
+  flex: 1 1 24ch;
   min-width: 0;
+}
+/* Beside the pill, which says it failed, why is said in words alone. */
+.answer.bad > .pill + span {
+  padding-top: 3px;
+  color: var(--o-ink-2);
 }
 .answer.bad {
   color: var(--o-down-text);
@@ -3845,10 +4275,6 @@ body.signin .action {
 .file-head code {
   margin-right: auto;
   font: var(--o-type-code-small);
-}
-.file-head .action {
-  height: 26px;
-  padding: 0 10px;
 }
 .file-note {
   margin: 10px 14px 0;
@@ -4003,13 +4429,6 @@ a.name:hover {
   display: flex;
   align-items: center;
 }
-.cu-top .icon-btn {
-  width: var(--o-control);
-  height: var(--o-control);
-  border-radius: var(--o-radius-3);
-  color: var(--o-ink-2);
-}
-.cu-top .icon-btn:hover,
 .cu-top .icon-btn[aria-pressed="true"] {
   color: var(--o-ink-1);
 }
@@ -4175,6 +4594,7 @@ a.name:hover {
 }
 /* The way out to its source: plain words and an arrow, always at the right. */
 .cu-out {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: var(--o-space-1);
@@ -4529,14 +4949,6 @@ a.tn:hover {
   .cu-top [data-fill] {
     display: none;
   }
-  .cu-top .icon-btn {
-    width: 44px;
-    height: 44px;
-    margin-block: -6px;
-  }
-  .cu-top .icon-btn:last-child {
-    margin-right: -14px;
-  }
   .cu-foot {
     padding-bottom: calc(var(--o-space-3) + env(safe-area-inset-bottom));
   }
@@ -4568,10 +4980,6 @@ a.tn:hover {
   }
 }
 
-/* A pill in a table's row, such as Findings' copy, stays on one line. */
-.tbl .action {
-  white-space: nowrap;
-}
 /* On a phone the pill is its icon alone, so that the address keeps its room;
    its words stay for a screen reader. */
 @media (max-width: 600px) {
@@ -4611,41 +5019,8 @@ a.tn:hover {
 .cu-controls:empty {
   display: none;
 }
-.cu-head .action {
-  height: 28px;
-  padding: 0 var(--o-space-3);
-}
 .cu-head .cu-controls {
   align-items: center;
-}
-/* The rest of its controls, behind the three dots (design pieces, Menu). */
-.cu-menu {
-  position: fixed;
-  inset: auto;
-  width: 240px;
-  max-width: calc(100vw - 16px);
-  margin: 0;
-  padding: var(--o-space-1);
-  border: 1px solid var(--o-line-2);
-  border-radius: var(--o-radius-4);
-  background: var(--o-raised);
-  box-shadow: var(--o-shadow-1);
-}
-.cu-menu .action {
-  display: flex;
-  width: 100%;
-  height: var(--o-control);
-  padding: 0 var(--o-space-2);
-  border-radius: var(--o-radius-3);
-  box-shadow: none;
-  font: var(--o-type-small);
-}
-.cu-controls .action[aria-disabled="true"] {
-  color: var(--o-ink-3);
-  cursor: default;
-}
-.cu-controls .action[aria-disabled="true"]:hover {
-  background: none;
 }
 /* The control dialog: raised, 440 px, over a scrim; on a phone a sheet from the bottom. */
 .ctl {
@@ -4662,7 +5037,7 @@ a.tn:hover {
 }
 .ctl[open] {
   display: grid;
-  gap: var(--o-space-3);
+  gap: 14px;
   animation: pop var(--o-time-3) var(--o-ease-out) both;
 }
 .ctl::backdrop {
@@ -4683,8 +5058,17 @@ a.tn:hover {
   font: var(--o-type-meta);
   color: var(--o-ink-3);
 }
-.ctl-icon {
-  display: flex;
+.ctl-icon .ibox {
+  width: 28px;
+  height: 28px;
+}
+.ctl-icon .ic {
+  width: 16px;
+  height: 16px;
+}
+.ctl .detail {
+  margin: 0;
+  color: var(--o-ink-3);
 }
 .ctl .eyebrow {
   margin: var(--o-space-2) 0 0;
@@ -4694,37 +5078,34 @@ a.tn:hover {
   color: var(--o-ink-3);
 }
 .reach {
-  display: grid;
-  gap: var(--o-space-1);
   margin: 0;
   padding: 0;
+  border: 1px solid var(--o-line-1);
+  border-radius: var(--o-radius-3);
   list-style: none;
   font: var(--o-type-small);
-  color: var(--o-ink-2);
+  color: var(--o-ink-1);
 }
 .reach li {
   display: flex;
   align-items: center;
-  gap: var(--o-space-2);
-  min-height: 24px;
+  gap: 10px;
+  padding: 10px var(--o-space-3);
+}
+.reach li + li {
+  border-top: 1px solid var(--o-line-1);
 }
 .ctl-foot {
   display: flex;
   justify-content: flex-end;
   gap: var(--o-space-2);
-  margin-top: var(--o-space-2);
-}
-.ctl .action:disabled {
-  background: none;
-  box-shadow: inset 0 0 0 1px var(--o-line-2);
-  color: var(--o-ink-3);
-  cursor: default;
+  margin-top: 6px;
 }
 /* A toast: bottom right, over everything; across the bottom, above the bar, on a phone. */
 .toasts {
   position: fixed;
-  right: var(--o-space-6);
-  bottom: var(--o-space-6);
+  right: var(--o-space-4);
+  bottom: var(--o-space-4);
   z-index: var(--o-layer-toast);
   display: grid;
   gap: var(--o-space-2);
@@ -4738,17 +5119,23 @@ a.tn:hover {
 }
 .toast {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--o-space-3);
-  padding: var(--o-space-4);
+  padding: 14px var(--o-space-4);
   border: 1px solid var(--o-line-2);
   border-radius: var(--o-radius-4);
   background: var(--o-raised);
   box-shadow: var(--o-shadow-2);
   animation: lift var(--o-time-2) var(--o-ease-out) both;
 }
+.toast > .si {
+  flex: none;
+  margin-top: 4px;
+}
 .toast > div {
+  display: grid;
   flex: 1;
+  gap: 2px;
   min-width: 0;
 }
 .toast b {
@@ -4772,10 +5159,6 @@ a.tn:hover {
 .sel-bar b {
   margin-right: var(--o-space-2);
   font: var(--o-type-name);
-}
-.sel-bar .action {
-  height: 28px;
-  padding: 0 var(--o-space-3);
 }
 .sel-bar .link {
   margin-left: auto;
@@ -4837,7 +5220,6 @@ a.tn:hover {
     flex-direction: column-reverse;
   }
   .ctl-foot .action {
-    justify-content: center;
     width: 100%;
   }
   .toasts {
@@ -4866,17 +5248,6 @@ a.tn:hover {
     justify-self: start;
     margin-top: var(--o-space-3);
   }
-}
-.ask select {
-  height: var(--o-field);
-  min-width: 0;
-  padding: 0 var(--o-space-3);
-  border: 0;
-  border-radius: var(--o-radius-3);
-  background: var(--o-sunk);
-  box-shadow: inset 0 0 0 1px var(--o-line-3);
-  color: var(--o-ink-1);
-  font: var(--o-type-cell);
 }
 /* A person's row: a circle as tall as the two lines beside it, with their
    initials, then their name and how much is theirs, then the first of their
@@ -4984,6 +5355,7 @@ a.tn:hover {
   .made > .detail {
     grid-column: 1;
     grid-row: auto;
+    justify-self: start;
   }
 }
 .pad {
@@ -5005,10 +5377,20 @@ a.tn:hover {
 .copy-block code {
   font: var(--o-type-code);
 }
+/* YAML, its names quieter than what they hold. */
+pre .k {
+  color: var(--o-ink-3);
+}
 .copy-block .action {
   position: absolute;
-  top: var(--o-space-2);
-  right: var(--o-space-2);
+  top: 10px;
+  right: 10px;
+}
+/* A phone's lines reach under Copy, so they begin beneath it. */
+@media (max-width: 719.98px) {
+  .copy-block pre {
+    padding-top: 48px;
+  }
 }
 
 /* Sources and Settings: the list of parts at the left on a desktop and above
@@ -5087,7 +5469,7 @@ a.tn:hover {
 .links {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--o-space-2);
+  gap: var(--o-space-2) var(--o-space-5);
   margin-top: var(--o-space-4);
 }
 /* The sources, a tile each: its logo, its name and what it is, whether it
@@ -5191,4 +5573,42 @@ a.tn:hover {
 .toggle:focus-visible {
   outline: 2px solid var(--o-focus);
   outline-offset: 2px;
+}
+
+/* Under a finger all that is pressed answers over 44 px, however small it is
+   drawn (docs/design/README.md, On a phone). Last, so that it has the final word. */
+@media (pointer: coarse) {
+  :is(.icon-btn, .action, .link, .cu-out, .toggle, .kbd-btn, .fresh, .chip.fold, .tn, .pinned-app)::after,
+  :is(.tied a, .trail a, .demo-band a, .feed .more a, .tbl th button, .readme, .reads a)::after,
+  .c-sel input::before {
+    content: "";
+    position: absolute;
+    inset: min(0px, (100% - var(--o-target)) / 2);
+  }
+  :is(.tied a, .trail a, .demo-band a, .feed .more a, .tbl th button, .readme, .reads a, .fresh, .tn, .pinned-app) {
+    position: relative;
+  }
+  /* A name that is cut short cuts what reaches past it too, so it grows itself. */
+  a.name {
+    padding-block: 12px;
+    margin-block: -12px;
+  }
+  /* Chips on two lines stand far enough apart that neither answers for the other. */
+  .nothing .reads {
+    row-gap: calc(var(--o-target) - 24px);
+  }
+  .chip select {
+    top: -6px;
+    height: var(--o-target);
+  }
+  .search,
+  .check,
+  .more > summary,
+  .peek-open,
+  .cu-jump button {
+    min-height: var(--o-target);
+  }
+  .tbl th {
+    height: var(--o-target);
+  }
 }

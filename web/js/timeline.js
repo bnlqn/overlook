@@ -2,7 +2,7 @@
 // along it, and every problem and event in a list by day. It writes what
 // page() says of the timeline (page.js) and decides nothing.
 
-import { LIMIT, listBar, stateIcon, svg } from "./draw.js";
+import { LIMIT, listBar, noMatch, stateIcon, svg } from "./draw.js";
 import { lanes } from "./lanes.js";
 import { endOf } from "./lists.js";
 import { AROUND, narrowTimeline, parseTimeline, timelineQuery } from "./page.js";
@@ -32,8 +32,7 @@ function row(i, now) {
 
 /** The list: the moment looked around first, then each day, newest first. */
 function body(items, now) {
-  if (!items.length)
-    return `<p class="list-empty">${t(last.timeline.items.length ? "list.empty" : "timeline.quiet")}</p>`;
+  if (!items.length) return last.timeline.items.length ? noMatch() : `<p class="list-empty">${t("timeline.quiet")}</p>`;
   const shown = showAll ? items : items.slice(0, LIMIT);
   const near = view.at ? shown.filter((i) => Math.abs(i.at - view.at) <= AROUND) : [];
   const groups = Map.groupBy(

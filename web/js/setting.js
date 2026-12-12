@@ -244,7 +244,7 @@ function about(m, s) {
   $("summary").innerHTML = t("about.summary");
   const version = s?.version ?? m.version;
   const link = (href, words) =>
-    `<a class="action" href="${href}" target="_blank" rel="noopener">${t(words)}${svg("out")}</a>`;
+    `<a class="link" href="${href}" target="_blank" rel="noopener">${t(words)}${svg("out")}</a>`;
   const rows =
     kv(t("about.version"), version ? code(version) : t("about.no_version")) +
     kv(t("about.config"), s ? code(s.folder) : "") +

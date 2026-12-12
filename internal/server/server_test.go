@@ -182,6 +182,60 @@ func TestSnapshot(t *testing.T) {
 	}
 }
 
+// What the page needs before it has a snapshot, or where nothing fills a
+// screen: the sources a reading still waits on, and what each adapter asks.
+func TestSources(t *testing.T) {
+	t.Parallel()
+	asked, answer := make(chan struct{}), make(chan struct{})
+	slow := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		select {
+		case asked <- struct{}{}:
+		default:
+		}
+		<-answer
+		w.WriteHeader(http.StatusBadGateway)
+	}))
+	defer slow.Close()
+	c, err := config.Tried("gatus", map[string]any{"url": slow.URL, "name": "Slow checks"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	h, err := New(t.Context(), c, t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	waiting := func() []string {
+		var got struct {
+			Waiting  []string         `json:"waiting"`
+			Adapters []config.Adapter `json:"adapters"`
+		}
+		if err := json.Unmarshal(get(t, h, "/sources.json").Body.Bytes(), &got); err != nil {
+			t.Fatal(err)
+		}
+		if !slices.ContainsFunc(got.Adapters, func(a config.Adapter) bool { return a.Key == "unifi" && a.Area == "network" && len(a.Asks) > 0 }) {
+			t.Error("no UniFi Network among the adapters")
+		}
+		return got.Waiting
+	}
+	if got := waiting(); got == nil || len(got) != 0 {
+		t.Errorf("before a reading it waits on %v, want an empty list", got)
+	}
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		h.ServeHTTP(httptest.NewRecorder(), httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/snapshot", nil))
+	}()
+	<-asked
+	if got := waiting(); !slices.Equal(got, []string{"Slow checks"}) {
+		t.Errorf("during a reading it waits on %v", got)
+	}
+	close(answer)
+	<-done
+	if got := waiting(); len(got) != 0 {
+		t.Errorf("after a reading it waits on %v", got)
+	}
+}
+
 func TestSetup(t *testing.T) {
 	t.Parallel()
 	const code = "K7QM-X3RD-NW5P"

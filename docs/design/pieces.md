@@ -874,7 +874,7 @@ the mockups' ring with its legend.
   rest in `ink-2`, and its kind and state at the right in `meta`. The chosen row has `press`
   behind it. A foot of key hints: the arrow keys to move, Enter to open, ⌘ Enter to open in its source, `>`
   for controls.
-- **Behaves:** opens with ⌘K or `/`, `time-2`, growing from 98 %. Recent things before any
+- **Behaves:** opens with ⌘K or `/`, `time-3`, growing from 98 %. Recent things before any
   typing. A control picked from it opens its dialog.
 - **Reads aloud:** a combobox with a listbox; the count of results announced.
 - **Phone:** fills the screen from the top, the field first.
@@ -909,9 +909,10 @@ the mockups' ring with its legend.
 **For** the answer to a control.
 
 - **Looks:** bottom right, on `raised`, a line-2 edge, `shadow-2`, `radius-4`, 360 px, 16 px
-  inside: the outcome's icon (up's for done, down's for failed), what was asked in `name` and
-  what the source said in `small` `ink-3` ("immich-server restarted · 3.1 s"), and Undo where the
-  source can take it back, as an outlined pill.
+  inside: the outcome's icon (up's for done, down's for failed), what came of it in
+  `name` ("immich-server restarted") and which source answered, and how fast, in `small` `ink-3`
+  ("Portainer answered in 3.1 s"), and Undo where the source can take it back, as an outlined
+  pill. A failed one says why, and has a close button.
 - **Behaves:** stays 6 s, or until the pointer leaves it; a failure stays until closed. Slides up
   by `travel`, `time-2`.
 - **Reads aloud:** a polite `status` region; an assertive `alert` for a failure.

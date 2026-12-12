@@ -177,7 +177,7 @@ func TestWrite(t *testing.T) {
 		t.Errorf("the English table, the page's words and every adapter's: %v", err)
 	}
 	for _, file := range []string{
-		"snapshot.json", "custom.css", "style.css", "js/shell.js", "icons/gatus.svg",
+		"snapshot.json", "sources.json", "custom.css", "style.css", "js/shell.js", "icons/gatus.svg",
 		"small/snapshot.json", "large/snapshot.json", "large/i18n/en.json", "large/icons/gatus.svg",
 	} {
 		if _, err := os.Stat(filepath.Join(out, file)); err != nil {
