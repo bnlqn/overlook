@@ -41,7 +41,7 @@ const instructions = "Overlook reads the tools a homelab already runs and shows 
 	"what is wrong, how each area is, and what the homelab did today and this week. " +
 	"Each tool returns one part of that page as JSON, as read at its at, at most 30 seconds before. " +
 	"A text with a key has its English words beside it, and its args fill their {placeholders}: " +
-	"{x:span} and {x:ms} take milliseconds; {x:when}, {x:day} and {x:clock} a time; {x:bytes} bytes; " +
+	"{x:span} and {x:ms} take milliseconds; {x:when}, {x:day} and {x:clock} a time; {x:bytes} bytes; {x:speed} megabits a second; " +
 	"and words with one and other forms pick theirs by n. A text with only a name is that name. " +
 	"Each check, app, tool and area, and the homelab, has a state, decided as the page shows it. " +
 	"A check is up when its last result passed, failing while it fails short of a problem, down while it is a problem, " +

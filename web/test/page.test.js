@@ -12,6 +12,7 @@ import {
   checkAddress,
   checkCloseup,
   checkList,
+  choresOf,
   cutTrail,
   evenColumns,
   followTrail,
@@ -21,8 +22,9 @@ import {
   narrow,
   narrowTimeline,
   nextSort,
-  page,
   nothingIn,
+  page,
+  parseChores,
   parseThing,
   parseTimeline,
   parseView,
@@ -160,9 +162,11 @@ test("the demo: one resolver down makes the network degraded, and it's named as 
   );
   assert.deepEqual(
     m.today.strip.map((f) => f.label.key),
-    ["resolver.lookups", "resolver.blocked", "mediaserver.plays", "immich.photos"],
+    ["resolver.lookups", "resolver.blocked", "mediaserver.plays", "immich.added"],
     "the overview's strip is the first four",
   );
+  const added = m.today.strip[3];
+  assert.deepEqual([added.value, added.change], [5, { share: -0.5, of: 1, total: 1 }]);
   assert.deepEqual(
     m.today.chart.map((s) => s.hours.length),
     Array(2).fill(new Date(m.now).getHours() + 1),
@@ -600,11 +604,6 @@ test("the middle response time is of the checks answering", () => {
   assert.equal(area(m, "apps").ms, 20, "a failing check's time isn't an answer");
 });
 
-test("the quiet runs from the last problem's end, or from when the engine started watching", () => {
-  const watched = "2026-10-20T08:00:00Z";
-  const ended = "2026-10-27T14:20:00Z";
-  const up = { areas: areas({ servers: "up" }), homelab: { state: "up" } };
-  const calm = page(snap([check("a", "servers", "up", { watched })], up), NOW);
 test("checks with no result yet say nothing works, so neither the homelab nor its area is quiet", () => {
   const watched = "2026-10-20T08:00:00Z";
   const m = page(snap([check("a", "servers", "unknown", { watched }), check("b", "servers", "unknown")]), NOW);
@@ -615,6 +614,11 @@ test("checks with no result yet say nothing works, so neither the homelab nor it
   assert.deepEqual(area(one, "servers").summary[0], [{ key: "area.checks_up_of", args: { up: 1, n: 2 } }]);
 });
 
+test("the quiet runs from the last problem's end, or from when the engine started watching", () => {
+  const watched = "2026-10-20T08:00:00Z";
+  const ended = "2026-10-27T14:20:00Z";
+  const up = { areas: areas({ servers: "up" }), homelab: { state: "up" } };
+  const calm = page(snap([check("a", "servers", "up", { watched })], up), NOW);
   assert.deepEqual(calm.homelab.headline, { key: "status.quiet_for", args: { ms: NOW - Date.parse(watched) } });
   const once = page(
     snap([check("a", "servers", "up", { watched, outages: [{ from: "2026-10-27T14:00:00Z", to: ended }] })], up),
@@ -1301,6 +1305,43 @@ test("chores group by the viewer's today: due, with no day too, this week, and t
   assert.equal(page({ ...snap([], { chores }), updates: merge }, NOW).chores.waiting, 4, "an update waits too");
 });
 
+test("the chores are grouped by kind, in the plan's order, the oldest first, with how many wait now", () => {
+  const m = homelab("snapshot");
+  const said = (chores) => chores.groups.map((g) => [g.id, g.rows.length, g.waiting]);
+  assert.deepEqual(said(m.chores), [
+    ["updates", 7, 7],
+    ["requests", 2, 2],
+    ["adopt", 3, 3],
+    ["certificates", 2, 2],
+    ["batteries", 1, 1],
+    ["list", 3, 2],
+  ]);
+  const [updates, , , certificates, , list] = m.chores.groups;
+  assert.ok(
+    ["Zigbee2MQTT", "calendar", "ap-hall", "Update dependency astro to v7.2.1"].every((name) =>
+      names(updates.rows).includes(name),
+    ),
+    "a pull request, an app's own, a device's and Home Assistant's are all updates",
+  );
+  assert.equal(updates.rows[0].name, "Update dependency astro to v7.2.1");
+  assert.deepEqual(
+    certificates.rows.map((c) => [c.name, c.left]),
+    [
+      ["nas.example.com", 9],
+      ["*.example.com, example.com", 18],
+    ],
+  );
+  assert.deepEqual([list.rows.at(-1).name, list.rows.at(-1).later], ["Swap the offsite backup disk", true]);
+  assert.equal(m.chores.first.length, 5);
+
+  assert.equal(choresOf(m.chores, "").waiting, m.chores.waiting);
+  assert.deepEqual(said(choresOf(m.chores, "list")), [["list", 3, 2]]);
+  assert.equal(choresOf(m.chores, "list").waiting, 2, "the line counts what the chip keeps to");
+  assert.equal(parseChores("?kind=updates"), "updates");
+  assert.equal(parseChores("?kind=nonsense"), "");
+  assert.equal(parseChores(""), "");
+});
+
 // ── The demo ─────────────────────────────────────────────────────────────
 
 test("the demo's snapshot moves to now, every time in it, a text's too, and nothing else", () => {
@@ -1330,6 +1371,18 @@ test("the demo's snapshot moves to now, every time in it, a text's too, and noth
     "a day, by whole days",
   );
   assert.equal(read.at, "2026-10-28T09:30:00Z", "the snapshot read stays as it was");
+});
+
+test("the demo's figures since midnight add up to the hours drawn under them, whatever the viewer's hour", () => {
+  const read = JSON.parse(readFileSync(new URL("../../demo/snapshot.json", import.meta.url), "utf8"));
+  for (const hour of [1, 9, 23]) {
+    const now = +new Date(2026, 9, 28, hour, 30);
+    const { strip, chart } = page(asIfNow(read, now), now).today;
+    const [lookups, blocked] = chart.map((s) => s.hours.reduce((a, v) => a + v, 0));
+    assert.equal(chart[0].hours.length, hour + 1);
+    assert.equal(strip[0].value, lookups);
+    assert.equal(strip[1].detail.args.n, blocked);
+  }
 });
 
 // The hosts list: every source's hosts in one list, each unknown, since no
@@ -2194,11 +2247,48 @@ test("the busy homelab has a tile an area, each with what it holds, its one figu
     m.tiles.map((x) => x.foot.mark),
     ["down", "notice", "notice", "failing", "notice"],
   );
+  const well = homelab("snapshot", (read) => {
+    read.sections = read.sections.filter((s) => s.area !== "servers" || s.title.key === "proxmox.guests");
+    const { rows } = read.sections.find((s) => s.title.key === "proxmox.guests");
+    for (const [i, r] of rows.entries()) r.tone = i ? "green" : "gray";
+    read.checks = read.checks.map((c) => (c.area === "servers" ? { ...c, state: "up", problem: false } : c));
+  });
+  assert.deepEqual(tileOf(well, "servers").foot, {
+    mark: null,
+    text: [{ key: "tile.guests", args: { running: 7, n: 8 } }],
+  });
   assert.deepEqual(
     m.tiles.map((x) => x.ticks?.length ?? null),
     [12, 12, 12, 12, null],
     "no reading says how a certificate's days went",
   );
+});
+
+test("photos added with none yesterday have no share of it, and say the week instead", () => {
+  const strip = (days) =>
+    homelab("snapshot", (read) => {
+      read.figures.find((f) => f.added).added.days = days;
+    }).today.strip[3];
+  assert.deepEqual(strip([1, 0, 4]).change, undefined);
+  assert.deepEqual(strip([1, 0, 4]).detail, { key: "immich.this_week", args: { n: 5 } });
+  assert.deepEqual(strip([1, 4, 4]).change, { share: 0, of: 1, total: 1 });
+});
+
+test("a screen with nothing to list says which adapters would fill it, and one with a row nothing", () => {
+  const m = homelab("small");
+  const bare = nothingIn(m, "storage", undefined, false);
+  assert.equal(bare.some, false);
+  assert.deepEqual([{ area: "storage" }, { area: "servers", storage: true }, { area: "network" }].map(bare.fills), [
+    true,
+    true,
+    false,
+  ]);
+  assert.equal(nothingIn(m, "apps", undefined, false), null);
+  assert.equal(nothingIn(m, "network", "resolvers", true), null);
+  const dns = nothingIn(m, "network", "resolvers", false);
+  assert.deepEqual([{ area: "network", kind: "resolver" }, { area: "network" }].map(dns.fills), [true, false]);
+  const map = nothingIn(m, "network", "map", false);
+  assert.deepEqual([{ area: "network", kind: "resolver" }, { area: "network" }].map(map.fills), [false, true]);
 });
 
 test("an area whose sources are resolvers alone holds them in a count, short enough for its tile", () => {
@@ -2264,33 +2354,6 @@ test("a tile's foot says the worst there is: a problem, a failing check, a silen
       mark: null,
       text: [{ key: "area.checks_up", args: { n: 1 } }],
     },
-test("photos added with none yesterday have no share of it, and say the week instead", () => {
-  const strip = (days) =>
-    homelab("snapshot", (read) => {
-      read.figures.find((f) => f.added).added.days = days;
-    }).today.strip[3];
-  assert.deepEqual(strip([1, 0, 4]).change, undefined);
-  assert.deepEqual(strip([1, 0, 4]).detail, { key: "immich.this_week", args: { n: 5 } });
-  assert.deepEqual(strip([1, 4, 4]).change, { share: 0, of: 1, total: 1 });
-});
-
-test("a screen with nothing to list says which adapters would fill it, and one with a row nothing", () => {
-  const m = homelab("small");
-  const bare = nothingIn(m, "storage", undefined, false);
-  assert.equal(bare.some, false);
-  assert.deepEqual([{ area: "storage" }, { area: "servers", storage: true }, { area: "network" }].map(bare.fills), [
-    true,
-    true,
-    false,
-  ]);
-  assert.equal(nothingIn(m, "apps", undefined, false), null);
-  assert.equal(nothingIn(m, "network", "resolvers", true), null);
-  const dns = nothingIn(m, "network", "resolvers", false);
-  assert.deepEqual([{ area: "network", kind: "resolver" }, { area: "network" }].map(dns.fills), [true, false]);
-  const map = nothingIn(m, "network", "map", false);
-  assert.deepEqual([{ area: "network", kind: "resolver" }, { area: "network" }].map(map.fills), [false, true]);
-});
-
   );
 });
 

@@ -11,6 +11,7 @@ import {
   say,
   setWords,
   span,
+  speed,
   stamp,
   t,
   tabTitle,
@@ -28,6 +29,9 @@ const en = {
   "when.today": "today, {at:clock}",
   "when.yesterday": "yesterday, {at:clock}",
   ms: "{n} ms",
+  "front.mbit": "{n} Mbit/s",
+  "front.gbit": "{n} Gbit/s",
+  link: "Down {down:speed}, up {up:speed}",
   "ms.under": "&lt;1 ms",
   back: "<b>{name}</b> came back after {ms:span}",
   count: "{n}",
@@ -102,6 +106,12 @@ test("a reading's age is in seconds under a minute, then a span", () => {
   assert.equal(age(59e3), "59 s");
   assert.equal(age(60e3), "1 min");
   assert.equal(age(-3e3), "0 s", "a clock that is a little behind never reads a negative age");
+});
+
+test("a link's speed is in Gbit/s from a thousand Mbit/s, in a message too", () => {
+  setWords(en, {}, "en");
+  assert.deepEqual([100, 1000, 2500].map(speed), ["100 Mbit/s", "1 Gbit/s", "2.5 Gbit/s"]);
+  assert.equal(t("link", { down: 1200, up: 489 }), "Down 1.2 Gbit/s, up 489 Mbit/s");
 });
 
 test("spans, sizes and response times", () => {

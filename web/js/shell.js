@@ -364,10 +364,10 @@ function palette() {
   box.className = "palette";
   // The box is a combobox: the focus stays where the owner types, and a
   // screen reader is told which entry the arrows pick.
-  box.innerHTML = `<div class="pal-in">${svg("search")}<input id="palette-q" type="text" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" placeholder="${t("palette.placeholder")}" autocomplete="off" spellcheck="false"><button type="button" class="pal-close" aria-label="${esc(t("closeup.close"))}">${key("Esc")}${svg("close")}</button></div>
+  box.innerHTML = `<div class="pal-in">${svg("search")}<input id="palette-q" type="text" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" placeholder="${t("palette.placeholder")}" autocomplete="off" spellcheck="false"><button type="button" class="pal-close" aria-label="${esc(t("closeup.close"))}">${key(t("keys.esc"))}${svg("close")}</button></div>
     <div class="pal-scope"><div class="switch" role="group" aria-label="${t("palette.scope")}">${SCOPES.map(([id, words]) => `<button type="button" data-scope="${id}" aria-pressed="${id === "all"}">${t(words)}</button>`).join("")}</div></div>
     <div class="pal-list" id="palette-list" role="listbox"></div><span class="spoken" role="status"></span>
-    <footer><span>${key("up", "down")}${t("palette.move")}</span><span>${key("Enter")}${t("palette.open")}</span><span>${key("command", " Enter")}${t("palette.open_source")}</span><span>${key("&gt;")}${t("palette.controls")}</span></footer>`;
+    <footer><span>${key("up", "down")}${t("palette.move")}</span><span>${key(t("keys.enter"))}${t("palette.open")}</span><span>${key("command", ` ${t("keys.enter")}`)}${t("palette.open_source")}</span><span>${key("&gt;")}${t("palette.controls")}</span></footer>`;
   document.body.append(box);
   const input = box.querySelector("input");
   const results = box.querySelector(".pal-list");

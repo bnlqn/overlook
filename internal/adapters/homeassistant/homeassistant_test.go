@@ -64,16 +64,16 @@ func TestRead(t *testing.T) {
 
 	var updates, batteries []string
 	for _, ch := range p.Chores {
-		if ch.URL != "" {
+		if ch.Kind == "update" {
 			updates = append(updates, ch.Name)
 			if ch.URL != "https://home.example.com/config/updates" || ch.From < "2026-10-25" || !strings.Contains(ch.Note, "→") {
 				t.Errorf("an update, installed from the page of updates, waiting since the day it came: %+v", ch)
 			}
-		} else {
+		} else if ch.Kind == "battery" {
 			batteries = append(batteries, ch.Name+" "+ch.Note)
 		}
 	}
-	if strings.Join(updates, ", ") != "Bin Day Update, Energy Tariff Update, Home Assistant Core Update, Home Assistant Operating System Update" {
+	if strings.Join(updates, ", ") != "Bin Day, Energy Tariff, Home Assistant Core, Home Assistant Operating System" {
 		t.Errorf("four updates waiting, the 34 up to date and the 2 unknown left out: %v", updates)
 	}
 	if strings.Join(batteries, ", ") != "Bedroom battery 14%, Bedroom battery 2 6%" {

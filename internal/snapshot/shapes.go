@@ -338,6 +338,9 @@ type Figure struct {
 	// Meters are drawn under the figure, each with its label, such as a
 	// battery's charge.
 	Meters []Meter `json:"meters,omitempty"`
+	// Added is what it grew by on each of the last days, where its source
+	// says, such as the photos added.
+	Added *Added `json:"added,omitempty"`
 	// Adds says the page may add it up with the others that add up and share
 	// its label key, such as two resolvers' lookups: their values, their
 	// hours and the parts within them hour by hour, their meters, and the
@@ -347,6 +350,13 @@ type Figure struct {
 	// Source is the name of the source it came from, which the reader fills
 	// in, as the config gives it.
 	Source string `json:"source"`
+}
+
+// Added is what a figure grew by on each of the last days, by its source's
+// days, oldest first, the last today's so far.
+type Added struct {
+	Label Text      `json:"label"`
+	Days  []float64 `json:"days"`
 }
 
 // Share is one part of a figure, such as one person's photos. Its width in
@@ -419,6 +429,10 @@ type Link struct {
 	Color string `yaml:"color" json:"color,omitempty"`
 }
 
+// ChoreKinds are the kinds of chore an adapter may name, beside none, each of
+// which the page has a group for.
+var ChoreKinds = []string{"update", "request", "adopt", "accept", "certificate", "battery"}
+
 // Chore is something the owner does while nothing is broken, which is done
 // in the source it waits in, never on the page: one kept on a to-do list,
 // done when it's marked done there (ADR 0010), or one a tool keeps, such as
@@ -436,9 +450,10 @@ type Chore struct {
 	Source string `json:"source"`
 	// Until is the day a certificate to renew ends, as From is written.
 	Until string `json:"until,omitempty"`
-	// Kind says what there is to do, for the page to put in words: a
-	// certificate to renew, an update to install, a device to adopt or accept,
-	// or a request to answer; with none, the name says it. Thing is the
+	// Kind says what there is to do, one of ChoreKinds, for the page to group
+	// it by and put in words: a certificate to renew, an update to install, a
+	// device to adopt or accept, a request to answer, or a battery to change,
+	// whose name says it; with none, it is the owner's own. Thing is the
 	// source's own id of it, such as a request's number, where the source has a
 	// control that acts on that kind (ADR 0021).
 	Kind  string `json:"kind,omitempty"`

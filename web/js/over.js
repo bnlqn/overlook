@@ -31,7 +31,7 @@ export function peekHtml(a, href) {
     .map(([label, value, machine]) => [say(label), machine && value.name ? code(value.name) : say(value)]);
   return `<p class="peek-name">${svg(kindIcon(a.kind))}<span>${esc(a.name)}</span>${statePill(a.state)}</p>
     <dl>${[first, ...facts].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>
-    <a class="peek-open" href="${esc(href)}" tabindex="-1"><span>${t("peek.open")}</span><kbd>Enter</kbd></a>`;
+    <a class="peek-open" href="${esc(href)}" tabindex="-1"><span>${t("peek.open")}</span>${key(t("keys.enter"))}</a>`;
 }
 
 /**
@@ -91,7 +91,7 @@ export function keysHtml(pages, name) {
       t("list.kinds"),
       [
         [t("keys.walk"), key("j") + key("k")],
-        [t("peek.open"), key("Enter")],
+        [t("peek.open"), key(t("keys.enter"))],
         [t("keys.peek"), key(t("keys.space"))],
         [t("search"), key("/")],
       ],
@@ -100,7 +100,7 @@ export function keysHtml(pages, name) {
       t("keys.closeup"),
       [
         [t("keys.menu"), key(".")],
-        [t("closeup.close"), key("Esc")],
+        [t("closeup.close"), key(t("keys.esc"))],
       ],
     ],
     [

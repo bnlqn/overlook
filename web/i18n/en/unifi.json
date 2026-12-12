@@ -13,7 +13,7 @@
   "unifi.down_since": "since {at:when}",
   "unifi.down_since_start": "since the gateway started",
   "unifi.speed_test": "Speed test",
-  "unifi.speed": "Down {down}, up {up} Mbit/s",
+  "unifi.speed": "Down {down:speed}, up {up:speed}",
   "unifi.speed_detail": "{at:when} · {ping:ms}",
 
   "unifi.devices": "Devices",
@@ -35,7 +35,7 @@
   "unifi.ports": "Ports",
   "unifi.wifi": "Wi-Fi",
   "unifi.segments": "Segments",
-  "unifi.speed_mbit": "{n} Mbit/s",
+  "unifi.speed_mbit": "{n:speed}",
   "unifi.joins_port": "{device}, port {port}",
   "unifi.joins_wifi": "{device} · {wifi}",
   "unifi.fact.address": "Address",

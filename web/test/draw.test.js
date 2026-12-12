@@ -539,12 +539,13 @@ test("a host past the three colours has the same one in every chart of a screen"
 });
 
 test("a chore says what to do, and a certificate's how long is left", () => {
-  const at = new Date(2026, 9, 28, 23, 50);
-  const renew = { kind: "certificate", name: "nas.example.com", until: "2026-11-06" };
-  assert.equal(choreName(renew, at), "Renew nas.example.com, 9 days left");
-  assert.equal(choreName({ ...renew, until: "2026-10-27" }, at), "Renew nas.example.com, expired");
-  assert.equal(choreName({ kind: "update", name: "calendar" }, at), "Update calendar");
-  assert.equal(choreName({ name: "Dust <it>" }, at), "Dust &lt;it&gt;", "the owner's own words say it already");
+  const renew = { kind: "certificate", name: "nas.example.com", left: 9 };
+  assert.equal(choreName(renew), "Renew nas.example.com, 9 days left");
+  assert.equal(choreName({ ...renew, left: -1 }), "Renew nas.example.com, expired");
+  assert.equal(choreName({ kind: "update", name: "calendar" }), "Update calendar");
+  assert.equal(choreName({ kind: "update", name: "Bump astro", pull: true }), "Bump astro");
+  assert.equal(choreName({ kind: "battery", name: "Hall motion battery" }), "Hall motion battery");
+  assert.equal(choreName({ name: "Dust <it>" }), "Dust &lt;it&gt;", "the owner's own words say it already");
 });
 
 test("a store's close-up draws the room the memory kept, under Charts", () => {

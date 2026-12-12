@@ -9195,6 +9195,7 @@
       "label": { "key": "immich.photos" },
       "value": 130331,
       "detail": { "key": "immich.this_week", "args": { "n": 1126 } },
+      "added": { "label": { "key": "immich.added" }, "days": [142, 188, 96, 171, 203, 214, 112] },
       "shares": [
         {
           "label": { "name": "Kim" },
@@ -11069,14 +11070,16 @@
   ],
   "chores": [
     {
-      "name": "Home Assistant Core update",
+      "name": "Home Assistant Core",
+      "kind": "update",
       "from": "2026-10-24",
       "note": "2026.10.3 → 2026.10.4",
       "url": "https://home.example.com/config/updates",
       "source": "Home Assistant"
     },
     {
-      "name": "Zigbee2MQTT update",
+      "name": "Zigbee2MQTT",
+      "kind": "update",
       "from": "2026-10-27",
       "note": "2.6.1 → 2.6.2",
       "url": "https://home.example.com/config/updates",
@@ -11084,6 +11087,7 @@
     },
     {
       "name": "Landing sensor firmware",
+      "kind": "update",
       "from": "2026-10-28",
       "note": "1.4.0 → 1.4.2",
       "url": "https://home.example.com/config/updates",
@@ -11091,11 +11095,13 @@
     },
     {
       "name": "Front door lock battery",
+      "kind": "battery",
       "note": "9%",
       "source": "Home Assistant"
     },
     {
       "name": "Hall motion battery",
+      "kind": "battery",
       "note": "14%",
       "source": "Home Assistant"
     },

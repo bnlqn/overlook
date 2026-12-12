@@ -15,6 +15,7 @@ import {
   STATES,
   thingAddress,
   VIEWS,
+  WAITING,
   WHATS,
 } from "./page.js";
 import { PAGES, to } from "./pages.js";
@@ -34,6 +35,7 @@ import {
   sayCode,
   sideBySide,
   span,
+  speed,
   t,
   today,
   weekday,
@@ -277,7 +279,9 @@ export const badge = (s, size = "md") =>
 
 /**
  * A meter's tone. It stays grey however full, since Overlook draws no line of
- * its own for too full; it is orange or red only where a source says so.
+ * its own for too full. Where its source says something is wrong, whichever
+ * word it uses, it is a notice, and so orange; only a check that watches the
+ * thing, whose state is given, makes it red, while it is down.
  */
 const meterTone = (tone, state) =>
   ({ failing: "orange", down: "red" })[state] ?? (tone === "orange" || tone === "red" ? "orange" : "ink");
@@ -295,7 +299,7 @@ export function meter({ used, total, tone }, n = 40, state = "") {
 /**
  * One share on its own, large: 48 ticks round three quarters of a circle,
  * filled to it, with the share in the middle and what it is of, said, under
- * it. name is the thing's, for a screen reader.
+ * it. name is the thing's, for a screen reader, and state its.
  */
 export function gauge({ used, total, tone }, name, said, state = "") {
   const share = Math.min(1, used / total);
@@ -1040,9 +1044,6 @@ export function needRows({ problems, failing }, now) {
 /** How many problems, and how many failing checks, the overview lists before the rest. */
 const NEEDS = 5;
 
-/** How many notices and chores the overview lists before the rest. */
-const WAITING = 5;
-
 /**
  * What the sources say is wrong, as rows, the first WAITING of them in sight:
  * each what its source says, then the source and the rest of what it says. A
@@ -1062,34 +1063,32 @@ export const noticeRows = (notices) =>
 /**
  * What a chore asks of the owner, as HTML: what its kind has them do, with the
  * days a certificate has left, or its name where that says it already, as a
- * to-do list's does.
+ * to-do list's, a pull request's and a battery's do.
  */
-export function choreName({ kind, name, until }, now) {
-  if (!kind) return esc(name);
+export function choreName({ kind, name, pull, left }) {
+  if (!kind || pull || kind === "battery") return esc(name);
   if (kind !== "certificate") return t(`chore.${kind}`, { name });
-  const n = Math.round((new Date(`${until}T00:00`) - new Date(now).setHours(0, 0, 0, 0)) / 864e5);
-  return n < 0 ? t("chore.expired", { name }) : t("chore.certificate", { name, n });
+  return left < 0 ? t("chore.expired", { name }) : t("chore.certificate", { name, n: left });
 }
 
-/** What else is known of a chore: its note, and the day its certificate ends. */
-export const choreNote = (c) => [c.note, c.until && day(`${c.until}T00:00`)].filter(Boolean);
+/** What else is known of a chore: how long a pull request has waited, its note, and the day its certificate ends. */
+export const choreNote = (c, now) =>
+  [c.pull && ago(c.from, now), c.note, c.until && day(`${c.until}T00:00`)].filter(Boolean);
 
 /**
- * The first WAITING chores that wait now, the updates first, as rows: where
- * each waits and the rest of what is known of it, and at the right its one
+ * The first chores that wait now, as page() picks them, as rows: where each
+ * waits and the rest of what is known of it, and at the right its one
  * button, the first control the owner may ask for, or the way to where it is
  * done. controls gives a chore's, as controls.js's choreControls() does.
  */
-export function waitingRows({ updates, due }, now, controls) {
+export function waitingRows(first, now, controls) {
   const open = `<span class="open">${t("peek.open")}${svg("out")}</span>`;
-  const row = (c, said) => {
-    const { acts, data } = controls(c, 1);
-    const detail = [c.source, ...said].filter(Boolean).map(esc).join(" · ");
-    return choreRow(stateIcon("chore"), choreName(c, now), detail, c.url ? open : "", c.url, acts, data);
-  };
-  return [...updates.map((u) => [u, [ago(new Date(u.at), now)]]), ...due.map((c) => [c, choreNote(c)])]
-    .slice(0, WAITING)
-    .map(([c, said]) => row(c, said))
+  return first
+    .map((c) => {
+      const { acts, data } = controls(c, 1);
+      const detail = [c.source, ...choreNote(c, now)].map(esc).join(" · ");
+      return choreRow(stateIcon("chore"), choreName(c), detail, c.url ? open : "", c.url, acts, data);
+    })
     .join("");
 }
 
@@ -1387,7 +1386,7 @@ export function thingView(c, tool, now = Date.now(), range = Number.POSITIVE_INF
  * that in words and a notice: only a check's problem is dashed in ember.
  */
 export function networkTree(map, whole = true) {
-  const node = (n, top) => {
+  const branch = (n, top) => {
     const { row } = n;
     const shown = n.children.filter((c) => whole || c.row.kind === "device" || c.row.state === "down");
     const folded = n.children.filter((c) => !shown.includes(c));
@@ -1430,7 +1429,6 @@ const SPEEDS = [
   [10000, 6],
 ];
 const speedGrey = (mbit) => `var(--o-seq-${(SPEEDS.find(([s]) => mbit <= s) ?? SPEEDS.at(-1))[1]})`;
-const speedWords = (mbit) => (mbit < 1000 ? t("front.mbit", { n: mbit }) : t("front.gbit", { n: mbit / 1000 }));
 
 /** A front's name: its device's, and how many ports it has. */
 const frontTitle = ({ row, ports }) => t("front.title", { device: row.name, n: ports.length });
@@ -1450,7 +1448,7 @@ export function switchFront({ ports, row }) {
   const port = (p) => {
     const name = t("front.port", { n: p.n });
     const said = [
-      p.speed && speedWords(p.speed),
+      p.speed && speed(p.speed),
       p.poe && t("front.poe"),
       p.down && t("front.silent"),
       ...p.on.map((r) => esc(r.name)),
@@ -1467,7 +1465,7 @@ export function switchFront({ ports, row }) {
   };
   const silent = ports.filter((p) => p.down).map((p) => number(p.n));
   const marks = [
-    ...SPEEDS.map(([s, grey]) => `<span><i style="--c:var(--o-seq-${grey})"></i>${speedWords(s)}</span>`),
+    ...SPEEDS.map(([s, grey]) => `<span><i style="--c:var(--o-seq-${grey})"></i>${speed(s)}</span>`),
     ports.some((p) => p.poe) && `<span>${svg("bolt")}${t("front.poe")}</span>`,
     silent.length && `<span>${stateIcon("down", false, 12)}${t("front.silent_on", { ports: silent })}</span>`,
   ];
@@ -2225,6 +2223,8 @@ function plot(kind, { body, marks, moments, ends = 0 }) {
       `<span class="${[lastly && "last", (marks.length - 1 - i) % 2 && "alt"].filter(Boolean).join(" ")}" style="left:${at.toFixed(2)}%">${text}</span>`,
   );
   return `<div class="hour-chart ${kind}" aria-hidden="true"${ends ? ` style="--ends:${ends}ch"` : ""} data-moments="${esc(JSON.stringify(moments))}"><div class="plot">${body}<i class="cur"></i><div class="moment"></div></div><div class="axis">${names.join("")}</div></div>`;
+}
+
 /**
  * How many bars before the newest its number, centred over it, reaches over, in
  * a chart of n bars wide px across. A narrow one has the width of a phone's.
@@ -2234,8 +2234,6 @@ function plot(kind, { body, marks, moments, ends = 0 }) {
 function reached(text, n, wide) {
   const step = wide / n;
   return Math.min(n - 1, Math.max(0, Math.ceil((text.length * 6) / 2 / step + 0.5) - 1));
-}
-
 }
 
 /**

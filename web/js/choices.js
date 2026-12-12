@@ -1,6 +1,6 @@
 // The viewer's own choices, in the footer of the page and of the setup page,
 // and in ⌘K: the look, and the language. This browser keeps them for the
-// next visit; Overlook keeps nothing (ADR 0004). A look changes at once,
+// next visit, and Overlook's memory holds neither (ADR 0022). A look changes at once,
 // through theme.js, and a language reads the page again in it.
 
 import { svg } from "./draw.js";

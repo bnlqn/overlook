@@ -86,6 +86,16 @@ type queue struct {
 	} `json:"statistics"`
 }
 
+// heatmap is Immich's answer at /api/admin/users/{id}/calendar-heatmap: how
+// many one person uploaded in some days, and on each.
+type heatmap struct {
+	TotalCount int64 `json:"totalCount"`
+	Series     []struct {
+		Date  string `json:"date"`
+		Count int64  `json:"count"`
+	} `json:"series"`
+}
+
 // Read reads the Immich at c. Its statistics are all it needs: any other read
 // that fails leaves out what it would have shown.
 func Read(ctx context.Context, c Config, now time.Time) (snapshot.Parts, error) {
@@ -117,14 +127,12 @@ func Read(ctx context.Context, c Config, now time.Time) (snapshot.Parts, error) 
 	// which are UTC's. A person whose read fails goes without it.
 	today := now.UTC()
 	days := url.Values{"from": {today.AddDate(0, 0, -6).Format(time.DateOnly)}, "to": {today.Format(time.DateOnly)}, "type": {"Upload"}}.Encode()
-	week := make([]*int64, len(stats.People))
+	week := make([]*heatmap, len(stats.People))
 	for i, p := range stats.People {
 		wg.Go(func() {
-			var heatmap struct {
-				TotalCount int64 `json:"totalCount"`
-			}
-			if get("/api/admin/users/"+url.PathEscape(p.ID)+"/calendar-heatmap?"+days, &heatmap) {
-				week[i] = &heatmap.TotalCount
+			var counts heatmap
+			if get("/api/admin/users/"+url.PathEscape(p.ID)+"/calendar-heatmap?"+days, &counts) {
+				week[i] = &counts
 			}
 		})
 	}
@@ -135,8 +143,8 @@ func Read(ctx context.Context, c Config, now time.Time) (snapshot.Parts, error) 
 	for i, p := range stats.People {
 		r := snapshot.Row{Title: snapshot.Text{Name: p.Name}, Detail: snapshot.Msg("immich.person", map[string]any{"photos": p.Photos, "videos": p.Videos, "usage": p.Usage})}
 		if week[i] != nil {
-			r.Value = snapshot.Msg("immich.this_week", map[string]any{"n": *week[i]})
-			everyone += *week[i]
+			r.Value = snapshot.Msg("immich.this_week", map[string]any{"n": week[i].TotalCount})
+			everyone += week[i].TotalCount
 		}
 		rows = append(rows, r)
 	}
@@ -173,12 +181,15 @@ func Read(ctx context.Context, c Config, now time.Time) (snapshot.Parts, error) 
 	}
 
 	// Today's figure is everyone's photos and videos, with what they
-	// uploaded this week if every person's read answered, and, when there's
+	// uploaded this week and each of its days if every person's read
+	// answered, and, when there's
 	// more than one person, each one's share of the room they take.
 	figure := snapshot.Figure{Area: Area, Icon: "photos", Label: snapshot.Text{Key: "immich.photos"}, Value: float64(stats.Photos + stats.Videos)}
-	figure.Detail = snapshot.Msg("immich.this_week", map[string]any{"n": everyone})
 	if slices.Contains(week, nil) {
 		figure.Detail = snapshot.Msg("immich.videos", map[string]any{"n": stats.Videos})
+	} else {
+		figure.Detail = snapshot.Msg("immich.this_week", map[string]any{"n": everyone})
+		figure.Added = added(week, today)
 	}
 	if len(stats.People) > 1 && stats.Usage > 0 {
 		for i, p := range stats.People {
@@ -188,7 +199,7 @@ func Read(ctx context.Context, c Config, now time.Time) (snapshot.Parts, error) 
 				{Title: snapshot.Text{Key: "immich.space"}, Value: snapshot.Bytes(p.Usage)},
 			}
 			if week[i] != nil {
-				rows = append(rows, snapshot.Row{Title: snapshot.Text{Key: "immich.week"}, Value: snapshot.Msg("immich.plus", map[string]any{"n": *week[i]})})
+				rows = append(rows, snapshot.Row{Title: snapshot.Text{Key: "immich.week"}, Value: snapshot.Msg("immich.plus", map[string]any{"n": week[i].TotalCount})})
 			}
 			figure.Shares = append(figure.Shares, snapshot.Share{Label: snapshot.Text{Name: p.Name}, Value: float64(p.Usage), Rows: rows})
 		}
@@ -197,4 +208,24 @@ func Read(ctx context.Context, c Config, now time.Time) (snapshot.Parts, error) 
 		Sections: []snapshot.Section{{Area: Area, Title: snapshot.Text{Key: "immich.photos"}, Rows: rows}},
 		Figures:  []snapshot.Figure{figure},
 	}, nil
+}
+
+// added is how many everyone uploaded on each of the 7 days to today, or nil
+// where an answer gives no days. A day one leaves out had none.
+func added(week []*heatmap, today time.Time) *snapshot.Added {
+	if slices.ContainsFunc(week, func(h *heatmap) bool { return len(h.Series) == 0 }) {
+		return nil
+	}
+	days := make([]float64, 7)
+	for i := range days {
+		date := today.AddDate(0, 0, i-len(days)+1).Format(time.DateOnly)
+		for _, person := range week {
+			for _, d := range person.Series {
+				if d.Date == date {
+					days[i] += float64(d.Count)
+				}
+			}
+		}
+	}
+	return &snapshot.Added{Label: snapshot.Text{Key: "immich.added"}, Days: days}
 }

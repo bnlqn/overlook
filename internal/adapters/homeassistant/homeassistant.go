@@ -125,9 +125,14 @@ func Read(ctx context.Context, c Config, now time.Time) (snapshot.Parts, error) 
 			gone = append(gone, e)
 		case e.domain() == "update" && e.State == "on":
 			// An update waiting since the day it came out, done on Home
-			// Assistant's page of updates.
+			// Assistant's page of updates. Home Assistant ends such a name in
+			// "Update", in English, which its kind says already.
+			name := e.name()
+			if cut := len(name) - len(" update"); cut > 0 && strings.EqualFold(name[cut:], " update") {
+				name = name[:cut]
+			}
 			chores = append(chores, snapshot.Chore{
-				Name: e.name(), From: e.LastChanged.In(now.Location()).Format(time.DateOnly),
+				Kind: "update", Name: name, From: e.LastChanged.In(now.Location()).Format(time.DateOnly),
 				Note: e.Attributes.InstalledVersion + " → " + e.Attributes.LatestVersion,
 				URL:  strings.TrimSuffix(c.Link, "/") + "/config/updates",
 			})
@@ -137,9 +142,9 @@ func Read(ctx context.Context, c Config, now time.Time) (snapshot.Parts, error) 
 			charge, err := strconv.ParseFloat(e.State, 64)
 			switch {
 			case e.domain() == "sensor" && e.Attributes.Unit == "%" && err == nil && charge < low:
-				chores = append(chores, snapshot.Chore{Name: e.name(), Note: strconv.FormatFloat(charge, 'f', -1, 64) + "%"})
+				chores = append(chores, snapshot.Chore{Kind: "battery", Name: e.name(), Note: strconv.FormatFloat(charge, 'f', -1, 64) + "%"})
 			case e.domain() == "binary_sensor" && e.State == "on":
-				chores = append(chores, snapshot.Chore{Name: e.name()})
+				chores = append(chores, snapshot.Chore{Kind: "battery", Name: e.name()})
 			}
 		}
 	}

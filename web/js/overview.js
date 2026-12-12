@@ -87,7 +87,7 @@ function renderChores(chores, now) {
   const { next, waiting } = chores;
   $("waiting-n").textContent = waiting ? t("chores.waiting", { n: waiting }) : "";
   $("waiting-list").innerHTML =
-    waitingRows(chores, now, choreControls) ||
+    waitingRows(chores.first, now, choreControls) ||
     quiet(next && !chores.week.length ? t("chores.next", { name: next.name, at: next.from }) : t("chores.nothing"));
 }
 

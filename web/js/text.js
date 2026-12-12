@@ -224,6 +224,9 @@ export function stamp(d, now) {
   return at.toLocaleDateString(locale, { day: "numeric", month: "short" });
 }
 
+/** A link's speed, given in Mbit/s, in Gbit/s from a thousand of them, as the port's label has it. */
+export const speed = (mbit) => (mbit < 1000 ? t("front.mbit", { n: mbit }) : t("front.gbit", { n: mbit / 1000 }));
+
 /**
  * Bytes in the units disks are sold in, as the viewer's language writes
  * them: "785 MB", "8.4 TB", or "8,4 To" in French. Under a kilobyte it says
@@ -260,6 +263,7 @@ const FORMAT = {
   second,
   stamp: (d) => stamp(d, moment),
   bytes,
+  speed,
   ms,
   area: (a) => t(`area.${a}`),
   adapter: (key) => t(`setup.adapter.${key}`),

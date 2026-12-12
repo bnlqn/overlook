@@ -83,6 +83,7 @@ var placeholder = regexp.MustCompile(`\{(\w+)(?::(\w+))?\}`)
 var formats = map[string]func(any) bool{
 	"span":  isNumber,
 	"bytes": isNumber,
+	"speed": isNumber,
 	"ms":    func(v any) bool { return v == nil || isNumber(v) },
 	"when":  isMoment,
 	"day":   isMoment,
@@ -294,6 +295,12 @@ func Problems(p snapshot.Parts, english map[string]any) []string {
 				fail("%s: within hours it doesn't match", w)
 			}
 		}
+		if f.Added != nil {
+			text(w, &f.Added.Label)
+			if len(f.Added.Days) < 2 {
+				fail("%s: added over %d days, with no yesterday", w, len(f.Added.Days))
+			}
+		}
 		whole := 0.0
 		for _, sh := range f.Shares {
 			text(w, &sh.Label)
@@ -338,6 +345,9 @@ func Problems(p snapshot.Parts, english map[string]any) []string {
 	for _, c := range p.Chores {
 		if c.Name == "" || (c.URL != "" && fetch.CheckURL(c.URL) != nil) {
 			fail("chore %q: needs a name, and an http:// or https:// url if any", c.Name)
+		}
+		if c.Kind != "" && !slices.Contains(snapshot.ChoreKinds, c.Kind) {
+			fail("chore %q: kind %q isn't one of %q", c.Name, c.Kind, snapshot.ChoreKinds)
 		}
 	}
 	for _, u := range p.Updates {

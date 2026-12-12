@@ -118,7 +118,8 @@ export const RECENT = 30;
  * - findings: what Overlook finds that no check engine sees, as rows of a
  *   list, or null;
  * - chores: those due, this week's and the next, and the updates, and how
- *   many wait now, the updates and those due;
+ *   many wait now, the updates and those due; the first of those, for the
+ *   overview; and all of them in groups by kind, for the Chores screen;
  * - checkEngines: with no check engine in the homelab, those Overlook
  *   reads, each its name and its section of the README;
  * - version: the Overlook that read it, if it says.
@@ -354,8 +355,8 @@ function homelab(snap, checks, areas, silence, readable, waiting, now) {
       summary: [[{ key: "source.no_answer_why", args: { error } }]],
       facts: facts(),
     };
-  // Checks with no result yet say nothing of the homelab, so nothing is quiet.
   }
+  // Checks with no result yet say nothing of the homelab, so nothing is quiet.
   if (state === "unknown") {
     const how = readable.length ? [[{ key: "status.no_engine", args: { engines: readable } }]] : [];
     return {
@@ -460,13 +461,13 @@ function lastDay(checks, now) {
     failing: hours.filter((h) => h.state === "failing").length,
   };
 }
+
 /** Whether some checks say anything: one of them has a result, or is a problem. */
 const measured = (checks) => checks.some((c) => c.state !== "unknown");
 
-
 /**
  * When the last problem ended, or, with none remembered, since when the
- * check engine has watched, or null where neither is known.
+ * check engine has watched what has a result, or null where neither is known.
  */
 function quietSince(checks) {
   const ends = checks.flatMap((c) => c.outages.map((o) => o.to)).filter(Boolean);
@@ -557,6 +558,7 @@ function areaOf(area, snap, checks, engines, told) {
     silent: silence,
   };
 }
+
 /** How many of some checks are up, of how many where some aren't, or that none has a result yet. */
 const howMany = (checks, up) =>
   !measured(checks)
@@ -564,7 +566,6 @@ const howMany = (checks, up) =>
     : up === checks.length
       ? { key: "area.checks_up", args: { n: up } }
       : { key: "area.checks_up_of", args: { up, n: checks.length } };
-
 
 /**
  * What an area's own page says of it after its state, as parts, each texts
@@ -706,12 +707,12 @@ function heldBy({ lists, guests, hosts, apps, routes, resolvers, sources }, clie
 /**
  * The line at the foot of an area's tile, the worst there is to say: its
  * first problem, its first failing check, its sources that didn't answer, its
- * worst notice, how many clients are new, and with none of them how its
- * checks are or, where the figure says that already, how long they have been
- * quiet.
+ * worst notice, how many clients are new, how many of its guests run, and with
+ * none of them how its checks are or, where the figure says that already, how
+ * long they have been quiet.
  */
 function tileFoot(area, notices, fresh, checked, now) {
-  const { problems, checks, up, silent } = area;
+  const { problems, checks, up, silent, guests } = area;
   if (problems.length) {
     const since = problems.length === 1 && problems[0].since;
     const down = { key: "status.checks_down", args: { names: someOf(problems) } };
@@ -727,6 +728,11 @@ function tileFoot(area, notices, fresh, checked, now) {
   const [worst] = notices;
   if (worst) return { mark: "notice", text: [worst.row.title, ...(worst.row.value ? [worst.row.value] : [])] };
   if (fresh) return { mark: "new", text: [{ key: "tile.new_clients", args: { n: fresh } }] };
+  if (guests)
+    return {
+      mark: null,
+      text: [{ key: "tile.guests", args: { running: running(guests.rows), n: guests.rows.length } }],
+    };
   if (!checks.length) return { mark: null, text: [{ key: "area.no_checks" }] };
   const since = checked && quietSince(checks);
   if (since) return { mark: null, text: [{ key: "status.quiet_for", args: { ms: now - since } }] };
@@ -761,8 +767,8 @@ function missing(snap, names, answered = true) {
 
 /**
  * The figures of the overview's strip, the first four of these a source
- * gives: what the homelab did since midnight, and the photos, which say what
- * was added.
+ * gives: what the homelab did since midnight, the photos as how many were
+ * added, where their source says it by the day.
  */
 const TODAY = [
   (tiles, charts, now) => {
@@ -781,11 +787,28 @@ const TODAY = [
   },
   ...["mediaserver.plays", "immich.photos", "audiobookshelf.listened"].map((key) => (tiles) => {
     const f = tiles.find((x) => x.label.key === key);
+    if (f?.added)
+      return { label: f.added.label, value: f.added.days.at(-1), ...addedOnYesterday(f.added.days), by: f.by };
     return f && { label: f.label, value: f.value, unit: f.unit, detail: f.detail, by: f.by };
   }),
 ];
 
+/**
+ * How what was added today so far stands to yesterday's whole day, since its
+ * source counts by the day; with none yesterday there is no share of it, and
+ * the week's sum says more.
+ */
+function addedOnYesterday(days) {
+  const [before, today] = days.slice(-2);
+  return before
+    ? { change: { share: today / before - 1, of: 1, total: 1 } }
+    : { detail: { key: "immich.this_week", args: { n: days.reduce((a, v) => a + v, 0) } } };
+}
+
 const isLookups = (f) => f.label.key === "resolver.dns_lookups";
+
+/** Whether a figure is today's lookups, with how many of them were blocked. */
+const hasBlocked = (f) => isLookups(f) && f.value > 0 && f.detail?.args?.blocked >= 0;
 
 /**
  * How the lookups of today's whole hours stand to those of the same hours
@@ -805,11 +828,11 @@ function onYesterday({ sources = [] }, charts, now) {
   return before ? { share: sum(1) / before - 1, of: kept.length, total: sources.length } : null;
 }
 
+/** How many hours of the clock today has, this one too. */
+const hoursToday = (now) => new Date(now).getHours() + 1;
+
 /**
  * Today's tiles, each drawn on its area's page, and what the overview shows
-/** Whether a figure is today's lookups, with how many of them were blocked. */
-const hasBlocked = (f) => isLookups(f) && f.value > 0 && f.detail?.args?.blocked >= 0;
-
  * of today: the strip's figures, and the series of its chart, the lookups and
  * the blocked ones, an hour each since midnight, or null before there are two.
  * Each tile is a figure, added up and joined, and says whether it's wide, and
@@ -824,7 +847,7 @@ function today(snap, now) {
     lacking: f.sources ? missing(snap, f.sources) : [],
   }));
   const lookups = tiles.find(isLookups);
-  const hours = new Date(now).getHours() + 1;
+  const hours = hoursToday(now);
   const since = (s) => ({ label: s.label, hours: s.hours.slice(-hours) });
   return {
     tiles,
@@ -1067,13 +1090,64 @@ function linked(link, checks) {
 
 function chores(snap, now) {
   const by = choresBy(snap.chores, now);
-  return { ...by, updates: snap.updates, waiting: snap.updates.length + by.due.length };
+  // A pull request is an update as any other, whose name says it already.
+  const pulls = snap.updates.map((u) => ({ ...u, kind: "update", pull: true, from: new Date(u.at) }));
+  const mine = [...pulls, ...by.due];
+  return {
+    ...by,
+    waiting: mine.length,
+    first: mine.slice(0, WAITING),
+    groups: choreGroups([...mine, ...by.week.map((c) => ({ ...c, later: true }))]),
+  };
+}
+
+/** How many notices and chores the overview lists before the rest. */
+export const WAITING = 5;
+
+/**
+ * The groups the Chores screen lists, in the order of the plan
+ * (docs/screens/overview.md, Chores), each with the kinds of chore it
+ * gathers. One with no kind is from a list the owner keeps.
+ */
+const CHORE_GROUPS = {
+  updates: ["update"],
+  requests: ["request"],
+  adopt: ["adopt", "accept"],
+  certificates: ["certificate"],
+  batteries: ["battery"],
+  list: [undefined],
+};
+
+/**
+ * Chores in their groups, each the oldest first, with how many of it wait
+ * now: one that isn't due yet is later.
+ */
+function choreGroups(all) {
+  return Object.entries(CHORE_GROUPS)
+    .map(([id, kinds]) => {
+      const rows = all.filter((c) => kinds.includes(c.kind || undefined)).sort((a, b) => a.from - b.from);
+      return { id, rows, waiting: rows.filter((c) => !c.later).length };
+    })
+    .filter((g) => g.rows.length);
+}
+
+/** The group of chores an address's query keeps to, or "" for them all. */
+export function parseChores(query) {
+  const kind = new URLSearchParams(query).get("kind");
+  return Object.hasOwn(CHORE_GROUPS, kind ?? "") ? kind : "";
+}
+
+/** The groups the Chores screen shows with its chip on kind, "" for all of them, and how many of those chores wait now. */
+export function choresOf({ groups }, kind) {
+  const shown = groups.filter((g) => !kind || g.id === kind);
+  return { groups: shown, waiting: shown.reduce((sum, g) => sum + g.waiting, 0) };
 }
 
 /**
  * The chores by the viewer's today, each with its day as a date: those due,
  * from today or before, or with no day; those from the next six days; and
- * the first after them, the next.
+ * the first after them, the next. One that ends on a day, a certificate, has
+ * how many days are left, below zero once it has passed.
  */
 function choresBy(chores, now) {
   const today = new Date(now);
@@ -1083,7 +1157,11 @@ function choresBy(chores, now) {
   // A day with no time is midnight where the page is viewed, and a chore
   // with no day is due today.
   const dated = chores
-    .map((c) => ({ ...c, from: c.from ? new Date(`${c.from}T00:00`) : today }))
+    .map((c) => ({
+      ...c,
+      from: c.from ? new Date(`${c.from}T00:00`) : today,
+      ...(c.until && { left: Math.round((new Date(`${c.until}T00:00`) - today) / DAY) }),
+    }))
     .sort((a, b) => a.from - b.from);
   return {
     due: dated.filter((c) => c.from <= today),
@@ -1101,18 +1179,26 @@ const DATE = /^\d{4}-\d\d-\d\d$/;
 /**
  * A snapshot as if it had just been read: every time in it, those in its
  * texts' values too, moved on by as long as has passed since it was read,
- * and every day by as many whole days. The demo's invented snapshot is drawn
- * this way, so it never looks old.
+ * and every day by as many whole days. A figure with its hours counts since
+ * midnight (snapshot.Figure), so it is added up again from those it now has
+ * today. The demo's invented snapshot is drawn this way, so it never looks old.
  */
 export function asIfNow(snap, now) {
   const by = now - Date.parse(snap.at);
   const days = Math.round(by / DAY);
-  return JSON.parse(JSON.stringify(snap), (_, v) => {
+  const moved = JSON.parse(JSON.stringify(snap), (_, v) => {
     if (typeof v !== "string") return v;
     if (TIME.test(v)) return new Date(Date.parse(v) + by).toISOString();
     if (DATE.test(v)) return new Date(Date.parse(v) + days * DAY).toISOString().slice(0, 10);
     return v;
   });
+  const sinceMidnight = (hours) => hours.slice(-hoursToday(now)).reduce((sum, v) => sum + v, 0);
+  for (const f of moved.figures ?? []) {
+    if (!f.hours?.length) continue;
+    f.value = sinceMidnight(f.hours);
+    if (f.within && isLookups(f)) f.detail.args.blocked = sinceMidnight(f.within.hours);
+  }
+  return moved;
 }
 
 // ── Lists ────────────────────────────────────────────────────────────────
@@ -1539,6 +1625,9 @@ export function guestList(sections, told = new Map()) {
   return rows.length ? { rows } : null;
 }
 
+/** How many guests run, as their source reads them, which is not their state. */
+const running = (guests) => guests.filter((g) => !NOT_WELL.has(g.tone)).length;
+
 /**
  * The stacks the guests say they were started with, one for each name of
  * each source: how many of its guests are up, and the worst state of them.
@@ -1556,8 +1645,7 @@ export function stackList(guests) {
     ...s,
     state: UNWATCHED,
     total: s.guests.length,
-    // As their source reads them, which is not their state.
-    running: s.guests.filter((g) => !NOT_WELL.has(g.tone)).length,
+    running: running(s.guests),
   }));
   return rows.length ? { rows } : null;
 }
@@ -1577,6 +1665,26 @@ export function guestCloseup(area, source, ref) {
 export function stackCloseup(area, source, name) {
   const stack = area.stacks?.rows.find((s) => s.source === source && s.name === name);
   return stack ? { stack } : null;
+}
+
+/**
+ * What an area's screen says where it has nothing to list, or null where it
+ * has: whether something of the area is read all the same, or would be had
+ * its source answered, and fills, which of the adapters would fill it, as a
+ * test of one. list is the list the screen shows alone, as js/pages.js names
+ * it, or undefined on the area's own, and listed whether that list has a row.
+ */
+export function nothingIn(m, area, list, listed) {
+  const a = m.areas.find((x) => x.area === area);
+  if (list === "map" ? a.map : list ? listed : a.shown) return null;
+  return {
+    some: a.shown || m.sources.some((s) => s.area === area),
+    // A resolver fills its own list, and gives no devices to map.
+    fills: (x) =>
+      list === "resolvers"
+        ? x.kind === "resolver"
+        : (x.area === area && !(list === "map" && x.kind === "resolver")) || (area === "storage" && !!x.storage),
+  };
 }
 
 // ── Resolvers and routes ─────────────────────────────────────────────────
@@ -1667,26 +1775,6 @@ function rowCloseup(area, kind, source, name) {
     busiest: row.busiest ?? [],
     // The clients that look up through a resolver, by the address each holds, where lookups are on.
     clients:
-/**
- * What an area's screen says where it has nothing to list, or null where it
- * has: whether something of the area is read all the same, or would be had
- * its source answered, and fills, which of the adapters would fill it, as a
- * test of one. list is the list the screen shows alone, as js/pages.js names
- * it, or undefined on the area's own, and listed whether that list has a row.
- */
-export function nothingIn(m, area, list, listed) {
-  const a = m.areas.find((x) => x.area === area);
-  if (list === "map" ? a.map : list ? listed : a.shown) return null;
-  return {
-    some: a.shown || m.sources.some((s) => s.area === area),
-    // A resolver fills its own list, and gives no devices to map.
-    fills: (x) =>
-      list === "resolvers"
-        ? x.kind === "resolver"
-        : (x.area === area && !(list === "map" && x.kind === "resolver")) || (area === "storage" && !!x.storage),
-  };
-}
-
       kind === "resolver" && area.lookups
         ? (area.lists ?? [])
             .flatMap((l) => l.rows)
@@ -1915,6 +2003,13 @@ function needs(checks, areas, things, links, now) {
   };
 }
 
+/**
+ * Whether a check is the one the owner says watches a thing, in the check
+ * engine the snapshot found it in: by its name alone or, as the page and the
+ * config may write it, after its check engine's, such as Gatus/Films.
+ */
+export const watches = (c, told) => told?.engine === c.source && [c.name, `${c.source}/${c.name}`].includes(told.check);
+
 /** What a check watches, as the config and the owner say: the things, then the apps and tools. */
 const watchedBy = (c, things, links) => [
   ...things.filter(({ told }) => watches(c, told)),
@@ -2027,13 +2122,6 @@ function findingList(findings) {
 
 const plain = (s) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
-/**
- * Whether a check is the one the owner says watches a thing, in the check
- * engine the snapshot found it in: by its name alone or, as the page and the
- * config may write it, after its check engine's, such as Gatus/Films.
- */
-export const watches = (c, told) => told?.engine === c.source && [c.name, `${c.source}/${c.name}`].includes(told.check);
-
 // What a list's chips narrow it by, each a row's own value under its name.
 const FACETS = ["state", "source", "area", "what", "segment", "wifi"];
 
@@ -2143,9 +2231,9 @@ export const AROUND = 10 * 60e3;
  * What the sources remember of the last week, newest first: each stretch a
  * check was down, as its start and its end, each with the address of that
  * problem's close-up, and each event, with its area and source; and the
- * lanes along the last day and the last week. Overlook remembers nothing
- * itself yet (ADR 0004), so nothing else is here, and no update waiting,
- * which is a chore, not a thing the homelab did.
+ * lanes along the last day and the last week. The controls asked for are
+ * events too, from the record in Overlook's memory (ADR 0022). No update
+ * waiting is here, since it is a chore, not a thing the homelab did.
  */
 function timeline(snap, checks, areas, now) {
   const weekAgo = now - 7 * DAY;
