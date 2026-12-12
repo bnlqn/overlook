@@ -4,6 +4,7 @@
 // a person and has no screen of their own for anyone. It writes what page()
 // says of the people (page.js) and decides nothing.
 
+import { showCloseup } from "./closeup.js";
 import { current } from "./controls.js";
 import { frame, keptIn, kindWords, link, stateIcon, svg, TONE } from "./draw.js";
 import { parseThing, thingAddress } from "./page.js";
@@ -83,9 +84,8 @@ function add() {
 function drawCloseup() {
   const want = parseThing(location.hash);
   const p = want?.kind === "person" && last.people.find((x) => x.name === want.name);
-  $("cu-scrim").hidden = panel.hidden = !p;
+  showCloseup(p ? closeup(p) : "");
   if (!p) return;
-  panel.innerHTML = closeup(p);
   // A person the memory keeps can be taken away; the config's is the config's.
   if (p.from !== "config" && can(last)) {
     panel
@@ -125,19 +125,5 @@ $("head-end").addEventListener("click", (e) => {
 });
 addEventListener("hashchange", () => last && drawCloseup());
 document.addEventListener("overlook:controls", () => last && draw(last));
-panel.addEventListener("click", (e) => {
-  if (e.target.closest("[data-close]")) {
-    e.preventDefault();
-    location.hash = "";
-  }
-  const jump = e.target.closest("[data-jump]");
-  if (jump) $(jump.dataset.jump).scrollIntoView({ block: "start" });
-});
-$("cu-scrim").addEventListener("click", () => {
-  location.hash = "";
-});
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && !panel.hidden && !e.defaultPrevented) location.hash = "";
-});
 
 start(draw);

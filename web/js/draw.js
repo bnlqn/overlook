@@ -3,7 +3,7 @@
 // hour as bars or areas, and shares. Every value from the snapshot is escaped
 // here or by t().
 
-import { AREAS, factColumn, narrow, RECENT, STATES, thingAddress, VIEWS, WHATS } from "./page.js";
+import { AREAS, checkAddress, factColumn, narrow, RECENT, STATES, thingAddress, VIEWS, WHATS } from "./page.js";
 import { PAGES, to } from "./pages.js";
 import { clock, code, compact, day, esc, list, ms, number, say, sayCode, span, t, weekday, when } from "./text.js";
 
@@ -710,6 +710,114 @@ export function appCloseup(c) {
     ],
   });
 }
+
+/**
+ * What the owner needs to see to, as rows: the problems, then the checks
+ * failing that aren't yet problems. A row opens its close-up wherever it is
+ * pressed but on a problem's way to the Timeline at its start. Past five of
+ * either, the rest are on Checks. needs is what page() says.
+ */
+export function needRows({ problems, failing }, now) {
+  const row = ({ check: c, href, around, holds }) => {
+    const state = c.problem ? "down" : "failing";
+    // A check whose engine doesn't say how many failures make a problem says how many it had.
+    const how = c.problem
+      ? word("down")
+      : c.threshold
+        ? t("needs.failing_of", { run: c.run, threshold: c.threshold })
+        : say(c.health);
+    const said = [
+      c.since && t("needs.since", { at: c.since }),
+      c.problem && c.since && span(now - c.since),
+      esc(c.source),
+      c.problem && holds > 0 && t("needs.holds", { n: holds }),
+    ].filter(Boolean);
+    return `<li class="need${c.problem ? " two" : ""}">${stateIcon(state)}<div class="copy"><span><a class="title strong" href="${esc(href)}">${esc(c.name)}</a> <span class="state tone-${TONE[state]}">${how}</span></span><span class="detail">${said.join(" · ")}</span></div>${
+      c.problem && around ? `<a class="action" href="${to(around)}">${t("timeline.around", { at: c.since })}</a>` : ""
+    }${svg("chevron", "ic chevron")}</li>`;
+  };
+  const some = (rows, state) =>
+    rows.slice(0, NEEDS).map(row).join("") +
+    (rows.length > NEEDS
+      ? `<li class="need"><a class="title strong" href="${to("checks")}?state=${state}">${t("list.more", { n: rows.length - NEEDS })}</a>${svg("chevron", "ic chevron")}</li>`
+      : "");
+  return some(problems, "down") + some(failing, "failing");
+}
+
+/** How many problems, and how many failing checks, the overview lists before the rest. */
+const NEEDS = 5;
+
+/**
+ * The close-up of a check or of a problem of it, in the frame and the order
+ * every close-up has. c is what checkCloseup() says. Its way out is the
+ * check's own page in its check engine.
+ */
+export function judgedCloseup(c, now) {
+  const { check, stretch } = c;
+  const eyebrow = (id) => `<h3 class="eyebrow" id="cu-${id}">${t(`closeup.${id}`)}</h3>`;
+  const fact = (name, value) => (value ? `<dt>${name}</dt><dd>${value}</dd>` : "");
+  const began = stretch?.from ?? check.since;
+  const going = check.failing && !stretch?.to;
+  const facts = [
+    fact(t("col.state"), stateCell(check.state)),
+    fact(t("closeup.since"), began ? `${when(began, now)} · ${span((stretch?.to ?? now) - began)}` : ""),
+    fact(t("closeup.until"), stretch?.to ? when(stretch.to, now) : ""),
+    fact(t("closeup.why"), going ? code(check.why) : ""),
+    fact(t("col.area"), check.area ? t(`area.${check.area}`) : ""),
+    fact(t("col.engine"), esc(check.source)),
+  ].join("");
+  const section = (id, html) => [id, `<section aria-labelledby="cu-${id}">${eyebrow(id)}${html}</section>`];
+  const tied = (head, items) => `<h4 class="eyebrow">${t(head)}</h4><ul class="tied">${items.join("")}</ul>`;
+  const around = [
+    c.near?.length
+      ? tied(
+          "closeup.near",
+          c.near.map(
+            (i) =>
+              `<li>${eventMark(i.mark)}<span class="title">${say(i.text)}</span><span class="detail">${clock(i.at)}${i.area ? ` · ${t(`area.${i.area}`)}` : ""}</span></li>`,
+          ),
+        )
+      : c.near && `<p class="detail">${t("closeup.near_none")}</p>`,
+    c.past.length &&
+      tied(
+        "closeup.past",
+        c.past
+          .slice(0, HELD)
+          .map(
+            (o) =>
+              `<li>${stateIcon("down", true, 12)}<a class="title" href="${checkAddress(check, o.from)}">${when(o.from, now)}</a><span class="detail">${span((o.to ?? now) - o.from)}</span></li>`,
+          ),
+      ),
+  ].filter(Boolean);
+  return frame({
+    list: "page.overview",
+    h: { name: check.name, state: check.state, source: check.source },
+    logo: svg("check"),
+    tool: check.url && { url: check.url },
+    sections: [
+      section("now", `<dl class="facts">${facts}</dl>`),
+      ...(check.recent.length ? [section("results", strip(check.recent, check.lately))] : []),
+      ...(c.watches.length
+        ? [
+            section(
+              "ties",
+              tied(
+                "closeup.watches",
+                c.watches.map(
+                  (x) =>
+                    `<li>${stateIcon(x.state, true, 12)}<a class="title" href="${link(x.kind, x.source, x.id)}">${esc(x.name)}</a><span class="detail">${t(kindWords(x.kind))}</span></li>`,
+                ),
+              ),
+            ),
+          ]
+        : []),
+      ...(around.length ? [section("timeline", around.join(""))] : []),
+    ],
+  });
+}
+
+/** An event's mark: the state it brought, or its icon in its tone. */
+export const eventMark = (m) => (m.state ? stateIcon(m.state) : `<span class="tone-${m.tone}">${svg(m.icon)}</span>`);
 
 // The facts whose values a machine wrote, in code. UniFi's own words are kept
 // for a Segment's VLAN and subnet, as the source names them.

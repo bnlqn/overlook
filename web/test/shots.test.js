@@ -74,6 +74,10 @@ const THEMES = ["light", "dark"];
 // clients on them, a device list, and an app's, of two with a failing one. A
 // close-up is a panel over the window, so it is shot as the window shows it.
 const CLOSEUPS = {
+  // A problem's and a failing check's, over the overview; the large homelab's watches a host.
+  "demo-problem": "#problem/Gatus/network_standby-dns",
+  "demo-check": "#check/Gatus/apps_films",
+  "large-problem": "large/#problem/Gatus/servers_damson",
   "demo-host": "servers#host/Proxmox/pve",
   "large-host": "large/servers#host/Cluster/alder",
   "demo-guest": "servers#guest/Docker/bazarr",
@@ -1128,6 +1132,24 @@ test("a host's close-up opens with Return, follows j and k, and closes with Esca
     await press("Escape");
     assert.equal(await open(), "");
     assert.equal(await run(`document.getElementById("closeup").hidden`), true);
+
+    // On the overview, a row of Needs you opens its problem's, wherever it is pressed.
+    await to("Page.navigate", { url: `http://127.0.0.1:${server.address().port}/` });
+    await cdp.event("Page.loadEventFired", sessionId);
+    for (let i = 0; !(await run(`!!document.querySelector(".need")`)); i++) {
+      assert.ok(i < 200, "Needs you never drew");
+      await new Promise((r) => setTimeout(r, 50));
+    }
+    const pressRow = `(() => { const row = document.querySelector(".need"); row.scrollIntoView({ block: "center" });
+      const r = row.getBoundingClientRect();
+      document.elementFromPoint(r.right - 8, r.top + r.height / 2).click(); })()`;
+    await run(pressRow);
+    await new Promise((r) => setTimeout(r, 150));
+    assert.match(await open(), /^#problem\/Gatus\//);
+    assert.equal(await run(`document.getElementById("closeup").hidden`), false);
+    await press("Escape");
+    assert.equal(await run(`document.getElementById("closeup").hidden`), true);
+    assert.equal(await run(`document.activeElement === document.querySelector(".need a")`), true, "and its row has it");
   } finally {
     await cdp.send("Target.closeTarget", { targetId });
   }

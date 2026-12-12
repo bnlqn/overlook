@@ -28,6 +28,7 @@ const DAY = 864e5;
  *   about and the facts beneath, as texts, and its last 24 hours;
  * - problems: the checks that are problems;
  * - failing: the checks failing that aren't yet problems, the early warning;
+ * - needs: those two as the overview's rows, or null with no check to say;
  * - notices: the rows a source says something is wrong in;
  * - checks: every check, each with its state, what its state doesn't say,
  *   and what its strip says in words;
@@ -68,6 +69,8 @@ export function page(read, now) {
   const tools = snap.tools.map((link) => linked(link, checks));
   const noticed = notices(snap);
   const waits = chores(snap, now);
+  const owns = owned(snap, areas);
+  const links = [...apps.links, ...tools];
   return {
     now,
     // When the snapshot was read, for the bar's freshness, and the sources
@@ -79,6 +82,7 @@ export function page(read, now) {
     homelab: homelab(snap, checks, areas, silence, engines, { notices: noticed, chores: waits }, now),
     problems: checks.filter((c) => c.problem),
     failing: checks.filter((c) => c.state === "failing" && !c.problem),
+    needs: needs(checks, areas, owns.things, links, now),
     notices: noticed,
     checks,
     areas,
@@ -95,7 +99,7 @@ export function page(read, now) {
     version: snap.version,
     // Whether Overlook has a memory to keep the owner's facts in, and why not.
     memory: snap.memory ?? { kept: false },
-    ...owned(snap, areas),
+    ...owns,
   };
 }
 
@@ -1357,14 +1361,27 @@ export const thingAddress = (kind, source, name, product = "") =>
  */
 export const productOf = (adapter) => english(`setup.adapter.${adapter}`).replace(/^setup\.adapter\./, "");
 
-/** The thing an address names, an app or a resolver being its own source, { kind, source, name }, or null. */
+/**
+ * The thing an address names, an app or a resolver being its own source,
+ * { kind, source, name }, or null. A problem's can also say at, when it began.
+ */
 export function parseThing(hash) {
   const m =
     /^#(?:(person)\/([^/]+)|(app)\/([^/]+)|(resolver)\/([^/]+)\/([^/]+)|(host|guest|stack|route|client|device|port|wifi|segment|store|backup|backuprun|folder|certificate)\/([^/]+)\/([^/]+))$/.exec(
       hash,
     );
-  if (!m) return null;
   try {
+    const judged = /^#(check|problem)\/([^/]+)\/([^/]+?)(?:\/([^/]+))?$/.exec(hash);
+    if (judged) {
+      const { at } = parseTimeline(`?at=${judged[4] ?? ""}`);
+      return {
+        kind: judged[1],
+        source: decodeURIComponent(judged[2]),
+        name: decodeURIComponent(judged[3]),
+        ...(at && { at }),
+      };
+    }
+    if (!m) return null;
     // A person is the config's or the memory's, with no source.
     if (m[1]) return { kind: "person", source: "", name: decodeURIComponent(m[2]) };
     if (m[3]) return { kind: "app", source: decodeURIComponent(m[4]), name: decodeURIComponent(m[4]) };
@@ -1429,7 +1446,92 @@ function owned(snap, areas) {
 }
 
 /** A thing as the owner's facts see it. */
-const pick = (kind, source, id, r) => ({ kind, source, id, name: r.name, state: r.state });
+const pick = (kind, source, id, r) => ({ kind, source, id, name: r.name, state: r.state, told: r.told });
+
+// ── What needs the owner ─────────────────────────────────────────────────
+
+/**
+ * The overview's Needs you: the problems, then the checks failing that aren't
+ * yet problems, each with the oldest first and one whose start its engine
+ * doesn't remember last. Each is its check, the address of its close-up,
+ * where the Timeline shows its start, null past the week it holds, and how
+ * many things what it watches holds up. Null with no check, since nothing
+ * then says what is wrong.
+ */
+function needs(checks, areas, things, links, now) {
+  if (!checks.length) return null;
+  const rows = (some) =>
+    some
+      .toSorted((a, b) => (a.since ?? Number.POSITIVE_INFINITY) - (b.since ?? Number.POSITIVE_INFINITY) || 0)
+      .map((c) => ({
+        check: c,
+        href: checkAddress(c, c.problem ? c.since : null),
+        around: c.since && now - c.since < 7 * DAY ? `timeline${timelineQuery({ at: +c.since })}` : null,
+        holds: heldUp(watchedBy(c, things, links), areas),
+      }));
+  return {
+    problems: rows(checks.filter((c) => c.problem)),
+    failing: rows(checks.filter((c) => c.state === "failing" && !c.problem)),
+  };
+}
+
+/** What a check watches, as the config and the owner say: the things, then the apps and tools. */
+const watchedBy = (c, things, links) => [
+  ...things.filter(({ told }) => told?.engine === c.source && [c.name, `${c.source}/${c.name}`].includes(told.check)),
+  ...links
+    .filter((l) => l.check === c)
+    .map(({ link, state }) => ({ kind: "app", source: link.name, id: link.name, name: link.name, state })),
+];
+
+/** How many things rely on the ones given, as their close-ups' ties say. */
+const heldUp = (watched, areas) =>
+  watched
+    .flatMap(({ kind, source, id }) => {
+      const open = areas.map((a) => thingCloseup(a, kind, source, id)).find(Boolean);
+      return open ? reachOf(open) : [];
+    })
+    .reduce((sum, r) => sum + r.n, 0);
+
+/**
+ * The address of a check's close-up or, with the moment a problem of it
+ * began, of that problem's, as the plan writes them (docs/screens/checks.md).
+ */
+export const checkAddress = (c, from = null) =>
+  `#${c.problem || from ? "problem" : "check"}/${encodeURIComponent(c.source)}/${encodeURIComponent(c.key)}${from ? `/${minute(+from)}` : ""}`;
+
+/**
+ * What the close-up of a check or of a problem holds, from what page() says
+ * and the address: the check; the problem's stretch, the one the address's
+ * moment began, or with none the one going on or the last, and null for the
+ * check itself; what the check watches; what else began within ten minutes of
+ * the stretch, oldest first, never which caused which (ADR 0018 (ties)), or
+ * null past the week the Timeline holds; and the check's other problems,
+ * newest first. Null where no such check is read.
+ */
+export function checkCloseup(m, want) {
+  if (want?.kind !== "check" && want?.kind !== "problem") return null;
+  const check = m.checks.find((c) => c.source === want.source && c.key === want.name);
+  if (!check) return null;
+  const stretch =
+    want.kind === "check"
+      ? null
+      : ((want.at
+          ? check.outages.find((o) => minute(+o.from) === minute(+want.at))
+          : (check.outages.find((o) => !o.to) ?? check.outages.at(-1))) ?? null);
+  const near =
+    stretch && m.now - stretch.from < 7 * DAY
+      ? m.timeline.items
+          .filter((i) => Math.abs(i.at - stretch.from) <= AROUND && i.at !== stretch.from && i.mark.state !== "up")
+          .toReversed()
+      : null;
+  return {
+    check,
+    stretch,
+    watches: watchedBy(check, m.things, [...m.apps.links, ...m.tools]),
+    near,
+    past: check.outages.filter((o) => o !== stretch).toReversed(),
+  };
+}
 
 /**
  * Every check as a row of the checks list: its results as the share that

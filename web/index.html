@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-  The overview (CONTEXT.md): how everything is, what is wrong, today's
+  The overview (CONTEXT.md): how everything is, what needs the owner, today's
   figures, each area and its checks, what changed since this browser last
   looked, today by the hour beside what happened (or the week, with no hours
   to chart), the week, the apps it pinned, the apps, and the chores. Drawn by js/overview.js from the snapshot (ADR 0002),
@@ -43,9 +43,9 @@
     <div class="last-day" id="status-day" hidden></div>
   </section>
 
-  <section class="block" id="problems" hidden>
-    <h2 class="block-title"><span data-t="problems.title"></span><span class="n" id="problem-n"></span></h2>
-    <div class="inbox" id="problem-list"></div>
+  <section class="lst" id="needs" aria-labelledby="needs-title" hidden>
+    <header class="lst-head"><div><h2 id="needs-title" data-t="needs.title"></h2><p id="needs-n"></p></div></header>
+    <ul class="needs" id="needs-list"></ul>
   </section>
 
   <section class="block" id="today-block" hidden>
@@ -97,6 +97,9 @@
     </section>
   </div>
 </main>
+<!-- A problem's or a check's close-up, over the page (js/closeup.js). -->
+<div class="cu-scrim" id="cu-scrim" hidden></div>
+<aside class="closeup" id="closeup" role="dialog" aria-labelledby="cu-name" hidden></aside>
 <script type="module" src="js/overview.js"></script>
 </body>
 </html>

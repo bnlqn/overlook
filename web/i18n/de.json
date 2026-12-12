@@ -168,6 +168,15 @@
   "closeup.now": "Jetzt",
   "closeup.details": "Mehr",
   "closeup.ties": "Verbindungen",
+  "closeup.watches": "Was der Check beobachtet",
+  "closeup.results": "Ergebnisse",
+  "closeup.timeline": "Zeitleiste",
+  "closeup.since": "Beginn",
+  "closeup.until": "Ende",
+  "closeup.why": "Grund",
+  "closeup.near": "Begann höchstens zehn Minuten davor oder danach",
+  "closeup.near_none": "Höchstens zehn Minuten davor oder danach begann sonst nichts.",
+  "closeup.past": "Frühere Probleme",
   "closeup.charts": "Diagramme",
   "closeup.first_seen": "Zuerst gesehen",
   "closeup.last_seen": "Zuletzt gesehen",
@@ -277,9 +286,18 @@
     "one": "{n} Check",
     "other": "{n} Checks"
   },
-  "problems.title": "Probleme",
-  "problem.since": "ausgefallen seit {at:clock}, {ms:span}",
-  "problem.open": "In {source} öffnen",
+  "needs.title": "Braucht dich",
+  "needs.failing": {
+    "one": "{n} fehlerhaft",
+    "other": "{n} fehlerhaft"
+  },
+  "needs.none": "Kein Check ist ausgefallen oder fehlerhaft",
+  "needs.failing_of": "schlägt fehl, {run} von {threshold}",
+  "needs.since": "seit {at:stamp}",
+  "needs.holds": {
+    "one": "{n} Objekt hängt davon ab",
+    "other": "{n} Objekte hängen davon ab"
+  },
   "today.title": "Heute",
   "chart.by_hour": "Stunde für Stunde",
   "chart.so_far": "Laufende Stunde",

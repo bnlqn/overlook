@@ -15,6 +15,7 @@ import {
   figureMeter,
   fold,
   guestsTable,
+  judgedCloseup,
   kindTabs,
   lastDay,
   lineColours,
@@ -22,6 +23,7 @@ import {
   listBar,
   MARK,
   meter,
+  needRows,
   resolversTable,
   rise,
   section,
@@ -911,4 +913,72 @@ test("an app's close-up draws its facts and a way out, escaped, and its list a r
   const list = appsTable({ rows: [row] }, {});
   assert.match(list.body, /href="#app\/Photos%20%3Cb%3E"/);
   assert.match(list.body, />40 ms</);
+});
+
+test("what needs the owner: a row opens its close-up and leads to its moment, and past five the rest are on Checks", () => {
+  setWords(
+    {
+      "state.down": "Down",
+      "needs.failing_of": "failing {run} of {threshold}",
+      "needs.since": "since {at:clock}",
+      "needs.holds": "{n} rely on it",
+      "timeline.around": "Around {at:clock}",
+      "list.more": "{n} more",
+      "span.minutes": "{n} min",
+    },
+    {},
+    "en-GB",
+  );
+  const at = new Date(2026, 9, 28, 9, 4);
+  const now = +at + 25 * 60e3;
+  const row = (name, more = {}) => ({
+    check: { name, source: "Gatus", since: at, run: 1, threshold: 3, problem: true },
+    href: `#problem/Gatus/${name}`,
+    around: "timeline?at=x",
+    holds: 0,
+    ...more,
+  });
+  const one = needRows({ problems: [row("<dns>", { holds: 2 })], failing: [] }, now);
+  assert.match(one, /href="#problem\/Gatus\/<dns>"|href="#problem\/Gatus\/&lt;dns&gt;"/);
+  assert.match(one, /&lt;dns&gt;/, "a name is escaped");
+  assert.match(one, /since 09:04 · 25 min · Gatus · 2 rely on it/);
+  assert.match(one, /href="timeline\?at=x">Around 09:04/);
+
+  const failing = needRows(
+    { problems: [], failing: [row("web", { check: { ...row("web").check, problem: false } })] },
+    now,
+  );
+  assert.match(failing, /failing 1 of 3/);
+  assert.doesNotMatch(failing, /Around/, "only a problem leads to the Timeline");
+
+  const many = needRows({ problems: "abcdefg".split("").map((n) => row(n)), failing: [] }, now);
+  assert.equal(many.match(/href="#problem/g).length, 5);
+  assert.match(many, /href="checks\?state=down"[^>]*>2 more/);
+});
+
+test("a problem's close-up leads to its check engine, and says why only while it goes on", () => {
+  setWords({ "state.up": "Up", "state.down": "Down", "closeup.open": "Open in {source}" }, {}, "en-GB");
+  const from = new Date(2026, 9, 28, 9, 4);
+  const check = {
+    name: "DNS",
+    source: "Gatus",
+    key: "dns",
+    url: "https://status.example.com/dns",
+    area: "network",
+    state: "down",
+    problem: true,
+    failing: true,
+    why: "timeout",
+    recent: [],
+    lately: null,
+  };
+  const c = { check, stretch: { from, to: null }, watches: [], near: [], past: [] };
+  const html = judgedCloseup(c, +from + 60e3);
+  assert.match(html, /href="https:\/\/status.example.com\/dns"[^>]*>Open in Gatus/);
+  assert.match(html, /<code>timeout<\/code>/);
+  assert.match(html, /closeup\.near_none/, "that nothing began near it is said");
+  assert.doesNotMatch(html, /cu-ties/, "nothing says what it watches");
+  const ended = { ...c, check: { ...check, state: "up", problem: false, failing: false } };
+  ended.stretch = { from, to: new Date(+from + 60e3) };
+  assert.doesNotMatch(judgedCloseup(ended, +from + 120e3), /timeout/);
 });

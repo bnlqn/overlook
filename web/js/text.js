@@ -150,6 +150,9 @@ export const compact = (n) => new Intl.NumberFormat(locale, { notation: "compact
 /** Items as one phrase, the viewer's way: "a, b and c". */
 export const list = (items) => new Intl.ListFormat(locale).format(items);
 
+/** Counts side by side, with no "and": "1 problem, 3 failing". */
+export const sideBySide = (items) => new Intl.ListFormat(locale, { type: "unit", style: "short" }).format(items);
+
 /** A time of day: "14:05", or "2:05 PM". */
 export const clock = (d) => new Date(d).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
 

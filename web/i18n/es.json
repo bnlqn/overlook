@@ -168,6 +168,15 @@
   "closeup.now": "Ahora",
   "closeup.details": "Más",
   "closeup.ties": "Vínculos",
+  "closeup.watches": "Qué vigila",
+  "closeup.results": "Resultados",
+  "closeup.timeline": "Cronología",
+  "closeup.since": "Desde",
+  "closeup.until": "Hasta",
+  "closeup.why": "Motivo",
+  "closeup.near": "Empezó con menos de diez minutos de diferencia",
+  "closeup.near_none": "Nada más empezó con menos de diez minutos de diferencia.",
+  "closeup.past": "Problemas anteriores",
   "closeup.charts": "Gráficos",
   "closeup.first_seen": "Visto por primera vez",
   "closeup.last_seen": "Visto por última vez",
@@ -277,9 +286,18 @@
     "one": "{n} comprobación",
     "other": "{n} comprobaciones"
   },
-  "problems.title": "Problemas",
-  "problem.since": "caída desde las {at:clock}, {ms:span}",
-  "problem.open": "Abrir en {source}",
+  "needs.title": "Te necesita",
+  "needs.failing": {
+    "one": "{n} fallando",
+    "other": "{n} fallando"
+  },
+  "needs.none": "Ninguna comprobación está caída ni fallando",
+  "needs.failing_of": "fallando, {run} de {threshold}",
+  "needs.since": "desde {at:stamp}",
+  "needs.holds": {
+    "one": "{n} elemento depende de esto",
+    "other": "{n} elementos dependen de esto"
+  },
   "today.title": "Hoy",
   "chart.by_hour": "hora a hora",
   "chart.so_far": "En lo que va de hora",

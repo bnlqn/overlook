@@ -40,12 +40,19 @@ export const SCREENS = {
       ["the last 24 hours", ".last-day", 1],
       ["an hour of them", ".last-day .cells i", 24],
       // Needs you (#227).
+      ["Needs you", "#needs", 1],
+      ["its title", "#needs h2"],
+      ["its count line", "#needs-n"],
+      ["a problem row", "#needs .need.two"],
+      ["a failing row", "#needs .need:not(.two)"],
       // The area tiles (#228).
       // Today, Notices and Chores, Since you looked, Pinned (#229).
     ],
     without: [
       ["the headline's buttons", ".status a, .status button"],
       // What Needs you takes in (#227).
+      ["a Problems section", "#problems, .inbox"],
+      ["a row's way out to its check engine", "#needs a[target]"],
       // The tiles by source and the Areas table (#228).
       // The second chart, the events and the week's lanes (#229).
     ],
@@ -57,13 +64,31 @@ export const SCREENS = {
     shows: [
       ["the headline's eyebrow", ".status .eyebrow"],
       ["the sentence", ".status h1"],
+      ["Needs you's line, that nothing does", "#needs-n"],
     ],
     without: [
       ["a tile round it", ".status.down, .status.failing"],
       ["what it is about", ".status .about"],
       ["the facts line", ".status-facts"],
       ["the last 24 hours", ".last-day"],
+      ["a row in Needs you", ".need"],
     ],
+  },
+
+  // The close-up a row of Needs you opens, of a problem (#227).
+  problem: {
+    visits: /^(demo|large)-problem-/,
+    shows: [
+      ["the trail", "#closeup .trail"],
+      ["the check's name", "#closeup h2"],
+      ["its state", "#closeup .pill"],
+      ["the way out to its check engine", "#closeup .cu-out"],
+      ["the jump row", "#closeup .cu-jump"],
+      ["the facts", "#closeup .facts"],
+      ["the results", "#closeup .strip"],
+      ["what began near it", "#cu-timeline"],
+    ],
+    without: [],
   },
 
   // The lists (#231).

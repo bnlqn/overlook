@@ -162,6 +162,15 @@
   "closeup.now": "지금",
   "closeup.details": "기타",
   "closeup.ties": "연결",
+  "closeup.watches": "감시 대상",
+  "closeup.results": "결과",
+  "closeup.timeline": "타임라인",
+  "closeup.since": "시작",
+  "closeup.until": "종료",
+  "closeup.why": "이유",
+  "closeup.near": "전후 10분 이내에 시작됨",
+  "closeup.near_none": "전후 10분 이내에 시작된 다른 일은 없습니다.",
+  "closeup.past": "지난 문제",
   "closeup.charts": "차트",
   "closeup.first_seen": "처음 확인",
   "closeup.last_seen": "마지막 확인",
@@ -255,9 +264,16 @@
   "status.checks": {
     "other": "검사 {n}개"
   },
-  "problems.title": "문제",
-  "problem.since": "{at:clock}부터 다운, {ms:span}째",
-  "problem.open": "{source}에서 열기",
+  "needs.title": "확인 필요",
+  "needs.failing": {
+    "other": "실패 중 {n}개"
+  },
+  "needs.none": "다운되거나 실패 중인 검사 없음",
+  "needs.failing_of": "실패 중, {threshold}회 중 {run}회",
+  "needs.since": "{at:stamp}부터",
+  "needs.holds": {
+    "other": "{n}개 항목이 이것에 의존"
+  },
   "today.title": "오늘",
   "chart.by_hour": "시간별",
   "chart.so_far": "이번 시간(현재까지)",
