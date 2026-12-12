@@ -260,8 +260,8 @@ document.addEventListener("overlook:controls", () => {
 
 answer(panel, $("cu-scrim"));
 
-// A list's own page names it once, at its top.
-if (HERE.list) {
+// A list's own page names it once, at its top. The map is no list.
+if (LISTS.some((l) => l.id === HERE.list)) {
   document.querySelector(`#${HERE.list} .lst-head`).remove();
   $(HERE.list).setAttribute("aria-labelledby", "title");
 }

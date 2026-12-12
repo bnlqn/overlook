@@ -209,11 +209,11 @@ export const SCREENS = {
   network: {
     visits: /^demo-network-(desktop|phone)-/,
     shows: [
+      ["the area's lists", "#tabs .tabs a[href$='network/map']", 1],
       ["the map's eyebrow, which opens it", "#map .eyebrow a[href$='network/map']", 1],
       ["the map", "#map .tree", 1],
       ["a device", "#map .tree a.tn", 7],
       ["the client that is down, dashed", "#map .tree a.tn.dn", 1],
-      ["the area's lists", "#tabs .tabs a[href$='network/map']", 1],
     ],
     // The whole map is a screen of its own.
     without: [["the fronts", ".front"]],
