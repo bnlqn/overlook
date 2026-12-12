@@ -1381,7 +1381,7 @@ test("controls: none shown until offered; then pills, a band while one runs, a t
     await run(`[...document.querySelectorAll(".thing-menu [role=menuitem]")][4].click()`);
     assert.equal(await run(`document.querySelector(".thing-menu:popover-open") === null`), true);
     assert.match(await run(`document.querySelector("dialog[open]").textContent`), /watch/i);
-    await run(`document.querySelector("dialog[open]").close()`);
+    await run(click("dialog[open] [data-cancel]"));
     await run(click('[data-control="stop"]'));
     assert.equal(await run(`document.querySelector("dialog.ctl[open]") !== null`), true);
     assert.equal(await run(`document.activeElement.matches("[data-cancel]")`), true, "focus starts on Cancel");
