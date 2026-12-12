@@ -4189,9 +4189,10 @@ body.signin .action {
 .ask input.machine {
   font: var(--o-type-code);
 }
-/* Its known answers open as it is typed in, with no arrow of the browser's. */
+/* Its known answers open as it is typed in, or pressed at its end, where the
+   browser's own arrow is left undrawn. */
 .ask input::-webkit-calendar-picker-indicator {
-  display: none;
+  opacity: 0;
 }
 /* A choice of many is a field with a chevron at its end. */
 .ask select {

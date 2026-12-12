@@ -181,7 +181,8 @@ async function tryOne(form) {
   if (!got.name && !got.error) return tell("bad", bad(t("overlook.no_answer")));
   const wrong = got.error && about(got, a.asks);
   if (wrong) {
-    tell("bad", pill("down", t("setup.didnt")));
+    // A source that refused the key did answer.
+    tell("bad", got.why.key === "setup.why.key" ? "" : pill("down", t("setup.didnt")));
     refuse(form.elements[wrong], reason(got));
     return form.elements[wrong].focus();
   }
