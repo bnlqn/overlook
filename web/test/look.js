@@ -7,7 +7,7 @@
  * (docs/design/README.md, rule 2). Anywhere else ember needs that icon.
  */
 export const PROBLEMS = [
-  ["the headline, while a problem is open", ".status"],
+  ["the headline, while something is down", ".status.down"],
   ["the mark's far corner, while a problem is open", ".ws-mark"],
   ["a count of problems", "#problem-count, #bar-count"],
   ["the stretch of a problem in a lane", ".tl-out"],

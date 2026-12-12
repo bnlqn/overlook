@@ -62,15 +62,16 @@ The specimen's invented homelab is not the demo's, so other names, other numbers
 
 | Id | Screen | Where | The picture | The page | Fixed by | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| H1 | overview | all | an eyebrow first: the homelab's name and when it was read | none | #226 | open |
-| H2 | overview | all | the full stop is ember while a problem is open | yellow, in the demo and in the large homelab with four problems | #226 | open |
-| H3 | overview | all | the second line names what is wrong: "Photos, down since 14:02." | names the area, not the check: "Network degraded · Standby DNS didn't answer" | #226 | open |
-| H4 | overview | all | a line of facts: the failing count, the notices, the chores, the clients | none | #226 | open |
-| H5 | overview | all | a Last 24 hours strip at the tile's right, under the words on a phone: a cell an hour, ember and yellow where it went wrong | none | #226 | open |
-| H6 | overview | all | a small square in each corner of the tile, the top right one ember while a problem is open | none | #226 | open |
-| H7 | overview | all | no buttons | seven pills: Merge 4 updates as the primary, the tools, Everything else | #226, which keeps their links on the Chores screen and in the palette | open |
-| H8 | overview | phone | the headline, its line, its facts and the strip | the pills wrap to five rows and fill half the first screen | #226, #230 | open |
-| H9 | small's overview | all | a quiet homelab has no tile: "All quiet for 12 days." on the canvas, its full stop in `ink-1`, and nothing round it | no tile either, but it says "Everything is up." with a green full stop, a second line on since when, and the Everything else pill | #226 | open |
+| H1 | overview | all | an eyebrow first: the homelab's name and when it was read | none | #226 | fixed |
+| H2 | overview | all | the full stop is ember while a problem is open | yellow, in the demo and in the large homelab with four problems | #226 | fixed |
+| H3 | overview | all | the second line names what is wrong: "Photos, down since 14:02." | names the area, not the check: "Network degraded · Standby DNS didn't answer" | #226 | fixed |
+| H4 | overview | all | a line of facts: the failing count, the notices, the chores, the clients | none | #226 | fixed |
+| H5 | overview | all | a Last 24 hours strip at the tile's right, under the words on a phone: a cell an hour, ember and yellow where it went wrong | none | #226 | fixed |
+| H6 | overview | all | a small square in each corner of the tile, the top right one ember while a problem is open | none | #226 | fixed |
+| H7 | overview | all | no buttons | seven pills: Merge 4 updates as the primary, the tools, Everything else | #226, which keeps their links on the Chores screen and in the palette | fixed |
+| H8 | overview | phone | the headline, its line, its facts and the strip | the pills wrap to five rows and fill half the first screen | #226, #230 | fixed |
+| H9 | small's overview | all | a quiet homelab has no tile: "All quiet for 12 days." on the canvas, its full stop in `ink-1`, and nothing round it | no tile either, but it says "Everything is up." with a green full stop, a second line on since when, and the Everything else pill | #226 | fixed |
+| H10 | overview, a check failing and none down | all | the yellow tile has no Last 24 hours strip, though pieces.md draws it as the same tile without the glow | the strip stands there too | stays: the hours it failed are what that headline is about | deliberate |
 
 ### Needs you
 

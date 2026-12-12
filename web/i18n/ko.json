@@ -218,23 +218,41 @@
   "status.problems": {
     "other": "확인이 필요한 문제 {n}개"
   },
-  "status.areas_down": "{areas:areas} 다운",
-  "status.areas_degraded": "{areas:areas} 성능 저하",
-  "status.every_down": "모든 영역 다운",
-  "status.every_degraded": "모든 영역 성능 저하",
+  "status.read": "{at:second}에 읽음",
+  "status.nothing_down": "다운된 항목 없음",
+  "status.down_since": "{name}, {at:stamp}부터 다운.",
+  "status.checks_are_down": {
+    "other": "{names:list} 다운."
+  },
+  "status.failing_of": "{name} 실패 중, {threshold}회 중 {run}회.",
+  "status.checks_failing": {
+    "other": "{names:list} 실패 중."
+  },
+  "status.chores": {
+    "other": "시간 날 때 할 일이 {n}건 있습니다."
+  },
+  "status.fact_failing": {
+    "other": "실패 중 <b>{n}</b>"
+  },
+  "status.fact_notices": {
+    "other": "알림 <b>{n}</b>"
+  },
+  "status.fact_chores": {
+    "other": "할 일 <b>{n}</b>"
+  },
+  "status.fact_clients": {
+    "other": "클라이언트 <b>{n}</b>"
+  },
+  "status.day": "지난 24시간",
+  "status.day_failing": {
+    "other": "{n}시간 동안 실패"
+  },
+  "status.now": "지금",
   "status.checks_down": "{names:list} 다운",
-  "status.quiet_since": "{at:day}부터 문제 없음",
-  "status.quiet_for": "{ms:span}째 문제 없음",
+  "status.quiet_for": "{ms:span}째 이상 없음",
   "status.checks": {
     "other": "검사 {n}개"
   },
-  "status.areas": {
-    "other": "· 영역 {n}개"
-  },
-  "actions.merge": {
-    "other": "업데이트 {n}개 병합"
-  },
-  "actions.everything": "나머지 모두",
   "problems.title": "문제",
   "problem.since": "{at:clock}부터 다운, {ms:span}째",
   "problem.open": "{source}에서 열기",

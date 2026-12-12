@@ -89,14 +89,38 @@ export const SCREENS = {
     visits: /^(demo|large)-(desktop|phone)-/,
     shows: [
       // The headline tile (#226).
+      ["the headline tile", ".status.down", 1],
+      ["the headline's eyebrow", ".status .eyebrow"],
+      ["the sentence", ".status h1"],
+      ["what it is about", ".status .about"],
+      ["the facts line", ".status-facts"],
+      ["a fact", ".status-facts span"],
+      ["the last 24 hours", ".last-day", 1],
+      ["an hour of them", ".last-day .cells i", 24],
       // Needs you (#227).
       // The area tiles (#228).
       // Today, Notices and Chores, Since you looked, Pinned (#229).
     ],
     without: [
+      ["the headline's buttons", ".status a, .status button"],
       // What Needs you takes in (#227).
       // The tiles by source and the Areas table (#228).
       // The second chart, the events and the week's lanes (#229).
+    ],
+  },
+
+  // The overview of a homelab where all is quiet: a sentence on the canvas (#226).
+  quiet: {
+    visits: /^small-(desktop|phone)-/,
+    shows: [
+      ["the headline's eyebrow", ".status .eyebrow"],
+      ["the sentence", ".status h1"],
+    ],
+    without: [
+      ["a tile round it", ".status.down, .status.failing"],
+      ["what it is about", ".status .about"],
+      ["the facts line", ".status-facts"],
+      ["the last 24 hours", ".last-day"],
     ],
   },
 

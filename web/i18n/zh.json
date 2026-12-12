@@ -218,23 +218,41 @@
   "status.problems": {
     "other": "{n}个问题需要处理"
   },
-  "status.areas_down": "{areas:areas}故障",
-  "status.areas_degraded": "{areas:areas}降级",
-  "status.every_down": "所有区域故障",
-  "status.every_degraded": "所有区域降级",
+  "status.read": "{at:second}读取",
+  "status.nothing_down": "没有故障",
+  "status.down_since": "{name}自{at:stamp}起故障。",
+  "status.checks_are_down": {
+    "other": "{names:list}故障。"
+  },
+  "status.failing_of": "{name}异常，已失败{run}/{threshold}次。",
+  "status.checks_failing": {
+    "other": "{names:list}异常。"
+  },
+  "status.chores": {
+    "other": "有{n}项待办，有空时处理。"
+  },
+  "status.fact_failing": {
+    "other": "<b>{n}</b>项异常"
+  },
+  "status.fact_notices": {
+    "other": "<b>{n}</b>条提示"
+  },
+  "status.fact_chores": {
+    "other": "<b>{n}</b>项待办"
+  },
+  "status.fact_clients": {
+    "other": "<b>{n}</b>个客户端"
+  },
+  "status.day": "过去24小时",
+  "status.day_failing": {
+    "other": "有{n}个小时出现异常"
+  },
+  "status.now": "现在",
   "status.checks_down": "{names:list}故障",
-  "status.quiet_since": "自{at:day}起无问题",
-  "status.quiet_for": "已{ms:span}无问题",
+  "status.quiet_for": "已连续{ms:span}无故障",
   "status.checks": {
     "other": "{n}项检查"
   },
-  "status.areas": {
-    "other": "覆盖{n}个区域"
-  },
-  "actions.merge": {
-    "other": "合并{n}个更新"
-  },
-  "actions.everything": "其余全部",
   "problems.title": "问题",
   "problem.since": "{at:clock}起故障，已持续{ms:span}",
   "problem.open": "在{source}中打开",

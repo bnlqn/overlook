@@ -218,23 +218,41 @@
   "status.problems": {
     "other": "{n}件の障害に対応が必要です"
   },
-  "status.areas_down": "{areas:areas}がダウン",
-  "status.areas_degraded": "{areas:areas}が機能低下",
-  "status.every_down": "全エリアがダウン",
-  "status.every_degraded": "全エリアが機能低下",
+  "status.read": "{at:second}に取得",
+  "status.nothing_down": "ダウンしているものはありません",
+  "status.down_since": "{name}が{at:stamp}からダウンしています。",
+  "status.checks_are_down": {
+    "other": "{names:list}がダウンしています。"
+  },
+  "status.failing_of": "{name}が失敗しています（{run}/{threshold}）。",
+  "status.checks_failing": {
+    "other": "{names:list}が失敗しています。"
+  },
+  "status.chores": {
+    "other": "手が空いたときのやることが{n}件あります。"
+  },
+  "status.fact_failing": {
+    "other": "失敗中<b>{n}</b>件"
+  },
+  "status.fact_notices": {
+    "other": "お知らせ<b>{n}</b>件"
+  },
+  "status.fact_chores": {
+    "other": "やること<b>{n}</b>件"
+  },
+  "status.fact_clients": {
+    "other": "クライアント<b>{n}</b>台"
+  },
+  "status.day": "過去24時間",
+  "status.day_failing": {
+    "other": "失敗のあった時間：{n}時間"
+  },
+  "status.now": "現在",
   "status.checks_down": "{names:list}がダウン",
-  "status.quiet_since": "{at:day}から障害なし",
-  "status.quiet_for": "{ms:span}前から障害なし",
+  "status.quiet_for": "異常なし、{ms:span}継続中",
   "status.checks": {
     "other": "チェック{n}件"
   },
-  "status.areas": {
-    "other": "（{n}エリア）"
-  },
-  "actions.merge": {
-    "other": "{n}件の更新をマージ"
-  },
-  "actions.everything": "その他すべて",
   "problems.title": "障害",
   "problem.since": "{at:clock}からダウン（{ms:span}）",
   "problem.open": "{source}で開く",
