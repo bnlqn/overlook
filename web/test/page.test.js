@@ -330,6 +330,19 @@ test("a problem's close-up leads to Gaps where the one thing it watches has cont
     "no password: a control needs one first",
   );
   assert.equal(gap("large", "servers_damson", { password: true, controls: declared(true) }), null, "granted");
+  assert.deepEqual(
+    gap("large", "servers_damson", {
+      password: true,
+      controls: declared(false).map((d) => ({ ...d, granted: d.kind === "guest" })),
+    }),
+    { key: "closeup.gap_controls", args: { source: "Cluster", name: "damson" } },
+    "a guest's control granted takes no control of a host",
+  );
+  assert.deepEqual(
+    gap("large", "servers_damson", { password: true, controls: declared(true).map((d) => ({ ...d, write: false })) }),
+    { key: "closeup.gap_key", args: { source: "Cluster", name: "damson" } },
+    "granted behind a key that can only read: the key comes first",
+  );
   assert.equal(
     gap("large", "servers_damson", { password: false, controls: declared(false).filter((d) => d.kind !== "host") }),
     null,

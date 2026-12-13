@@ -2039,20 +2039,33 @@ function actsOn(watched, areas) {
   return { kind, source, id, name, reach: reachOfThing(areas, things[0]) };
 }
 
+/** Whether the owner can take a declared control: granted, behind a key that can write. */
+export const usable = (d) => d.granted && d.write;
+
+/**
+ * The controls a source declares, from /settings.json, for one kind of thing
+ * where kind is given, and how many of them the owner can take.
+ */
+export function grants(controls, source, kind) {
+  const own = controls.filter((d) => d.source === source && (!kind || d.kind === kind));
+  return { declared: own.length, granted: own.filter(usable).length, write: own.some((d) => d.write) };
+}
+
 /**
  * The quiet line a problem's close-up says where the thing its controls would
  * act on has controls the owner can't take yet: its source declares some for
- * its kind, and none is granted or there is no password. settings is what
- * /settings.json says, or null before it is read. It never says a control
- * would end the problem; it can't know that.
+ * its kind, and none of those can be taken, for want of a password, of a key
+ * that can do more than read, or of a grant. settings is what /settings.json
+ * says, or null before it is read. It never says a control would end the
+ * problem; it can't know that.
  */
 function gapOf(acts, settings) {
   if (!acts || !settings) return null;
-  const own = settings.controls.filter((d) => d.source === acts.source);
-  if (!own.some((d) => d.kind === acts.kind)) return null;
+  const own = grants(settings.controls, acts.source, acts.kind);
+  if (!own.declared || own.granted) return null;
   const args = { source: acts.source, name: acts.name };
   if (!settings.password) return { key: "closeup.gap_password", args };
-  return own.some((d) => d.granted) ? null : { key: "closeup.gap_controls", args };
+  return { key: own.write ? "closeup.gap_controls" : "closeup.gap_key", args };
 }
 
 /**

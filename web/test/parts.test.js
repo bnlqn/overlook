@@ -3,7 +3,8 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { gives, grants, PARTS, partsNav } from "../js/parts.js";
+import { grants } from "../js/page.js";
+import { gives, PARTS, partsNav } from "../js/parts.js";
 
 const m = {
   things: [
@@ -31,9 +32,15 @@ test("a control is granted only where its key can write", () => {
     { source: "Docker", id: "stop", granted: false, write: true },
     { source: "Proxmox", id: "restart", granted: true, write: false },
   ];
-  assert.deepEqual(grants(controls, "Docker"), { declared: 2, granted: 1 });
-  assert.deepEqual(grants(controls, "Proxmox"), { declared: 1, granted: 0 });
-  assert.deepEqual(grants(controls, "UniFi"), { declared: 0, granted: 0 });
+  assert.deepEqual(grants(controls, "Docker"), { declared: 2, granted: 1, write: true });
+  assert.deepEqual(grants(controls, "Proxmox"), { declared: 1, granted: 0, write: false });
+  assert.deepEqual(grants(controls, "UniFi"), { declared: 0, granted: 0, write: false });
+  const kinds = [
+    { source: "Cluster", id: "reboot", kind: "host", granted: false, write: true },
+    { source: "Cluster", id: "start", kind: "guest", granted: true, write: true },
+  ];
+  assert.deepEqual(grants(kinds, "Cluster", "host"), { declared: 1, granted: 0, write: true }, "for one kind of thing");
+  assert.deepEqual(grants(kinds, "Cluster"), { declared: 2, granted: 1, write: true }, "for every kind");
 });
 
 test("the list of parts marks the one in view, and Ties is one of them", () => {

@@ -14,9 +14,9 @@ import { current, wording } from "./controls.js";
 import { copyFrom } from "./copy.js";
 import { badge, stateIcon, svg } from "./draw.js";
 import { inSight } from "./lists.js";
-import { productOf } from "./page.js";
+import { grants, productOf, usable } from "./page.js";
 import { HERE, PAGES, to } from "./pages.js";
-import { gives, grants, PARTS, partName, partsNav } from "./parts.js";
+import { gives, PARTS, partName, partsNav } from "./parts.js";
 import { pageName, start } from "./shell.js";
 import { bytes, code, esc, ms, number, stamp, t, yamlCode } from "./text.js";
 import { can, needsPassword, needsSignin, report } from "./yours.js";
@@ -211,7 +211,7 @@ function controls(_m, s) {
     const own = all.filter((c) => c.source === name);
     const rows = own
       .map((c) => {
-        const granted = c.granted && c.write;
+        const granted = usable(c);
         return kv(
           spoken(c, "pill"),
           `${svg(granted ? "check" : "close")}${t(granted ? "controls.granted" : "controls.not_granted")}`,
