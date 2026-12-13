@@ -154,9 +154,10 @@ func (s *Service) target(source string) (Target, bool) {
 func offered(t Target, c fetch.Control) bool { return t.Src.CanWrite() && t.Grant.has(c) }
 
 // Offered is every control the owner may ask for: granted, with a key that
-// can write, and somewhere to record it.
+// can write, and somewhere to record it. Like Running and Finished it is an
+// empty list, never nil, so that the page is sent a list to read.
 func (s *Service) Offered() []Offer {
-	var out []Offer
+	out := []Offer{}
 	if s == nil || s.mem == nil {
 		return out
 	}
@@ -186,7 +187,7 @@ func (s *Service) Running() []Run {
 func (s *Service) Finished() []Result {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	return slices.Clone(s.finished)
+	return append([]Result{}, s.finished...)
 }
 
 // short keeps a field of a request that is written to the record to a length
