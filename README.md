@@ -387,8 +387,8 @@ what it found, in the language your engine sends, else English (ADR 0027).
 Add them to Gatus, Uptime Kuma or any engine as you add any check, and they
 come back to the page as checks, with problems and stretches like any other.
 The page lists them, with what each says now, under Checks › Findings.
-Don't run them from a check engine Overlook itself reads: it would read
-them back as checks, and every notice would come back as a problem.
+Leave the notices out of an engine Overlook itself reads: the page shows each
+notice already, and it would come back a second time as a problem.
 
 | Address | Fails while |
 | --- | --- |
