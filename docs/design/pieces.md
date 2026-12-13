@@ -306,7 +306,8 @@ filter.
     and nothing round it.
 - **Behaves:** a change of state brings the arrival wash. Each hour of the lane answers a hover,
   a press and keyboard focus in the Lanes' words: the hour, and each check that failed in it.
-  The lane is one stop for Tab, at the newest hour; ← → move along it.
+  The lane is one stop for Tab, at the newest hour; ← → move along it, and Home and End go to
+  its first and last hour.
 - **Reads aloud:** the page's first heading; changes announced politely. Each hour of the lane
   says its words when the keys reach it.
 - **Phone:** `headline` drops to 30/34 and the heading beneath it to 20/28; the lane goes
@@ -387,8 +388,8 @@ mockups' tile of one figure.
 - **Behaves:** the whole tile opens the area, its name the link stretched over it, but for its
   ticks: each answers a hover, a press and keyboard focus with its hour in the Figure's words
   ("14:00 – 15:00 · lookups blocked 212"). The ticks are one stop for Tab, at the newest hour;
-  ← → move along them. With no reading of its hours it has no ticks, and an area with nothing
-  in it has no tile.
+  ← → move along them, and Home and End go to the first and last. With no reading of its hours
+  it has no ticks, and an area with nothing in it has no tile.
 - **Reads aloud:** "Network, degraded: 41 % of lookups blocked, 3 new clients this week"; each
   tick says its hour when the keys reach it.
 - **Phone:** the tiles stack, full width, their ticks kept.
@@ -728,9 +729,11 @@ hours.
   `micro` `ink-3`; a column per hour of the day, squares up to 16 px, 2 px apart, `radius-1`; an hour online in `series-whole`, an hour offline an empty `line-1` outline, an hour before
   the first reading or after now left blank. The hours 00, 06, 12 and 18 are named
   along the foot in `micro` `ink-3`. It is grey, since being online is no state.
-- **Behaves:** hovering or pressing an hour shows its day, its hour and "Online" or "Offline",
-  as the busiest hours do. The keyboard reaches the grid, which then shows what it reads aloud.
-- **Reads aloud:** one image named "Online in 96 of the last 168 hours".
+- **Behaves:** hovering, pressing or the keys reaching an hour shows its day, its hour and
+  "Online" or "Offline", as the busiest hours do. The grid is one stop for Tab, at the newest
+  hour; ← → move along the hours, and Home and End go to the first and last.
+- **Reads aloud:** a group named "Online in 96 of the last 168 hours"; each hour says its words
+  when the keys reach it.
 - **On:** a client's close-up, under Charts.
 
 ### Room meter
@@ -783,6 +786,11 @@ Drawn from the mockups' fastest-to-slowest bars.
 - **Looks:** as the mockups' busiest hours: squares up to 16 px, 2 px apart, `radius-1`, in the six
   greys `seq-1` to `seq-6`, more being further from the surface; at its head "Less", the six steps
   and "More" in `micro` `ink-3`.
+- **Behaves:** hovering, pressing or the keys reaching an hour shows its day, its hour and its
+  count. The week is one stop for Tab, at the newest hour; ← → move along the hours, and Home and
+  End go to the first and last.
+- **Reads aloud:** a group named by its busiest hour; each hour says its words when the keys
+  reach it.
 - **On:** a resolver's close-up, over a week of its lookups.
 
 ### Share ring
@@ -824,8 +832,9 @@ the one box every hover on the page shows.
   there is no room above; the keyboard reaching what carries it shows it over that, and leaving
   hides it. It never takes a press, so a row under it still opens.
 - **Reads aloud:** nothing of its own; what carries it says the same words to a screen reader.
-- **On:** every screen: result strips, Timeline lanes, figure hours, the room meter and gauge, a
-  switch front's ports, an address map's addresses.
+- **On:** every screen: result strips, Timeline lanes, the overview's headline hours and area
+  tiles' ticks, figure hours, the room meter and gauge, range bars, bar lists' bars, presence
+  grids and hour strips, a switch front's ports, an address map's addresses.
 
 ### Legend
 

@@ -14,7 +14,7 @@
 
 import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { availableParallelism, tmpdir } from "node:os";
 import { delimiter, extname, join } from "node:path";
@@ -1235,7 +1235,18 @@ test("a fixed view is chosen above a list, kept in the address, and left by pres
     await cdp.send("Target.closeTarget", { targetId });
   }
 });
-test("every Room meter on Storage starts at the same place, in each homelab", { skip }, async () => {
+// The widest share a Room meter can be followed by, "100%", as each language writes it.
+const FULL_SHARES = [
+  ...new Set(
+    ["en/page.json", ...readdirSync(join(ROOT, "web/i18n")).filter((f) => f.endsWith(".json"))].map((f) =>
+      JSON.parse(readFileSync(join(ROOT, "web/i18n", f), "utf8")).percent.replace("{n}", "100"),
+    ),
+  ),
+];
+
+test("every Room meter on Storage starts at the same place, in each homelab, at desktop and phone width, whatever the language", {
+  skip,
+}, async () => {
   const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank" });
   const { sessionId } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });
   const to = (method, params) => cdp.send(method, params, sessionId);
@@ -1243,21 +1254,40 @@ test("every Room meter on Storage starts at the same place, in each homelab", { 
   const lefts = () =>
     run(
       `JSON.stringify([...document.querySelectorAll("#hosts .c-room .meter")].map((m) => m.getBoundingClientRect().left))`,
-    );
+    ).then(JSON.parse);
   try {
     await to("Page.enable");
-    await to("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
-    // The small homelab has no stores.
-    for (const [lab, at] of Object.entries(HOMELABS).filter(([lab]) => lab !== "small")) {
-      await to("Page.navigate", { url: `http://127.0.0.1:${server.address().port}${at}storage/stores` });
-      await cdp.event("Page.loadEventFired", sessionId);
-      for (let i = 0; !(await run(`!!document.querySelector("#hosts tbody tr")`)); i++) {
-        assert.ok(i < 200, `${lab}'s stores never drew`);
-        await new Promise((r) => setTimeout(r, 50));
+    for (const [width, [w, h]] of Object.entries({ desktop: [1440, 900], phone: WIDTHS.phone })) {
+      await to("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: false });
+      // The small homelab has no stores.
+      for (const [lab, at] of Object.entries(HOMELABS).filter(([lab]) => lab !== "small")) {
+        await to("Page.navigate", { url: `http://127.0.0.1:${server.address().port}${at}storage/stores` });
+        await cdp.event("Page.loadEventFired", sessionId);
+        for (let i = 0; !(await run(`!!document.querySelector("#hosts tbody tr")`)); i++) {
+          assert.ok(i < 200, `${lab}'s stores never drew`);
+          await new Promise((r) => setTimeout(r, 50));
+        }
+        const x = await lefts();
+        assert.ok(x.length > 1, `${lab} at ${width} width has meters to line up`);
+        assert.equal(new Set(x).size, 1, `${lab} at ${width} width: the meters start at ${x.join(", ")}`);
+        // A full store, in each language's words, keeps its meter where the others are.
+        for (const full of FULL_SHARES) {
+          await run(
+            `document.querySelector("#hosts .c-room .room > span:last-child").textContent = ${JSON.stringify(full)}`,
+          );
+          const y = await lefts();
+          assert.equal(
+            new Set(y).size,
+            1,
+            `${lab} at ${width} width, with "${full}": the meters start at ${y.join(", ")}`,
+          );
+          const share = `document.querySelector("#hosts .c-room .room > span:last-child")`;
+          assert.ok(
+            await run(`${share}.scrollWidth <= ${share}.clientWidth`),
+            `"${full}" fits its slot at ${width} width`,
+          );
+        }
       }
-      const x = JSON.parse(await lefts());
-      assert.ok(x.length > 1, `${lab} has meters to line up`);
-      assert.equal(new Set(x).size, 1, `${lab}: the meters start at ${x.join(", ")}`);
     }
   } finally {
     await cdp.send("Target.closeTarget", { targetId });
@@ -1643,29 +1673,34 @@ test("an app's close-up opens from its row and says its state", { skip }, async 
   }
 });
 
-test("on Checks and Apps, every Response number ends in one line, in each homelab", { skip }, async () => {
+test("on Checks and Apps, every Response number ends in one line, in each homelab, at desktop and phone width", {
+  skip,
+}, async () => {
   const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank" });
   const { sessionId } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });
   const to = (method, params) => cdp.send(method, params, sessionId);
   const run = async (expression) => (await to("Runtime.evaluate", { expression, awaitPromise: true })).result.value;
   try {
     await to("Page.enable");
-    await to("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
-    for (const home of Object.values(HOMELABS))
-      for (const path of ["checks", "apps"]) {
-        await to("Page.navigate", { url: `http://127.0.0.1:${server.address().port}${home}${path}` });
-        await cdp.event("Page.loadEventFired", sessionId);
-        for (let i = 0; !(await run(`!!document.querySelector(".responses")`)); i++) {
-          assert.ok(i < 200, `${home}${path} drew no range bar`);
-          await new Promise((r) => setTimeout(r, 50));
+    for (const [width, [w, h]] of Object.entries({ desktop: [1440, 900], phone: WIDTHS.phone })) {
+      await to("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: false });
+      for (const home of Object.values(HOMELABS))
+        for (const path of ["checks", "apps"]) {
+          await to("Page.navigate", { url: `http://127.0.0.1:${server.address().port}${home}${path}` });
+          await cdp.event("Page.loadEventFired", sessionId);
+          for (let i = 0; !(await run(`!!document.querySelector(".responses")`)); i++) {
+            assert.ok(i < 200, `${home}${path} drew no range bar`);
+            await new Promise((r) => setTimeout(r, 50));
+          }
+          // Those the width shows: a phone may leave the column out.
+          const ends = JSON.parse(
+            await run(
+              `JSON.stringify([...new Set([...document.querySelectorAll(".responses > span")].filter((e) => e.getClientRects().length).map((e) => Math.round(e.getBoundingClientRect().right)))])`,
+            ),
+          );
+          assert.ok(ends.length <= 1, `${home}${path} at ${width} width: the numbers end at ${ends.join(", ")}`);
         }
-        const ends = JSON.parse(
-          await run(
-            `JSON.stringify([...new Set([...document.querySelectorAll(".responses > span")].map((e) => Math.round(e.getBoundingClientRect().right)))])`,
-          ),
-        );
-        assert.equal(ends.length, 1, `${home}${path}: the numbers end at ${ends.join(", ")}`);
-      }
+    }
   } finally {
     await cdp.send("Target.closeTarget", { targetId });
   }
@@ -1732,6 +1767,60 @@ test("the Network's tabs show a list each, and a client's close-up opens with Re
     await press("Escape");
     assert.equal(await run(`location.hash`), "");
     assert.equal(await run(`document.getElementById("closeup").hidden`), true);
+  } finally {
+    await cdp.send("Target.closeTarget", { targetId });
+  }
+});
+
+test("a client's week is one stop for Tab, and the arrow keys, Home and End move along its hours, saying each", {
+  skip,
+}, async () => {
+  const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank" });
+  const { sessionId } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });
+  const to = (method, params) => cdp.send(method, params, sessionId);
+  const run = async (expression) => (await to("Runtime.evaluate", { expression, awaitPromise: true })).result.value;
+  const press = async (key) => {
+    const code = { key, code: key, windowsVirtualKeyCode: { ArrowLeft: 37, ArrowRight: 39, Home: 36, End: 35 }[key] };
+    await to("Input.dispatchKeyEvent", { type: "rawKeyDown", ...code });
+    await to("Input.dispatchKeyEvent", { type: "keyUp", ...code });
+    await new Promise((r) => setTimeout(r, 100));
+  };
+  const grid = `document.querySelector("#closeup .week-grid")`;
+  // Where the focus is among the grid's hours, how many of them are a stop,
+  // and what the hover box says.
+  const at = () =>
+    run(`JSON.stringify((() => {
+      const hours = [...${grid}.querySelectorAll('i[role="img"][tabindex]')];
+      const pop = document.querySelector(".tip-pop");
+      return [hours.indexOf(document.activeElement), hours.length, hours.filter((h) => h.tabIndex === 0).length, pop.hidden ? "" : pop.textContent];
+    })())`).then(JSON.parse);
+  try {
+    await to("Page.enable");
+    await to("Page.navigate", { url: `http://127.0.0.1:${server.address().port}/network/clients` });
+    await cdp.event("Page.loadEventFired", sessionId);
+    for (let i = 0; !(await run(`!!document.querySelector("#hosts tbody tr")`)); i++) {
+      assert.ok(i < 200, "the clients never drew");
+      await new Promise((r) => setTimeout(r, 50));
+    }
+    await run(`document.querySelector("#hosts tbody tr").click()`);
+    for (let i = 0; !(await run(`!!${grid}`)); i++) {
+      assert.ok(i < 200, "the client's week never drew");
+      await new Promise((r) => setTimeout(r, 50));
+    }
+    await run(`${grid}.querySelector('[tabindex="0"]').focus()`);
+    const [newest, all] = await at();
+    assert.equal(newest, all - 1, "the one stop is the newest hour");
+    await press("Home");
+    let [i, , stops, said] = await at();
+    assert.deepEqual([i, stops], [0, 1], "Home goes to the oldest hour, which becomes the one stop");
+    assert.match(said, /^\w+ .+(Online|Offline)$/, "and the hover box says it");
+    await press("ArrowLeft");
+    assert.equal((await at())[0], 0, "nothing comes before the oldest hour");
+    await press("ArrowRight");
+    [i, , stops] = await at();
+    assert.deepEqual([i, stops], [1, 1]);
+    await press("End");
+    assert.equal((await at())[0], all - 1);
   } finally {
     await cdp.send("Target.closeTarget", { targetId });
   }
