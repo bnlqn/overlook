@@ -58,6 +58,7 @@ var Pages = map[string]string{
 	// setting.html, Ties, which the owner works on, by settings.html.
 	"sources":           "setting.html",
 	"settings":          "setting.html",
+	"settings/gaps":     "setting.html",
 	"settings/ties":     "settings.html",
 	"settings/lookups":  "setting.html",
 	"settings/controls": "setting.html",
