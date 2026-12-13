@@ -56,9 +56,11 @@ func New(ctx context.Context, c config.Config, dir string) (http.Handler, error)
 	reader.Say(c.Things)
 	folder := cmp.Or(c.Memory.Path, dir)
 	m, err := memory.Open(folder, memory.Keep{Clients: c.Memory.Clients(), Readings: c.Memory.Readings()})
+	var why *snapshot.Text
 	if err != nil {
 		slog.Warn("starting without a memory", "folder", folder, "error", err)
-		reader.Remember(nil, nowhere(err, folder))
+		why = nowhere(err, folder)
+		reader.Remember(nil, why)
 	} else {
 		reader.Remember(m, nil)
 		go func() {
@@ -151,7 +153,7 @@ func New(ctx context.Context, c config.Config, dir string) (http.Handler, error)
 	svc := control.New(ctx, c.Targets(), m)
 	svc.Names = reader.NameOf
 	controls(mux, guard, svc)
-	settings(mux, guard, m, svc, c, dir)
+	settings(mux, guard, m, svc, c, dir, why)
 	facts(mux, guard, reader, m, english)
 	return secure(mux), nil
 }
