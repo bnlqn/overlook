@@ -1529,6 +1529,10 @@
   "gaps.password_how": "Ohne Passwort kann sich niemand anmelden, also lässt sich keine Steuerung ausführen. Führe dies dort aus, wo Overlook läuft, im Container mit <code>-it</code>: Es fragt zweimal nach einem Passwort und gibt eine Zeile aus, <code>{var}=…</code>, die in die <code>.env</code> neben der Konfiguration gehört.",
   "gaps.controls": "Für {name} ist keine Steuerung freigegeben",
   "gaps.controls_how": "{name} meldet diese Steuerungen. Gib die gewünschten Stufen unter <code>control:</code> der Quelle frei, in <code>{in}</code>, und lösche die anderen; oder nenne eine Steuerung nach der anderen.",
+  "gaps.source": "{name} antwortet nicht",
+  "gaps.source_error": "Overlook kann an der Antwort unten nicht erkennen, warum. Der Abschnitt zu {name:adapter} in der README sagt, was nötig ist.",
+  "gaps.key": "Der Schlüssel von {name} kann nur lesen",
+  "gaps.key_how": "Daher lässt sich keine dieser Steuerungen ausführen, ob freigegeben oder nicht. Erstelle einen Schlüssel, der nur die Steuerungen ausführen darf, die du freigibst, und trage ihn in die Konfiguration ein: Der Abschnitt zu {name:adapter} in der README sagt, wie.",
   "gaps.restart": "Starte Overlook dann neu, etwa mit <code>docker compose restart</code>. Eine Lücke schließt sich, sobald Overlook die Konfiguration neu liest.",
   "gaps.restart_unraid": "Starte Overlook dann auf der Docker-Seite von Unraid neu. Eine Lücke schließt sich, sobald Overlook die Konfiguration neu liest.",
   "gaps.restart_homeassistant": "Starte Overlook dann auf seiner Seite in den Einstellungen von Home Assistant unter Apps neu. Eine Lücke schließt sich, sobald Overlook die Konfiguration neu liest."

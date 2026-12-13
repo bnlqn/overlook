@@ -1777,6 +1777,10 @@
   "gaps.password_how": "Bez hasła nikt się nie zaloguje, więc nie można użyć żadnego sterowania. Uruchom to tam, gdzie działa Overlook, w kontenerze z <code>-it</code>: dwa razy zapyta o hasło i wypisze wiersz <code>{var}=…</code>, który trzeba wpisać do <code>.env</code> obok konfiguracji.",
   "gaps.controls": "Żadne sterowanie źródła {name} nie jest udostępnione",
   "gaps.controls_how": "{name} deklaruje te sterowania. Udostępnij wybrane poziomy pod <code>control:</code> tego źródła, w <code>{in}</code>, a resztę usuń; albo wymień sterowania pojedynczo.",
+  "gaps.source": "{name} nie odpowiada",
+  "gaps.source_error": "Overlook nie potrafi ustalić przyczyny z odpowiedzi poniżej. Sekcja {name:adapter} w README mówi, czego trzeba.",
+  "gaps.key": "Klucz źródła {name} może tylko czytać",
+  "gaps.key_how": "Dlatego tych sterowań nie da się wykonać, udostępnionych czy nie. Utwórz klucz, który może wykonywać tylko te sterowania, które udostępniasz, i podaj go w konfiguracji: sekcja {name:adapter} w README mówi, jak.",
   "gaps.restart": "Potem uruchom ponownie Overlook, np. przez <code>docker compose restart</code>. Brak znika, gdy Overlook ponownie odczyta konfigurację.",
   "gaps.restart_unraid": "Potem uruchom ponownie Overlook na stronie Docker w Unraid. Brak znika, gdy Overlook ponownie odczyta konfigurację.",
   "gaps.restart_homeassistant": "Potem uruchom ponownie Overlook na jego stronie w Ustawieniach Home Assistant, w sekcji Aplikacje. Brak znika, gdy Overlook ponownie odczyta konfigurację."

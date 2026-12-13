@@ -63,13 +63,13 @@ function fills(x, m) {
 }
 
 /** One source as a tile: what it is, whether it answered, what it gives, the areas it fills, and how it is read. */
-function source(x, m, controls) {
+function source(x, m, controls, s) {
   const [state, word] = x.answered ? ["up", "sources.reading"] : ["notice", "sources.no_answer"];
   const line = x.answered
     ? gives(m, x.name)
         .map((g) => `${t(g.words)} ${number(g.n)}`)
         .join(" · ")
-    : `${t("sources.didnt", { name: x.name })} ${code(x.error)}`;
+    : `${t("sources.didnt", { name: x.name })} ${code(x.error)} ${toGaps(s)}`;
   const chips = fills(x, m)
     .map((a) => `<span class="fact-chip">${a}</span>`)
     .join("");
@@ -85,8 +85,8 @@ function source(x, m, controls) {
 }
 
 // ponytail: tiles, with no close-up per source, since the snapshot holds no
-// address of a source and an adapter's `fetch.Why` kind isn't carried to the
-// page; add both when a close-up for a source is built.
+// address of a source; what to do about one that doesn't answer is in Gaps.
+// Add a close-up when one for a source is built.
 function sources(m, s) {
   // What didn't answer first, then the others as they were read.
   const list = [...m.sources].sort((a, b) => a.answered - b.answered);
@@ -99,7 +99,7 @@ function sources(m, s) {
       })
     : t("sources.none");
   return list.length
-    ? `<ul class="srcs">${list.map((x) => source(x, m, s?.controls ?? [])).join("")}</ul>${note(t("sources.in_config"))}`
+    ? `<ul class="srcs">${list.map((x) => source(x, m, s?.controls ?? [], s)).join("")}</ul>${note(t("sources.in_config"))}`
     : "";
 }
 
@@ -132,10 +132,18 @@ const RESTART = { unraid: "gaps.restart_unraid", homeassistant: "gaps.restart_ho
  * the config, not the homelab, and it can't be dismissed, only closed.
  */
 function gap(x, i, s) {
-  const own = x.kind === "controls" ? (s.controls ?? []).filter((c) => c.source === x.source) : [];
+  // The controls it is about: those it would grant, or those a key that can
+  // only read keeps from the owner.
+  const own = (s.controls ?? []).filter(
+    (c) => c.source === x.source && (x.kind === "controls" || x.controls?.includes(c.id)),
+  );
   const rows = own.map((c) => kv(spoken(c, "pill"), t(`controls.level_${c.level}`))).join("");
-  const lines = `<div class="copy-block" data-lines="${esc(x.lines)}"><button type="button" class="action" data-copy aria-describedby="g-${i}-title"><span>${t("ties.copy")}</span></button><pre>${yamlCode(x.lines)}</pre></div>`;
-  return section(`g-${i}`, t(x.say.key, x.say.args), t(x.how.key, x.how.args), rows + lines);
+  const lines = x.lines
+    ? `<div class="copy-block" data-lines="${esc(x.lines)}"><button type="button" class="action" data-copy aria-describedby="g-${i}-title"><span>${t("ties.copy")}</span></button><pre>${yamlCode(x.lines)}</pre></div>`
+    : "";
+  // A source that doesn't answer keeps its error as it came, under what to do.
+  const how = `${t(x.how.key, x.how.args)}${x.error ? ` ${code(x.error)}` : ""}`;
+  return section(`g-${i}`, t(x.say.key, x.say.args), how, rows + lines);
 }
 
 function gaps(_m, s) {
@@ -211,7 +219,7 @@ function controls(_m, s) {
         );
       })
       .join("");
-    const writes = own[0].write ? "" : note(t("controls.key_reads"));
+    const writes = own[0].write ? "" : note(`${t("controls.key_reads")} ${toGaps(s)}`);
     return section(`c-${i}`, esc(name), esc(productOf(own[0].adapter)), rows) + writes;
   });
   return `${blocks.join("")}${note(`${t("controls.in_config")} ${toGaps(s)}`)}`;

@@ -1532,6 +1532,10 @@
   "gaps.password_how": "Senza password nessuno può accedere, quindi nessun controllo può essere eseguito. Esegui questo dove gira Overlook, con <code>-it</code> in un container: chiede una password due volte e stampa una riga, <code>{var}=…</code>, da mettere nel <code>.env</code> accanto alla configurazione.",
   "gaps.controls": "Nessun controllo di {name} è stato concesso",
   "gaps.controls_how": "{name} dichiara questi controlli. Concedi i livelli che vuoi sotto il suo <code>control:</code>, in <code>{in}</code>, ed elimina gli altri; oppure nomina un controllo alla volta.",
+  "gaps.source": "{name} non risponde",
+  "gaps.source_error": "Dalla risposta qui sotto, Overlook non riesce a capire perché. La sezione di {name:adapter} nel README dice cosa serve.",
+  "gaps.key": "La chiave di {name} può solo leggere",
+  "gaps.key_how": "Quindi questi controlli non possono essere eseguiti, concessi o no. Crea una chiave che possa eseguire solo i controlli che concedi e inseriscila nella configurazione: la sezione di {name:adapter} nel README spiega come.",
   "gaps.restart": "Poi riavvia Overlook, per esempio con <code>docker compose restart</code>. Una lacuna si colma quando Overlook rilegge la configurazione.",
   "gaps.restart_unraid": "Poi riavvia Overlook nella pagina Docker di Unraid. Una lacuna si colma quando Overlook rilegge la configurazione.",
   "gaps.restart_homeassistant": "Poi riavvia Overlook dalla sua pagina in Impostazioni, App di Home Assistant. Una lacuna si colma quando Overlook rilegge la configurazione."
