@@ -41,7 +41,7 @@ test("the list of parts marks the one in view, and Ties is one of them", () => {
   assert.ok(ties);
   assert.deepEqual(
     PARTS.map((p) => p.page),
-    ["ties", "lookups", "controls", "access", "record", "about"],
+    ["gaps", "ties", "lookups", "controls", "access", "record", "about"],
   );
   const nav = partsNav(ties);
   assert.equal(nav.match(/aria-current="page"/g).length, 1);
