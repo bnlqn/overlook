@@ -3,11 +3,11 @@
 // of its ties, its jump row, and the ways it closes. draw.js writes what it
 // says; this file only moves it.
 
-import { current, decorate, offersFor } from "./controls.js";
+import { current, decorate, offersFor, readSettings } from "./controls.js";
 import { copy } from "./copy.js";
 import { judgedCloseup, svg } from "./draw.js";
 import { checkCloseup, cutTrail, followTrail, parseThing } from "./page.js";
-import { HERE, to } from "./pages.js";
+import { HERE } from "./pages.js";
 import { esc, t } from "./text.js";
 import { addButtons } from "./yours.js";
 
@@ -155,13 +155,10 @@ export function judgedDraw() {
     const want = parseThing(location.hash);
     if (want?.kind === "problem" && !asked) {
       asked = true;
-      fetch(to("settings.json"), { cache: "no-store" })
-        .then((r) => (r.ok ? r.json() : null))
-        .then((s) => {
-          settings = s;
-          if (s && last) draw(last);
-        })
-        .catch(() => {});
+      readSettings().then((s) => {
+        settings = s;
+        if (s && last) draw(last);
+      });
     }
     const c = checkCloseup(m, want, settings);
     // Where its head already holds a control, the line has nothing to add.

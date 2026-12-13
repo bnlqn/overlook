@@ -5280,9 +5280,6 @@ a.tn:hover {
   color: var(--o-ink-2);
   text-decoration: underline;
 }
-.cu-gap a:hover {
-  color: var(--o-ink-1);
-}
 /* The control dialog: raised, 440 px, over a scrim; on a phone a sheet from the bottom. */
 .ctl {
   width: min(440px, calc(100vw - 32px));
