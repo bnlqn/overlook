@@ -964,6 +964,7 @@
   "sonarr.untitled": "未命名",
   "store.section": "存储池",
   "store.room": "{used:bytes} / {size:bytes}",
+  "store.room_used": "已用 {n}% · 剩余 {free:bytes}，共 {size:bytes}",
   "store.healthy": "健康",
   "store.unhealthy": "不健康",
   "store.fact.room": "占用",

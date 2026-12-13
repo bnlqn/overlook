@@ -548,6 +548,25 @@ test("a chore says what to do, and a certificate's how long is left", () => {
   assert.equal(choreName({ name: "Dust <it>" }), "Dust &lt;it&gt;", "the owner's own words say it already");
 });
 
+// The demo's backups store, at Backup Server: 1.24 TB used of 3.85 TB.
+const ROOM_SAID = "&lt;b&gt;32% used · 2.6 TB free of 3.8 TB&lt;/b&gt;";
+
+test("a store's Room meter says how much is used, how much is free and its size, on hover", () => {
+  const storage = demoArea("storage");
+  const { body } = thingsTable(
+    storage.lists.find((l) => l.kind === "store"),
+    {},
+  );
+  const row = body.match(/<tr [^>]*data-id="Backup Server\/backups"[\s\S]*?<\/tr>/)[0];
+  assert.ok(row.includes(`class="meter tone-ink" data-tip="${ROOM_SAID}"`), row);
+});
+
+test("a store's gauge says the same words as its meter", () => {
+  const html = thingView(thingCloseup(demoArea("storage"), "store", "Backup Server", "backups"));
+  assert.match(html, /class="gauge[^"]*" [^>]*data-tip="([^"]*)"/);
+  assert.equal(html.match(/class="gauge[^"]*" [^>]*data-tip="([^"]*)"/)[1], ROOM_SAID);
+});
+
 test("a store's close-up draws the room the memory kept, under Charts", () => {
   const store = { kind: "store", source: "Proxmox", facts: [], row: {}, charts: [] };
   const base = { thing: store, ties: [], held: [], memory: { kept: true } };
@@ -839,11 +858,15 @@ test("the Network's lists are tabbed by kind, and each client opens a close-up w
 });
 
 function demoNetwork(edit = (read) => read) {
+  return demoArea("network", edit);
+}
+
+function demoArea(area, edit = (read) => read) {
   const dir = new URL("../i18n/en/", import.meta.url);
   const english = Object.assign({}, ...readdirSync(dir).map((f) => JSON.parse(readFileSync(new URL(f, dir), "utf8"))));
   setWords(english, {}, "en-GB");
   const read = edit(JSON.parse(readFileSync(new URL("../../demo/snapshot.json", import.meta.url), "utf8")));
-  return page(read, Date.parse(read.at)).areas.find((a) => a.area === "network");
+  return page(read, Date.parse(read.at)).areas.find((a) => a.area === area);
 }
 
 test("the map folds clients into counts, says a fault in words, and dashes only what a check says is down", () => {

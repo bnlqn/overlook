@@ -1052,6 +1052,7 @@
   "sonarr.untitled": "Un episodio",
   "store.section": "Almacenes",
   "store.room": "{used:bytes} de {size:bytes}",
+  "store.room_used": "{n}% usado · {free:bytes} libres de {size:bytes}",
   "store.healthy": "En buen estado",
   "store.unhealthy": "En mal estado",
   "store.fact.room": "Ocupación",

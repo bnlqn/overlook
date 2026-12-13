@@ -289,19 +289,32 @@ const meterTone = (tone, state) =>
 /**
  * A bar of ticks for how full something is, n of them, filled to the share in
  * its meter's tone: forty on their own, twenty where they share a line. state
- * is its thing's, where a check may watch it.
+ * is its thing's, where a check may watch it, and said its words on hover.
  */
-export function meter({ used, total, tone }, n = 40, state = "") {
+export function meter({ used, total, tone }, n = 40, state = "", said = "") {
   const on = Math.round(Math.min(1, used / total) * n);
-  return `<span class="meter tone-${meterTone(tone, state)}" style="--n:${n}"><span style="--on:${on}"></span></span>`;
+  const tipped = said ? ` data-tip="${tip(said)}"` : "";
+  return `<span class="meter tone-${meterTone(tone, state)}"${tipped} style="--n:${n}"><span style="--on:${on}"></span></span>`;
 }
+
+/**
+ * A store's room in words, for its meter and its gauge alike, so that the two
+ * never disagree: how much is used, how much is free and its size.
+ */
+const roomSaid = ({ used, total }) =>
+  t("store.room_used", {
+    n: Math.round(100 * Math.min(1, used / total)),
+    free: Math.max(0, total - used),
+    size: total,
+  });
 
 /**
  * One share on its own, large: 48 ticks round three quarters of a circle,
  * filled to it, with the share in the middle and what it is of, said, under
- * it. name is the thing's, for a screen reader, and state its.
+ * it. name is the thing's, for a screen reader, state its, and tipped its
+ * words on hover.
  */
-export function gauge({ used, total, tone }, name, said, state = "") {
+export function gauge({ used, total, tone }, name, said, state = "", tipped = "") {
   const share = Math.min(1, used / total);
   const percent = t("percent", { n: Math.round(100 * share) });
   const ticks = Array.from({ length: 48 }, (_, i) => {
@@ -309,7 +322,7 @@ export function gauge({ used, total, tone }, name, said, state = "") {
     const at = (r, k) => `x${k}="${(90 + r * Math.cos(a)).toFixed(1)}" y${k}="${(82 + r * Math.sin(a)).toFixed(1)}"`;
     return `<line${i < Math.round(48 * share) ? ' class="on"' : ""} ${at(66, 1)} ${at(78, 2)}/>`;
   });
-  return `<div class="gauge tone-${meterTone(tone, state)}" role="img" aria-label="${esc(name)}, ${percent}, ${said}"><svg viewBox="0 0 180 160" aria-hidden="true">${ticks.join("")}</svg><b>${percent.replace(/(\D+)$/, "<small>$1</small>")}</b><span>${said}</span></div>`;
+  return `<div class="gauge tone-${meterTone(tone, state)}" role="img"${tipped ? ` data-tip="${tip(tipped)}"` : ""} aria-label="${esc(name)}, ${percent}, ${said}"><svg viewBox="0 0 180 160" aria-hidden="true">${ticks.join("")}</svg><b>${percent.replace(/(\D+)$/, "<small>$1</small>")}</b><span>${said}</span></div>`;
 }
 
 /**
@@ -1328,7 +1341,7 @@ export function thingView(c, tool, now = Date.now(), range = Number.POSITIVE_INF
   // A store's room is the one share it has, so it is drawn large.
   const room = h.kind === "store" && h.row.meter;
   const meters = room
-    ? gauge(room, h.name, t("store.room", { used: room.used, size: room.total }), h.state)
+    ? gauge(room, h.name, t("store.room", { used: room.used, size: room.total }), h.state, roomSaid(room))
     : h.row.meters?.length
       ? `<div class="meters">${h.row.meters.map((m) => figureMeter(m, 40)).join("")}</div>`
       : "";
@@ -1826,7 +1839,7 @@ export function thingsTable(of, view, now) {
     // A store's room is a share, so it is drawn as one beside its number.
     ...(kind === "store" && r.row.meter
       ? {
-          room: `<span class="room">${meter(r.row.meter, 20, r.state)}${percent(r.row.meter.used / r.row.meter.total)}</span>`,
+          room: `<span class="room">${meter(r.row.meter, 20, r.state, roomSaid(r.row.meter))}<span>${percent(r.row.meter.used / r.row.meter.total)}</span></span>`,
         }
       : {}),
   }));
