@@ -112,6 +112,11 @@ This is step 5 of the road to v0.8, filled in.
    as its level asks, a stopping one by typing the thing's own name, and recorded.
    With several things watched, none, or only an app, it holds none, and What it
    watches leads to each thing.
+   Where that one thing's source declares controls for its kind and none is granted,
+   or there is no password, one quiet line under them says what the owner could do
+   here and leads to Gaps `control`: "Cluster can act on damson here once you grant
+   its controls. See Gaps." It is in the head's quiet ink, never ember, says nothing of
+   whether a control would end the problem, and is on no other screen.
 2. **The stretch**: the results before, during and after, with the moment its engine
    alerted `now`.
 3. **What it watches** `v0.8`: the thing, its state, what its source says of it and

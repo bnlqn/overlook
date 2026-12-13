@@ -572,7 +572,8 @@ source's facts.
   Photos", its icon first); three to five facts as name and value pairs, the name in `small` `ink-3` and the
   value in `small` `ink-1` ("Client Noor · Wi-Fi Home · 192.0.2.61"); then the controls as
   outlined pills, the rest under ⋯, and "Open in UniFi" with a drawn arrow at the right,
-  always.
+  always. A problem's close-up may add one line under them, in `meta` `ink-3`, its link
+  in `ink-2` and underlined, that leads to Gaps where its thing's controls aren't granted.
 - **Phone:** the controls wrap under the facts.
 
 ### Jump row
