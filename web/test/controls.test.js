@@ -3,6 +3,7 @@
 // invented for a source called fixture.
 
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
   bandRows,
@@ -20,7 +21,7 @@ import {
   use,
   wording,
 } from "../js/controls.js";
-import { reachOf } from "../js/page.js";
+import { checkCloseup, page, reachOf } from "../js/page.js";
 import { setWords } from "../js/text.js";
 
 setWords({
@@ -257,6 +258,46 @@ test("with nothing granted, the overview's rows and a problem's close-up draw, w
     // A close-up with nothing to add is left as it was, so it needs no panel.
     decorate(null, { kind: "guest", source: "Fixture", id: "web", name: "Web server" });
   } finally {
+    delete globalThis.document;
+  }
+});
+
+test("a problem's close-up holds the controls of the one thing its check watches, as that thing's own does", () => {
+  const read = JSON.parse(readFileSync(new URL("../../demo/large.json", import.meta.url), "utf8"));
+  const m = page(read, Date.parse(read.at));
+  const { acts } = checkCloseup(m, { kind: "problem", source: "Gatus", name: "servers_damson" });
+  const host = { ...restart, source: "Cluster", kind: "host" };
+  const offers = [host, { ...host, id: "stop", level: "stopping" }];
+  // Just enough of a close-up, and of a page for its confirmation, to see what each holds.
+  let head = "";
+  let pressed = null;
+  const box = {
+    insertAdjacentHTML: (_, html) => {
+      head = html;
+    },
+    addEventListener: (_, f) => {
+      pressed = f;
+    },
+  };
+  const opened = [];
+  const element = () => ({ setAttribute() {}, addEventListener() {}, showModal() {}, focus() {} });
+  globalThis.document = {
+    dispatchEvent() {},
+    body: { append: (el) => opened.push(el) },
+    createElement: () => ({ ...element(), querySelector: element }),
+  };
+  try {
+    use({ password: true, signed: true, offers });
+    decorate({ querySelector: () => box }, acts);
+    assert.match(head, /data-control="restart".*data-control="stop"/s, "the thing's controls, in its source");
+    pressed({ target: { closest: () => ({ dataset: { control: "stop" }, getAttribute: () => null }) } });
+    assert.match(opened[0].innerHTML, /Type damson to confirm\./, "a stopping control asks for the thing's own name");
+
+    use({ password: true, signed: false, offers });
+    decorate({ querySelector: () => box }, acts);
+    assert.equal(head, '<a class="action" href="signin">Sign in to restart</a>', "signed out, Sign in in their place");
+  } finally {
+    use({ offers: [] });
     delete globalThis.document;
   }
 });

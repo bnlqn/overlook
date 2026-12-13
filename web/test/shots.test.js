@@ -887,6 +887,21 @@ for (const [width, size] of Object.entries(WIDTHS)) {
       controlsAct(SIGNED, click('[data-control="block"]')),
     ]);
     list.push([at("resolver"), RESOLVER, size, theme, false, "", controlsAct(SIGNED)]);
+    // A problem's close-up, whose check watches one client, with that client's controls: signed in, folded after
+    // two with the rest behind ⋯, signed out, and blocking, which asks for the client's own name typed.
+    const PROBLEM = "/#problem/Gatus/network_standby-dns";
+    list.push([at("problem"), PROBLEM, size, theme, false, "", controlsAct(SIGNED)]);
+    list.push([at("problem-more"), PROBLEM, size, theme, false, "", controlsAct(SIGNED, click("[data-more]"))]);
+    list.push([at("problem-signedout"), PROBLEM, size, theme, false, "", controlsAct({ ...SIGNED, signed: false })]);
+    list.push([
+      at("problem-block"),
+      PROBLEM,
+      size,
+      theme,
+      false,
+      "",
+      controlsAct(SIGNED, click('[data-control="block"]')),
+    ]);
     list.push([
       at("resolver-paused"),
       RESOLVER,

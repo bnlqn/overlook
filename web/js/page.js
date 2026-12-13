@@ -2018,14 +2018,26 @@ const watchedBy = (c, things, links) => [
     .map(({ link, state }) => ({ kind: "app", source: link.name, id: link.name, name: link.name, state })),
 ];
 
+/** What a thing holds up, as its close-up's ties say, or nothing where no area has it. */
+const reachOfThing = (areas, { kind, source, id }) => {
+  const open = areas.map((a) => thingCloseup(a, kind, source, id)).find(Boolean);
+  return open ? reachOf(open) : [];
+};
+
 /** How many things rely on the ones given, as their close-ups' ties say. */
-const heldUp = (watched, areas) =>
-  watched
-    .flatMap(({ kind, source, id }) => {
-      const open = areas.map((a) => thingCloseup(a, kind, source, id)).find(Boolean);
-      return open ? reachOf(open) : [];
-    })
-    .reduce((sum, r) => sum + r.n, 0);
+const heldUp = (watched, areas) => watched.flatMap((x) => reachOfThing(areas, x)).reduce((sum, r) => sum + r.n, 0);
+
+/**
+ * The thing a check's controls act on: the one thing it watches, or null
+ * where it watches several or none, since a control on a problem must never
+ * leave the owner guessing which thing it touches. Apps have no controls.
+ */
+function actsOn(watched, areas) {
+  const things = watched.filter((x) => x.kind !== "app");
+  if (things.length !== 1) return null;
+  const { kind, source, id, name } = things[0];
+  return { kind, source, id, name, reach: reachOfThing(areas, things[0]) };
+}
 
 /**
  * The address of a check's close-up or, with the moment a problem of it
@@ -2063,12 +2075,14 @@ export function checkCloseup(m, want) {
           .filter((i) => Math.abs(i.at - stretch.from) <= AROUND && i.at !== stretch.from && i.mark.state !== "up")
           .toReversed()
       : null;
+  const watched = watchedBy(check, m.things, [...m.apps.links, ...m.tools]);
   return {
     check,
     stretch,
     address: checkAddress(check, stretch?.from),
     read: m.read,
-    watches: watchedBy(check, m.things, [...m.apps.links, ...m.tools]),
+    watches: watched,
+    acts: actsOn(watched, m.areas),
     near,
     past: check.outages.filter((o) => o !== stretch).toReversed(),
   };
@@ -2390,6 +2404,8 @@ function aboutCheck(m, want) {
     since: going ? check.since : null,
     by: going ? check.source : "",
     url: check.url || null,
+    // What its menu's controls act on, said as a thing's own is.
+    acts: c.acts && { ...c.acts, ref: c.acts.id },
   };
 }
 
