@@ -621,6 +621,12 @@ test("the last 24 hours: an hour a problem touched is down, one a check failed i
     "the problems 10 and 1.5 hours ago over the failures 6 and 4 hours ago",
   );
   assert.deepEqual([day.problems, day.ms, day.failing], [2, 2 * 3600e3, 3]);
+  assert.deepEqual(
+    [13, 17, 20, 22].map((i) => day.hours[i].checks.map((c) => c.name)),
+    [["web"], ["nas"], ["db"], ["web", "db"]],
+    "each hour names what failed in it, the problems first",
+  );
+  assert.equal(+day.hours[22].to, +day.hours[23].at);
 });
 
 test("with no check watched, there is no strip of the last 24 hours", () => {
@@ -2329,6 +2335,11 @@ test("the busy homelab has a tile an area, each with what it holds, its one figu
     [12, 12, 12, 12, null],
     "no reading says how a certificate's days went",
   );
+  assert.deepEqual(
+    m.tiles.map((x) => x.said?.map((v) => v.key)[0] ?? null),
+    ["percent", "percent", "percent", "number", null],
+    "each hour said as the figure is",
+  );
 });
 
 test("photos added with none yesterday have no share of it, and say the week instead", () => {
@@ -2375,6 +2386,7 @@ test("a small homelab has the one tile of the one area it has, and its checks ar
         label: { key: "tile.checks" },
       },
       ticks: null,
+      said: null,
       foot: { mark: null, text: [m.homelab.headline] },
     },
   ]);
@@ -2454,6 +2466,7 @@ test("an area without the reading its figure is made of says the first figure it
   const [dns] = page(snap([], { figures: [lookups] }), NOW).tiles;
   assert.deepEqual(dns.figure.value, { key: "percent", args: { n: 25 } });
   assert.deepEqual(dns.ticks, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.5], "each hour's share blocked, the newest last");
+  assert.deepEqual(dns.said.at(-1), { key: "percent", args: { n: 50 } });
   const none = page(snap([], { figures: [{ ...lookups, value: 0 }] }), NOW).tiles[0];
   assert.equal(none.figure.label.key, "resolver.dns_lookups", "no share of no lookups");
 });

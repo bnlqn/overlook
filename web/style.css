@@ -1723,6 +1723,7 @@ a.chore:hover,
   gap: var(--o-gap);
 }
 .area-tile {
+  position: relative;
   grid-column: span 2;
   display: grid;
   grid-template: "h h" "v k" "l k" "s s" 1fr / minmax(0, 1fr) auto;
@@ -1737,6 +1738,20 @@ a.chore:hover,
 }
 .area-tile:hover {
   border-color: var(--o-line-2);
+}
+/* The area's name is the link, stretched over the tile, and its focus ring
+   rings the tile. Its ticks sit over the link, to answer a hover and the keys. */
+.area-tile .nm a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.area-tile .nm a:focus-visible {
+  outline: none;
+}
+.area-tile:has(.nm a:focus-visible) {
+  outline: 2px solid var(--o-focus);
+  outline-offset: 2px;
 }
 @media (min-width: 1100px) {
   /* Of five the last two share a row, and so do two and two of four, and two. */
@@ -1808,6 +1823,7 @@ a.chore:hover,
   color: var(--o-ink-3);
 }
 .area-tile .tk {
+  position: relative;
   grid-area: k;
   align-self: end;
   margin-bottom: 4px;

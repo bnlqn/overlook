@@ -2,34 +2,21 @@
 // the worst state of its hours, with a tick over one that had events. Written
 // from what page() says of the span (page.js) and decides nothing.
 
-import { by, TONE, TONE_COLOUR, tip, word } from "./draw.js";
-import { clock, day, esc, number, rightNow, say, t, today, weekday } from "./text.js";
+import { by, cellSaid, word } from "./draw.js";
+import { clock, esc, number, rightNow, t, today, weekday } from "./text.js";
 
 const at = (left) => `${(100 * left).toFixed(2)}%`;
 
 /** How many lanes show before the rest wait behind "Show N more". */
 const LANES = 12;
 
-// How many lines a cell's tooltip has before it counts the rest.
-const TOLD = 8;
-
 /** A lane's cells: grey while up, yellow failing, ember down, an outline where nothing is known. */
 export const cells = (lane) =>
   lane.cells
-    .map((c) => {
-      const said = [
-        ...c.checks.map((x) => {
-          const state =
-            c.state === "down" && x.outages.some((o) => o.from < c.to && (!o.to || o.to > c.from)) ? "down" : "failing";
-          return [TONE_COLOUR[TONE[state]], esc(x.name) + by(x), word(state)];
-        }),
-        ...(c.checks.length ? [] : [[TONE_COLOUR[TONE[c.state]], word(c.state), ""]]),
-        ...c.events.map((e) => ["", say(e.text) + by(e), clock(e.at)]),
-      ];
-      const over = said.length - TOLD;
-      const title = `${day(c.from)}, ${clock(c.from)} – ${clock(c.to)}`;
-      return `<i class="${c.state}${c.events.length ? " event" : ""}" data-from="${+c.from}" data-to="${+c.to}" data-tip="${tip(title, said.slice(0, TOLD), over > 0 ? t("list.more", { n: over }) : "")}"></i>`;
-    })
+    .map(
+      (c) =>
+        `<i class="${c.state}${c.events.length ? " event" : ""}" data-from="${+c.from}" data-to="${+c.to}" data-tip="${esc(cellSaid(c))}"></i>`,
+    )
     .join("");
 
 /**
