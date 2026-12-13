@@ -666,6 +666,17 @@ const SLOW = `{ const ask = globalThis.fetch;
   globalThis.fetch = (url, how) => String(url).endsWith("snapshot.json") ? new Promise(() => {})
     : String(url).endsWith("sources.json") ? Promise.resolve(Response.json({ waiting: ["UniFi"], adapters: [] }))
     : ask(url, how); }`;
+// A read the page can't draw, after one it drew: the bar says so and the page
+// keeps what it drew. The error it logs is the point, so it is kept from the
+// visit's check of the console.
+const UNDRAWN = `{ const ask = globalThis.fetch; let reads = 0;
+  globalThis.fetch = (url, how) => String(url).endsWith("snapshot.json") && reads++ ? Promise.resolve(Response.json({}))
+    : ask(url, how);
+  console.error = () => {}; }`;
+const REREAD = `(async () => {
+  document.dispatchEvent(new Event("overlook:read"));
+  for (let i = 0; i < 100 && !document.querySelector("#fresh.missing"); i++) await new Promise((r) => setTimeout(r, 50));
+})()`;
 // Setup past its first step: the log's code given, then two sources tried, one
 // that answers, with its checks, and one where nothing listens.
 const tried = () => `(async () => {
@@ -733,6 +744,7 @@ for (const [width, size] of Object.entries(WIDTHS)) {
     list.push([`setup-${width}-${theme}`, () => `${setupAt}/`, size, theme, true]);
     list.push([`setup-tried-${width}-${theme}`, () => `${setupAt}/`, size, theme, true, "", tried]);
     list.push([`waiting-${width}-${theme}`, "/chores", size, theme, true, SLOW]);
+    list.push([`undrawn-${width}-${theme}`, "/", size, theme, false, UNDRAWN, REREAD]);
   }
 }
 for (const theme of THEMES) {

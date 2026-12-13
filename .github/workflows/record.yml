@@ -58,7 +58,7 @@ jobs:
           go-version: "1.27"
       # For a source set up only over a WebSocket, as Uptime Kuma is, whose
       # fill.mjs runs on Node.
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22.12.0
       # Each image at the newest release shaped like its pin, such as

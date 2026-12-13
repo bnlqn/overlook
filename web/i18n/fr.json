@@ -2,6 +2,7 @@
   "title": "Overlook",
   "loading": "Chargement…",
   "overlook.no_answer": "Overlook ne répond pas",
+  "overlook.undrawn": "Dernier relevé non affiché",
   "search": "Rechercher",
   "powered": "Propulsé par <a>Overlook</a>",
   "powered.version": "Propulsé par <a>Overlook</a> ({version})",

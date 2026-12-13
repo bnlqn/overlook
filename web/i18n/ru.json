@@ -2,6 +2,7 @@
   "title": "Overlook",
   "loading": "Загрузка…",
   "overlook.no_answer": "Overlook не отвечает",
+  "overlook.undrawn": "Данные не отображены",
   "search": "Поиск",
   "powered": "Работает на <a>Overlook</a>",
   "powered.version": "Работает на <a>Overlook</a> ({version})",

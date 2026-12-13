@@ -2,6 +2,7 @@
   "title": "Overlook",
   "loading": "Cargando…",
   "overlook.no_answer": "Overlook no respondió",
+  "overlook.undrawn": "Última lectura sin mostrar",
   "search": "Buscar",
   "powered": "Funciona con <a>Overlook</a>",
   "powered.version": "Funciona con <a>Overlook</a> ({version})",

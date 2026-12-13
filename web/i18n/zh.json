@@ -2,6 +2,7 @@
   "title": "Overlook",
   "loading": "加载中…",
   "overlook.no_answer": "Overlook未响应",
+  "overlook.undrawn": "最新数据显示失败",
   "search": "搜索",
   "powered": "由<a>Overlook</a>驱动",
   "powered.version": "由<a>Overlook</a>驱动（{version}）",

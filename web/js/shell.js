@@ -55,7 +55,7 @@ let last = null;
 // screen reader only when another goes missing.
 let missed = null;
 
-// Whether the last read was answered, which the bar says when it wasn't.
+// Whether the last read was answered and drawn, which the bar says when it wasn't.
 let answered = true;
 
 const $ = (id) => document.getElementById(id);
@@ -237,7 +237,6 @@ function paintShell(m) {
   const repo = foot.querySelector("a");
   if (repo) Object.assign(repo, { href: REPO, target: "_blank", rel: "noopener" });
   paintBand(m);
-  fresh();
 }
 
 // The apps this browser pinned on the Apps screen, in the sidebar, each with its
@@ -772,7 +771,6 @@ export async function start(draw) {
         waits.failed();
         return;
       }
-      last = m;
       const place = whereFocused();
       paintShell(m);
       waits.done();
@@ -783,6 +781,19 @@ export async function start(draw) {
       const after = folds();
       if (after.length === open.length) for (const [i, d] of after.entries()) d.open ||= open[i];
       place?.();
+      // Kept only once drawn, so that ⌘K and the freshness go on from what the page shows.
+      last = m;
+      fresh();
+    } catch (e) {
+      // The server sent the snapshot, so its log has nothing to say: the
+      // page says it couldn't draw it, keeps what it drew before, and leaves
+      // the error in the console for whoever looks.
+      // ponytail: a draw that fails partway leaves the parts it reached
+      // drawn from the new snapshot; keep a copy of the panel to put back if
+      // that ever misleads.
+      console.error(e);
+      answered = false;
+      paintFresh(t("overlook.undrawn"), "", true);
     } finally {
       document.body.classList.remove("loading");
     }

@@ -611,6 +611,15 @@ export const SCREENS = {
     ],
     without: [["the screen's own head", ".screen-head"]],
   },
+  // A read that couldn't be drawn, after one that was: the bar says so, and the page stays.
+  undrawn: {
+    visits: /^undrawn-/,
+    shows: [
+      ["the freshness, saying the read wasn't drawn", ".bar #fresh.missing", 1],
+      ["Today, as it was drawn before", "#today", 1],
+    ],
+    without: [["the waiting screen", ".wait"]],
+  },
   nothing: {
     visits: /^small-(network|storage|servers)-/,
     shows: [

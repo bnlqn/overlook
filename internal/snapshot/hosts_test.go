@@ -30,6 +30,9 @@ func TestHostCharts(t *testing.T) {
 	if got := c[1].Series[0].Hours; !slices.Equal(got, []float64{50, 50, 50}) {
 		t.Errorf("memory: %v", got)
 	}
+	if HostCharts("servers", now, nil, nil) != nil {
+		t.Error("no host, such as a hub with none up: no charts")
+	}
 	if HostCharts("servers", now, []string{"alder", "cedar"}, [][]Reading{alder, nil}) != nil {
 		t.Error("a host with no reading at all: no charts")
 	}
