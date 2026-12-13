@@ -370,6 +370,13 @@ export const SCREENS = {
     without: [],
   },
 
+  // About's note on a memory with no folder leads to Gaps, which holds its gap (#252).
+  memoryGap: {
+    visits: /^nomemory-settings-about-/,
+    shows: [["the memory's note, leading to Gaps", '.set-body .detail a[href$="settings/gaps"]']],
+    without: [],
+  },
+
   // A close-up over its list (#232).
   closeup: {
     visits: /^(demo-client|demo-guest|demo-host|demo-certificate)-(desktop|phone)-/,

@@ -1428,6 +1428,10 @@
   "gaps.source_error": "아래 응답만으로는 Overlook이 이유를 알 수 없습니다. 필요한 것은 README의 {name:adapter} 섹션에 나와 있습니다.",
   "gaps.key": "{name}의 키는 읽기만 가능합니다",
   "gaps.key_how": "그래서 이 제어들은 허용 여부와 관계없이 실행할 수 없습니다. 허용하는 제어만 실행할 수 있는 키를 만들어 설정에 넣으세요. 방법은 README의 {name:adapter} 섹션에 나와 있습니다.",
+  "gaps.memory": "기록을 쓸 수 있는 폴더가 없습니다",
+  "gaps.memory_how": "Overlook은 클라이언트를 처음 확인한 시점과 이력처럼 어떤 소스도 보관하지 않는 것을 <code>{path}</code> 안의 파일에 보관하는데, 그곳에 쓸 수 없습니다. Overlook을 실행하는 사용자가 그 폴더에 쓸 수 있게 하거나, 쓸 수 있는 폴더를 설정 맨 위의 <code>memory:</code> 아래에 지정하세요.",
+  "gaps.mcp": "MCP가 꺼져 있습니다",
+  "gaps.mcp_how": "켜면 에이전트가 <code>/mcp</code>에서 스냅샷을 읽을 수 있으며, 제어는 실행하지 않습니다. 꺼 두는 것도 타당한 선택입니다. 켜려면 설정 맨 위에 이 줄을 넣으세요.",
   "gaps.restart": "그런 다음 <code>docker compose restart</code> 등으로 Overlook을 다시 시작하세요. Overlook이 설정을 다시 읽으면 빠진 것이 채워집니다.",
   "gaps.restart_unraid": "그런 다음 Unraid의 Docker 페이지에서 Overlook을 다시 시작하세요. Overlook이 설정을 다시 읽으면 빠진 것이 채워집니다.",
   "gaps.restart_homeassistant": "그런 다음 Home Assistant 설정의 앱에 있는 Overlook 페이지에서 다시 시작하세요. Overlook이 설정을 다시 읽으면 빠진 것이 채워집니다."

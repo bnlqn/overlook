@@ -321,7 +321,7 @@ var declared = map[string][]struct{ id, level, kind string }{
 }
 
 // settingsOf is what the server would say at /settings.json of a homelab like
-// this one: no password, the memory it has, the controls its adapters declare,
+// this one: no password, no MCP, the memory it has, the controls its adapters declare,
 // the gaps the server would find in them, and a record of a few invented lines.
 func settingsOf(s snapshot.Snapshot) map[string]any {
 	controls := []control.Declared{}
@@ -348,6 +348,6 @@ func settingsOf(s snapshot.Snapshot) map[string]any {
 	}
 	return map[string]any{
 		"folder": "/config", "mcp": false, "password": false, "memory": memory, "lookups": s.Lookups,
-		"controls": controls, "record": record, "gaps": server.Gaps(false, controls, s.Sources),
+		"controls": controls, "record": record, "gaps": append(server.Gaps(false, controls, s.Sources), server.OwnGaps(s.Memory.Why, false)...),
 	}
 }

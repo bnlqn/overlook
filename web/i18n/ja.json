@@ -1428,6 +1428,10 @@
   "gaps.source_error": "以下の応答からは、Overlookには原因がわかりません。必要なものは、READMEの{name:adapter}のセクションに記載されています。",
   "gaps.key": "{name}のキーは読み取り専用です",
   "gaps.key_how": "そのため、これらの操作は許可していてもいなくても実行できません。許可する操作だけを実行できるキーを作成し、設定に書いてください。手順はREADMEの{name:adapter}のセクションに記載されています。",
+  "gaps.memory": "記録用に書き込めるフォルダーがありません",
+  "gaps.memory_how": "Overlookは、クライアントを最初に確認した時刻や履歴など、どのソースも保持しないものを<code>{path}</code>内のファイルに保存しますが、そこに書き込めません。Overlookを実行しているユーザーがそのフォルダーに書き込めるようにするか、書き込めるフォルダーを設定の先頭の<code>memory:</code>に指定してください。",
+  "gaps.mcp": "MCPはオフです",
+  "gaps.mcp_how": "オンにすると、エージェントが<code>/mcp</code>でスナップショットを読み取れますが、操作は一切実行しません。オフのままにするのも妥当な選択です。オンにするには、設定の先頭にこの行を書いてください。",
   "gaps.restart": "その後、<code>docker compose restart</code>などでOverlookを再起動してください。Overlookが設定を読み直すと、不足は解消されます。",
   "gaps.restart_unraid": "その後、UnraidのDockerページでOverlookを再起動してください。Overlookが設定を読み直すと、不足は解消されます。",
   "gaps.restart_homeassistant": "その後、Home Assistantの「設定」の「アプリ」にあるOverlookのページで再起動してください。Overlookが設定を読み直すと、不足は解消されます。"

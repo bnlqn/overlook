@@ -104,7 +104,7 @@ func gapsOf(t *testing.T, signIn bool, targets []control.Target) ([]gapJSON, str
 		g = access.New(hash, nil)
 	}
 	mux := http.NewServeMux()
-	settings(mux, g, nil, control.New(t.Context(), targets, nil), config.Config{}, "/etc/overlook", nil)
+	settings(mux, g, nil, control.New(t.Context(), targets, nil), config.Config{MCP: true}, "/etc/overlook", nil, nil)
 	body := get(t, mux, "/settings.json").Body.String()
 	var out struct {
 		Gaps []gapJSON `json:"gaps"`

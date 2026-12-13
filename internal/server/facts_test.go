@@ -56,7 +56,7 @@ func newOwner(t *testing.T, signIn bool) *owner {
 		t.Fatal(err)
 	}
 	facts(mux, g, reader, m, english)
-	settings(mux, g, m, control.New(t.Context(), nil, m), config.Config{}, "/etc/overlook", nil)
+	settings(mux, g, m, control.New(t.Context(), nil, m), config.Config{MCP: true}, "/etc/overlook", nil, nil)
 	if signIn {
 		page := httptest.NewRecorder()
 		mux.ServeHTTP(page, httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/signin", nil))

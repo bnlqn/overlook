@@ -245,7 +245,7 @@ function access(_m, s) {
         (current().signed ? `<button class="action" type="button" data-signout>${t("signout")}</button>` : ""),
       t(current().signed ? "access.signed_note" : "access.not_signed_note"),
     ) +
-    kv(t("access.mcp"), onOff(!!s?.mcp), t(s?.mcp ? "access.mcp_on" : "access.mcp_off"));
+    kv(t("access.mcp"), onOff(!!s?.mcp), s?.mcp ? t("access.mcp_on") : `${t("access.mcp_off")} ${toGaps(s)}`);
   return section("access", t("settings.access"), t("access.line"), rows);
 }
 
@@ -302,7 +302,10 @@ function about(m, s) {
     : kv(
         t("about.memory_file"),
         t("settings.off"),
-        m.memory?.why ? t(m.memory.why.key, m.memory.why.args) : t("about.no_memory"),
+        m.memory?.why
+          ? // Only a folder is a gap: a newer file or another failure isn't mended in the config.
+            `${t(m.memory.why.key, m.memory.why.args)} ${m.memory.why.key === "memory.why.folder" ? toGaps(s) : ""}`
+          : t("about.no_memory"),
       );
   const links = `<div class="pad links">${link(readme(version), "about.readme")}${link(`${REPO}/releases`, "about.releases")}${link(`${REPO}/tree/main/docs/adr`, "about.adrs")}</div>`;
   return (

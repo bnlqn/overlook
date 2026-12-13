@@ -1428,6 +1428,10 @@
   "gaps.source_error": "从下面的响应中，Overlook 无法判断原因。{name:adapter} 的 README 章节说明了它需要什么。",
   "gaps.key": "{name} 的密钥只能读取",
   "gaps.key_how": "因此无论是否授权，这些控制都无法执行。请创建一个只能执行你所授权控制的密钥，并写入配置：{name:adapter} 的 README 章节说明了如何操作。",
+  "gaps.memory": "记录没有可写入的文件夹",
+  "gaps.memory_how": "Overlook 把任何数据源都不保存的内容，例如客户端何时首次出现以及操作日志，保存在 <code>{path}</code> 中的一个文件里，但它无法写入那里。请让运行 Overlook 的用户可以写入该文件夹，或在配置开头的 <code>memory:</code> 下指定一个可写入的文件夹。",
+  "gaps.mcp": "MCP 已关闭",
+  "gaps.mcp_how": "开启后，代理可以在 <code>/mcp</code> 读取快照，但从不执行控制。保持关闭也是合理的选择。要开启它，请把这一行写在配置开头。",
   "gaps.restart": "然后重启 Overlook，例如使用 <code>docker compose restart</code>。Overlook 重新读取配置后，缺口就补上了。",
   "gaps.restart_unraid": "然后在 Unraid 的 Docker 页面重启 Overlook。Overlook 重新读取配置后，缺口就补上了。",
   "gaps.restart_homeassistant": "然后在 Home Assistant 的“设置”的“应用”中打开 Overlook 的页面并重启它。Overlook 重新读取配置后，缺口就补上了。"

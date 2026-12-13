@@ -1533,6 +1533,10 @@
   "gaps.source_error": "Overlook kann an der Antwort unten nicht erkennen, warum. Der Abschnitt zu {name:adapter} in der README sagt, was nötig ist.",
   "gaps.key": "Der Schlüssel von {name} kann nur lesen",
   "gaps.key_how": "Daher lässt sich keine dieser Steuerungen ausführen, ob freigegeben oder nicht. Erstelle einen Schlüssel, der nur die Steuerungen ausführen darf, die du freigibst, und trage ihn in die Konfiguration ein: Der Abschnitt zu {name:adapter} in der README sagt, wie.",
+  "gaps.memory": "Das Gedächtnis hat keinen Ordner, in den es schreiben kann",
+  "gaps.memory_how": "Overlook bewahrt in einer Datei in <code>{path}</code> auf, was keine Quelle aufbewahrt, etwa das Protokoll und wann ein Client zuerst gesehen wurde, kann dort aber nicht schreiben. Mach diesen Ordner für den Benutzer beschreibbar, unter dem Overlook läuft, oder nenne einen beschreibbaren unter <code>memory:</code> ganz oben in der Konfiguration.",
+  "gaps.mcp": "MCP ist aus",
+  "gaps.mcp_how": "Ist es an, kann ein Agent den Snapshot unter <code>/mcp</code> lesen, führt aber nie eine Steuerung aus. Es ausgeschaltet zu lassen, ist eine berechtigte Wahl. Um es einzuschalten, schreib diese Zeile ganz oben in die Konfiguration.",
   "gaps.restart": "Starte Overlook dann neu, etwa mit <code>docker compose restart</code>. Eine Lücke schließt sich, sobald Overlook die Konfiguration neu liest.",
   "gaps.restart_unraid": "Starte Overlook dann auf der Docker-Seite von Unraid neu. Eine Lücke schließt sich, sobald Overlook die Konfiguration neu liest.",
   "gaps.restart_homeassistant": "Starte Overlook dann auf seiner Seite in den Einstellungen von Home Assistant unter Apps neu. Eine Lücke schließt sich, sobald Overlook die Konfiguration neu liest."
