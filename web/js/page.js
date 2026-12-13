@@ -2025,8 +2025,7 @@ const reachOfThing = (areas, { kind, source, id }) => {
 };
 
 /** How many things rely on the ones given, as their close-ups' ties say. */
-const heldUp = (watched, areas) =>
-  watched.flatMap((x) => reachOfThing(areas, x)).reduce((sum, r) => sum + r.n, 0);
+const heldUp = (watched, areas) => watched.flatMap((x) => reachOfThing(areas, x)).reduce((sum, r) => sum + r.n, 0);
 
 /**
  * The thing a check's controls act on: the one thing it watches, or null
@@ -2405,6 +2404,8 @@ function aboutCheck(m, want) {
     since: going ? check.since : null,
     by: going ? check.source : "",
     url: check.url || null,
+    // What its menu's controls act on, said as a thing's own is.
+    acts: c.acts && { ...c.acts, ref: c.acts.id },
   };
 }
 

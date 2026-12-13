@@ -113,3 +113,14 @@ test("the sheet of keys groups them, with each screen's own after g", () => {
   assert.deepEqual(rows(html)[0], ["overview", "<kbd>g</kbd><kbd>o</kbd>"]);
   assert.match(html, /Every key<\/dt><dd><kbd>\?<\/kbd>/);
 });
+
+test("a problem's menu holds the controls of the one thing its check watches, and the busy that thing's", () => {
+  const a = aboutThing(m, { kind: "problem", source: "Gatus", name: "network_standby-dns" });
+  const reconnect = { source: "UniFi", adapter: "unifi", id: "reconnect", level: "gentle", kind: "client" };
+  const items = menuItems(a, { signed: true, offers: [reconnect], running: [] }).flat();
+  assert.equal(items[0].offer, reconnect);
+  const busy = menuItems(a, { signed: true, offers: [reconnect], running: [{ source: "UniFi", thing: a.c.acts.id }] });
+  assert.equal(busy.flat()[0].busy, true);
+  const several = aboutThing(m, { kind: "problem", source: "Gatus", name: "storage_nas" });
+  assert.ok(!menuItems(several, { signed: true, offers: [reconnect], running: [] }).flat()[0].offer);
+});
