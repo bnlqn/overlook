@@ -1530,9 +1530,9 @@
   "gaps.see": "Ver Carencias.",
   "gaps.password": "No hay contraseña",
   "gaps.password_how": "Sin ella nadie puede iniciar sesión, así que no se puede usar ningún control. Ejecuta esto donde corre Overlook, con <code>-it</code> en un contenedor: pide una contraseña dos veces e imprime una línea, <code>{var}=…</code>, que va en el <code>.env</code> junto a la configuración.",
-  "gaps.controls": "Ningún control de {name} está concedido",
+  "gaps.controls": "No se ha concedido ningún control de {name}",
   "gaps.controls_how": "{name} declara estos controles. Concede los niveles que quieras bajo su <code>control:</code>, en <code>{in}</code>, y borra los demás; o nombra los controles uno a uno.",
-  "gaps.restart": "Luego reinicia Overlook, por ejemplo con <code>docker compose restart</code>. Una carencia se cierra cuando Overlook vuelve a leer la configuración.",
-  "gaps.restart_unraid": "Luego reinicia Overlook en la página Docker de Unraid. Una carencia se cierra cuando Overlook vuelve a leer la configuración.",
-  "gaps.restart_homeassistant": "Luego reinicia Overlook desde su página en Configuración, Aplicaciones de Home Assistant. Una carencia se cierra cuando Overlook vuelve a leer la configuración."
+  "gaps.restart": "Luego reinicia Overlook, por ejemplo con <code>docker compose restart</code>. Una carencia se subsana cuando Overlook vuelve a leer la configuración.",
+  "gaps.restart_unraid": "Luego reinicia Overlook en la página Docker de Unraid. Una carencia se subsana cuando Overlook vuelve a leer la configuración.",
+  "gaps.restart_homeassistant": "Luego reinicia Overlook desde su página en Configuración, Aplicaciones de Home Assistant. Una carencia se subsana cuando Overlook vuelve a leer la configuración."
 }

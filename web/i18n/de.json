@@ -1527,7 +1527,7 @@
   "gaps.see": "Zu den Lücken.",
   "gaps.password": "Kein Passwort gesetzt",
   "gaps.password_how": "Ohne Passwort kann sich niemand anmelden, also lässt sich keine Steuerung ausführen. Führe dies dort aus, wo Overlook läuft, im Container mit <code>-it</code>: Es fragt zweimal nach einem Passwort und gibt eine Zeile aus, <code>{var}=…</code>, die in die <code>.env</code> neben der Konfiguration gehört.",
-  "gaps.controls": "Keine Steuerung von {name} ist freigegeben",
+  "gaps.controls": "Für {name} ist keine Steuerung freigegeben",
   "gaps.controls_how": "{name} meldet diese Steuerungen. Gib die gewünschten Stufen unter <code>control:</code> der Quelle frei, in <code>{in}</code>, und lösche die anderen; oder nenne eine Steuerung nach der anderen.",
   "gaps.restart": "Starte Overlook dann neu, etwa mit <code>docker compose restart</code>. Eine Lücke schließt sich, sobald Overlook die Konfiguration neu liest.",
   "gaps.restart_unraid": "Starte Overlook dann auf der Docker-Seite von Unraid neu. Eine Lücke schließt sich, sobald Overlook die Konfiguration neu liest.",

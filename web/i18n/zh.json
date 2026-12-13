@@ -1418,13 +1418,13 @@
   "settings.gaps": "缺口",
   "settings.line.gaps": "配置还缺什么，Overlook 才能做到它能做的一切，并附上要粘贴的行。",
   "gaps.summary": { "other": "{n} 个缺口：配置还缺这些，Overlook 才能做到它能做的一切。" },
-  "gaps.none": "没有缺口：配置已给了 Overlook 它能用的一切。",
+  "gaps.none": "没有缺口：配置已提供 Overlook 能用的一切。",
   "gaps.see": "查看缺口。",
   "gaps.password": "未设置密码",
   "gaps.password_how": "没有密码就没人能登录，所以无法执行任何控制。请在 Overlook 运行的地方执行此命令，在容器中要加 <code>-it</code>：它会两次询问密码，并输出一行 <code>{var}=…</code>，把它写入配置旁边的 <code>.env</code>。",
-  "gaps.controls": "{name} 的控制都未授权",
+  "gaps.controls": "{name} 的控制均未授权",
   "gaps.controls_how": "{name} 声明了这些控制。在 <code>{in}</code> 中该数据源的 <code>control:</code> 下授权你想要的级别，删掉其余的；也可以逐项写出控制。",
-  "gaps.restart": "然后重启 Overlook，例如使用 <code>docker compose restart</code>。Overlook 重新读取配置后，缺口就会消失。",
-  "gaps.restart_unraid": "然后在 Unraid 的 Docker 页面重启 Overlook。Overlook 重新读取配置后，缺口就会消失。",
-  "gaps.restart_homeassistant": "然后在 Home Assistant 的“设置”的“应用”中打开 Overlook 的页面并重启它。Overlook 重新读取配置后，缺口就会消失。"
+  "gaps.restart": "然后重启 Overlook，例如使用 <code>docker compose restart</code>。Overlook 重新读取配置后，缺口就补上了。",
+  "gaps.restart_unraid": "然后在 Unraid 的 Docker 页面重启 Overlook。Overlook 重新读取配置后，缺口就补上了。",
+  "gaps.restart_homeassistant": "然后在 Home Assistant 的“设置”的“应用”中打开 Overlook 的页面并重启它。Overlook 重新读取配置后，缺口就补上了。"
 }

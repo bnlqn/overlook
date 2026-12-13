@@ -1532,7 +1532,7 @@
   "gaps.password_how": "Sem senha ninguém consegue entrar, então nenhum controle pode ser usado. Execute isto onde o Overlook roda, com <code>-it</code> num contêiner: ele pede uma senha duas vezes e imprime uma linha, <code>{var}=…</code>, para pôr no <code>.env</code> ao lado da configuração.",
   "gaps.controls": "Nenhum controle de {name} foi concedido",
   "gaps.controls_how": "{name} declara estes controles. Conceda os níveis que quiser em <code>control:</code> da fonte, em <code>{in}</code>, e apague os outros; ou nomeie um controle de cada vez.",
-  "gaps.restart": "Depois reinicie o Overlook, por exemplo com <code>docker compose restart</code>. Uma lacuna se fecha quando o Overlook lê a configuração de novo.",
-  "gaps.restart_unraid": "Depois reinicie o Overlook na página Docker do Unraid. Uma lacuna se fecha quando o Overlook lê a configuração de novo.",
-  "gaps.restart_homeassistant": "Depois reinicie o Overlook na página dele em Configurações, Aplicativos do Home Assistant. Uma lacuna se fecha quando o Overlook lê a configuração de novo."
+  "gaps.restart": "Depois reinicie o Overlook, por exemplo com <code>docker compose restart</code>. Uma lacuna é preenchida quando o Overlook lê a configuração de novo.",
+  "gaps.restart_unraid": "Depois reinicie o Overlook na página Docker do Unraid. Uma lacuna é preenchida quando o Overlook lê a configuração de novo.",
+  "gaps.restart_homeassistant": "Depois reinicie o Overlook na página dele em Configurações, Aplicativos do Home Assistant. Uma lacuna é preenchida quando o Overlook lê a configuração de novo."
 }

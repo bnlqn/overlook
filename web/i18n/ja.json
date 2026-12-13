@@ -1418,7 +1418,7 @@
   "settings.gaps": "不足",
   "settings.line.gaps": "Overlookができることをすべて行うために設定に足りないものと、貼り付ける行。",
   "gaps.summary": { "other": "不足: {n}件。Overlookができることをすべて行うために設定に足りないものです。" },
-  "gaps.none": "不足はありません。設定はOverlookが使えるものをすべて与えています。",
+  "gaps.none": "不足はありません。設定にはOverlookが使えるものがすべてそろっています。",
   "gaps.see": "「不足」を見る。",
   "gaps.password": "パスワードが設定されていません",
   "gaps.password_how": "パスワードがないと誰もサインインできないため、どの操作も実行できません。Overlookが動いている場所で、コンテナなら<code>-it</code>を付けてこれを実行してください。パスワードを2回尋ね、<code>{var}=…</code>という行を出力します。それを設定の隣の<code>.env</code>に入れてください。",

@@ -1771,7 +1771,7 @@
     "many": "{n} braków: czego brakuje w konfiguracji, by Overlook robił wszystko, co potrafi.",
     "other": "{n} braku: czego brakuje w konfiguracji, by Overlook robił wszystko, co potrafi."
   },
-  "gaps.none": "Brak braków: konfiguracja daje Overlookowi wszystko, czego może użyć.",
+  "gaps.none": "Żadnych braków: konfiguracja daje Overlookowi wszystko, z czego może korzystać.",
   "gaps.see": "Zobacz Braki.",
   "gaps.password": "Nie ustawiono hasła",
   "gaps.password_how": "Bez hasła nikt się nie zaloguje, więc nie można użyć żadnego sterowania. Uruchom to tam, gdzie działa Overlook, w kontenerze z <code>-it</code>: dwa razy zapyta o hasło i wypisze wiersz <code>{var}=…</code>, który trzeba wpisać do <code>.env</code> obok konfiguracji.",
