@@ -1934,6 +1934,12 @@ leaves a working page:
        what they say today.
 4. [ ] The screens the screens plan proposes, built from the same pieces,
        each with what it needs from the snapshot and the adapters.
+5. [ ] A problem's controls, and Gaps
+       ([#246](https://github.com/bnlqn/overlook/issues/246)): a part of
+       Settings that lists what the config lacks for Overlook to do all it
+       can, such as a password or a grant, with the lines to paste and
+       Copy, and that Settings opens on while there is any. Overlook still
+       writes nothing.
 
 The road proposed as v0.8's, which comes after it, lets the owner open
 one thing on the page, such as a host, a guest or a check, in a close-up

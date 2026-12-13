@@ -47,6 +47,7 @@ const PAGES = {
   // Sources, and the parts of Settings that are read.
   sources: "sources",
   settings: "settings",
+  "settings-gaps": "settings/gaps",
   "settings-lookups": "settings/lookups",
   "settings-controls": "settings/controls",
   "settings-access": "settings/access",
@@ -100,6 +101,9 @@ const CLOSEUPS = {
   // in a homelab whose folder Overlook can't write in, so with no memory.
   "demo-new-client": "network#client/UniFi/00:00:5e:00:53:55",
   "nomemory-client": "nomemory/network#client/UniFi/00:00:5e:00:53:55",
+  // A config that lacks nothing: Settings opens on its parts, and Gaps says there are none.
+  "nogaps-settings": "nogaps/settings",
+  "nogaps-settings-gaps": "nogaps/settings/gaps",
   // A client and a resolver with lookups on (the demo's own) and with them off, which shows no lookup at all.
   "nolookups-client": "nolookups/network#client/UniFi/00:00:5e:00:53:52",
   "nolookups-resolver": "nolookups/network#resolver/AdGuard%20Home/Primary%20DNS",
@@ -365,6 +369,8 @@ before(async () => {
   const quietSettings = JSON.parse(readFileSync(join(scratch, "bare", "settings.json"), "utf8"));
   quietSettings.lookups = false;
   writeFileSync(join(site, "nolookups", "settings.json"), JSON.stringify(quietSettings));
+  cpSync(join(scratch, "bare"), join(site, "nogaps"), { recursive: true });
+  writeFileSync(join(site, "nogaps", "settings.json"), JSON.stringify({ ...quietSettings, password: true, gaps: [] }));
 
   const binary = join(scratch, "overlook");
   execFileSync("go", ["build", "-o", binary, "./cmd/overlook"], { cwd: ROOT, stdio: "inherit" });

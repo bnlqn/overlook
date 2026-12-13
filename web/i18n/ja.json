@@ -1414,5 +1414,17 @@
   "unifi.control.reconnect.verb": "{name}を再接続",
   "unifi.control.reconnect.running": "{name}を再接続中",
   "unifi.control.reconnect.busy": "再接続中…",
-  "unifi.control.reconnect.done": "{name}は再び接続されました"
+  "unifi.control.reconnect.done": "{name}は再び接続されました",
+  "settings.gaps": "不足",
+  "settings.line.gaps": "Overlookができることをすべて行うために設定に足りないものと、貼り付ける行。",
+  "gaps.summary": { "other": "不足: {n}件。Overlookができることをすべて行うために設定に足りないものです。" },
+  "gaps.none": "不足はありません。設定にはOverlookが使えるものがすべてそろっています。",
+  "gaps.see": "「不足」を見る。",
+  "gaps.password": "パスワードが設定されていません",
+  "gaps.password_how": "パスワードがないと誰もサインインできないため、どの操作も実行できません。Overlookが動いている場所で、コンテナなら<code>-it</code>を付けてこれを実行してください。パスワードを2回尋ね、<code>{var}=…</code>という行を出力します。それを設定の隣の<code>.env</code>に入れてください。",
+  "gaps.controls": "{name}の操作はどれも許可されていません",
+  "gaps.controls_how": "{name}はこれらの操作を宣言しています。<code>{in}</code>の中の、このソースの<code>control:</code>に使いたいレベルを書き、それ以外は削除してください。操作を1つずつ書くこともできます。",
+  "gaps.restart": "その後、<code>docker compose restart</code>などでOverlookを再起動してください。Overlookが設定を読み直すと、不足は解消されます。",
+  "gaps.restart_unraid": "その後、UnraidのDockerページでOverlookを再起動してください。Overlookが設定を読み直すと、不足は解消されます。",
+  "gaps.restart_homeassistant": "その後、Home Assistantの「設定」の「アプリ」にあるOverlookのページで再起動してください。Overlookが設定を読み直すと、不足は解消されます。"
 }

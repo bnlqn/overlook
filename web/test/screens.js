@@ -40,6 +40,7 @@ export const SCREENS = {
       ["the demo's link in the top bar", ".bar .demo-band, .bar .demo-tag"],
       ["a button to read again", "[data-refresh]"],
       ["the bottom bar", ".bbar"],
+      ["a badge or count for gaps", '.side .nav[href$="settings"] [id$="count"], .side [href$="settings/gaps"]'],
     ],
   },
   framePhone: {
@@ -334,8 +335,37 @@ export const SCREENS = {
     visits: /^demo-settings-/,
     shows: [
       ["the screen's title", "main h1"],
-      ["the parts of Settings", ".parts a", 6],
+      ["the parts of Settings", ".parts a", 7],
       ["a section of the part", ".set-body .lst-head"],
+    ],
+    without: [],
+  },
+  // With no gaps, Settings opens on its parts, as before Gaps, and Gaps says there are none.
+  noGaps: {
+    visits: /^nogaps-settings-(desktop|phone)-/,
+    shows: [
+      ["the parts of Settings", ".parts a", 7],
+      ["each part, a row", ".set-body .row.part", 8],
+    ],
+    without: [["a part marked as in view", '.parts a[aria-current="page"]']],
+  },
+  noGapsListed: {
+    visits: /^nogaps-settings-gaps-(desktop|phone)-/,
+    shows: [["Gaps, marked as the part in view", '.parts a[aria-current="page"][href$="settings/gaps"]']],
+    without: [["a gap", ".set-body .copy-block"]],
+  },
+  // Gaps, which Settings opens on while there is any: every demo homelab has
+  // them, since none has a password (#250).
+  gaps: {
+    visits: /^(demo|small|large)-settings(-gaps)?-(desktop|phone)-/,
+    shows: [
+      ["the screen's title", "main h1"],
+      ["Gaps, marked as the part in view", '.parts a[aria-current="page"][href$="settings/gaps"]'],
+      ["a gap's title", ".set-body .lst-head h2"],
+      ["how to close it", ".set-body .lst-head p"],
+      ["the Copy of its lines, named by the gap", ".set-body .copy-block [data-copy][aria-describedby]"],
+      ["its lines", ".set-body .copy-block pre"],
+      ["the restart", ".set-body > .detail"],
     ],
     without: [],
   },

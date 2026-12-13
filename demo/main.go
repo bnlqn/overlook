@@ -25,7 +25,9 @@ import (
 	"time"
 
 	"github.com/bnlqn/overlook/internal/config"
+	"github.com/bnlqn/overlook/internal/control"
 	"github.com/bnlqn/overlook/internal/memory"
+	"github.com/bnlqn/overlook/internal/server"
 	"github.com/bnlqn/overlook/internal/snapshot"
 	"github.com/bnlqn/overlook/web"
 )
@@ -318,12 +320,13 @@ var declared = map[string][]struct{ id, level, kind string }{
 }
 
 // settingsOf is what the server would say at /settings.json of a homelab like
-// this one: no password, the memory it has, the controls its adapters declare, and a record of a few invented lines.
+// this one: no password, the memory it has, the controls its adapters declare,
+// the gaps the server would find in them, and a record of a few invented lines.
 func settingsOf(s snapshot.Snapshot) map[string]any {
-	controls := []map[string]any{}
+	controls := []control.Declared{}
 	for _, x := range s.Sources {
 		for _, c := range declared[x.Adapter] {
-			controls = append(controls, map[string]any{"source": x.Name, "adapter": x.Adapter, "id": c.id, "level": c.level, "kind": c.kind, "granted": x.Adapter == "docker", "write": true})
+			controls = append(controls, control.Declared{Source: x.Name, Adapter: x.Adapter, ID: c.id, Level: c.level, Kind: c.kind, Granted: x.Adapter == "docker", Write: true})
 		}
 	}
 	record := []map[string]any{}
@@ -334,8 +337,8 @@ func settingsOf(s snapshot.Snapshot) map[string]any {
 			{"at": at(3 * time.Hour), "who": "owner", "control": "signin", "outcome": "refused"},
 			{"at": at(3*time.Hour + time.Minute), "who": "owner", "control": "signin", "outcome": "done"},
 		}
-		if i := slices.IndexFunc(controls, func(c map[string]any) bool { return c["id"] == "restart" }); i >= 0 {
-			record = append(record, map[string]any{"at": at(30 * time.Hour), "who": "owner", "source": controls[i]["source"], "control": "restart", "level": "disruptive", "thing": "bazarr", "name": "bazarr", "outcome": "done", "said": map[string]any{"key": "control.event.done", "args": map[string]any{"name": "bazarr"}}})
+		if i := slices.IndexFunc(controls, func(c control.Declared) bool { return c.ID == "restart" }); i >= 0 {
+			record = append(record, map[string]any{"at": at(30 * time.Hour), "who": "owner", "source": controls[i].Source, "control": "restart", "level": "disruptive", "thing": "bazarr", "name": "bazarr", "outcome": "done", "said": map[string]any{"key": "control.event.done", "args": map[string]any{"name": "bazarr"}}})
 		}
 	}
 	memory := map[string]any{"kept": s.Memory.Kept, "clients": 90, "readings": 30}
@@ -344,6 +347,6 @@ func settingsOf(s snapshot.Snapshot) map[string]any {
 	}
 	return map[string]any{
 		"folder": "/config", "mcp": false, "password": false, "memory": memory, "lookups": s.Lookups,
-		"controls": controls, "record": record,
+		"controls": controls, "record": record, "gaps": server.Gaps(false, controls),
 	}
 }
