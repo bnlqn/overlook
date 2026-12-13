@@ -1505,6 +1505,8 @@
   "closeup.not_watched": "Żaden test tego nie nadzoruje",
   "closeup.things": "Elementy",
   "closeup.kept": "Zapisano w",
+  "closeup.gap_controls": "Źródło {source} może tu działać na {name}, gdy udostępnisz jego sterowanie.",
+  "closeup.gap_password": "Źródło {source} może tu działać na {name}, gdy ustawisz hasło i udostępnisz jego sterowanie.",
   "tie.runs_on": "Działa na",
   "tie.through": "Łączy się przez",
   "tie.serves": "Obsługuje",

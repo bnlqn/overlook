@@ -1270,6 +1270,8 @@
   "closeup.not_watched": "Ninguna comprobación lo vigila",
   "closeup.things": "Elementos",
   "closeup.kept": "Guardado en",
+  "closeup.gap_controls": "{source} puede actuar aquí sobre {name} en cuanto concedas sus controles.",
+  "closeup.gap_password": "{source} puede actuar aquí sobre {name} en cuanto pongas una contraseña y concedas sus controles.",
   "tie.runs_on": "Se ejecuta en",
   "tie.through": "Se conecta a través de",
   "tie.serves": "Da servicio a",

@@ -1169,6 +1169,8 @@
   "closeup.not_watched": "没有检查在监控它",
   "closeup.things": "对象",
   "closeup.kept": "保存位置",
+  "closeup.gap_controls": "授权 {source} 的控制后，就能在这里操作 {name}。",
+  "closeup.gap_password": "设置密码并授权 {source} 的控制后，就能在这里操作 {name}。",
   "tie.runs_on": "运行于",
   "tie.through": "连接经由",
   "tie.serves": "服务于",

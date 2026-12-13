@@ -1169,6 +1169,8 @@
   "closeup.not_watched": "監視しているチェックはありません",
   "closeup.things": "項目",
   "closeup.kept": "保存先",
+  "closeup.gap_controls": "{source}の操作を許可すれば、ここから{name}を操作できます。",
+  "closeup.gap_password": "パスワードを設定して{source}の操作を許可すれば、ここから{name}を操作できます。",
   "tie.runs_on": "実行場所",
   "tie.through": "接続経由",
   "tie.serves": "提供先",

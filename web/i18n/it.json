@@ -1270,6 +1270,8 @@
   "closeup.not_watched": "Nessun controllo lo sorveglia",
   "closeup.things": "Elementi",
   "closeup.kept": "Conservato in",
+  "closeup.gap_controls": "{source} può agire qui su {name} non appena concedi i suoi controlli.",
+  "closeup.gap_password": "{source} può agire qui su {name} non appena imposti una password e concedi i suoi controlli.",
   "tie.runs_on": "Gira su",
   "tie.through": "Si connette tramite",
   "tie.serves": "Serve",
