@@ -9,6 +9,7 @@ import {
   badge,
   bars,
   busiest,
+  busiestHours,
   chart,
   checkRows,
   checksTable,
@@ -319,6 +320,10 @@ test("a range bar's number is its middle, and its hover names the fastest, middl
   assert.match(said ?? "", /The last passing results, up to 30\s+Fastest\s+42 ms\s+Middle\s+88 ms\s+Slowest\s+310 ms/);
 });
 
+// What a screen reader is told of each hour the keyboard reaches, and which of them is its one stop.
+const hoursSaid = (html) =>
+  [...html.matchAll(/<i [^>]*tabindex="(-?\d)" aria-label="([^"]*)"/g)].map((m) => [m[1], m[2]]);
+
 // What a tooltip says, as words with its markup taken out.
 const words = (tip) =>
   tip
@@ -336,11 +341,25 @@ test("a client's week is squares, an hour online filled, its hours named beneath
     [...html.matchAll(/class="at"[^>]*>(\d\d)</g)].map((m) => m[1]),
     ["00", "06", "12", "18"],
   );
-  // Each hour says its day, its hour and whether the client was there, and
-  // the keyboard reaches the grid.
-  const tips = [...html.matchAll(/class="hour[^"]*" data-tip="([^"]*)"/g)].map((m) => words(m[1]));
+  // Each hour says its day, its hour and whether the client was there, under
+  // the pointer and to the keys, whose one stop is the newest hour.
+  const tips = [...html.matchAll(/class="hour[^"]*"[^>]* data-tip="([^"]*)"/g)].map((m) => words(m[1]));
   assert.deepEqual(tips, ["Wed 12:00 Online", "Wed 13:00 Offline", "Wed 14:00 Online"]);
-  assert.match(html, /class="week-grid" tabindex="0"/);
+  assert.deepEqual(hoursSaid(html), [
+    ["-1", "Wed 12:00 Online"],
+    ["-1", "Wed 13:00 Offline"],
+    ["0", "Wed 14:00 Online"],
+  ]);
+  assert.doesNotMatch(html, /class="week-grid"[^>]*tabindex/, "the grid is no stop of its own");
+});
+
+test("each of the busiest hours says its count to the keys, the newest their one stop", () => {
+  const html = busiestHours([0, 4, 9], new Date(2026, 9, 28, 14, 30));
+  assert.deepEqual(hoursSaid(html), [
+    ["-1", "Wed 12:00 0"],
+    ["-1", "Wed 13:00 4"],
+    ["0", "Wed 14:00 9"],
+  ]);
 });
 
 const lookups = (n, v = 5) => ({ label: { name: "Lookups" }, hours: Array(n).fill(v) });
@@ -730,10 +749,6 @@ test("the last 24 hours are a cell an hour, lit only where something went wrong,
   const quiet = lastDay({ hours, problems: 0, ms: 0, failing: 0 });
   assert.match(quiet, /class="spoken">No problems</);
 });
-
-// What a screen reader is told of each hour the keyboard reaches, and which of them is its one stop.
-const hoursSaid = (html) =>
-  [...html.matchAll(/<i [^>]*tabindex="(-?\d)" aria-label="([^"]*)"/g)].map((m) => [m[1], m[2]]);
 
 test("each hour of the last 24 hours says when it was and what failed in it, the newest the keys' one stop", () => {
   setWords(JSON.parse(readFileSync(new URL("../i18n/en/page.json", import.meta.url), "utf8")), {}, "en-GB");

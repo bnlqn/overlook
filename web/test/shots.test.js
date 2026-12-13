@@ -1737,4 +1737,58 @@ test("the Network's tabs show a list each, and a client's close-up opens with Re
   }
 });
 
+test("a client's week is one stop for Tab, and the arrow keys, Home and End move along its hours, saying each", {
+  skip,
+}, async () => {
+  const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank" });
+  const { sessionId } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });
+  const to = (method, params) => cdp.send(method, params, sessionId);
+  const run = async (expression) => (await to("Runtime.evaluate", { expression, awaitPromise: true })).result.value;
+  const press = async (key) => {
+    const code = { key, code: key, windowsVirtualKeyCode: { ArrowLeft: 37, ArrowRight: 39, Home: 36, End: 35 }[key] };
+    await to("Input.dispatchKeyEvent", { type: "rawKeyDown", ...code });
+    await to("Input.dispatchKeyEvent", { type: "keyUp", ...code });
+    await new Promise((r) => setTimeout(r, 100));
+  };
+  const grid = `document.querySelector("#closeup .week-grid")`;
+  // Where the focus is among the grid's hours, how many of them are a stop,
+  // and what the hover box says.
+  const at = () =>
+    run(`JSON.stringify((() => {
+      const hours = [...${grid}.querySelectorAll('i[role="img"][tabindex]')];
+      const pop = document.querySelector(".tip-pop");
+      return [hours.indexOf(document.activeElement), hours.length, hours.filter((h) => h.tabIndex === 0).length, pop.hidden ? "" : pop.textContent];
+    })())`).then(JSON.parse);
+  try {
+    await to("Page.enable");
+    await to("Page.navigate", { url: `http://127.0.0.1:${server.address().port}/network/clients` });
+    await cdp.event("Page.loadEventFired", sessionId);
+    for (let i = 0; !(await run(`!!document.querySelector("#hosts tbody tr")`)); i++) {
+      assert.ok(i < 200, "the clients never drew");
+      await new Promise((r) => setTimeout(r, 50));
+    }
+    await run(`document.querySelector("#hosts tbody tr").click()`);
+    for (let i = 0; !(await run(`!!${grid}`)); i++) {
+      assert.ok(i < 200, "the client's week never drew");
+      await new Promise((r) => setTimeout(r, 50));
+    }
+    await run(`${grid}.querySelector('[tabindex="0"]').focus()`);
+    const [newest, all] = await at();
+    assert.equal(newest, all - 1, "the one stop is the newest hour");
+    await press("Home");
+    let [i, , stops, said] = await at();
+    assert.deepEqual([i, stops], [0, 1], "Home goes to the oldest hour, which becomes the one stop");
+    assert.match(said, /^\w+ .+(Online|Offline)$/, "and the hover box says it");
+    await press("ArrowLeft");
+    assert.equal((await at())[0], 0, "nothing comes before the oldest hour");
+    await press("ArrowRight");
+    [i, , stops] = await at();
+    assert.deepEqual([i, stops], [1, 1]);
+    await press("End");
+    assert.equal((await at())[0], all - 1);
+  } finally {
+    await cdp.send("Target.closeTarget", { targetId });
+  }
+});
+
 if (!browser) console.log("shots: no Chromium found, so the page is not visited; set OVERLOOK_BROWSER to one");

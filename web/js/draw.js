@@ -1282,8 +1282,8 @@ const newMark = () => `<span class="new">${stateIcon("new", true, 12)}</span>`;
  * The hours of a week as squares: a row a day, oldest first, with its weekday
  * at the left, a column an hour, and 00, 06, 12 and 18 named beneath. cell(v)
  * is the class an hour with the value v is drawn in, and told(v) what it says
- * under the pointer. An hour before the first or after now is left blank. The
- * keyboard reaches the grid, which then shows what it reads aloud.
+ * under the pointer and to the keys, which stop at the newest hour and move
+ * along the rest. An hour before the first or after now is left blank.
  *
  * ponytail: the memory counts whole hours from UTC, so in a zone that is not
  * on the hour a cell is up to half an hour off the clock; shift the hours by
@@ -1300,14 +1300,14 @@ function weekGrid(hours, now, label, cell, told) {
       row = { key, at, cells: Array(24).fill("<i></i>") };
       days.push(row);
     }
-    const said = ` data-tip="${tip(`${weekday(at)} ${clock(at)}`, [["", told(v), ""]])}"`;
-    row.cells[at.getHours()] = `<i class="${cell(v)}"${said}></i>`;
+    const words = bubble(`${weekday(at)} ${clock(at)}`, [["", told(v), ""]]);
+    row.cells[at.getHours()] = `<i class="${cell(v)}"${keyedAttrs(words, i === hours.length - 1)}></i>`;
   });
   const rows = days.map((d) => `<span class="day">${weekday(d.at)}</span>${d.cells.join("")}`);
   const ticks = [0, 6, 12, 18]
     .map((h) => `<span class="at" style="grid-column:${h + 2} / span 6">${String(h).padStart(2, "0")}</span>`)
     .join("");
-  return `<div class="week-grid" tabindex="0" role="img" aria-label="${esc(label)}" data-tip="${tip(esc(label))}">${rows.join("")}${ticks}</div>`;
+  return `<div class="week-grid" role="group" aria-label="${esc(label)}">${rows.join("")}${ticks}</div>`;
 }
 
 /**

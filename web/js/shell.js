@@ -678,14 +678,16 @@ function tooltips() {
     placeFocused();
   });
   document.addEventListener("focusout", () => focused && hide());
-  // A chart's marks are one stop for Tab, and the arrow keys, Home and End move along them.
+  // A chart's marks are one stop for Tab, and the arrow keys, Home and End move
+  // along them. Only its marks: a weekday or a heading beside them is no stop.
+  const MARK = '[role="img"][tabindex]';
   document.addEventListener("keydown", (e) => {
     const el = e.target;
-    if (!el.matches?.('[role="img"][tabindex]')) return;
-    const row = [...el.parentElement.children];
+    if (!el.matches?.(MARK)) return;
+    const row = [...el.parentElement.children].filter((c) => c.matches(MARK));
     const i = row.indexOf(el);
     const next = row[{ ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: row.length - 1 }[e.key]];
-    if (!next) return;
+    if (!next || next === el) return;
     e.preventDefault();
     el.tabIndex = -1;
     next.tabIndex = 0;
