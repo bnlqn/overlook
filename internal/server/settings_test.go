@@ -91,9 +91,10 @@ func TestSettingsNeverHoldASecret(t *testing.T) {
 	}
 }
 
-// gapsOf is the gaps settings.json answers for an Overlook with targets, and a
-// password when signIn.
-func gapsOf(t *testing.T, signIn bool, targets []control.Target) ([]gapJSON, string) {
+// gapsOf is the gaps settings.json answers, and its whole body, for an
+// Overlook with config c, a password when signIn, targets, no memory, and
+// what else the gaps are worked out from.
+func gapsOf(t *testing.T, signIn bool, c config.Config, targets []control.Target, from gapsFrom) ([]gapJSON, string) {
 	t.Helper()
 	var g *access.Guard
 	if signIn {
@@ -104,7 +105,7 @@ func gapsOf(t *testing.T, signIn bool, targets []control.Target) ([]gapJSON, str
 		g = access.New(hash, nil)
 	}
 	mux := http.NewServeMux()
-	settings(mux, g, nil, control.New(t.Context(), targets, nil), config.Config{MCP: true}, "/etc/overlook", nil, nil)
+	settings(mux, g, nil, control.New(t.Context(), targets, nil), c, "/etc/overlook", from)
 	body := get(t, mux, "/settings.json").Body.String()
 	var out struct {
 		Gaps []gapJSON `json:"gaps"`
@@ -115,9 +116,11 @@ func gapsOf(t *testing.T, signIn bool, targets []control.Target) ([]gapJSON, str
 	return out.Gaps, body
 }
 
+// gapJSON is a gap as the page reads it.
 type gapJSON struct {
-	Kind, Source, Lines, In string
-	Say, How                snapshot.Text
+	Kind, Source, Lines, Error string
+	Say, How                   snapshot.Text
+	Controls                   []string
 }
 
 // target is a source named name that takes a restart and a stop, granted as given.
@@ -135,15 +138,15 @@ func target(name string, grant control.Grant) control.Target {
 // none from a config that lacks neither.
 func TestSettingsAnswerTheGaps(t *testing.T) {
 	t.Parallel()
-	if gaps, _ := gapsOf(t, true, []control.Target{target("Granted", control.Grant{"restart"})}); len(gaps) != 0 {
+	if gaps, _ := gapsOf(t, true, config.Config{MCP: true}, []control.Target{target("Granted", control.Grant{"restart"})}, gapsFrom{}); len(gaps) != 0 {
 		t.Errorf("nothing lacking: %+v", gaps)
 	}
-	gaps, _ := gapsOf(t, false, []control.Target{target("Shop", nil), target("Granted", control.Grant{"disruptive"}), target("Hall", nil)})
+	gaps, _ := gapsOf(t, false, config.Config{MCP: true}, []control.Target{target("Shop", nil), target("Granted", control.Grant{"disruptive"}), target("Hall", nil)}, gapsFrom{})
 	var got []string
 	for _, g := range gaps {
 		got = append(got, g.Kind+":"+g.Source)
-		if g.Say.Key == "" || g.How.Key == "" || g.Lines == "" || g.In == "" {
-			t.Errorf("a gap without its words, lines or place: %+v", g)
+		if g.Say.Key == "" || g.How.Key == "" || g.Lines == "" {
+			t.Errorf("a gap without its words or lines: %+v", g)
 		}
 	}
 	if want := []string{"password:", "controls:Shop", "controls:Hall"}; !slices.Equal(got, want) {
@@ -151,11 +154,11 @@ func TestSettingsAnswerTheGaps(t *testing.T) {
 	}
 }
 
-// A grant's lines are YAML that grant the source's declared levels, placed
-// under the source.
+// A grant's lines are YAML that grant the source's declared levels, its words
+// name the place under the source, and it names the controls it grants.
 func TestAGrantsLinesNameTheLevels(t *testing.T) {
 	t.Parallel()
-	gaps, _ := gapsOf(t, true, []control.Target{target("Shop", nil)})
+	gaps, _ := gapsOf(t, true, config.Config{MCP: true}, []control.Target{target("Shop", nil)}, gapsFrom{})
 	if len(gaps) != 1 {
 		t.Fatalf("gaps %+v", gaps)
 	}
@@ -168,8 +171,8 @@ func TestAGrantsLinesNameTheLevels(t *testing.T) {
 	if !slices.Equal(grant.Control, []string{"disruptive", "stopping"}) {
 		t.Errorf("grant %v from %q", grant.Control, gaps[0].Lines)
 	}
-	if gaps[0].In != "sources.fixture" {
-		t.Errorf("in %q", gaps[0].In)
+	if gaps[0].How.Args["in"] != "sources: fixture:" || !slices.Equal(gaps[0].Controls, []string{"restart", "stop"}) {
+		t.Errorf("its place and controls: %+v", gaps[0])
 	}
 }
 
@@ -177,7 +180,7 @@ func TestAGrantsLinesNameTheLevels(t *testing.T) {
 // variables that hold them.
 func TestGapsNeverHoldASecret(t *testing.T) {
 	t.Parallel()
-	_, body := gapsOf(t, false, []control.Target{target("Shop", nil)})
+	_, body := gapsOf(t, false, config.Config{MCP: true}, []control.Target{target("Shop", nil)}, gapsFrom{})
 	var raw struct{ Gaps json.RawMessage }
 	if err := json.Unmarshal([]byte(body), &raw); err != nil {
 		t.Fatal(err)

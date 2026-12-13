@@ -18,6 +18,14 @@ import (
 // record outgrows one screen of reading.
 const recordShown = 200
 
+// gapsFrom is what the gaps are worked out from that the config doesn't
+// say: why there is no memory, where there is none, and the sources as the
+// last read found them.
+type gapsFrom struct {
+	nomemory *snapshot.Text
+	read     func() []snapshot.SourceRead
+}
+
 // line is one line of the record as the page draws it. Said is the page's
 // words for how it ended, as JSON, which the page translates.
 type line struct {
@@ -42,9 +50,7 @@ type line struct {
 // memory file are: those paths are not secrets, but they are not for no one,
 // so they are told to whoever reads, as the plan gives no reason to hide them. The memory is the only place the switch is kept, so without one,
 // or without a password, the switch can't be turned and the page says so.
-// Nomemory is why there is no memory, where there is none, and read is the
-// sources as the last read found them.
-func settings(mux *http.ServeMux, g *access.Guard, m *memory.Memory, svc *control.Service, c config.Config, dir string, nomemory *snapshot.Text, read func() []snapshot.SourceRead) {
+func settings(mux *http.ServeMux, g *access.Guard, m *memory.Memory, svc *control.Service, c config.Config, dir string, from gapsFrom) {
 	mux.HandleFunc("GET /settings.json", func(w http.ResponseWriter, _ *http.Request) {
 		out := struct {
 			Version  string             `json:"version,omitempty"`
@@ -56,17 +62,17 @@ func settings(mux *http.ServeMux, g *access.Guard, m *memory.Memory, svc *contro
 			Controls []control.Declared `json:"controls"`
 			Record   []line             `json:"record"`
 			Gaps     []Gap              `json:"gaps"`
-			Runs     string             `json:"runs,omitempty"`
+			Platform string             `json:"platform,omitempty"`
 		}{
 			Version: snapshot.Version, Folder: dir, MCP: c.MCP, Password: g != nil,
 			Memory:   map[string]any{"kept": m != nil, "clients": int(c.Memory.Clients() / (24 * time.Hour)), "readings": int(c.Memory.Readings() / (24 * time.Hour))},
-			Controls: svc.Declared(), Record: []line{}, Runs: runs(),
+			Controls: svc.Declared(), Record: []line{}, Platform: platform(),
 		}
 		var sources []snapshot.SourceRead
-		if read != nil {
-			sources = read()
+		if from.read != nil {
+			sources = from.read()
 		}
-		out.Gaps = append(Gaps(g != nil, out.Controls, sources), OwnGaps(nomemory, c.MCP)...)
+		out.Gaps = AllGaps(g != nil, c.MCP, out.Controls, sources, from.nomemory)
 		if m != nil {
 			out.Memory["path"], out.Memory["size"], out.Lookups = m.Path(), m.Size(), m.Lookups()
 			for _, e := range m.Entries(time.Now().Add(-c.Memory.Clients()), recordShown) {

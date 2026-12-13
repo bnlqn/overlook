@@ -10,7 +10,7 @@
 // which only a signed-in owner may do (ADR 0023).
 
 import { REPO, readme } from "./config.js";
-import { current, wording } from "./controls.js";
+import { current, readSettings, wording } from "./controls.js";
 import { copyFrom } from "./copy.js";
 import { badge, stateIcon, svg } from "./draw.js";
 import { inSight } from "./lists.js";
@@ -22,16 +22,6 @@ import { bytes, code, esc, ms, number, stamp, t, yamlCode } from "./text.js";
 import { can, needsPassword, needsSignin, report } from "./yours.js";
 
 const $ = (id) => document.getElementById(id);
-
-/** What /settings.json says, or null where Overlook doesn't answer. */
-async function settings() {
-  try {
-    const r = await fetch(to("settings.json"), { cache: "no-store" });
-    return r.ok ? await r.json() : null;
-  } catch {
-    return null;
-  }
-}
 
 /** One part of a control's words, written: its adapter's, for its id. */
 const spoken = (o, part, args = {}) => t(wording(o, part), args);
@@ -134,9 +124,7 @@ const RESTART = { unraid: "gaps.restart_unraid", homeassistant: "gaps.restart_ho
 function gap(x, i, s) {
   // The controls it is about: those it would grant, or those a key that can
   // only read keeps from the owner.
-  const own = (s.controls ?? []).filter(
-    (c) => c.source === x.source && (x.kind === "controls" || x.controls?.includes(c.id)),
-  );
+  const own = (s.controls ?? []).filter((c) => c.source === x.source && x.controls?.includes(c.id));
   const rows = own.map((c) => kv(spoken(c, "pill"), t(`controls.level_${c.level}`))).join("");
   const lines = x.lines
     ? `<div class="copy-block" data-lines="${esc(x.lines)}"><button type="button" class="action" data-copy aria-describedby="g-${i}-title"><span>${t("ties.copy")}</span></button><pre>${yamlCode(x.lines)}</pre></div>`
@@ -149,7 +137,9 @@ function gap(x, i, s) {
 function gaps(_m, s) {
   const list = s?.gaps ?? [];
   $("summary").innerHTML = list.length ? t("gaps.summary", { n: list.length }) : t("gaps.none");
-  return list.length ? `${list.map((x, i) => gap(x, i, s)).join("")}${note(t(RESTART[s.runs] ?? "gaps.restart"))}` : "";
+  return list.length
+    ? `${list.map((x, i) => gap(x, i, s)).join("")}${note(t(RESTART[s.platform] ?? "gaps.restart"))}`
+    : "";
 }
 
 /** The part Settings opens on: Gaps while there is any, else the list of parts. */
@@ -324,7 +314,7 @@ let last = null;
 
 async function draw(m) {
   last = m;
-  const s = await settings();
+  const s = await readSettings();
   const name = pageName(HERE);
   document.getElementById("title").textContent = name;
   const parts = HERE.of === "settings" || HERE.page === "settings";

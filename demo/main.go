@@ -348,6 +348,6 @@ func settingsOf(s snapshot.Snapshot) map[string]any {
 	}
 	return map[string]any{
 		"folder": "/config", "mcp": false, "password": false, "memory": memory, "lookups": s.Lookups,
-		"controls": controls, "record": record, "gaps": append(server.Gaps(false, controls, s.Sources), server.OwnGaps(s.Memory.Why, false)...),
+		"controls": controls, "record": record, "gaps": server.AllGaps(false, false, controls, s.Sources, s.Memory.Why),
 	}
 }
