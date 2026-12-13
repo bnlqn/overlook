@@ -1055,6 +1055,7 @@
   "sonarr.untitled": "Un épisode",
   "store.section": "Espaces de stockage",
   "store.room": "{used:bytes} sur {size:bytes}",
+  "store.room_used": "{n} % utilisé · {free:bytes} libres sur {size:bytes}",
   "store.healthy": "Sain",
   "store.unhealthy": "Défaillant",
   "store.fact.room": "Occupation",

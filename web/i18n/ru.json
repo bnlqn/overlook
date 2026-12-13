@@ -1266,6 +1266,7 @@
   "sonarr.untitled": "Серия без названия",
   "store.section": "Хранилища",
   "store.room": "{used:bytes} из {size:bytes}",
+  "store.room_used": "занято {n}% · свободно {free:bytes} из {size:bytes}",
   "store.healthy": "Исправно",
   "store.unhealthy": "Неисправно",
   "store.fact.room": "Занято",

@@ -515,8 +515,9 @@ Charts follow the mockups: grey until they have something to say.
   its share, one per line. Up to three are also named at their ends.
 - **Every chart says itself in words:** its range, its highest and its last value, for a screen
   reader and as a caption. Its values are a table one click away, under Values.
-- **Every chart answers a hover:** a crosshair and the values at that moment, and on a close-up,
-  the same moment on every chart.
+- **Every chart and every meter answers a hover:** a crosshair and the values at that moment,
+  and on a close-up, the same moment on every chart. A chart or a meter with no crosshair, such
+  as the room meter or the gauge, says its values in words in the hover box, on a press too.
 
 ### The colours, checked
 

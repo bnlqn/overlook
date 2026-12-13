@@ -1261,6 +1261,7 @@
   "sonarr.untitled": "Odcinek bez tytułu",
   "store.section": "Magazyny",
   "store.room": "{used:bytes} z {size:bytes}",
+  "store.room_used": "{n}% zajęte · wolne {free:bytes} z {size:bytes}",
   "store.healthy": "Sprawny",
   "store.unhealthy": "Niesprawny",
   "store.fact.room": "Zajętość",
