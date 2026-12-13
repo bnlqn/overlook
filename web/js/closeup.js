@@ -3,7 +3,7 @@
 // of its ties, its jump row, and the ways it closes. draw.js writes what it
 // says; this file only moves it.
 
-import { decorate } from "./controls.js";
+import { current, decorate, offersFor } from "./controls.js";
 import { copy } from "./copy.js";
 import { judgedCloseup, svg } from "./draw.js";
 import { checkCloseup, cutTrail, followTrail, parseThing } from "./page.js";
@@ -164,6 +164,8 @@ export function judgedDraw() {
         .catch(() => {});
     }
     const c = checkCloseup(m, want, settings);
+    // Where its head already holds a control, the line has nothing to add.
+    if (c?.gap && offersFor(current().offers, c.acts.kind, c.acts.source).length) c.gap = null;
     // A problem's head holds the controls of the one thing its check watches, as that thing's own close-up does.
     show(panel, scrim, c ? judgedCloseup(c, m.now, `page.${HERE.page ?? "overview"}`) : "", {
       controls: () => c.acts && decorate(panel, c.acts),
