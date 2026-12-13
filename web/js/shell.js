@@ -667,7 +667,8 @@ function tooltips() {
     const said =
       el.matches(":focus-visible") &&
       ((tipped(el) && el.dataset.tip) || el.querySelector(".strip > .spoken")?.innerHTML);
-    if (!said) return hide();
+    // A click focuses what the keys reach too, and leaves a press's tooltip be.
+    if (!said) return;
     on = null;
     focused = el;
     pop.innerHTML = said;
@@ -675,6 +676,19 @@ function tooltips() {
     placeFocused();
   });
   document.addEventListener("focusout", () => focused && hide());
+  // A chart's marks are one stop for Tab, and the arrow keys, Home and End move along them.
+  document.addEventListener("keydown", (e) => {
+    const el = e.target;
+    if (!el.matches?.('[role="img"][tabindex]')) return;
+    const row = [...el.parentElement.children];
+    const i = row.indexOf(el);
+    const next = row[{ ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: row.length - 1 }[e.key]];
+    if (!next) return;
+    e.preventDefault();
+    el.tabIndex = -1;
+    next.tabIndex = 0;
+    next.focus();
+  });
   // Moving the focus scrolls the page to it, so a focused tooltip follows.
   addEventListener("scroll", () => (focused ? placeFocused() : hide()), { passive: true });
 }
