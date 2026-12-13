@@ -126,6 +126,9 @@ func (m *Memory) Entries(since time.Time, limit int) []Entry {
 // Seen is what the memory knows of a client.
 type Seen struct {
 	First, Last time.Time
+	// Began is when the memory first saw any of the source's clients, its
+	// first read of them: a client seen then was there before Overlook looked.
+	Began time.Time
 	// Hours are the last week by the hour, oldest first, ending with the
 	// hour it was asked in: whether the client was seen online in it.
 	Hours []bool
@@ -279,6 +282,16 @@ func (m *Memory) Seen(source string, ids []string, now time.Time) map[string]See
 		}
 	}
 	_ = rows.Close()
+	// ponytail: the earliest first sighting the memory still keeps, not a date
+	// of its own; it moves only once every client of that first read has gone
+	// unseen past keep.Clients. Record it apart if that ever matters.
+	var began int64
+	if m.db.QueryRowContext(ctx, `SELECT min(first) FROM clients WHERE source = ?`, source).Scan(&began) == nil {
+		for id, s := range out {
+			s.Began = time.Unix(began, 0)
+			out[id] = s
+		}
+	}
 	this := now.Unix() / 3600
 	hours, err := m.db.QueryContext(ctx, `SELECT id, hour FROM presence WHERE source = ? AND hour > ? AND id IN (`+marks+`)`, append([]any{source, this - Week}, args[1:]...)...) //nolint:gosec // as above
 	if err != nil {

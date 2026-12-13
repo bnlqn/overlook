@@ -277,7 +277,9 @@ func (r *Reader) Watch(ctx context.Context, every time.Duration) {
 }
 
 // recall records the clients among rows as seen at now, and gives each what
-// the memory knows of it. A client is new until it has been known for NewFor.
+// the memory knows of it. A client is new until it has been known for NewFor,
+// and one there at the source's first read never is, since it was there
+// before Overlook looked.
 func (r *Reader) recall(source string, rows []Row, now time.Time) {
 	if r.mem == nil {
 		return
@@ -302,7 +304,7 @@ func (r *Reader) recall(source string, rows []Row, now time.Time) {
 			continue
 		}
 		if s, ok := seen[row.Thing.ID]; ok {
-			isNew := now.Sub(s.First) < NewFor && !known[Key("client", source, row.Thing.ID)]
+			isNew := s.First.After(s.Began) && now.Sub(s.First) < NewFor && !known[Key("client", source, row.Thing.ID)]
 			row.Thing.Seen = &Seen{First: s.First, Last: s.Last, New: isNew, Hours: s.Hours}
 		}
 	}

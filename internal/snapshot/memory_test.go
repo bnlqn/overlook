@@ -77,6 +77,34 @@ func TestClientsAreNewForSevenDaysUnlessKnown(t *testing.T) {
 	}
 }
 
+func TestClientsAtASourcesFirstReadAreNotNew(t *testing.T) {
+	t.Parallel()
+	m := memoryIn(t)
+	// A fresh memory: what the source has at its first read was there before
+	// Overlook looked, so it is where new starts from, not new itself.
+	first := NewReader([]Source{clients("a", "b")}, nil, nil)
+	first.Remember(m, nil)
+	for id, th := range things(first.Snapshot()) {
+		if th.Seen != nil && th.Seen.New {
+			t.Errorf("%s was there at the first read, yet is new", id)
+		}
+	}
+	// A client that comes after the first read, two hours ago, is new.
+	m = memoryIn(t)
+	if err := m.Saw("UniFi", []string{"a", "b"}, time.Now().Add(-2*time.Hour)); err != nil {
+		t.Fatal(err)
+	}
+	later := NewReader([]Source{clients("a", "c")}, nil, nil)
+	later.Remember(m, nil)
+	got := things(later.Snapshot())
+	if !got["c"].Seen.New {
+		t.Error("c came after the first read, so it is new")
+	}
+	if got["a"].Seen.New {
+		t.Error("a was there at the first read")
+	}
+}
+
 func TestSnapshotSaysWhyThereIsNoMemory(t *testing.T) {
 	t.Parallel()
 	r := NewReader([]Source{clients("a")}, nil, nil)
