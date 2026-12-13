@@ -1608,6 +1608,34 @@ test("an app's close-up opens from its row and says its state", { skip }, async 
   }
 });
 
+test("on Checks and Apps, every Response number ends in one line, in each homelab", { skip }, async () => {
+  const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank" });
+  const { sessionId } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });
+  const to = (method, params) => cdp.send(method, params, sessionId);
+  const run = async (expression) => (await to("Runtime.evaluate", { expression, awaitPromise: true })).result.value;
+  try {
+    await to("Page.enable");
+    await to("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+    for (const home of Object.values(HOMELABS))
+      for (const path of ["checks", "apps"]) {
+        await to("Page.navigate", { url: `http://127.0.0.1:${server.address().port}${home}${path}` });
+        await cdp.event("Page.loadEventFired", sessionId);
+        for (let i = 0; !(await run(`!!document.querySelector(".responses")`)); i++) {
+          assert.ok(i < 200, `${home}${path} drew no range bar`);
+          await new Promise((r) => setTimeout(r, 50));
+        }
+        const ends = JSON.parse(
+          await run(
+            `JSON.stringify([...new Set([...document.querySelectorAll(".responses > span")].map((e) => Math.round(e.getBoundingClientRect().right)))])`,
+          ),
+        );
+        assert.equal(ends.length, 1, `${home}${path}: the numbers end at ${ends.join(", ")}`);
+      }
+  } finally {
+    await cdp.send("Target.closeTarget", { targetId });
+  }
+});
+
 test("the Network's tabs show a list each, and a client's close-up opens with Return and closes with Escape", {
   skip,
 }, async () => {

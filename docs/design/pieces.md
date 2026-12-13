@@ -751,8 +751,12 @@ Drawn from the mockups' fastest-to-slowest bars.
 
 - **Looks:** a row per thing: its name, then a 6 px bar, `radius-round`, in `series-whole` from
   its least to its most on a shared scale, with its middle as a 2 px `ink-1` tick; the least and
-  most in `meta` `ink-3` at its ends, or in a table's column the middle alone. The scale is a
+  most in `meta` `ink-3` at its ends, or in a table's column the middle alone, right-aligned in a
+  60 px slot after the bar, so that the column's numbers end in one line. The scale is a
   square root, so that one slow thing doesn't squeeze the others to a tick.
+- **Behaves:** hover or a press shows the hover box: the window, "The last passing results, up
+  to 30", then the fastest, middle and slowest. Releasing a press in a row still opens the row's
+  close-up; in a table the keyboard stops at the row, not the bar, whose words are spoken.
 - **Reads aloud:** "Photos: 42 to 310 ms, middle 88".
 - **On:** Checks, a disk's close-up.
 

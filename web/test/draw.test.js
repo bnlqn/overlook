@@ -55,6 +55,10 @@ import { setWords } from "../js/text.js";
 setWords(
   {
     "response.range": "{low:ms} to {high:ms}, middle {mid:ms}",
+    "response.fastest": "Fastest",
+    "response.middle": "Middle",
+    "response.slowest": "Slowest",
+    "response.window": "The last passing results, up to {n}",
     "shares.others": { one: "{n} other", other: "{n} others" },
     "chore.certificate": "Renew {name}, {n} days left",
     "chore.expired": "Renew {name}, expired",
@@ -299,6 +303,17 @@ test("a check's response times are a bar from its least to its most, with a tick
   assert.match(html, /aria-label="42 ms to 310 ms, middle 88 ms"/);
   assert.match(html, /<i style="left:20\.5%;width:35\.2%"><\/i><b style="left:29\.7%">/);
   assert.equal(responses({ recent: [{ ok: true, ms: null }] }, 1000), "", "a check with no times has no bar");
+});
+
+test("a range bar's number is its middle, and its hover names the fastest, middle, slowest and the window", () => {
+  const html = responses({ recent: [310, 42, 88].map((ms) => ({ ok: true, ms })) }, 1000);
+  assert.match(html, /<span>88 ms<\/span><\/span>$/, "the number after the bar is the middle");
+  const said = html
+    .match(/data-tip="([^"]*)"/)?.[1]
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/<[^>]+>/g, " ");
+  assert.match(said ?? "", /The last passing results, up to 30\s+Fastest\s+42 ms\s+Middle\s+88 ms\s+Slowest\s+310 ms/);
 });
 
 test("a client's week is squares, an hour online filled, its hours named beneath", () => {
