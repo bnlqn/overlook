@@ -42,8 +42,9 @@ type line struct {
 // memory file are: those paths are not secrets, but they are not for no one,
 // so they are told to whoever reads, as the plan gives no reason to hide them. The memory is the only place the switch is kept, so without one,
 // or without a password, the switch can't be turned and the page says so.
-// Nomemory is why there is no memory, where there is none.
-func settings(mux *http.ServeMux, g *access.Guard, m *memory.Memory, svc *control.Service, c config.Config, dir string, nomemory *snapshot.Text) {
+// Nomemory is why there is no memory, where there is none, and read is the
+// sources as the last read found them.
+func settings(mux *http.ServeMux, g *access.Guard, m *memory.Memory, svc *control.Service, c config.Config, dir string, nomemory *snapshot.Text, read func() []snapshot.SourceRead) {
 	mux.HandleFunc("GET /settings.json", func(w http.ResponseWriter, _ *http.Request) {
 		out := struct {
 			Version  string             `json:"version,omitempty"`
@@ -61,7 +62,11 @@ func settings(mux *http.ServeMux, g *access.Guard, m *memory.Memory, svc *contro
 			Memory:   map[string]any{"kept": m != nil, "clients": int(c.Memory.Clients() / (24 * time.Hour)), "readings": int(c.Memory.Readings() / (24 * time.Hour))},
 			Controls: svc.Declared(), Record: []line{}, Runs: runs(),
 		}
-		out.Gaps = append(Gaps(g != nil, out.Controls), OwnGaps(nomemory, c.MCP)...)
+		var sources []snapshot.SourceRead
+		if read != nil {
+			sources = read()
+		}
+		out.Gaps = append(Gaps(g != nil, out.Controls, sources), OwnGaps(nomemory, c.MCP)...)
 		if m != nil {
 			out.Memory["path"], out.Memory["size"], out.Lookups = m.Path(), m.Size(), m.Lookups()
 			for _, e := range m.Entries(time.Now().Add(-c.Memory.Clients()), recordShown) {

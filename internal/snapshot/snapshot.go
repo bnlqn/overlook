@@ -102,6 +102,9 @@ type SourceRead struct {
 	Answered bool   `json:"answered"`
 	// Error is short and never holds the source's URL (see fetch.Source).
 	Error string `json:"error,omitempty"`
+	// Why is the kind of failure its error is, where the fetch can tell
+	// (fetch.Why), so that Settings' Gaps can say what to do about it.
+	Why string `json:"why,omitempty"`
 	// Took is how long the read took, in milliseconds, for Sources.
 	Took int64 `json:"took"`
 }
@@ -452,7 +455,7 @@ func (r *Reader) read() Snapshot {
 	for i, src := range r.sources {
 		read := SourceRead{Name: src.Name, Adapter: src.Adapter, Area: src.Area, Kind: src.Kind, Storage: src.Storage, Icon: src.Icon, Answered: errs[i] == nil, Took: took[i].Milliseconds()}
 		if errs[i] != nil {
-			read.Error = errs[i].Error()
+			read.Error, read.Why = errs[i].Error(), fetch.Why(errs[i])
 			slog.Warn("a source didn't answer", "source", src.Name, "error", errs[i])
 		} else {
 			// Each part is named by its source, so two of one adapter can

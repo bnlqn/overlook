@@ -307,7 +307,8 @@ func said(s snapshot.Snapshot) ([]snapshot.Said, []memory.Fact) {
 
 // declared is what each adapter that declares controls declares, as its code
 // does (ADR 0021), so the demo's Settings › Controls lists the real ones. The
-// demo grants only Docker's, the way a homelab that has begun would.
+// demo grants only Docker's, the way a homelab that has begun would, and its
+// Proxmox VE has no write key, so Gaps shows a key that can only read.
 // ponytail: copied by hand from the adapters; read them from the adapters if
 // they ever export their lists.
 var declared = map[string][]struct{ id, level, kind string }{
@@ -326,7 +327,7 @@ func settingsOf(s snapshot.Snapshot) map[string]any {
 	controls := []control.Declared{}
 	for _, x := range s.Sources {
 		for _, c := range declared[x.Adapter] {
-			controls = append(controls, control.Declared{Source: x.Name, Adapter: x.Adapter, ID: c.id, Level: c.level, Kind: c.kind, Granted: x.Adapter == "docker", Write: true})
+			controls = append(controls, control.Declared{Source: x.Name, Adapter: x.Adapter, ID: c.id, Level: c.level, Kind: c.kind, Granted: x.Adapter == "docker", Write: x.Adapter != "proxmox"})
 		}
 	}
 	record := []map[string]any{}
@@ -347,6 +348,6 @@ func settingsOf(s snapshot.Snapshot) map[string]any {
 	}
 	return map[string]any{
 		"folder": "/config", "mcp": false, "password": false, "memory": memory, "lookups": s.Lookups,
-		"controls": controls, "record": record, "gaps": append(server.Gaps(false, controls), server.OwnGaps(s.Memory.Why, false)...),
+		"controls": controls, "record": record, "gaps": append(server.Gaps(false, controls, s.Sources), server.OwnGaps(s.Memory.Why, false)...),
 	}
 }
