@@ -306,6 +306,9 @@ type Meter struct {
 	Used  float64 `json:"used"`
 	Total float64 `json:"total"`
 	Tone  string  `json:"tone,omitempty"`
+	// FullIn is a store's forecast: about how many days until it is full,
+	// from its room by the hour in the memory. Zero while there is none.
+	FullIn int `json:"fullIn,omitempty"`
 }
 
 // Figure is a number for today, sometimes with the hours that make it up or

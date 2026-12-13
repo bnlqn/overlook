@@ -319,7 +319,7 @@ var RoomChart = Text{Key: "chart.room"}
 // keepRoom records how full each store of rows is, in percent, and gives it
 // the chart of its room by the hour, from when the memory first read it: a
 // store's source says how full it is now and keeps no history of it. Under
-// two hours there is nothing to draw.
+// two hours there is nothing to draw, and no forecast on its meter.
 func (r *Reader) keepRoom(source string, rows []Row, now time.Time) {
 	if r.mem == nil {
 		return
@@ -335,6 +335,7 @@ func (r *Reader) keepRoom(source string, rows []Row, now time.Time) {
 		}
 		if hours, _ := r.mem.Readings(source, row.Thing.ID, "room", now); len(hours) >= 2 {
 			row.Thing.Charts = []Chart{{Title: RoomChart, Measures: true, Source: source, Series: []Series{{Label: RoomChart, Hours: hours}}}}
+			row.Meter.FullIn, _ = fullIn(hours)
 		}
 	}
 }
