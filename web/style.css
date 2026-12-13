@@ -2800,6 +2800,9 @@ a.chore:hover,
   gap: var(--o-space-6);
   margin-bottom: var(--o-space-6);
   overflow-x: auto;
+  /* Each tab hangs 1px over the line so its underline covers it; scrolling
+     sideways would otherwise make that pixel a scroll of its own. */
+  overflow-y: hidden;
   border-bottom: 1px solid var(--o-line-1);
 }
 .tabs a {
