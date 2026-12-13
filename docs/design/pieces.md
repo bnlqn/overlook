@@ -536,6 +536,8 @@ from the mockups' model tiles.
   px tall) filled to the value in `ink-2`, the rest in `line-2`, as the mockups draw shares;
   then the value right-aligned in `meta` `ink-1` and its share in `meta` `ink-3`. Ten rows at
   most, then "All" with a drawn arrow.
+- **Behaves:** hovering or pressing a bar shows its name, value and share; the name keeps its
+  own tooltip.
 - **Reads aloud:** a list of name, value and share.
 - **On:** DNS, Clients, Media, Downloads.
 
@@ -719,6 +721,8 @@ hours.
   `micro` `ink-3`; a column per hour of the day, squares up to 16 px, 2 px apart, `radius-1`; an hour online in `series-whole`, an hour offline an empty `line-1` outline, an hour before
   the first reading or after now left blank. The hours 00, 06, 12 and 18 are named
   along the foot in `micro` `ink-3`. It is grey, since being online is no state.
+- **Behaves:** hovering or pressing an hour shows its day, its hour and "Online" or "Offline",
+  as the busiest hours do. The keyboard reaches the grid, which then shows what it reads aloud.
 - **Reads aloud:** one image named "Online in 96 of the last 168 hours".
 - **On:** a client's close-up, under Charts.
 

@@ -252,6 +252,7 @@
   "closeup.first_seen": "처음 확인",
   "closeup.last_seen": "마지막 확인",
   "closeup.online": "온라인",
+  "closeup.offline": "오프라인",
   "closeup.presence": "최근 {total}시간 중 {n}시간 온라인",
   "closeup.memory": "기록",
   "closeup.folder": "폴더",

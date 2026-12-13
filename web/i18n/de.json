@@ -258,6 +258,7 @@
   "closeup.first_seen": "Zuerst gesehen",
   "closeup.last_seen": "Zuletzt gesehen",
   "closeup.online": "Online",
+  "closeup.offline": "Offline",
   "closeup.presence": "Online in {n} der letzten {total} Stunden",
   "closeup.memory": "Gedächtnis",
   "closeup.folder": "Ordner",
