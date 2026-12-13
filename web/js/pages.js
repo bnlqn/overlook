@@ -28,6 +28,7 @@ export const PAGES = [
   // Sources, and Settings with each of its parts (docs/screens/settings.md).
   { href: "sources", page: "sources", icon: "plug" },
   { href: "settings", page: "settings", icon: "settings" },
+  { href: "settings/gaps", of: "settings", page: "gaps", icon: "plus", words: "settings.gaps" },
   { href: "settings/ties", of: "settings", page: "ties", icon: "network", words: "settings.ties" },
   { href: "settings/lookups", of: "settings", page: "lookups", icon: "search", words: "settings.lookups" },
   { href: "settings/controls", of: "settings", page: "controls", icon: "bolt", words: "settings.controls" },

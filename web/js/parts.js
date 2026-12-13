@@ -1,6 +1,5 @@
 // What Sources and the parts of Settings share: the list of parts that sits
-// at the left of each, what a source gives, counted, and the controls the
-// owner has granted it. Pure, so that tests can read them without a page.
+// at the left of each, and what a source gives, counted. Pure, so that tests can read them without a page.
 
 import { kindWords, svg } from "./draw.js";
 import { PAGES, to } from "./pages.js";
@@ -29,10 +28,4 @@ export function gives(m, source) {
   const out = [...kinds].map(([kind, n]) => ({ words: kindWords(kind), n }));
   const checks = m.checks.filter((c) => c.source === source).length;
   return checks ? [...out, { words: "page.checks", n: checks }] : out;
-}
-
-/** The controls a source's adapter declares, from /settings.json, and how many of them are granted. */
-export function grants(controls, source) {
-  const own = controls.filter((c) => c.source === source);
-  return { declared: own.length, granted: own.filter((c) => c.granted && c.write).length };
 }

@@ -56,9 +56,11 @@ func New(ctx context.Context, c config.Config, dir string) (http.Handler, error)
 	reader.Say(c.Things)
 	folder := cmp.Or(c.Memory.Path, dir)
 	m, err := memory.Open(folder, memory.Keep{Clients: c.Memory.Clients(), Readings: c.Memory.Readings()})
+	var why *snapshot.Text
 	if err != nil {
 		slog.Warn("starting without a memory", "folder", folder, "error", err)
-		reader.Remember(nil, nowhere(err, folder))
+		why = nowhere(err, folder)
+		reader.Remember(nil, why)
 	} else {
 		reader.Remember(m, nil)
 		go func() {
@@ -151,7 +153,7 @@ func New(ctx context.Context, c config.Config, dir string) (http.Handler, error)
 	svc := control.New(ctx, c.Targets(), m)
 	svc.Names = reader.NameOf
 	controls(mux, guard, svc)
-	settings(mux, guard, m, svc, c, dir)
+	settings(mux, guard, m, svc, c, dir, gapsFrom{nomemory: why, read: func() []snapshot.SourceRead { return reader.Snapshot().Sources }})
 	facts(mux, guard, reader, m, english)
 	return secure(mux), nil
 }
@@ -166,6 +168,19 @@ func nowhere(err error, folder string) *snapshot.Text {
 		return &snapshot.Text{Key: "memory.why.newer"}
 	}
 	return &snapshot.Text{Key: "memory.why.other"}
+}
+
+// platform is where Overlook runs, where that changes how it's restarted: on
+// Unraid, which sets HOST_OS in every container, or in Home Assistant, which
+// gives every app a SUPERVISOR_TOKEN; otherwise "".
+func platform() string {
+	switch {
+	case strings.EqualFold(os.Getenv("HOST_OS"), "unraid"):
+		return "unraid"
+	case os.Getenv("SUPERVISOR_TOKEN") != "":
+		return "homeassistant"
+	}
+	return ""
 }
 
 // Code makes a setup code (ADR 0018 (the setup code)): twelve characters of base32, which
@@ -194,8 +209,8 @@ func Setup(code string) (http.Handler, error) {
 	// SUPERVISOR_TOKEN, so that it says where to save the files there.
 	asks, err := json.Marshal(map[string]any{
 		"version":       snapshot.Version,
-		"unraid":        strings.EqualFold(os.Getenv("HOST_OS"), "unraid"),
-		"homeassistant": os.Getenv("SUPERVISOR_TOKEN") != "",
+		"unraid":        platform() == "unraid",
+		"homeassistant": platform() == "homeassistant",
 		"adapters":      adapters,
 	})
 	if err != nil {

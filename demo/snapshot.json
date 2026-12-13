@@ -179,7 +179,8 @@
       "icon": "adguard-home.svg",
       "answered": false,
       "took": 5000,
-      "error": "timeout"
+      "error": "timeout",
+      "why": "timeout"
     },
     {
       "name": "Kids' DNS",

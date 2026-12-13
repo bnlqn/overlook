@@ -222,3 +222,19 @@ func TestStoppingAsksForTheThingsOwnName(t *testing.T) {
 		t.Errorf("the thing's own name: %d", code)
 	}
 }
+
+// With nothing granted, the page is told of empty lists, never of nothing,
+// because it reads each list as one.
+func TestControlsAnswerListsWhenNothingIsGranted(t *testing.T) {
+	t.Parallel()
+	rec := newShop(t, nil).do(t, http.MethodGet, "/controls", false, nil, nil)
+	var raw map[string]json.RawMessage
+	if err := json.Unmarshal(rec.Body.Bytes(), &raw); err != nil {
+		t.Fatal(err)
+	}
+	for _, k := range []string{"offers", "running", "finished"} {
+		if string(raw[k]) != "[]" {
+			t.Errorf("%s: %s, want []", k, raw[k])
+		}
+	}
+}

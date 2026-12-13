@@ -106,6 +106,17 @@ This is step 5 of the road to v0.8, filled in.
 
 1. **The head**: the check's name and "is down", since when and for how long, its
    area, its engine, why `now`. When it has ended: "was down 25 min, until 13:56".
+   When its check watches exactly one thing, the head also holds that thing's granted
+   controls `control`, the pills its own close-up has: "Sign in" in their place when
+   the owner is signed out, the first two in view and the rest behind ⋯, each confirmed
+   as its level asks, a stopping one by typing the thing's own name, and recorded.
+   With several things watched, none, or only an app, it holds none, and What it
+   watches leads to each thing.
+   Where that one thing's source declares controls for its kind and none is granted,
+   or there is no password, one quiet line under them says what the owner could do
+   here and leads to Gaps `control`: "Cluster can act on damson here once you grant
+   its controls. See Gaps." It is in the head's quiet ink, never ember, says nothing of
+   whether a control would end the problem, and is on no other screen.
 2. **The stretch**: the results before, during and after, with the moment its engine
    alerted `now`.
 3. **What it watches** `v0.8`: the thing, its state, what its source says of it and
@@ -120,9 +131,10 @@ This is step 5 of the road to v0.8, filled in.
 7. **After it ends**: how long it lasted, and the controls taken during it, from the
    record `memory` `control`.
 
-**Controls** The controls of the thing it watches, the most likely one first, such as
-starting a stopped guest or restarting an exited container `control`. They are the
-thing's own controls, offered here, never a fix Overlook chose.
+**Controls** The controls of the one thing it watches, the most likely one first, such
+as starting a stopped guest or restarting an exited container `control`. They are the
+thing's own controls, offered here as they are in its close-up, never a fix Overlook
+chose, and nothing says a control will end the problem.
 
 **On a phone** the head and its control fill the top, then What it watches, then
 Began within ten minutes. This is the screen most often reached from an alert on a

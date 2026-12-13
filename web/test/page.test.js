@@ -288,6 +288,73 @@ test("a problem's close-up: its stretch, what its check watches, what began near
   assert.equal(checkCloseup(m, parseThing("#host/Gatus/dns")), null);
 });
 
+test("a problem's close-up may act on the one thing its check watches, never on several, an app or nothing", () => {
+  const acts = (lab, key) => {
+    const m = homelab(lab);
+    const c = m.checks.find((x) => x.key === key);
+    return checkCloseup(m, { kind: "problem", source: c.source, name: c.key }).acts;
+  };
+  const damson = acts("large", "servers_damson");
+  assert.deepEqual(
+    [damson.kind, damson.source, damson.id, damson.name],
+    ["host", "Cluster", "damson", "damson"],
+    "Damson's check watches one host",
+  );
+  assert.deepEqual(damson.reach, [{ kind: "guest", n: 3, state: "unknown" }], "what it holds up, for the confirmation");
+  assert.equal(acts("snapshot", "apps_films").kind, "guest", "an app beside the one thing has no controls to offer");
+  assert.equal(acts("snapshot", "storage_nas"), null, "several things: the Watches list leads to each");
+  assert.equal(acts("large", "apps_books"), null, "only an app");
+  assert.equal(acts("large", "apps_photos-search"), null, "nothing watched");
+});
+
+test("a problem's close-up leads to Gaps where the one thing it watches has controls the owner can't take yet", () => {
+  const gap = (lab, key, settings, kind = "problem") => {
+    const m = homelab(lab);
+    const c = m.checks.find((x) => x.key === key);
+    return checkCloseup(m, { kind, source: c.source, name: c.key }, settings).gap;
+  };
+  // What /settings.json would say: the controls the Cluster source declares, granted or not.
+  const declared = (granted) => [
+    { source: "Cluster", adapter: "proxmox", id: "reboot", level: "disruptive", kind: "host", granted, write: true },
+    { source: "Cluster", adapter: "proxmox", id: "start", level: "gentle", kind: "guest", granted, write: true },
+  ];
+  const ungranted = { password: true, controls: declared(false) };
+  assert.deepEqual(
+    gap("large", "servers_damson", ungranted),
+    { key: "closeup.gap_controls", args: { source: "Cluster", name: "damson" } },
+    "its source declares controls for a host, none granted",
+  );
+  assert.deepEqual(
+    gap("large", "servers_damson", { password: false, controls: declared(false) }),
+    { key: "closeup.gap_password", args: { source: "Cluster", name: "damson" } },
+    "no password: a control needs one first",
+  );
+  assert.equal(gap("large", "servers_damson", { password: true, controls: declared(true) }), null, "granted");
+  assert.deepEqual(
+    gap("large", "servers_damson", {
+      password: true,
+      controls: declared(false).map((d) => ({ ...d, granted: d.kind === "guest" })),
+    }),
+    { key: "closeup.gap_controls", args: { source: "Cluster", name: "damson" } },
+    "a guest's control granted takes no control of a host",
+  );
+  assert.deepEqual(
+    gap("large", "servers_damson", { password: true, controls: declared(true).map((d) => ({ ...d, write: false })) }),
+    { key: "closeup.gap_key", args: { source: "Cluster", name: "damson" } },
+    "granted behind a key that can only read: the key comes first",
+  );
+  assert.equal(
+    gap("large", "servers_damson", { password: false, controls: declared(false).filter((d) => d.kind !== "host") }),
+    null,
+    "nothing declared for its kind: nothing to promise, even with no password",
+  );
+  assert.equal(gap("snapshot", "storage_nas", ungranted), null, "several things watched");
+  assert.equal(gap("large", "apps_photos-search", ungranted), null, "nothing watched");
+  assert.equal(gap("large", "apps_books", ungranted), null, "only an app");
+  assert.equal(gap("large", "servers_damson", null), null, "Settings not read");
+  assert.equal(gap("large", "servers_damson", ungranted, "check"), null, "a check's own close-up isn't a problem's");
+});
+
 test("the large homelab: a problem in every area makes every area degraded", () => {
   const m = homelab("large");
   assert.equal(m.homelab.state, "degraded");

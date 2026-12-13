@@ -1238,4 +1238,16 @@ test("a problem's close-up leads to its check engine, and says why only while it
   const ended = { ...c, check: { ...check, state: "up", problem: false, failing: false } };
   ended.stretch = { from, to: new Date(+from + 60e3) };
   assert.doesNotMatch(judgedCloseup(ended, +from + 120e3), /timeout/);
+  assert.doesNotMatch(html, /settings\/gaps/, "no line to Gaps where the model has none");
+  setWords(
+    { "closeup.gap_controls": "{source} can act on {name} here once you grant its controls.", "gaps.see": "See Gaps." },
+    {},
+    "en-GB",
+  );
+  const gap = { key: "closeup.gap_controls", args: { source: "Cluster", name: "<damson>" } };
+  assert.match(
+    judgedCloseup({ ...c, gap }, +from + 60e3),
+    /<\/div>\s*<p class="cu-gap">Cluster can act on &lt;damson&gt; here once you grant its controls\. <a href="settings\/gaps">See Gaps\.<\/a><\/p>\s*<\/header>/,
+    "one quiet line in the head, under its controls, that leads to Gaps",
+  );
 });

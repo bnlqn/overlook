@@ -3,9 +3,11 @@ package snapshot
 import (
 	"context"
 	"errors"
+	"fmt"
 	"slices"
 	"strings"
 	"sync/atomic"
+	"syscall"
 	"testing"
 	"time"
 )
@@ -28,7 +30,7 @@ func TestReader(t *testing.T) {
 		}, nil
 	}}
 	down := Source{Name: "Down", Adapter: "adguard", Read: func(context.Context, time.Time) (Parts, error) {
-		return Parts{Checks: []Check{{Key: "lost"}}}, errors.New("timeout")
+		return Parts{Checks: []Check{{Key: "lost"}}}, fmt.Errorf("down: %w", syscall.ECONNREFUSED)
 	}}
 	forge := Source{Name: "Forge", Adapter: "gitea", Read: func(context.Context, time.Time) (Parts, error) {
 		return Parts{Updates: []Update{{Name: "newer", At: time.Unix(200, 0)}}}, nil
@@ -39,8 +41,8 @@ func TestReader(t *testing.T) {
 	if given.IsZero() || !given.Equal(snap.At) {
 		t.Errorf("a source is read at the snapshot's moment: %v, not %v", given, snap.At)
 	}
-	if len(snap.Sources) != 3 || !snap.Sources[0].Answered || snap.Sources[1].Answered || snap.Sources[1].Error != "timeout" {
-		t.Errorf("a source that doesn't answer is marked so: %+v", snap.Sources)
+	if len(snap.Sources) != 3 || !snap.Sources[0].Answered || snap.Sources[1].Answered || snap.Sources[1].Error != "down: connection refused" || snap.Sources[1].Why != "refused" {
+		t.Errorf("a source that doesn't answer is marked so, with why: %+v", snap.Sources)
 	}
 	if len(snap.Checks) != 1 || snap.Checks[0].Key != "a" {
 		t.Errorf("a source that doesn't answer gives no parts: %+v", snap.Checks)

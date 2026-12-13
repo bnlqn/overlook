@@ -229,6 +229,16 @@ async function read() {
   }
 }
 
+/** What /settings.json says, with the controls each source declares, or null where Overlook doesn't answer. */
+export async function readSettings() {
+  try {
+    const r = await fetch(to("settings.json"), { cache: "no-store" });
+    return r.ok ? await r.json() : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Reads what is offered, and starts watching any control already running. */
 export async function load() {
   use(await read());

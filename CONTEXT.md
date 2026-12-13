@@ -357,6 +357,13 @@ The owner's leave, in the config, for Overlook to take a source's controls,
 by level or one by one.
 _Avoid_: Permission, role
 
+**Gap**:
+Something the config lacks for Overlook to do all it can: a source that
+doesn't read, a key that can only read, a control not granted, no password,
+no folder for the memory, the MCP off. The owner closes one by pasting lines
+into the config, which Overlook never writes.
+_Avoid_: Warning, issue, missing, checklist, wizard, onboarding
+
 **Record**:
 Every control asked for, refused, done or failed, and every sign-in, with
 who asked and when.

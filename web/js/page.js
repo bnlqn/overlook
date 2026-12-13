@@ -2018,14 +2018,55 @@ const watchedBy = (c, things, links) => [
     .map(({ link, state }) => ({ kind: "app", source: link.name, id: link.name, name: link.name, state })),
 ];
 
+/** What a thing holds up, as its close-up's ties say, or nothing where no area has it. */
+const reachOfThing = (areas, { kind, source, id }) => {
+  const open = areas.map((a) => thingCloseup(a, kind, source, id)).find(Boolean);
+  return open ? reachOf(open) : [];
+};
+
 /** How many things rely on the ones given, as their close-ups' ties say. */
-const heldUp = (watched, areas) =>
-  watched
-    .flatMap(({ kind, source, id }) => {
-      const open = areas.map((a) => thingCloseup(a, kind, source, id)).find(Boolean);
-      return open ? reachOf(open) : [];
-    })
-    .reduce((sum, r) => sum + r.n, 0);
+const heldUp = (watched, areas) => watched.flatMap((x) => reachOfThing(areas, x)).reduce((sum, r) => sum + r.n, 0);
+
+/**
+ * The thing a check's controls act on: the one thing it watches, or null
+ * where it watches several or none, since a control on a problem must never
+ * leave the owner guessing which thing it touches. Apps have no controls.
+ */
+function actsOn(watched, areas) {
+  const things = watched.filter((x) => x.kind !== "app");
+  if (things.length !== 1) return null;
+  const { kind, source, id, name } = things[0];
+  return { kind, source, id, name, reach: reachOfThing(areas, things[0]) };
+}
+
+/** Whether the owner can take a declared control: granted, behind a key that can write. */
+export const usable = (d) => d.granted && d.write;
+
+/**
+ * The controls a source declares, from /settings.json, for one kind of thing
+ * where kind is given, and how many of them the owner can take.
+ */
+export function grants(controls, source, kind) {
+  const own = controls.filter((d) => d.source === source && (!kind || d.kind === kind));
+  return { declared: own.length, granted: own.filter(usable).length, write: own.some((d) => d.write) };
+}
+
+/**
+ * The quiet line a problem's close-up says where the thing its controls would
+ * act on has controls the owner can't take yet: its source declares some for
+ * its kind, and none of those can be taken, for want of a password, of a key
+ * that can do more than read, or of a grant. settings is what /settings.json
+ * says, or null before it is read. It never says a control would end the
+ * problem; it can't know that.
+ */
+function gapOf(acts, settings) {
+  if (!acts || !settings) return null;
+  const own = grants(settings.controls, acts.source, acts.kind);
+  if (!own.declared || own.granted) return null;
+  const args = { source: acts.source, name: acts.name };
+  if (!settings.password) return { key: "closeup.gap_password", args };
+  return { key: own.write ? "closeup.gap_controls" : "closeup.gap_key", args };
+}
 
 /**
  * The address of a check's close-up or, with the moment a problem of it
@@ -2045,9 +2086,11 @@ const trouble = (c) => checkAddress(c, c.problem ? c.since : undefined);
  * check itself; what the check watches; what else began within ten minutes of
  * the stretch, oldest first, never which caused which (ADR 0018 (ties)), or
  * null past the week the Timeline holds; and the check's other problems,
- * newest first. Null where no such check is read.
+ * newest first. A problem's also has the line that leads to Gaps, from what
+ * /settings.json says, settings, where it applies. Null where no such check
+ * is read.
  */
-export function checkCloseup(m, want) {
+export function checkCloseup(m, want, settings = null) {
   if (want?.kind !== "check" && want?.kind !== "problem") return null;
   const check = m.checks.find((c) => c.source === want.source && c.key === want.name);
   if (!check) return null;
@@ -2063,12 +2106,16 @@ export function checkCloseup(m, want) {
           .filter((i) => Math.abs(i.at - stretch.from) <= AROUND && i.at !== stretch.from && i.mark.state !== "up")
           .toReversed()
       : null;
+  const watched = watchedBy(check, m.things, [...m.apps.links, ...m.tools]);
+  const acts = actsOn(watched, m.areas);
   return {
     check,
     stretch,
     address: checkAddress(check, stretch?.from),
     read: m.read,
-    watches: watchedBy(check, m.things, [...m.apps.links, ...m.tools]),
+    watches: watched,
+    acts,
+    gap: want.kind === "problem" ? gapOf(acts, settings) : null,
     near,
     past: check.outages.filter((o) => o !== stretch).toReversed(),
   };
@@ -2390,6 +2437,8 @@ function aboutCheck(m, want) {
     since: going ? check.since : null,
     by: going ? check.source : "",
     url: check.url || null,
+    // What its menu's controls act on, said as a thing's own is.
+    acts: c.acts && { ...c.acts, ref: c.acts.id },
   };
 }
 

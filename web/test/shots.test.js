@@ -47,6 +47,7 @@ const PAGES = {
   // Sources, and the parts of Settings that are read.
   sources: "sources",
   settings: "settings",
+  "settings-gaps": "settings/gaps",
   "settings-lookups": "settings/lookups",
   "settings-controls": "settings/controls",
   "settings-access": "settings/access",
@@ -100,6 +101,12 @@ const CLOSEUPS = {
   // in a homelab whose folder Overlook can't write in, so with no memory.
   "demo-new-client": "network#client/UniFi/00:00:5e:00:53:55",
   "nomemory-client": "nomemory/network#client/UniFi/00:00:5e:00:53:55",
+  // Its Gaps, with the memory's, and About's note on the memory, which leads there.
+  "nomemory-settings-gaps": "nomemory/settings/gaps",
+  "nomemory-settings-about": "nomemory/settings/about",
+  // A config that lacks nothing: Settings opens on its parts, and Gaps says there are none.
+  "nogaps-settings": "nogaps/settings",
+  "nogaps-settings-gaps": "nogaps/settings/gaps",
   // A client and a resolver with lookups on (the demo's own) and with them off, which shows no lookup at all.
   "nolookups-client": "nolookups/network#client/UniFi/00:00:5e:00:53:52",
   "nolookups-resolver": "nolookups/network#resolver/AdGuard%20Home/Primary%20DNS",
@@ -365,6 +372,22 @@ before(async () => {
   const quietSettings = JSON.parse(readFileSync(join(scratch, "bare", "settings.json"), "utf8"));
   quietSettings.lookups = false;
   writeFileSync(join(site, "nolookups", "settings.json"), JSON.stringify(quietSettings));
+  cpSync(join(scratch, "bare"), join(site, "nogaps"), { recursive: true });
+  writeFileSync(
+    join(site, "nogaps", "settings.json"),
+    JSON.stringify({ ...quietSettings, password: true, mcp: true, gaps: [] }),
+  );
+  // The settings of the homelab with no folder: no memory, and its gap before the MCP's, as the server orders them.
+  const unkept = JSON.parse(readFileSync(join(scratch, "bare", "settings.json"), "utf8"));
+  unkept.memory = { kept: false, clients: 90, readings: 30 };
+  unkept.record = [];
+  unkept.gaps.splice(-1, 0, {
+    kind: "memory",
+    say: { key: "gaps.memory" },
+    how: { key: "gaps.memory_how", args: { path: "/etc/overlook" } },
+    lines: "memory:\n  path: /etc/overlook\n",
+  });
+  writeFileSync(join(site, "nomemory", "settings.json"), JSON.stringify(unkept));
 
   const binary = join(scratch, "overlook");
   execFileSync("go", ["build", "-o", binary, "./cmd/overlook"], { cwd: ROOT, stdio: "inherit" });
@@ -881,6 +904,21 @@ for (const [width, size] of Object.entries(WIDTHS)) {
       controlsAct(SIGNED, click('[data-control="block"]')),
     ]);
     list.push([at("resolver"), RESOLVER, size, theme, false, "", controlsAct(SIGNED)]);
+    // A problem's close-up, whose check watches one client, with that client's controls: signed in, folded after
+    // two with the rest behind ⋯, signed out, and blocking, which asks for the client's own name typed.
+    const PROBLEM = "/#problem/Gatus/network_standby-dns";
+    list.push([at("problem"), PROBLEM, size, theme, false, "", controlsAct(SIGNED)]);
+    list.push([at("problem-more"), PROBLEM, size, theme, false, "", controlsAct(SIGNED, click("[data-more]"))]);
+    list.push([at("problem-signedout"), PROBLEM, size, theme, false, "", controlsAct({ ...SIGNED, signed: false })]);
+    list.push([
+      at("problem-block"),
+      PROBLEM,
+      size,
+      theme,
+      false,
+      "",
+      controlsAct(SIGNED, click('[data-control="block"]')),
+    ]);
     list.push([
       at("resolver-paused"),
       RESOLVER,

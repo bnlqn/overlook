@@ -39,12 +39,14 @@ export function peekHtml(a, href) {
  * then the timeline around its trouble and its source. A control that can't be
  * asked for now is there, greyed. state is what controls.js says is offered,
  * and folded the buttons its close-up has no room for, such as what the owner
- * may say of it, each pressed from here.
+ * may say of it, each pressed from here. A problem's controls are those of
+ * the one thing its check watches, as its close-up's head has them.
  */
 export function menuItems(a, state, folded = []) {
-  const busy = state.running.some((r) => r.source === a.source && r.thing === a.ref);
+  const on = a.acts ?? a;
+  const busy = state.running.some((r) => r.source === on.source && r.thing === on.ref);
   const controls = state.signed
-    ? offersFor(state.offers, a.kind, a.source).map((offer) => ({
+    ? offersFor(state.offers, on.kind, on.source).map((offer) => ({
         icon: controlIcon(offer.id),
         words: said(offer, "pill"),
         key: offer.id === "restart" ? "r" : "",
@@ -319,7 +321,8 @@ function menus(last) {
     }
     close();
     if (i.press) return i.press.click();
-    ask(i.offer, [{ id: about.ref, name: about.name }], reachOf(about.c));
+    const on = about.acts ?? { ref: about.ref, name: about.name, reach: reachOf(about.c) };
+    ask(i.offer, [{ id: on.ref, name: on.name }], on.reach);
   };
 
   box.addEventListener("click", (e) => {

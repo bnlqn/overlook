@@ -3,6 +3,7 @@
 // of its ties, its jump row, and the ways it closes. draw.js writes what it
 // says; this file only moves it.
 
+import { current, decorate, offersFor, readSettings } from "./controls.js";
 import { copy } from "./copy.js";
 import { judgedCloseup, svg } from "./draw.js";
 import { checkCloseup, cutTrail, followTrail, parseThing } from "./page.js";
@@ -146,12 +147,29 @@ export function judgedDraw() {
   const panel = document.getElementById("closeup");
   const scrim = document.getElementById("cu-scrim");
   let last = null;
+  // What /settings.json says, for a problem's line to Gaps: read once, when a problem is first opened.
+  let settings = null;
+  let asked = false;
   const draw = (m) => {
     last = m;
-    const c = checkCloseup(m, parseThing(location.hash));
-    show(panel, scrim, c ? judgedCloseup(c, m.now, `page.${HERE.page ?? "overview"}`) : "");
+    const want = parseThing(location.hash);
+    if (want?.kind === "problem" && !asked) {
+      asked = true;
+      readSettings().then((s) => {
+        settings = s;
+        if (s && last) draw(last);
+      });
+    }
+    const c = checkCloseup(m, want, settings);
+    // Where its head already holds a control, the line has nothing to add.
+    if (c?.gap && offersFor(current().offers, c.acts.kind, c.acts.source).length) c.gap = null;
+    // A problem's head holds the controls of the one thing its check watches, as that thing's own close-up does.
+    show(panel, scrim, c ? judgedCloseup(c, m.now, `page.${HERE.page ?? "overview"}`) : "", {
+      controls: () => c.acts && decorate(panel, c.acts),
+    });
   };
   addEventListener("hashchange", () => last && draw(last));
+  document.addEventListener("overlook:controls", () => last && draw(last));
   answer(panel, scrim);
   return draw;
 }

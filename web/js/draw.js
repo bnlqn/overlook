@@ -757,6 +757,7 @@ export function frame({
   ties,
   timeline,
   tool,
+  aside = "",
   ...foot
 }) {
   // Now keeps one where it would hold nothing else.
@@ -781,6 +782,7 @@ export function frame({
     <div class="cu-title"><span class="cu-logo">${logo ?? svg(kindIcon(kind))}</span><div><div class="cu-name"><h2 id="cu-name" tabindex="-1">${esc(h.name)}</h2>${h.seen?.new ? newMark() : ""}</div><p class="cu-status">${h.state ? statePill(h.state) : ""}${status ? `<span>${status}</span>` : ""}</p></div></div>
     ${head.length ? `<dl class="cu-facts">${head.map((f) => `<div>${factRows([f])}</div>`).join("")}</dl>` : ""}
     <div class="cu-controls">${tool ? `<a class="cu-out" href="${esc(tool.url)}" target="_blank" rel="noopener">${t("closeup.open", { source: h.source })}${svg("out")}</a>` : ""}</div>
+    ${aside ? `<p class="cu-gap">${aside}</p>` : ""}
   </header>
   <nav class="cu-jump" aria-label="${esc(t("closeup.jump"))}">${jump}</nav>
   <div class="cu-body">${sections.map(([id, html]) => `<section aria-labelledby="cu-${id}"><h3 class="eyebrow" id="cu-${id}">${t(`closeup.${id}`)}</h3>${html}</section>`).join("")}</div>
@@ -1136,6 +1138,8 @@ export function judgedCloseup(c, now, list = "page.overview") {
       .filter(Boolean)
       .join(""),
     tool: check.url && { url: check.url },
+    // Quiet, and only a way to Gaps: nothing here says a control would end the problem.
+    aside: c.gap && `${t(c.gap.key, c.gap.args)} <a href="${to("settings/gaps")}">${t("gaps.see")}</a>`,
     read: c.read,
     sources: [check.source],
     address: c.address,
