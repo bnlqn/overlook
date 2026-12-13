@@ -1,10 +1,17 @@
 package snapshot
 
-import "testing"
+import (
+	"testing"
+	"time"
+)
 
 func TestAFactTheOwnerSetsShowsAtOnceAndAClientMarkedKnownIsNotNew(t *testing.T) {
 	t.Parallel()
 	m := memoryIn(t)
+	// The source's first read was an hour ago, without it.
+	if err := m.Saw("UniFi", []string{"before"}, time.Now().Add(-time.Hour)); err != nil {
+		t.Fatal(err)
+	}
 	r := NewReader([]Source{clients("fresh")}, nil, nil)
 	r.Remember(m, nil)
 	if !things(r.Snapshot())["fresh"].Seen.New {

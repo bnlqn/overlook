@@ -321,7 +321,8 @@ it on.
 folder of the config, or in the folder `memory: path:` names. Today it holds
 the clients Overlook has seen, from [UniFi](#unifi-network): when each was
 first and last seen, and the hours of the last week it was online. A client
-first seen in the last seven days is new. It also holds hourly readings
+first seen in the last seven days is new, except one there at the first read
+of its source, which was there before Overlook looked. It also holds hourly readings
 where a source keeps none: each store's room, which the store's close-up
 draws as a chart that says when its history began. The config says how many
 days a client not seen again is kept, 90 unless you say, and how many days
@@ -390,7 +391,7 @@ The page lists them, with what each says now, under Checks › Findings.
 | Address | Fails while |
 | --- | --- |
 | `/checks/sources`, or `?source=Proxmox` for one | a source doesn't answer |
-| `/checks/new-clients`, or `?segment=IoT` for one segment | a client is new: first seen within seven days. Needs the memory |
+| `/checks/new-clients`, or `?segment=IoT` for one segment | a client is new: first seen within seven days, after its source's first read. Needs the memory |
 | `/checks/notices/<area>`, such as `servers` | a source says something in that area is wrong, such as an exited container or a failed backup run |
 | `/checks/room?days=14` | a store will be full within that many days, going on at the rate the memory has seen it fill since its first reading. Needs the memory, and at least two hours of readings of a store; until one has them it answers 503 and says so |
 

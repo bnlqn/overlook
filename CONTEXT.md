@@ -103,7 +103,8 @@ _Avoid_: User, member
 
 **New**:
 A client first seen within the last seven days that the owner hasn't marked
-known.
+known. One there at a source's first read isn't new: it was there before
+Overlook looked.
 _Avoid_: Unknown, rogue
 
 **Known**:
