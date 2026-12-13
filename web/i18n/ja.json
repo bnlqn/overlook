@@ -256,6 +256,7 @@
   "closeup.first_seen": "初回確認",
   "closeup.last_seen": "最終確認",
   "closeup.online": "オンライン",
+  "closeup.offline": "オフライン",
   "closeup.presence": "直近{total}時間のうち{n}時間オンライン",
   "closeup.memory": "記録",
   "closeup.folder": "フォルダー",

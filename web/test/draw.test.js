@@ -75,6 +75,8 @@ setWords(
     "result.failed": "Failed",
     ms: "{n} ms",
     up: "Up",
+    "closeup.online": "Online",
+    "closeup.offline": "Offline",
     percent: "{n}%",
     "check.failed_n": "Failed {run} of {threshold}",
     "state.up": "Up",
@@ -317,6 +319,15 @@ test("a range bar's number is its middle, and its hover names the fastest, middl
   assert.match(said ?? "", /The last passing results, up to 30\s+Fastest\s+42 ms\s+Middle\s+88 ms\s+Slowest\s+310 ms/);
 });
 
+// What a tooltip says, as words with its markup taken out.
+const words = (tip) =>
+  tip
+    .replaceAll("&lt;", "<")
+    .replaceAll("&gt;", ">")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
 test("a client's week is squares, an hour online filled, its hours named beneath", () => {
   const html = presence([true, false, true], new Date(2026, 9, 28, 14, 30));
   assert.equal(html.match(/class="hour on"/g).length, 2);
@@ -325,6 +336,11 @@ test("a client's week is squares, an hour online filled, its hours named beneath
     [...html.matchAll(/class="at"[^>]*>(\d\d)</g)].map((m) => m[1]),
     ["00", "06", "12", "18"],
   );
+  // Each hour says its day, its hour and whether the client was there, and
+  // the keyboard reaches the grid.
+  const tips = [...html.matchAll(/class="hour[^"]*" data-tip="([^"]*)"/g)].map((m) => words(m[1]));
+  assert.deepEqual(tips, ["Wed 12:00 Online", "Wed 13:00 Offline", "Wed 14:00 Online"]);
+  assert.match(html, /class="week-grid" tabindex="0"/);
 });
 
 const lookups = (n, v = 5) => ({ label: { name: "Lookups" }, hours: Array(n).fill(v) });
@@ -796,6 +812,9 @@ test("a resolver's top list is a bar list, each bar beside the greatest, that le
   assert.equal(html.match(/class="on"/g).length, 25, "twenty ticks for the greatest, and a quarter of them");
   assert.match(html, /40%/);
   assert.match(html, /#resolver\/AdGuard%20Home\/Primary%20DNS/);
+  // Each bar says its own value under the pointer.
+  const bars = [...html.matchAll(/class="tickbar"[^>]* data-tip="([^"]*)"/g)].map((m) => words(m[1]));
+  assert.deepEqual(bars, ["time.example.com 200 40%", "cdn.example.com 50 10%"]);
 });
 
 test("a list bar says how many rows are shown, and offers Clear only when something is set", () => {

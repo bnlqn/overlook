@@ -319,6 +319,7 @@
   "closeup.first_seen": "Впервые замечен",
   "closeup.last_seen": "Последний раз замечен",
   "closeup.online": "В сети",
+  "closeup.offline": "Не в сети",
   "closeup.presence": "В сети: {n} из последних {total} ч",
   "closeup.memory": "Память",
   "closeup.folder": "Папка",

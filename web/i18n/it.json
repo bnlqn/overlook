@@ -265,6 +265,7 @@
   "closeup.first_seen": "Visto per la prima volta",
   "closeup.last_seen": "Visto per l'ultima volta",
   "closeup.online": "Online",
+  "closeup.offline": "Offline",
   "closeup.presence": "Online per {n} delle ultime {total} ore",
   "closeup.memory": "Memoria",
   "closeup.folder": "Cartella",

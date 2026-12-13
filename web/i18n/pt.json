@@ -262,6 +262,7 @@
   "closeup.first_seen": "Visto pela primeira vez",
   "closeup.last_seen": "Visto pela última vez",
   "closeup.online": "Online",
+  "closeup.offline": "Offline",
   "closeup.presence": "Online em {n} das últimas {total} horas",
   "closeup.memory": "Memória",
   "closeup.folder": "Pasta",

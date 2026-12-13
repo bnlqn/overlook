@@ -256,6 +256,7 @@
   "closeup.first_seen": "首次出现",
   "closeup.last_seen": "最近出现",
   "closeup.online": "在线",
+  "closeup.offline": "离线",
   "closeup.presence": "最近 {total} 小时中有 {n} 小时在线",
   "closeup.memory": "记录",
   "closeup.folder": "文件夹",
