@@ -2827,6 +2827,11 @@ a.chore:hover,
   flex: none;
   margin-top: 0;
 }
+/* The share after a meter takes the width of "100%", so that in a
+   right-aligned column every meter starts at the same place. */
+.room > span:last-child {
+  min-width: 4ch;
+}
 /* Where a list is narrow its results are, so that the words keep their room;
    on the rail a check's area is its icon alone, and its check engine a filter
    and a line of its close-up. */

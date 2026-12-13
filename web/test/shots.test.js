@@ -1229,6 +1229,35 @@ test("a fixed view is chosen above a list, kept in the address, and left by pres
     await cdp.send("Target.closeTarget", { targetId });
   }
 });
+test("every Room meter on Storage starts at the same place, in each homelab", { skip }, async () => {
+  const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank" });
+  const { sessionId } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });
+  const to = (method, params) => cdp.send(method, params, sessionId);
+  const run = async (expression) => (await to("Runtime.evaluate", { expression, awaitPromise: true })).result.value;
+  const lefts = () =>
+    run(
+      `JSON.stringify([...document.querySelectorAll("#hosts .c-room .meter")].map((m) => m.getBoundingClientRect().left))`,
+    );
+  try {
+    await to("Page.enable");
+    await to("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+    // The small homelab has no stores.
+    for (const [lab, at] of Object.entries(HOMELABS).filter(([lab]) => lab !== "small")) {
+      await to("Page.navigate", { url: `http://127.0.0.1:${server.address().port}${at}storage/stores` });
+      await cdp.event("Page.loadEventFired", sessionId);
+      for (let i = 0; !(await run(`!!document.querySelector("#hosts tbody tr")`)); i++) {
+        assert.ok(i < 200, `${lab}'s stores never drew`);
+        await new Promise((r) => setTimeout(r, 50));
+      }
+      const x = JSON.parse(await lefts());
+      assert.ok(x.length > 1, `${lab} has meters to line up`);
+      assert.equal(new Set(x).size, 1, `${lab}: the meters start at ${x.join(", ")}`);
+    }
+  } finally {
+    await cdp.send("Target.closeTarget", { targetId });
+  }
+});
+
 test("a list's chips, its search and its walk: / , a chip set and let go, j with the close-up after it, a phone's Filter", {
   skip,
 }, async () => {
