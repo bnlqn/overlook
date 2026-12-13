@@ -1,0 +1,93 @@
+package server
+
+import (
+	"bytes"
+	"log/slog"
+	"slices"
+
+	"go.yaml.in/yaml/v3"
+
+	"github.com/bnlqn/overlook/internal/config"
+	"github.com/bnlqn/overlook/internal/control"
+	"github.com/bnlqn/overlook/internal/fetch"
+	"github.com/bnlqn/overlook/internal/snapshot"
+)
+
+// Gap is something the config lacks for Overlook to do all it can, as
+// Settings' Gaps draws it: what it is, how to close it, the lines to paste
+// and where in the config they go. Kind tells the page which gap it is, so
+// that more kinds can join without the shape changing: a source that fails
+// to read will sort first. Lines name variables, never their values, so a
+// gap never holds a secret (ADR 0014: Overlook never writes the config, the
+// owner pastes them).
+type Gap struct {
+	Kind    string        `json:"kind"`
+	Source  string        `json:"source,omitempty"`
+	Adapter string        `json:"adapter,omitempty"`
+	Say     snapshot.Text `json:"say"`
+	How     snapshot.Text `json:"how"`
+	Lines   string        `json:"lines,omitempty"`
+	In      string        `json:"in,omitempty"`
+}
+
+// levels is the order a grant's levels are written in, gentlest first.
+var levels = []fetch.Level{fetch.Gentle, fetch.Disruptive, fetch.Stopping}
+
+// Gaps works out what the config lacks, from what the server already holds:
+// no password, then each source that declares controls none of which is
+// granted, in the config's order.
+func Gaps(password bool, declared []control.Declared) []Gap {
+	out := []Gap{}
+	if !password {
+		out = append(out, Gap{
+			Kind: "password", Say: snapshot.Text{Key: "gaps.password"},
+			How:   snapshot.Text{Key: "gaps.password_how", Args: map[string]any{"var": config.PasswordHashVar}},
+			Lines: "overlook password\n", In: ".env",
+		})
+	}
+	var order []string
+	bySource := map[string][]control.Declared{}
+	for _, d := range declared {
+		if _, ok := bySource[d.Source]; !ok {
+			order = append(order, d.Source)
+		}
+		bySource[d.Source] = append(bySource[d.Source], d)
+	}
+	for _, source := range order {
+		list := bySource[source]
+		if slices.ContainsFunc(list, func(d control.Declared) bool { return d.Granted }) {
+			continue
+		}
+		var grant []string
+		for _, l := range levels {
+			if slices.ContainsFunc(list, func(d control.Declared) bool { return d.Level == string(l) }) {
+				grant = append(grant, string(l))
+			}
+		}
+		lines, err := yamlOf(map[string][]string{"control": grant})
+		if err != nil {
+			slog.Warn("writing a grant's lines", "source", source, "error", err)
+			continue
+		}
+		in := "sources." + list[0].Adapter
+		out = append(out, Gap{
+			Kind: "controls", Source: source, Adapter: list[0].Adapter,
+			Say: snapshot.Text{Key: "gaps.controls", Args: map[string]any{"name": source}},
+			// The words name the place as the config writes it, not as a path.
+			How:   snapshot.Text{Key: "gaps.controls_how", Args: map[string]any{"name": source, "in": "sources: " + list[0].Adapter + ":"}},
+			Lines: lines, In: in,
+		})
+	}
+	return out
+}
+
+// yamlOf is v as the config writes it, with the example config's indent.
+func yamlOf(v any) (string, error) {
+	var b bytes.Buffer
+	enc := yaml.NewEncoder(&b)
+	enc.SetIndent(2)
+	if err := enc.Encode(v); err != nil {
+		return "", err
+	}
+	return b.String(), enc.Close()
+}

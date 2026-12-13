@@ -1519,5 +1519,20 @@
   "unifi.control.reconnect.verb": "Reconectar {name}",
   "unifi.control.reconnect.running": "Reconectando {name}",
   "unifi.control.reconnect.busy": "Reconectando…",
-  "unifi.control.reconnect.done": "{name} está conectado de novo"
+  "unifi.control.reconnect.done": "{name} está conectado de novo",
+  "settings.gaps": "Lacunas",
+  "settings.line.gaps": "O que falta na configuração para o Overlook fazer tudo o que pode, com as linhas para colar.",
+  "gaps.summary": {
+    "one": "{n} lacuna: algo que falta na configuração para o Overlook fazer tudo o que pode.",
+    "other": "{n} lacunas: o que falta na configuração para o Overlook fazer tudo o que pode."
+  },
+  "gaps.none": "Nenhuma lacuna: a configuração dá ao Overlook tudo o que ele pode usar.",
+  "gaps.see": "Ver Lacunas.",
+  "gaps.password": "Nenhuma senha definida",
+  "gaps.password_how": "Sem senha ninguém consegue entrar, então nenhum controle pode ser usado. Execute isto onde o Overlook roda, com <code>-it</code> num contêiner: ele pede uma senha duas vezes e imprime uma linha, <code>{var}=…</code>, para pôr no <code>.env</code> ao lado da configuração.",
+  "gaps.controls": "Nenhum controle de {name} foi concedido",
+  "gaps.controls_how": "{name} declara estes controles. Conceda os níveis que quiser em <code>control:</code> da fonte, em <code>{in}</code>, e apague os outros; ou nomeie um controle de cada vez.",
+  "gaps.restart": "Depois reinicie o Overlook, por exemplo com <code>docker compose restart</code>. Uma lacuna é preenchida quando o Overlook lê a configuração de novo.",
+  "gaps.restart_unraid": "Depois reinicie o Overlook na página Docker do Unraid. Uma lacuna é preenchida quando o Overlook lê a configuração de novo.",
+  "gaps.restart_homeassistant": "Depois reinicie o Overlook na página dele em Configurações, Aplicativos do Home Assistant. Uma lacuna é preenchida quando o Overlook lê a configuração de novo."
 }
