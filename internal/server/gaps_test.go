@@ -139,3 +139,20 @@ func TestAKeyThatCanOnlyReadIsAGap(t *testing.T) {
 		t.Errorf("%+v", g)
 	}
 }
+
+// A key that can only read, with nothing granted, comes first, and the grant's
+// gap after it says the grant needs a key that can do the controls too.
+func TestAGrantBehindAKeyThatCanOnlyReadSaysSo(t *testing.T) {
+	t.Parallel()
+	reads := target("Shop", nil)
+	reads.Src.Write = nil
+	gaps := readGaps(t, nil, []control.Target{reads, target("Hall", nil)})
+	var got []string
+	for _, g := range gaps {
+		got = append(got, g.Kind+":"+g.Source+":"+g.How.Key)
+	}
+	want := []string{"key:Shop:gaps.key_how", "controls:Shop:gaps.controls_how_key", "controls:Hall:gaps.controls_how"}
+	if !slices.Equal(got, want) {
+		t.Errorf("gaps %v, want %v", got, want)
+	}
+}

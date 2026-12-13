@@ -704,6 +704,7 @@
   "gaps.password_how": "Without one nobody can sign in, so no control can be taken. Run this where Overlook runs, with <code>-it</code> in a container: it asks for a password twice and prints a line, <code>{var}=…</code>, to put in <code>.env</code> beside the config.",
   "gaps.controls": "No control of {name} is granted",
   "gaps.controls_how": "{name} declares these controls. Grant the levels you want under its <code>control:</code>, in <code>{in}</code>, and delete the others; or name one control at a time.",
+  "gaps.controls_how_key": "{name} declares these controls. Grant the levels you want under its <code>control:</code>, in <code>{in}</code>, and delete the others; or name one control at a time. They work once its key can do them too, as the gap above says.",
   "gaps.source": "{name} doesn't answer",
   "gaps.why.certificate": "Its certificate is signed by a CA Overlook doesn't trust. Copy that CA into the config folder and give its path under <code>ca:</code>: {name:adapter}'s README section says which file it is.",
   "gaps.why.certificate_name": "Its certificate is for another name. Give that name under <code>server_name:</code>, or reach it by that name.",

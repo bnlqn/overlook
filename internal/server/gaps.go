@@ -158,11 +158,17 @@ func gaps(password bool, declared []control.Declared, read []snapshot.SourceRead
 		for i, d := range list {
 			ids[i] = d.ID
 		}
+		// Behind a key that can only read, a grant does nothing yet, and the
+		// words say so: the key's gap, before this one, says how to mend it.
+		how := "gaps.controls_how"
+		if !list[0].Write {
+			how = "gaps.controls_how_key"
+		}
 		out = append(out, Gap{
 			Kind: gapControls, Source: source, Controls: ids,
 			Say: snapshot.Text{Key: "gaps.controls", Args: map[string]any{"name": source}},
 			// The words name the place as the config writes it, not as a path.
-			How:   snapshot.Text{Key: "gaps.controls_how", Args: map[string]any{"name": source, "in": "sources: " + list[0].Adapter + ":"}},
+			How:   snapshot.Text{Key: how, Args: map[string]any{"name": source, "in": "sources: " + list[0].Adapter + ":"}},
 			Lines: lines,
 		})
 	}
