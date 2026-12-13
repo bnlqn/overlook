@@ -2,6 +2,7 @@ package snapshot
 
 import (
 	"fmt"
+	"math"
 	"net/url"
 	"slices"
 	"strconv"
@@ -143,7 +144,7 @@ func Find(s Snapshot, kind, arg string) (Finding, error) {
 						continue
 					}
 					read = true
-					if fullWithin(c.Series[0].Hours, days) {
+					if in, ok := fullIn(c.Series[0].Hours); ok && in <= days {
 						names = append(names, PlainName(r.Title))
 					}
 				}
@@ -178,17 +179,25 @@ func found(key string, names []string, args map[string]any) Text {
 	return Text{Key: key + ".fails", Args: out}
 }
 
-// fullWithin says whether a store whose room, in percent, was read each hour
-// (hours, the last now) will be full within days, going on at the rate it
-// filled from the first reading to the last.
+// fullIn is about how many days until a store whose room, in percent, was
+// read each hour (hours, the last now) is full, going on at the rate it
+// filled from the first reading to the last; at least one, so a full store
+// is full within any days. ok is false while it isn't filling. The Room
+// finding and a store's meter both reckon by it, so they never disagree.
 //
 // ponytail: a straight line from the first reading to the last, which a
 // store that fills in steps, such as a nightly backup, makes jump about; a
 // fit over the days, or the same hour of each day, when that proves noisy.
 // Two hours of readings are enough to try, so a store only just seen can
 // fail it; a longer least history, when that proves too eager.
-func fullWithin(hours []float64, days int) bool {
+func fullIn(hours []float64) (days int, ok bool) {
 	last := hours[len(hours)-1]
+	if last >= 100 {
+		return 1, true
+	}
 	rate := (last - hours[0]) / float64(len(hours)-1)
-	return last >= 100 || rate > 0 && (100-last)/rate <= float64(days)*24
+	if rate <= 0 {
+		return 0, false
+	}
+	return max(1, int(math.Ceil((100-last)/rate/24))), true
 }

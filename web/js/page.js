@@ -26,6 +26,7 @@ const AREA_FIGURES = {
         value: percentage(f.detail.args.blocked / f.value),
         label: { key: "tile.blocked" },
         hours: f.within && f.hours.map((all, i) => (all ? f.within.hours[i] / all : 0)),
+        said: percentage,
       }
     );
   },
@@ -40,6 +41,7 @@ const AREA_FIGURES = {
         value: percentage(mean(busy)),
         label: { key: "tile.processor" },
         hours: levels[0]?.hours.map((_, i) => mean(levels.map((s) => s.hours[i]))),
+        said: outOfHundred,
       }
     );
   },
@@ -54,6 +56,7 @@ const AREA_FIGURES = {
         value: percentage(share(fullest)),
         label: { key: "tile.room", args: { name: fullest.name } },
         hours: fullest.charts[0]?.series[0].hours,
+        said: outOfHundred,
       }
     );
   },
@@ -78,6 +81,8 @@ const AREA_FIGURES = {
 
 const count = (n) => ({ key: "number", args: { n } });
 const percentage = (share) => ({ key: "percent", args: { n: Math.round(100 * share) } });
+// A reading already out of a hundred, such as a processor's, said as a percentage.
+const outOfHundred = (n) => percentage(n / 100);
 const mean = (values) => values.reduce((sum, v) => sum + v, 0) / values.length;
 
 /**
@@ -427,10 +432,11 @@ const HOUR = 3600e3;
 
 /**
  * The last 24 hours as 24 hours of the clock, the last this one so far, each
- * with its start and the worst its checks were in it: down while any was a
- * problem, failing while any failed, up, or null where no check was watched
- * yet; and, for the words, how many problems there were, how long they lasted
- * and in how many hours no more than a failure was. Null with none watched.
+ * with its start and end, the worst its checks were in it: down while any was
+ * a problem, failing while any failed, up, or null where no check was watched
+ * yet, and the checks that were, the problems first; and, for the words, how
+ * many problems there were, how long they lasted and in how many hours no
+ * more than a failure was. Null with none watched.
  */
 function lastDay(checks, now) {
   const last = new Date(now).setMinutes(0, 0, 0);
@@ -444,15 +450,17 @@ function lastDay(checks, now) {
   );
   if (known === Number.POSITIVE_INFINITY) return null;
   const problems = checks.flatMap((c) => c.outages).filter((o) => !o.to || o.to > start);
-  const failures = checks.flatMap((c) => [
+  const failures = (c) => [
     ...c.recent.filter((r) => !r.ok).map((r) => ({ from: +r.at, to: +r.at })),
     ...(c.failing && c.since ? [{ from: +c.since, to: now }] : []),
-  ]);
+  ];
   const hours = Array.from({ length: 24 }, (_, i) => {
     const at = start + i * HOUR;
     const within = (o) => o.from < at + HOUR && (o.to ?? now) >= at;
-    const state = problems.some(within) ? "down" : failures.some(within) ? "failing" : known < at + HOUR ? "up" : null;
-    return { at: new Date(at), state };
+    const down = checks.filter((c) => c.outages.some(within));
+    const failed = checks.filter((c) => !down.includes(c) && failures(c).some(within));
+    const state = down.length ? "down" : failed.length ? "failing" : known < at + HOUR ? "up" : null;
+    return { at: new Date(at), to: new Date(Math.min(at + HOUR, now)), state, checks: [...down, ...failed] };
   });
   return {
     hours,
@@ -646,9 +654,9 @@ const TICKS = 12;
 /**
  * An area's tile on the overview: its state, null while it is up or no check
  * judges it; what it holds, as texts; its one figure (AREA_FIGURES), with its
- * unit and label; its last hours, oldest first, null with no readings; and
- * the one line at its foot, as texts said side by side, with the state whose
- * mark it has, or null.
+ * unit and label; its last hours, oldest first, null with no readings, and
+ * each said as the figure is; and the one line at its foot, as texts said
+ * side by side, with the state whose mark it has, or null.
  */
 function areaTile(area, tiles, notices, now) {
   const rows = rowsOf(area.lists, "client");
@@ -673,6 +681,7 @@ function areaTile(area, tiles, notices, now) {
             }
           : null,
     ticks: hours.length >= TICKS ? hours.slice(-TICKS) : null,
+    said: hours.length >= TICKS ? hours.slice(-TICKS).map(own.said ?? count) : null,
     foot: tileFoot(
       area,
       notices.filter((n) => n.area === area.area),

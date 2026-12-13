@@ -152,6 +152,43 @@ export function inspect({ screens, problems, later }) {
     }
   }
 
+  // ── Charts in a stack line up ──
+  // Rows of one width stacked in one list, such as a table's or the Timeline
+  // lanes', keep each kind of chart, and the words beside it, on one line: all
+  // start at one x, or all end at one. One that does neither moved with the
+  // width of the words beside it (docs/design/README.md, section 6).
+  const CHARTS = ".meter, .strip, .responses, .responses > span, .tk, .tickbar, .shares, .week-grid, .lane";
+  const ROWS = ".lane-row, tr, li, .row, .check, .fig, .area-tile, .figure-meter";
+  const stacks = new Map();
+  const stack = (key, el) => {
+    const r = el.getBoundingClientRect();
+    if (!stacks.has(key)) stacks.set(key, []);
+    stacks.get(key).push({ el, x: [Math.round(r.left), Math.round(r.right)] });
+  };
+  const lists = new Map();
+  for (const el of document.querySelectorAll(CHARTS)) {
+    const row = el.closest(ROWS);
+    if (!row || !seen(el)) continue;
+    const r = row.getBoundingClientRect();
+    if (!lists.has(row.parentElement)) lists.set(row.parentElement, lists.size);
+    const kind = el.matches(".responses > span") ? ".responses > span" : `.${el.classList[0]}`;
+    const key = [lists.get(row.parentElement), Math.round(r.left), Math.round(r.width), kind].join(" ");
+    stack(key, el);
+    for (const [side, by] of [
+      ["before", el.previousElementSibling],
+      ["after", el.nextElementSibling],
+    ])
+      if (by && !by.matches(CHARTS) && by.textContent.trim() && seen(by)) stack(`${key} ${side}`, by);
+  }
+  for (const [key, all] of stacks) {
+    const at = (i) => new Set(all.map(({ x }) => x[i])).size;
+    if (all.length > 1 && at(0) > 1 && at(1) > 1) {
+      const kind = key.split(" ").slice(3).join(" ");
+      const odd = all.find(({ x }) => x[0] !== all[0].x[0]);
+      wrong.add(`aligned: ${kind} starts and ends at different places at ${where(odd.el)}`);
+    }
+  }
+
   // ── What a finger presses ──
   if (matchMedia("(pointer: coarse)").matches)
     for (const el of document.querySelectorAll("a[href], button, input, select, summary")) {

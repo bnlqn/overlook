@@ -1598,7 +1598,7 @@
             ]
           },
           "value": { "key": "store.room", "args": { "used": 1236950581248, "size": 3848290697216 } },
-          "meter": { "used": 1236950581248, "total": 3848290697216 }
+          "meter": { "used": 1236950581248, "total": 3848290697216, "fullIn": 536 }
         }
       ]
     },
@@ -1874,7 +1874,7 @@
           },
           "value": { "key": "store.room", "args": { "used": 51539607552, "size": 246960619520 } },
           "detail": { "key": "store.healthy" },
-          "meter": { "used": 51539607552, "total": 246960619520 }
+          "meter": { "used": 51539607552, "total": 246960619520, "fullIn": 918 }
         },
         {
           "title": { "name": "tank" },
@@ -1947,7 +1947,7 @@
           },
           "value": { "key": "store.room", "args": { "used": 4202768899072, "size": 7696581394432 } },
           "detail": { "key": "store.healthy" },
-          "meter": { "used": 4202768899072, "total": 7696581394432 }
+          "meter": { "used": 4202768899072, "total": 7696581394432, "fullIn": 207 }
         },
         {
           "title": { "name": "local-zfs" },
@@ -1996,7 +1996,7 @@
             ]
           },
           "value": { "key": "store.room", "args": { "used": 41875931136, "size": 214748364800 } },
-          "meter": { "used": 41875931136, "total": 214748364800 }
+          "meter": { "used": 41875931136, "total": 214748364800, "fullIn": 1022 }
         },
         {
           "title": { "name": "local" },
@@ -2061,7 +2061,7 @@
             ]
           },
           "value": { "key": "store.room", "args": { "used": 9663676416, "size": 98784247808 } },
-          "meter": { "used": 9663676416, "total": 98784247808 }
+          "meter": { "used": 9663676416, "total": 98784247808, "fullIn": 2457 }
         },
         {
           "title": { "name": "tank" },
@@ -2133,7 +2133,7 @@
             ]
           },
           "value": { "key": "store.room", "args": { "used": 2965818318848, "size": 3848290697216 } },
-          "meter": { "used": 2965818318848, "total": 3848290697216 }
+          "meter": { "used": 2965818318848, "total": 3848290697216, "fullIn": 76 }
         }
       ]
     },

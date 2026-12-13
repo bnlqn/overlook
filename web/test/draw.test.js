@@ -5,9 +5,11 @@ import {
   appCloseup,
   appsTable,
   areaTabs,
+  areaTile,
   badge,
   bars,
   busiest,
+  busiestHours,
   chart,
   checkRows,
   checksTable,
@@ -55,6 +57,10 @@ import { setWords } from "../js/text.js";
 setWords(
   {
     "response.range": "{low:ms} to {high:ms}, middle {mid:ms}",
+    "response.fastest": "Fastest",
+    "response.middle": "Middle",
+    "response.slowest": "Slowest",
+    "response.window": "The last passing results, up to {n}",
     "shares.others": { one: "{n} other", other: "{n} others" },
     "chore.certificate": "Renew {name}, {n} days left",
     "chore.expired": "Renew {name}, expired",
@@ -70,6 +76,8 @@ setWords(
     "result.failed": "Failed",
     ms: "{n} ms",
     up: "Up",
+    "closeup.online": "Online",
+    "closeup.offline": "Offline",
     percent: "{n}%",
     "check.failed_n": "Failed {run} of {threshold}",
     "state.up": "Up",
@@ -301,6 +309,30 @@ test("a check's response times are a bar from its least to its most, with a tick
   assert.equal(responses({ recent: [{ ok: true, ms: null }] }, 1000), "", "a check with no times has no bar");
 });
 
+test("a range bar's number is its middle, and its hover names the fastest, middle, slowest and the window", () => {
+  const html = responses({ recent: [310, 42, 88].map((ms) => ({ ok: true, ms })) }, 1000);
+  assert.match(html, /<span>88 ms<\/span><\/span>$/, "the number after the bar is the middle");
+  const said = html
+    .match(/data-tip="([^"]*)"/)?.[1]
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/<[^>]+>/g, " ");
+  assert.match(said ?? "", /The last passing results, up to 30\s+Fastest\s+42 ms\s+Middle\s+88 ms\s+Slowest\s+310 ms/);
+});
+
+// What a screen reader is told of each hour the keyboard reaches, and which of them is its one stop.
+const hoursSaid = (html) =>
+  [...html.matchAll(/<i [^>]*tabindex="(-?\d)" aria-label="([^"]*)"/g)].map((m) => [m[1], m[2]]);
+
+// What a tooltip says, as words with its markup taken out.
+const words = (tip) =>
+  tip
+    .replaceAll("&lt;", "<")
+    .replaceAll("&gt;", ">")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
 test("a client's week is squares, an hour online filled, its hours named beneath", () => {
   const html = presence([true, false, true], new Date(2026, 9, 28, 14, 30));
   assert.equal(html.match(/class="hour on"/g).length, 2);
@@ -309,6 +341,25 @@ test("a client's week is squares, an hour online filled, its hours named beneath
     [...html.matchAll(/class="at"[^>]*>(\d\d)</g)].map((m) => m[1]),
     ["00", "06", "12", "18"],
   );
+  // Each hour says its day, its hour and whether the client was there, under
+  // the pointer and to the keys, whose one stop is the newest hour.
+  const tips = [...html.matchAll(/class="hour[^"]*"[^>]* data-tip="([^"]*)"/g)].map((m) => words(m[1]));
+  assert.deepEqual(tips, ["Wed 12:00 Online", "Wed 13:00 Offline", "Wed 14:00 Online"]);
+  assert.deepEqual(hoursSaid(html), [
+    ["-1", "Wed 12:00 Online"],
+    ["-1", "Wed 13:00 Offline"],
+    ["0", "Wed 14:00 Online"],
+  ]);
+  assert.doesNotMatch(html, /class="week-grid"[^>]*tabindex/, "the grid is no stop of its own");
+});
+
+test("each of the busiest hours says its count to the keys, the newest their one stop", () => {
+  const html = busiestHours([0, 4, 9], new Date(2026, 9, 28, 14, 30));
+  assert.deepEqual(hoursSaid(html), [
+    ["-1", "Wed 12:00 0"],
+    ["-1", "Wed 13:00 4"],
+    ["0", "Wed 14:00 9"],
+  ]);
 });
 
 const lookups = (n, v = 5) => ({ label: { name: "Lookups" }, hours: Array(n).fill(v) });
@@ -548,6 +599,38 @@ test("a chore says what to do, and a certificate's how long is left", () => {
   assert.equal(choreName({ name: "Dust <it>" }), "Dust &lt;it&gt;", "the owner's own words say it already");
 });
 
+// The demo's backups store, at Backup Server: 1.24 TB used of 3.85 TB, and
+// full in about 536 days at the rate its room grew over the month.
+const ROOM_SAID = "&lt;b&gt;32% used · 2.6 TB free of 3.8 TB&lt;/b&gt;";
+const FULL_SAID = "&lt;b&gt;32% used · 2.6 TB free of 3.8 TB · full in about 536 days&lt;/b&gt;";
+
+// The backups store's meter's and gauge's hover words, in the demo, as edit
+// leaves it.
+function roomTips(edit) {
+  const storage = demoArea("storage", edit);
+  const { body } = thingsTable(
+    storage.lists.find((l) => l.kind === "store"),
+    {},
+  );
+  const row = body.match(/<tr [^>]*data-id="Backup Server\/backups"[\s\S]*?<\/tr>/)[0];
+  const gauge = thingView(thingCloseup(storage, "store", "Backup Server", "backups"));
+  return [
+    row.match(/class="meter tone-ink" data-tip="([^"]*)"/)?.[1],
+    gauge.match(/class="gauge[^"]*" [^>]*data-tip="([^"]*)"/)?.[1],
+  ];
+}
+
+// The demo as if its memory could forecast no store.
+const noForecast = (read) => JSON.parse(JSON.stringify(read, (k, v) => (k === "fullIn" ? undefined : v)));
+
+test("a store's Room meter and gauge say how much is used, how much is free and its size, on hover", () => {
+  assert.deepEqual(roomTips(noForecast), [ROOM_SAID, ROOM_SAID]);
+});
+
+test("a store's Room meter and gauge add when it will be full, only when the memory forecasts it", () => {
+  assert.deepEqual(roomTips(), [FULL_SAID, FULL_SAID]);
+});
+
 test("a store's close-up draws the room the memory kept, under Charts", () => {
   const store = { kind: "store", source: "Proxmox", facts: [], row: {}, charts: [] };
   const base = { thing: store, ties: [], held: [], memory: { kept: true } };
@@ -651,15 +734,70 @@ test("the newest hour of a count chart says its value above its bar", () => {
 test("the last 24 hours are a cell an hour, lit only where something went wrong, and said in words", () => {
   setWords(JSON.parse(readFileSync(new URL("../i18n/en/page.json", import.meta.url), "utf8")), {}, "en-GB");
   const states = [null, ...Array(21).fill("up"), "failing", "down"];
-  const hours = states.map((state, i) => ({ at: new Date(2026, 9, 28, i), state }));
+  const hours = states.map((state, i) => ({
+    at: new Date(2026, 9, 28, i),
+    to: new Date(2026, 9, 28, i + 1),
+    state,
+    checks: [],
+  }));
   const html = lastDay({ hours, problems: 1, ms: 18 * 60e3, failing: 1 });
   assert.deepEqual(
-    [...html.matchAll(/<i class="(\w+)">/g)].map((m) => m[1]),
+    [...html.matchAll(/<i class="(\w+)"/g)].map((m) => m[1]),
     ["unknown", ...Array(21).fill("up"), "failing", "down"],
   );
   assert.match(html, /1 problem · 18 min in all · failing in 1 hour</);
   const quiet = lastDay({ hours, problems: 0, ms: 0, failing: 0 });
   assert.match(quiet, /class="spoken">No problems</);
+});
+
+test("each hour of the last 24 hours says when it was and what failed in it, the newest the keys' one stop", () => {
+  setWords(JSON.parse(readFileSync(new URL("../i18n/en/page.json", import.meta.url), "utf8")), {}, "en-GB");
+  const web = { name: "web", by: "Gatus", outages: [{ from: new Date(2026, 9, 28, 23, 10), to: null }] };
+  const db = { name: "db", outages: [] };
+  const hours = Array.from({ length: 24 }, (_, i) => ({
+    at: new Date(2026, 9, 28, i),
+    to: new Date(2026, 9, 28, i + 1),
+    state: i === 23 ? "down" : i === 22 ? "failing" : "up",
+    checks: i === 23 ? [web, db] : i === 22 ? [db] : [],
+  }));
+  const html = lastDay({ hours, problems: 1, ms: 18 * 60e3, failing: 1 });
+  const said = hoursSaid(html);
+  assert.equal(said.length, 24);
+  assert.deepEqual(
+    said.map(([stop]) => stop),
+    [...Array(23).fill("-1"), "0"],
+  );
+  assert.match(said[22][1], /^Wed 28 Oct, 22:00 – 23:00 db Failing$/);
+  assert.match(said[23][1], /^Wed 28 Oct, 23:00 – 00:00 web · Gatus Down db Failing$/);
+  assert.match(said[0][1], /^Wed 28 Oct, 00:00 – 01:00 Up$/);
+  assert.match(html, /data-tip="[^"]*web/, "the same words under the pointer");
+  assert.doesNotMatch(html, /aria-hidden="true">\s*<i/, "what the keys reach isn't hidden from a screen reader");
+});
+
+test("each hour of an area tile says its value as a figure's hours do, the newest the keys' one stop", () => {
+  setWords(JSON.parse(readFileSync(new URL("../i18n/en/page.json", import.meta.url), "utf8")), {}, "en-GB");
+  const ticks = Array.from({ length: 12 }, (_, i) => i * 100);
+  const html = areaTile(
+    {
+      area: "network",
+      state: null,
+      holds: [],
+      figure: { value: "11", label: { key: "tile.checks" } },
+      ticks,
+      said: ticks.map((n) => ({ key: "percent", args: { n } })),
+      foot: { text: [] },
+    },
+    now,
+  );
+  const said = hoursSaid(html);
+  assert.equal(said.length, 12);
+  assert.deepEqual(
+    said.map(([stop]) => stop),
+    [...Array(11).fill("-1"), "0"],
+  );
+  assert.match(said[0][1], /^03:00 – 04:00 checks up 0%$/);
+  assert.match(said[11][1], /^14:00 – 15:00 checks up 1,100% This hour, so far$/);
+  assert.doesNotMatch(html, /<a [^>]*>(?:(?!<\/a>)[\s\S])*tabindex/, "no hour within the tile's link");
 });
 
 const COLUMNS = [
@@ -702,6 +840,9 @@ test("a resolver's top list is a bar list, each bar beside the greatest, that le
   assert.equal(html.match(/class="on"/g).length, 25, "twenty ticks for the greatest, and a quarter of them");
   assert.match(html, /40%/);
   assert.match(html, /#resolver\/AdGuard%20Home\/Primary%20DNS/);
+  // Each bar says its own value under the pointer.
+  const bars = [...html.matchAll(/class="tickbar"[^>]* data-tip="([^"]*)"/g)].map((m) => words(m[1]));
+  assert.deepEqual(bars, ["time.example.com 200 40%", "cdn.example.com 50 10%"]);
 });
 
 test("a list bar says how many rows are shown, and offers Clear only when something is set", () => {
@@ -839,11 +980,15 @@ test("the Network's lists are tabbed by kind, and each client opens a close-up w
 });
 
 function demoNetwork(edit = (read) => read) {
+  return demoArea("network", edit);
+}
+
+function demoArea(area, edit = (read) => read) {
   const dir = new URL("../i18n/en/", import.meta.url);
   const english = Object.assign({}, ...readdirSync(dir).map((f) => JSON.parse(readFileSync(new URL(f, dir), "utf8"))));
   setWords(english, {}, "en-GB");
   const read = edit(JSON.parse(readFileSync(new URL("../../demo/snapshot.json", import.meta.url), "utf8")));
-  return page(read, Date.parse(read.at)).areas.find((a) => a.area === "network");
+  return page(read, Date.parse(read.at)).areas.find((a) => a.area === area);
 }
 
 test("the map folds clients into counts, says a fault in words, and dashes only what a check says is down", () => {

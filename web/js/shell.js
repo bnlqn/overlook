@@ -615,8 +615,8 @@ function palette() {
 
 // Anything with data-tip shows it under the pointer, or under a finger while
 // it presses. What the keyboard reaches shows its own, or else what its
-// strip says in words, under it, so that a strip's results can be read
-// without a mouse.
+// strip or its meter says in words, under it, so that a row's results and
+// room can be read without a mouse.
 function tooltips() {
   const pop = document.createElement("div");
   pop.className = "tip-pop";
@@ -651,9 +651,9 @@ function tooltips() {
     }
     if (el) place(e.clientX, e.clientY);
   };
-  // Over the strip, or with none drawn, as on a phone, over the element.
+  // Over the strip or the meter, or with none drawn, as on a phone, over the element.
   const placeFocused = () => {
-    let r = (focused.dataset.tip ? focused : focused.querySelector(".strip")).getBoundingClientRect();
+    let r = (focused.dataset.tip ? focused : focused.querySelector(".strip, .meter[data-tip]")).getBoundingClientRect();
     if (!r.width) r = focused.getBoundingClientRect();
     place(r.left + r.width / 2, r.top, r.bottom + 8);
   };
@@ -666,8 +666,11 @@ function tooltips() {
     const el = e.target;
     const said =
       el.matches(":focus-visible") &&
-      ((tipped(el) && el.dataset.tip) || el.querySelector(".strip > .spoken")?.innerHTML);
-    if (!said) return hide();
+      ((tipped(el) && el.dataset.tip) ||
+        el.querySelector(".strip > .spoken")?.innerHTML ||
+        el.querySelector(".meter[data-tip]")?.dataset.tip);
+    // A click focuses what the keys reach too, and leaves a press's hover box be.
+    if (!said) return;
     on = null;
     focused = el;
     pop.innerHTML = said;
@@ -675,6 +678,21 @@ function tooltips() {
     placeFocused();
   });
   document.addEventListener("focusout", () => focused && hide());
+  // A chart's marks are one stop for Tab, and the arrow keys, Home and End move
+  // along them. Only its marks: a weekday or a heading beside them is no stop.
+  const MARK = '[role="img"][tabindex]';
+  document.addEventListener("keydown", (e) => {
+    const el = e.target;
+    if (!el.matches?.(MARK)) return;
+    const row = [...el.parentElement.children].filter((c) => c.matches(MARK));
+    const i = row.indexOf(el);
+    const next = row[{ ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: row.length - 1 }[e.key]];
+    if (!next || next === el) return;
+    e.preventDefault();
+    el.tabIndex = -1;
+    next.tabIndex = 0;
+    next.focus();
+  });
   // Moving the focus scrolls the page to it, so a focused tooltip follows.
   addEventListener("scroll", () => (focused ? placeFocused() : hide()), { passive: true });
 }

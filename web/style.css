@@ -1723,6 +1723,7 @@ a.chore:hover,
   gap: var(--o-gap);
 }
 .area-tile {
+  position: relative;
   grid-column: span 2;
   display: grid;
   grid-template: "h h" "v k" "l k" "s s" 1fr / minmax(0, 1fr) auto;
@@ -1737,6 +1738,20 @@ a.chore:hover,
 }
 .area-tile:hover {
   border-color: var(--o-line-2);
+}
+/* The area's name is the link, stretched over the tile, and its focus ring
+   rings the tile. Its ticks sit over the link, to answer a hover and the keys. */
+.area-tile .nm a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.area-tile .nm a:focus-visible {
+  outline: none;
+}
+.area-tile:has(.nm a:focus-visible) {
+  outline: 2px solid var(--o-focus);
+  outline-offset: 2px;
 }
 @media (min-width: 1100px) {
   /* Of five the last two share a row, and so do two and two of four, and two. */
@@ -1808,6 +1823,7 @@ a.chore:hover,
   color: var(--o-ink-3);
 }
 .area-tile .tk {
+  position: relative;
   grid-area: k;
   align-self: end;
   margin-bottom: 4px;
@@ -2445,10 +2461,14 @@ a.chore:hover,
   border-radius: 1px;
   background: var(--o-ink-1);
 }
+/* The middle, in the bar's right margin and flush with its right edge, so
+   that a column's numbers end in one line wherever each bar ends. */
 .responses span {
   position: absolute;
   top: 2px;
-  margin-left: 6px;
+  left: 100%;
+  width: 60px;
+  text-align: right;
   white-space: nowrap;
   font: var(--o-type-micro);
   font-variant-numeric: var(--o-figures);
@@ -2780,6 +2800,9 @@ a.chore:hover,
   gap: var(--o-space-6);
   margin-bottom: var(--o-space-6);
   overflow-x: auto;
+  /* Each tab hangs 1px over the line so its underline covers it; scrolling
+     sideways would otherwise make that pixel a scroll of its own. */
+  overflow-y: hidden;
   border-bottom: 1px solid var(--o-line-1);
 }
 .tabs a {
@@ -2826,6 +2849,12 @@ a.chore:hover,
 .room .meter {
   flex: none;
   margin-top: 0;
+}
+/* The share after a meter takes a width that fits "100 %", the widest any
+   language writes it, so that in a right-aligned column every meter starts at
+   the same place. */
+.room > span:last-child {
+  width: 5ch;
 }
 /* Where a list is narrow its results are, so that the words keep their room;
    on the rail a check's area is its icon alone, and its check engine a filter

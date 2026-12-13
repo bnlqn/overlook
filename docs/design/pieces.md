@@ -27,7 +27,7 @@ named by the state: `down`, `down-text`, `down-tint`, `down-line`.
 | [What the homelab is and did](#what-the-homelab-is-and-did) | area tile · figure · figure strip · source tile · event row · person row |
 | [Lists](#lists) | section · table · row · list bar · saved views · selection bar · more rows · bar list |
 | [A close-up](#a-close-up) | close-up · close-up head · jump row · facts · side by side · ties · chain · reach |
-| [Charts](#charts) | sparkline · line chart · count chart · lanes · result strip · backup grid · presence grid · room meter · gauge · range bars · hour strip · share ring · range switch · moment · legend |
+| [Charts](#charts) | sparkline · line chart · count chart · lanes · result strip · backup grid · presence grid · room meter · gauge · range bars · hour strip · share ring · range switch · moment · hover box · legend |
 | [The network](#the-network) | map · switch front · address map · signal |
 | [Over the page](#over-the-page) | peek · palette · menu · control dialog · toast · keys sheet |
 | [Controls and fields](#controls-and-fields) | button · icon button · segmented switch · toggle · field · select · checkbox · copy block · log lines |
@@ -304,8 +304,12 @@ filter.
     `between`.
   - **All quiet**, no tile: "All quiet for 12 days." on the canvas, its full stop in `ink-1`,
     and nothing round it.
-- **Behaves:** a change of state brings the arrival wash.
-- **Reads aloud:** the page's first heading; changes announced politely.
+- **Behaves:** a change of state brings the arrival wash. Each hour of the lane answers a hover,
+  a press and keyboard focus in the Lanes' words: the hour, and each check that failed in it.
+  The lane is one stop for Tab, at the newest hour; ← → move along it, and Home and End go to
+  its first and last hour.
+- **Reads aloud:** the page's first heading; changes announced politely. Each hour of the lane
+  says its words when the keys reach it.
 - **Phone:** `headline` drops to 30/34 and the heading beneath it to 20/28; the lane goes
   under the sentence.
 - **On:** the overview.
@@ -381,9 +385,13 @@ mockups' tile of one figure.
   - **Its foot**, under a line-1 rule: one line in `small` `ink-3`, the worst there is to say:
     its problem, its failing check, a source that didn't answer, its notice, or what is new
     ("3 new clients this week"), each with its icon, or else how its checks are.
-- **Behaves:** the whole tile opens the area. With no reading of its hours it has no ticks, and
-  an area with nothing in it has no tile.
-- **Reads aloud:** "Network, degraded: 41 % of lookups blocked, 3 new clients this week".
+- **Behaves:** the whole tile opens the area, its name the link stretched over it, but for its
+  ticks: each answers a hover, a press and keyboard focus with its hour in the Figure's words
+  ("14:00 – 15:00 · lookups blocked 212"). The ticks are one stop for Tab, at the newest hour;
+  ← → move along them, and Home and End go to the first and last. With no reading of its hours
+  it has no ticks, and an area with nothing in it has no tile.
+- **Reads aloud:** "Network, degraded: 41 % of lookups blocked, 3 new clients this week"; each
+  tick says its hour when the keys reach it.
 - **Phone:** the tiles stack, full width, their ticks kept.
 - **On:** the overview.
 
@@ -536,6 +544,8 @@ from the mockups' model tiles.
   px tall) filled to the value in `ink-2`, the rest in `line-2`, as the mockups draw shares;
   then the value right-aligned in `meta` `ink-1` and its share in `meta` `ink-3`. Ten rows at
   most, then "All" with a drawn arrow.
+- **Behaves:** hovering or pressing a bar shows its name, value and share; the name keeps its
+  own tooltip.
 - **Reads aloud:** a list of name, value and share.
 - **On:** DNS, Clients, Media, Downloads.
 
@@ -719,7 +729,11 @@ hours.
   `micro` `ink-3`; a column per hour of the day, squares up to 16 px, 2 px apart, `radius-1`; an hour online in `series-whole`, an hour offline an empty `line-1` outline, an hour before
   the first reading or after now left blank. The hours 00, 06, 12 and 18 are named
   along the foot in `micro` `ink-3`. It is grey, since being online is no state.
-- **Reads aloud:** one image named "Online in 96 of the last 168 hours".
+- **Behaves:** hovering, pressing or the keys reaching an hour shows its day, its hour and
+  "Online" or "Offline", as the busiest hours do. The grid is one stop for Tab, at the newest
+  hour; ← → move along the hours, and Home and End go to the first and last.
+- **Reads aloud:** a group named "Online in 96 of the last 168 hours"; each hour says its words
+  when the keys reach it.
 - **On:** a client's close-up, under Charts.
 
 ### Room meter
@@ -730,7 +744,11 @@ hours.
   the rest in `line-2`. It stays grey however full it is; it takes `between` or `down` only while
   a check that watches the store is failing or down, since Overlook draws no line of its own for
   too full. Beside it: "1.8 of 4 TB" in `meta` `ink-1` with "45 %" in `ink-3`, and the days until
-  full when the memory can tell.
+  full when the memory can tell. In a right-aligned column the share after it takes the width of
+  "100 %", so that every meter in the column starts at the same place.
+- **Behaves:** hover, a press or the keyboard reaching its row shows the hover box: "31 % used ·
+  11 TB free of 16 TB", and " · full in about 40 days" after it when the memory forecasts it.
+  Letting go of a press in a row still opens the row's close-up.
 - **On:** Storage, a store's or a disk's close-up.
 
 ### Gauge
@@ -741,6 +759,7 @@ dial.
 - **Looks:** 48 ticks round three quarters of a circle, 2 px wide and 10 px long, filled to the
   share in `ink-1`, the rest in `line-2`; in the middle the share in `figure` and "of 4 TB" in
   `small` `ink-3`. Grey, unless a check watching it is failing or down, as the room meter.
+- **Behaves:** hover or a press shows the hover box, in the room meter's words for the same store.
 - **Reads aloud:** "Pool tank, 45 % full, 1.8 of 4 TB".
 - **On:** a store's close-up, a host's close-up.
 
@@ -751,8 +770,12 @@ Drawn from the mockups' fastest-to-slowest bars.
 
 - **Looks:** a row per thing: its name, then a 6 px bar, `radius-round`, in `series-whole` from
   its least to its most on a shared scale, with its middle as a 2 px `ink-1` tick; the least and
-  most in `meta` `ink-3` at its ends, or in a table's column the middle alone. The scale is a
+  most in `meta` `ink-3` at its ends, or in a table's column the middle alone, right-aligned in a
+  60 px slot after the bar, so that the column's numbers end in one line. The scale is a
   square root, so that one slow thing doesn't squeeze the others to a tick.
+- **Behaves:** hover or a press shows the hover box: the window, "The last passing results, up
+  to 30", then the fastest, middle and slowest. Releasing a press in a row still opens the row's
+  close-up; in a table the keyboard stops at the row, not the bar, whose words are spoken.
 - **Reads aloud:** "Photos: 42 to 310 ms, middle 88".
 - **On:** Checks, a disk's close-up.
 
@@ -763,6 +786,11 @@ Drawn from the mockups' fastest-to-slowest bars.
 - **Looks:** as the mockups' busiest hours: squares up to 16 px, 2 px apart, `radius-1`, in the six
   greys `seq-1` to `seq-6`, more being further from the surface; at its head "Less", the six steps
   and "More" in `micro` `ink-3`.
+- **Behaves:** hovering, pressing or the keys reaching an hour shows its day, its hour and its
+  count. The week is one stop for Tab, at the newest hour; ← → move along the hours, and Home and
+  End go to the first and last.
+- **Reads aloud:** a group named by its busiest hour; each hour says its words when the keys
+  reach it.
 - **On:** a resolver's close-up, over a week of its lookups.
 
 ### Share ring
@@ -792,6 +820,21 @@ the mockups' ring with its legend.
   `meta` `ink-3`, then each series as its dot, name in `small` `ink-2` and value in `meta`
   `ink-1`; then that moment's events in `small`.
 - **Behaves:** follows the pointer, flips sides at the edge, never covers the crosshair.
+
+### Hover box
+
+**For** the values of a chart or a meter with no crosshair, a result's time and a word's meaning:
+the one box every hover on the page shows.
+
+- **Looks:** as the moment's box, on `raised` with a `line-2` edge, `shadow-1`, `radius-3`, 12 px
+  inside: a title in `meta` `ink-3`, then any rows as the moment's, then a line in `small`.
+- **Behaves:** shows over the pointer, or under a finger while it presses, and under it where
+  there is no room above; the keyboard reaching what carries it shows it over that, and leaving
+  hides it. It never takes a press, so a row under it still opens.
+- **Reads aloud:** nothing of its own; what carries it says the same words to a screen reader.
+- **On:** every screen: result strips, Timeline lanes, the overview's headline hours and area
+  tiles' ticks, figure hours, the room meter and gauge, range bars, bar lists' bars, presence
+  grids and hour strips, a switch front's ports, an address map's addresses.
 
 ### Legend
 

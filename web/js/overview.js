@@ -59,9 +59,9 @@ function renderNeeds(needs, now) {
 
 // ── The areas: a tile each, opening its page ─────────────────────────────
 
-function renderAreas(tiles) {
+function renderAreas(tiles, now) {
   $("areas-block").hidden = !tiles.length;
-  $("areas").innerHTML = tiles.map(areaTile).join("");
+  $("areas").innerHTML = tiles.map((tile) => areaTile(tile, now)).join("");
 }
 
 // ── Today: the four figures that say most of it, and the lookups by the hour ──
@@ -150,7 +150,7 @@ start((m) => {
   last = m;
   renderStatus(m.homelab, m.read);
   renderNeeds(m.needs, m.now);
-  renderAreas(m.tiles);
+  renderAreas(m.tiles, m.now);
   renderToday(m.today, m.now);
   renderNotices(m.notices);
   renderChores(m.chores, m.now);

@@ -48,3 +48,65 @@ func TestAStoreHasNoChartUnderTwoHoursOrWithoutAMemory(t *testing.T) {
 		t.Errorf("no memory, no chart: %+v", c)
 	}
 }
+
+// meters is each store row's meter in s, by its thing's ID.
+func meters(s Snapshot) map[string]*Meter {
+	out := map[string]*Meter{}
+	for _, sec := range s.Sections {
+		for _, r := range sec.Rows {
+			if r.Thing != nil && r.Meter != nil {
+				out[r.Thing.ID] = r.Meter
+			}
+		}
+	}
+	return out
+}
+
+func TestAGrowingStoreSaysOnItsMeterWhenItWillBeFull(t *testing.T) {
+	t.Parallel()
+	m := memoryIn(t)
+	now := time.Now()
+	// 40% three hours ago and 45% now: 55 points left at 5/3 an hour is 33
+	// hours, about 2 days.
+	if err := m.Record("Proxmox", "tank", "room", 40, now.Add(-3*time.Hour)); err != nil {
+		t.Fatal(err)
+	}
+	r := NewReader([]Source{stores()}, nil, nil)
+	r.Remember(m, nil)
+	s := r.Snapshot()
+	if got := meters(s)["tank"].FullIn; got != 2 {
+		t.Errorf("full in %d days, want 2", got)
+	}
+	// The Room finding reckons the same way, so it names the store within
+	// the days its meter says, and not a day sooner.
+	if f, _ := Find(s, Room, "2"); f.Says.Args["names"] != "tank" {
+		t.Errorf("2 days: %+v", f)
+	}
+	if f, _ := Find(s, Room, "1"); f.Fails {
+		t.Errorf("1 day: %+v", f)
+	}
+}
+
+func TestAStoreSaysNoForecastWithoutAMemoryReadingsOrGrowth(t *testing.T) {
+	t.Parallel()
+	r := NewReader([]Source{stores()}, nil, nil)
+	if got := meters(r.Snapshot())["tank"].FullIn; got != 0 {
+		t.Errorf("no memory: full in %d days", got)
+	}
+	r = NewReader([]Source{stores()}, nil, nil)
+	r.Remember(memoryIn(t), nil)
+	if got := meters(r.Snapshot())["tank"].FullIn; got != 0 {
+		t.Errorf("one reading: full in %d days", got)
+	}
+	for _, was := range []float64{45, 50} {
+		m := memoryIn(t)
+		if err := m.Record("Proxmox", "tank", "room", was, time.Now().Add(-3*time.Hour)); err != nil {
+			t.Fatal(err)
+		}
+		r = NewReader([]Source{stores()}, nil, nil)
+		r.Remember(m, nil)
+		if got := meters(r.Snapshot())["tank"].FullIn; got != 0 {
+			t.Errorf("from %v%% to 45%%: full in %d days", was, got)
+		}
+	}
+}

@@ -289,19 +289,38 @@ const meterTone = (tone, state) =>
 /**
  * A bar of ticks for how full something is, n of them, filled to the share in
  * its meter's tone: forty on their own, twenty where they share a line. state
- * is its thing's, where a check may watch it.
+ * is its thing's, where a check may watch it, and hover the words its hover
+ * box says.
  */
-export function meter({ used, total, tone }, n = 40, state = "") {
+export function meter({ used, total, tone }, n = 40, state = "", hover = "") {
   const on = Math.round(Math.min(1, used / total) * n);
-  return `<span class="meter tone-${meterTone(tone, state)}" style="--n:${n}"><span style="--on:${on}"></span></span>`;
+  return `<span class="meter tone-${meterTone(tone, state)}"${hoverBox(hover && bubble(hover))} style="--n:${n}"><span style="--on:${on}"></span></span>`;
 }
 
 /**
- * One share on its own, large: 48 ticks round three quarters of a circle,
- * filled to it, with the share in the middle and what it is of, said, under
- * it. name is the thing's, for a screen reader, and state its.
+ * A store's room in words, for its meter and its gauge alike, so that the two
+ * never disagree: how much is used, how much is free and its size, and about
+ * when it will be full where the memory forecasts it.
  */
-export function gauge({ used, total, tone }, name, said, state = "") {
+const roomSaid = ({ used, total, fullIn }) =>
+  [
+    t("store.room_used", {
+      n: Math.round(100 * Math.min(1, used / total)),
+      free: Math.max(0, total - used),
+      size: total,
+    }),
+    fullIn && t("store.full_in", { n: fullIn }),
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
+/**
+ * One share on its own, large: 48 ticks round three quarters of a circle,
+ * filled to it, with the share in the middle and its caption, what it is of,
+ * under it. name is the thing's, for a screen reader, state its, and hover the
+ * words its hover box says.
+ */
+export function gauge({ used, total, tone }, name, caption, state = "", hover = "") {
   const share = Math.min(1, used / total);
   const percent = t("percent", { n: Math.round(100 * share) });
   const ticks = Array.from({ length: 48 }, (_, i) => {
@@ -309,7 +328,7 @@ export function gauge({ used, total, tone }, name, said, state = "") {
     const at = (r, k) => `x${k}="${(90 + r * Math.cos(a)).toFixed(1)}" y${k}="${(82 + r * Math.sin(a)).toFixed(1)}"`;
     return `<line${i < Math.round(48 * share) ? ' class="on"' : ""} ${at(66, 1)} ${at(78, 2)}/>`;
   });
-  return `<div class="gauge tone-${meterTone(tone, state)}" role="img" aria-label="${esc(name)}, ${percent}, ${said}"><svg viewBox="0 0 180 160" aria-hidden="true">${ticks.join("")}</svg><b>${percent.replace(/(\D+)$/, "<small>$1</small>")}</b><span>${said}</span></div>`;
+  return `<div class="gauge tone-${meterTone(tone, state)}" role="img"${hoverBox(hover && bubble(hover))} aria-label="${esc(name)}, ${percent}, ${caption}"><svg viewBox="0 0 180 160" aria-hidden="true">${ticks.join("")}</svg><b>${percent.replace(/(\D+)$/, "<small>$1</small>")}</b><span>${caption}</span></div>`;
 }
 
 /**
@@ -328,6 +347,44 @@ function bubble(title, rows = [], note = "") {
 
 /** A bubble as a tooltip, for a data-tip attribute. */
 export const tip = (...said) => esc(bubble(...said));
+
+/** The attribute that shows words in the hover box; none for no words. */
+const hoverBox = (words) => (words ? ` data-tip="${esc(words)}"` : "");
+
+/**
+ * A mark of a chart the keyboard reaches, from the words of its hover box:
+ * they show there, and a screen reader hears them as its name. Of a row of
+ * them only the newest is a stop, and the arrow keys, Home and End move along
+ * the row (shell.js), so that a chart costs the keys one press of Tab.
+ */
+const keyedAttrs = (words, newest) =>
+  ` role="img" tabindex="${newest ? 0 : -1}" aria-label="${words
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/"/g, "&quot;")}"${hoverBox(words)}`;
+
+// How many lines a lane cell's hover box has before it counts the rest.
+const TOLD = 8;
+
+/**
+ * A lane cell's words, as the Timeline lanes and the headline's last 24 hours
+ * say them: when it was, each check that failed in it, and what happened.
+ */
+export function cellSaid(c) {
+  const said = [
+    ...c.checks.map((x) => {
+      const state =
+        c.state === "down" && x.outages.some((o) => o.from < c.to && (!o.to || o.to > c.from)) ? "down" : "failing";
+      return [TONE_COLOUR[TONE[state]], esc(x.name) + by(x), word(state)];
+    }),
+    ...(c.checks.length ? [] : [[TONE_COLOUR[TONE[c.state]], word(c.state), ""]]),
+    ...c.events.map((e) => ["", say(e.text) + by(e), clock(e.at)]),
+  ];
+  const over = said.length - TOLD;
+  const title = `${day(c.from)}, ${clock(c.from)} – ${clock(c.to)}`;
+  return bubble(title, said.slice(0, TOLD), over > 0 ? t("list.more", { n: over }) : "");
+}
 
 /**
  * The last RECENT results, a cell each, the newest at the right: grey for one
@@ -355,8 +412,10 @@ export const slowest = (checks) => niceMax(Math.max(0, ...checks.map((c) => c?.m
 
 /**
  * A check's response times as a bar from the least to the most of its last
- * results that passed, on a scale up to top, with a tick at the middle one
- * and the most beside it. Nothing for a check that gives no times.
+ * results that passed, on a scale up to top, with a tick at the middle one,
+ * and the middle again as a number in a slot of its own after the bar, so
+ * that a column's numbers end in one line. Its hover names the fastest,
+ * middle and slowest. Nothing for a check that gives no times.
  */
 export function responses(check, top) {
   const times = check.recent
@@ -368,7 +427,12 @@ export function responses(check, top) {
   // By the square root, so that one slow check doesn't squeeze the rest to ticks.
   const part = (v) => 100 * Math.sqrt(v / top);
   const x = (v) => `${part(v).toFixed(1)}%`;
-  return `<span class="responses" role="img" aria-label="${t("response.range", { low, mid, high })}"><i style="left:${x(low)};width:${(part(high) - part(low)).toFixed(1)}%"></i><b style="left:${x(mid)}"></b><span style="left:${x(high)}">${ms(high)}</span></span>`;
+  const said = tip(t("response.window", { n: RECENT }), [
+    ["", t("response.fastest"), ms(low)],
+    ["", t("response.middle"), ms(mid)],
+    ["", t("response.slowest"), ms(high)],
+  ]);
+  return `<span class="responses" role="img" aria-label="${t("response.range", { low, mid, high })}" data-tip="${said}"><i style="left:${x(low)};width:${(part(high) - part(low)).toFixed(1)}%"></i><b style="left:${x(mid)}"></b><span>${ms(mid)}</span></span>`;
 }
 
 /**
@@ -446,7 +510,8 @@ const TICKS = 20;
 /**
  * A resolver's top list as the design's bar list: each name, a bar of ticks
  * for its count beside the greatest, the count, and its share of all the
- * lookups where the source says it. "Show all" leads to the resolver's close-up.
+ * lookups where the source says it. A bar says its name, count and share
+ * under the pointer. "Show all" leads to the resolver's close-up.
  */
 function barList(s, i, product) {
   const value = (r) => r.value?.args?.n ?? 0;
@@ -456,8 +521,10 @@ function barList(s, i, product) {
     const on = Math.round((TICKS * value(r)) / most);
     const ticks = Array.from({ length: TICKS }, (_, k) => (k < on ? '<i class="on"></i>' : "<i></i>")).join("");
     const share = r.value?.args?.share;
+    const shown = share === undefined ? "" : t("percent", { n: share });
+    const bar = tip(say(r.title), [["", number(value(r)), shown]]);
     const address = r.detail ? ` data-tip="${tip(say(r.title), [], sayCode(r.detail))}"` : "";
-    return `<li><span class="title"${address}>${say(r.title)}</span><span class="tickbar" aria-hidden="true">${ticks}</span><span class="n">${number(value(r))}</span>${shares ? `<span class="share">${share === undefined ? "" : t("percent", { n: share })}</span>` : ""}</li>`;
+    return `<li><span class="title"${address}>${say(r.title)}</span><span class="tickbar" aria-hidden="true" data-tip="${bar}">${ticks}</span><span class="n">${number(value(r))}</span>${shares ? `<span class="share">${shown}</span>` : ""}</li>`;
   });
   const all = product
     ? `<a class="link" href="${link("resolver", s.source, s.source, product)}">${t("list.show_all")}${svg("out")}</a>`
@@ -1217,15 +1284,15 @@ const newMark = () => `<span class="new">${stateIcon("new", true, 12)}</span>`;
 /**
  * The hours of a week as squares: a row a day, oldest first, with its weekday
  * at the left, a column an hour, and 00, 06, 12 and 18 named beneath. cell(v)
- * is the class an hour with the value v is drawn in, and told(v), where there
- * is one, what it says under the pointer. An hour before the first or after
- * now is left blank.
+ * is the class an hour with the value v is drawn in, and told(v) what it says
+ * under the pointer and to the keys, which stop at the newest hour and move
+ * along the rest. An hour before the first or after now is left blank.
  *
  * ponytail: the memory counts whole hours from UTC, so in a zone that is not
  * on the hour a cell is up to half an hour off the clock; shift the hours by
  * the zone's minutes if an owner is in one.
  */
-function weekGrid(hours, now, label, cell, told = null) {
+function weekGrid(hours, now, label, cell, told) {
   const end = Math.floor(now / 3600e3) * 3600e3;
   const days = [];
   hours.forEach((v, i) => {
@@ -1236,14 +1303,14 @@ function weekGrid(hours, now, label, cell, told = null) {
       row = { key, at, cells: Array(24).fill("<i></i>") };
       days.push(row);
     }
-    const said = told ? ` data-tip="${tip(`${weekday(at)} ${clock(at)}`, [["", told(v), ""]])}"` : "";
-    row.cells[at.getHours()] = `<i class="${cell(v)}"${said}></i>`;
+    const words = bubble(`${weekday(at)} ${clock(at)}`, [["", told(v), ""]]);
+    row.cells[at.getHours()] = `<i class="${cell(v)}"${keyedAttrs(words, i === hours.length - 1)}></i>`;
   });
   const rows = days.map((d) => `<span class="day">${weekday(d.at)}</span>${d.cells.join("")}`);
   const ticks = [0, 6, 12, 18]
     .map((h) => `<span class="at" style="grid-column:${h + 2} / span 6">${String(h).padStart(2, "0")}</span>`)
     .join("");
-  return `<div class="week-grid" role="img" aria-label="${esc(label)}">${rows.join("")}${ticks}</div>`;
+  return `<div class="week-grid" role="group" aria-label="${esc(label)}">${rows.join("")}${ticks}</div>`;
 }
 
 /**
@@ -1251,8 +1318,12 @@ function weekGrid(hours, now, label, cell, told = null) {
  * hour offline an empty outline, since being online is no state.
  */
 export const presence = (hours, now) =>
-  weekGrid(hours, now, t("closeup.presence", { n: hours.filter(Boolean).length, total: hours.length }), (on) =>
-    on ? "hour on" : "hour",
+  weekGrid(
+    hours,
+    now,
+    t("closeup.presence", { n: hours.filter(Boolean).length, total: hours.length }),
+    (on) => (on ? "hour on" : "hour"),
+    (on) => t(on ? "closeup.online" : "closeup.offline"),
   );
 
 /** The busiest hours of a week of counts, in six greys, from the least to the most. */
@@ -1328,7 +1399,7 @@ export function thingView(c, tool, now = Date.now(), range = Number.POSITIVE_INF
   // A store's room is the one share it has, so it is drawn large.
   const room = h.kind === "store" && h.row.meter;
   const meters = room
-    ? gauge(room, h.name, t("store.room", { used: room.used, size: room.total }), h.state)
+    ? gauge(room, h.name, t("store.room", { used: room.used, size: room.total }), h.state, roomSaid(room))
     : h.row.meters?.length
       ? `<div class="meters">${h.row.meters.map((m) => figureMeter(m, 40)).join("")}</div>`
       : "";
@@ -1826,7 +1897,7 @@ export function thingsTable(of, view, now) {
     // A store's room is a share, so it is drawn as one beside its number.
     ...(kind === "store" && r.row.meter
       ? {
-          room: `<span class="room">${meter(r.row.meter, 20, r.state)}${percent(r.row.meter.used / r.row.meter.total)}</span>`,
+          room: `<span class="room">${meter(r.row.meter, 20, r.state, roomSaid(r.row.meter))}<span>${percent(r.row.meter.used / r.row.meter.total)}</span></span>`,
         }
       : {}),
   }));
@@ -2053,23 +2124,27 @@ export function lastDay({ hours, problems, ms, failing }) {
     ...(problems ? [t("week.problems", { n: problems }), t("week.in_all", { ms })] : [t("week.no_problems")]),
     ...(failing ? [t("status.day_failing", { n: failing })] : []),
   ];
-  const cells = hours.map((h) => `<i class="${h.state ?? "unknown"}"></i>`);
+  const cells = hours.map((h, i) => {
+    const state = h.state ?? "unknown";
+    const words = cellSaid({ from: h.at, to: h.to, state, checks: h.checks, events: [] });
+    return `<i class="${state}"${keyedAttrs(words, i === hours.length - 1)}></i>`;
+  });
   const ticks = [0, 6, 12, 18].map((i) => `<span>${clock(hours[i].at)}</span>`);
   return `<p class="eyebrow">${t("status.day")}</p><span class="spoken">${said.join(" · ")}</span>
-    <div class="cells" aria-hidden="true">${cells.join("")}</div>
+    <div class="cells">${cells.join("")}</div>
     <div class="ticks" aria-hidden="true">${ticks.join("")}<span>${t("status.now")}</span></div>`;
 }
 
 /**
  * Hours as ticks, grey with the newest in ink, the highest the full height.
- * Each brings its tooltip, from tips.
+ * Each takes its attributes from marks: its hover box, and where the keys
+ * reach it, its name. A tick with no name is empty, so a screen reader passes
+ * over it.
  */
-export function hourTicks(hours, tips = []) {
+export function hourTicks(hours, marks = []) {
   const max = Math.max(...hours) || 1;
-  const ticks = hours.map(
-    (v, i) => `<i style="--h:${(Math.max(0, v) / max).toFixed(2)}"${tips[i] ? ` data-tip="${tips[i]}"` : ""}></i>`,
-  );
-  return `<span class="tk" aria-hidden="true">${ticks.join("")}</span>`;
+  const ticks = hours.map((v, i) => `<i style="--h:${(Math.max(0, v) / max).toFixed(2)}"${marks[i] ?? ""}></i>`);
+  return `<span class="tk">${ticks.join("")}</span>`;
 }
 
 /** A value as a figure shows it: its number, then what follows the number smaller, such as % or days. */
@@ -2078,17 +2153,24 @@ const figured = (value) => say(value).replace(/([^\d]+)$/, "<small>$1</small>");
 /**
  * An area's tile on the overview, which opens the area: its icon in a box,
  * its name, what it holds and, where it isn't up, its state; its one figure
- * beside the ticks of its last hours; and a line at its foot, its worst.
+ * beside the ticks of its last hours, each saying its hour in a figure's
+ * hours' words; and a line at its foot, its worst. The area's name is the
+ * link, stretched over the tile, so that the ticks the keys reach aren't
+ * inside it.
  */
-export function areaTile({ area, state, holds, figure, ticks, foot }) {
+export function areaTile({ area, state, holds, figure, ticks, said, foot }, now) {
   const { icon, href } = PAGES.find((p) => p.area === area);
   const what = figure
     ? `<span class="tv">${figured(figure.value)}${figure.unit ? `<small> ${say(figure.unit)}</small>` : ""}</span><span class="tl">${say(figure.label)}</span>`
     : "";
-  return `<a class="area-tile" data-area="${area}" href="${to(href)}">
-    <span class="tile-h"><span class="ibox">${svg(icon)}</span><span class="nm"><b>${t(`area.${area}`)}</b><span>${sideBySide(holds.map(say))}</span></span>${state ? statePill(state) : ""}</span>
-    ${what}${ticks ? hourTicks(ticks) : ""}
-    <span class="ts">${foot.mark ? stateIcon(foot.mark, true, 12) : ""}<span>${foot.text.map(say).join(" · ")}</span></span></a>`;
+  const last = (said?.length ?? 0) - 1;
+  const marks = (said || []).map((v, k) =>
+    keyedAttrs(hourTip(hourStart(k, said.length, now), [[HOURS, say(figure.label), say(v)]], k === last), k === last),
+  );
+  return `<div class="area-tile" data-area="${area}">
+    <span class="tile-h"><span class="ibox">${svg(icon)}</span><span class="nm"><a href="${to(href)}"><b>${t(`area.${area}`)}</b></a><span>${sideBySide(holds.map(say))}</span></span>${state ? statePill(state) : ""}</span>
+    ${what}${ticks ? hourTicks(ticks, marks) : ""}
+    <span class="ts">${foot.mark ? stateIcon(foot.mark, true, 12) : ""}<span>${foot.text.map(say).join(" · ")}</span></span></div>`;
 }
 
 /** A figure's hours as series: its own, then the part within them, if any. */
@@ -2111,8 +2193,8 @@ export const figureStrip = (tiles, now) =>
       const hours = f.hours || [];
       const series = seriesOf(f);
       const colours = seriesColours(series.length);
-      const tips = hours.map((_, k) =>
-        hourTip(series, colours, k, hourStart(k, hours.length, now), { last: k === hours.length - 1 }),
+      const marks = hours.map((_, k) =>
+        hoverBox(hourTip(hourStart(k, hours.length, now), countRows(series, colours, k), k === hours.length - 1)),
       );
       const line = f.wide
         ? ""
@@ -2121,7 +2203,7 @@ export const figureStrip = (tiles, now) =>
           : [f.change && onYesterday(f.change), f.by && esc(f.by), f.detail && say(f.detail), fromSources(f)]
               .filter(Boolean)
               .join(" · ");
-      const drawn = `${hours.length ? hourTicks(hours, tips) : ""}${f.shares?.length || f.wide ? shares(f) : ""}${(f.meters || []).map((m) => figureMeter(m)).join("")}`;
+      const drawn = `${hours.length ? hourTicks(hours, marks) : ""}${f.shares?.length || f.wide ? shares(f) : ""}${(f.meters || []).map((m) => figureMeter(m)).join("")}`;
       const wrong = f.tone === "orange" || f.tone === "red";
       return `<div class="fig${f.wide ? " wide" : ""}"><span class="fl">${wrong ? stateIcon("notice", true, 12) : ""}<span>${say(f.label)}</span></span>
       <span class="fv">${typeof f.value === "number" ? number(f.value) : figured(f.value)}${f.unit ? `<small> ${say(f.unit)}</small>` : ""}</span>
@@ -2163,9 +2245,8 @@ function countRows(series, colours, i, sources = []) {
   return [...rows.reverse(), ...sources.map((s) => ["", esc(s.name), number(s.hours[i])])];
 }
 
-/** An hour's tooltip, for a figure's sparkline: when it was, and what it counted. */
-export const hourTip = (series, colours, i, from, { last = false } = {}) =>
-  tip(hourTitle(from), countRows(series, colours, i), last ? t("chart.so_far") : "");
+/** An hour's words, for a figure's or a tile's hours: when it was, its rows, and whether it is this one so far. */
+const hourTip = (from, rows, last) => bubble(hourTitle(from), rows, last ? t("chart.so_far") : "");
 
 // An hour's title: "14:00 – 15:00", after its day over a long chart.
 const hourTitle = (from, long = false) => `${long ? `${day(from)}, ` : ""}${clock(from)} – ${clock(+from + 3600e3)}`;
