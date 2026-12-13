@@ -1762,5 +1762,22 @@
   "unifi.control.reconnect.verb": "Połącz ponownie {name}",
   "unifi.control.reconnect.running": "Ponowne łączenie {name}",
   "unifi.control.reconnect.busy": "Ponowne łączenie…",
-  "unifi.control.reconnect.done": "{name} jest znowu połączony"
+  "unifi.control.reconnect.done": "{name} jest znowu połączony",
+  "settings.gaps": "Braki",
+  "settings.line.gaps": "Czego brakuje w konfiguracji, by Overlook robił wszystko, co potrafi, z wierszami do wklejenia.",
+  "gaps.summary": {
+    "one": "{n} brak: coś, czego brakuje w konfiguracji, by Overlook robił wszystko, co potrafi.",
+    "few": "{n} braki: czego brakuje w konfiguracji, by Overlook robił wszystko, co potrafi.",
+    "many": "{n} braków: czego brakuje w konfiguracji, by Overlook robił wszystko, co potrafi.",
+    "other": "{n} braku: czego brakuje w konfiguracji, by Overlook robił wszystko, co potrafi."
+  },
+  "gaps.none": "Brak braków: konfiguracja daje Overlookowi wszystko, czego może użyć.",
+  "gaps.see": "Zobacz Braki.",
+  "gaps.password": "Nie ustawiono hasła",
+  "gaps.password_how": "Bez hasła nikt się nie zaloguje, więc nie można użyć żadnego sterowania. Uruchom to tam, gdzie działa Overlook, w kontenerze z <code>-it</code>: dwa razy zapyta o hasło i wypisze wiersz <code>{var}=…</code>, który trzeba wpisać do <code>.env</code> obok konfiguracji.",
+  "gaps.controls": "Żadne sterowanie źródła {name} nie jest udostępnione",
+  "gaps.controls_how": "{name} deklaruje te sterowania. Udostępnij wybrane poziomy pod <code>control:</code> tego źródła, w <code>{in}</code>, a resztę usuń; albo wymień sterowania pojedynczo.",
+  "gaps.restart": "Potem uruchom ponownie Overlook, np. przez <code>docker compose restart</code>. Brak znika, gdy Overlook ponownie odczyta konfigurację.",
+  "gaps.restart_unraid": "Potem uruchom ponownie Overlook na stronie Docker w Unraid. Brak znika, gdy Overlook ponownie odczyta konfigurację.",
+  "gaps.restart_homeassistant": "Potem uruchom ponownie Overlook na jego stronie w Ustawieniach Home Assistant, w sekcji Aplikacje. Brak znika, gdy Overlook ponownie odczyta konfigurację."
 }

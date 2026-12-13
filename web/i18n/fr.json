@@ -1522,5 +1522,20 @@
   "unifi.control.reconnect.verb": "Reconnecter {name}",
   "unifi.control.reconnect.running": "Reconnexion de {name}",
   "unifi.control.reconnect.busy": "Reconnexion…",
-  "unifi.control.reconnect.done": "{name} est de nouveau connecté"
+  "unifi.control.reconnect.done": "{name} est de nouveau connecté",
+  "settings.gaps": "Manques",
+  "settings.line.gaps": "Ce qui manque à la config pour qu'Overlook fasse tout ce qu'il peut, avec les lignes à coller.",
+  "gaps.summary": {
+    "one": "{n} manque : une chose qui manque à la config pour qu'Overlook fasse tout ce qu'il peut.",
+    "other": "{n} manques : ce qui manque à la config pour qu'Overlook fasse tout ce qu'il peut."
+  },
+  "gaps.none": "Aucun manque : la config donne à Overlook tout ce qu'il peut utiliser.",
+  "gaps.see": "Voir Manques.",
+  "gaps.password": "Aucun mot de passe n'est défini",
+  "gaps.password_how": "Sans mot de passe, personne ne peut se connecter, donc aucun contrôle ne peut être lancé. Lancez ceci là où tourne Overlook, avec <code>-it</code> dans un conteneur : il demande un mot de passe deux fois et affiche une ligne, <code>{var}=…</code>, à mettre dans le <code>.env</code> à côté de la config.",
+  "gaps.controls": "Aucun contrôle de {name} n'est autorisé",
+  "gaps.controls_how": "{name} déclare ces contrôles. Autorisez les niveaux voulus sous son <code>control:</code>, dans <code>{in}</code>, et supprimez les autres ; ou nommez les contrôles un par un.",
+  "gaps.restart": "Puis redémarrez Overlook, par exemple avec <code>docker compose restart</code>. Un manque disparaît dès qu'Overlook relit la config.",
+  "gaps.restart_unraid": "Puis redémarrez Overlook sur la page Docker d'Unraid. Un manque disparaît dès qu'Overlook relit la config.",
+  "gaps.restart_homeassistant": "Puis redémarrez Overlook sur sa page dans Paramètres, Applications de Home Assistant. Un manque disparaît dès qu'Overlook relit la config."
 }
