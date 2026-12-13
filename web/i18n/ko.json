@@ -1169,6 +1169,8 @@
   "closeup.not_watched": "이 항목을 감시하는 검사가 없습니다",
   "closeup.things": "대상",
   "closeup.kept": "저장 위치",
+  "closeup.gap_controls": "{source}의 제어를 허용하면 여기서 {name}을(를) 제어할 수 있습니다.",
+  "closeup.gap_password": "비밀번호를 설정하고 {source}의 제어를 허용하면 여기서 {name}을(를) 제어할 수 있습니다.",
   "tie.runs_on": "실행 위치",
   "tie.through": "연결 경로",
   "tie.serves": "제공 대상",

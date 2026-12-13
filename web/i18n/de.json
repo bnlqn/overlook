@@ -1267,6 +1267,8 @@
   "closeup.not_watched": "Kein Check beobachtet es",
   "closeup.things": "Objekte",
   "closeup.kept": "Gespeichert in",
+  "closeup.gap_controls": "Die Quelle {source} kann hier auf {name} einwirken, sobald du ihre Steuerungen freigibst.",
+  "closeup.gap_password": "Die Quelle {source} kann hier auf {name} einwirken, sobald du ein Passwort setzt und ihre Steuerungen freigibst.",
   "tie.runs_on": "Läuft auf",
   "tie.through": "Verbunden über",
   "tie.serves": "Bedient",

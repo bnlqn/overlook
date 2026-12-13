@@ -584,6 +584,8 @@
   "closeup.not_watched": "No check watches it",
   "closeup.things": "Things",
   "closeup.kept": "Kept in",
+  "closeup.gap_controls": "{source} can act on {name} here once you grant its controls.",
+  "closeup.gap_password": "{source} can act on {name} here once you set a password and grant its controls.",
   "tie.runs_on": "Runs on",
   "tie.through": "Connects through",
   "tie.serves": "Serves",

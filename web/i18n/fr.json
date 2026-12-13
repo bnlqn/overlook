@@ -1273,6 +1273,8 @@
   "closeup.not_watched": "Aucun contrôle ne le surveille",
   "closeup.things": "Éléments",
   "closeup.kept": "Conservé dans",
+  "closeup.gap_controls": "{source} peut agir ici sur {name} dès que vous autorisez ses contrôles.",
+  "closeup.gap_password": "{source} peut agir ici sur {name} dès que vous définissez un mot de passe et autorisez ses contrôles.",
   "tie.runs_on": "Tourne sur",
   "tie.through": "Se connecte via",
   "tie.serves": "Sert",

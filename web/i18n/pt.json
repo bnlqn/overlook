@@ -1268,6 +1268,8 @@
   "closeup.not_watched": "Nenhuma verificação o vigia",
   "closeup.things": "Elementos",
   "closeup.kept": "Guardado em",
+  "closeup.gap_controls": "{source} pode agir aqui sobre {name} assim que você conceder os controles dele.",
+  "closeup.gap_password": "{source} pode agir aqui sobre {name} assim que você definir uma senha e conceder os controles dele.",
   "tie.runs_on": "Roda em",
   "tie.through": "Conecta-se por meio de",
   "tie.serves": "Atende",
