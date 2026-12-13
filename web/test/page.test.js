@@ -307,6 +307,41 @@ test("a problem's close-up may act on the one thing its check watches, never on 
   assert.equal(acts("large", "apps_photos-search"), null, "nothing watched");
 });
 
+test("a problem's close-up leads to Gaps where the one thing it watches has controls the owner can't take yet", () => {
+  const gap = (lab, key, settings, kind = "problem") => {
+    const m = homelab(lab);
+    const c = m.checks.find((x) => x.key === key);
+    return checkCloseup(m, { kind, source: c.source, name: c.key }, settings).gap;
+  };
+  // What /settings.json would say: the controls the Cluster source declares, granted or not.
+  const declared = (granted) => [
+    { source: "Cluster", adapter: "proxmox", id: "reboot", level: "disruptive", kind: "host", granted, write: true },
+    { source: "Cluster", adapter: "proxmox", id: "start", level: "gentle", kind: "guest", granted, write: true },
+  ];
+  const ungranted = { password: true, controls: declared(false) };
+  assert.deepEqual(
+    gap("large", "servers_damson", ungranted),
+    { key: "closeup.gap_controls", args: { source: "Cluster", name: "damson" } },
+    "its source declares controls for a host, none granted",
+  );
+  assert.deepEqual(
+    gap("large", "servers_damson", { password: false, controls: declared(false) }),
+    { key: "closeup.gap_password", args: { source: "Cluster", name: "damson" } },
+    "no password: a control needs one first",
+  );
+  assert.equal(gap("large", "servers_damson", { password: true, controls: declared(true) }), null, "granted");
+  assert.equal(
+    gap("large", "servers_damson", { password: false, controls: declared(false).filter((d) => d.kind !== "host") }),
+    null,
+    "nothing declared for its kind: nothing to promise, even with no password",
+  );
+  assert.equal(gap("snapshot", "storage_nas", ungranted), null, "several things watched");
+  assert.equal(gap("large", "apps_photos-search", ungranted), null, "nothing watched");
+  assert.equal(gap("large", "apps_books", ungranted), null, "only an app");
+  assert.equal(gap("large", "servers_damson", null), null, "Settings not read");
+  assert.equal(gap("large", "servers_damson", ungranted, "check"), null, "a check's own close-up isn't a problem's");
+});
+
 test("the large homelab: a problem in every area makes every area degraded", () => {
   const m = homelab("large");
   assert.equal(m.homelab.state, "degraded");
