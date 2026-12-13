@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"log/slog"
 	"slices"
+	"sync"
 
 	"go.yaml.in/yaml/v3"
 
@@ -28,16 +29,79 @@ type Gap struct {
 	How     snapshot.Text `json:"how"`
 	Lines   string        `json:"lines,omitempty"`
 	In      string        `json:"in,omitempty"`
+	// Error is a failing source's error as its read gave it, short and
+	// without the source's address (see fetch.Source).
+	Error string `json:"error,omitempty"`
+	// Controls are the controls a key that can only read keeps from the
+	// owner, by their ids.
+	Controls []string `json:"controls,omitempty"`
+}
+
+// adapters are every adapter, with what each asks, for the words a failing
+// source's gap gives: they don't change while Overlook runs.
+var adapters = sync.OnceValues(config.Adapters)
+
+// failing is a gap for each source that didn't answer, with what to do in
+// the setup page's words where its fetch could tell why. It has the
+// adapter's own words for a certificate, but no host: Settings names no
+// address of a source, so a refused source on localhost reads as refused.
+func failing(read []snapshot.SourceRead) []Gap {
+	all, _ := adapters()
+	out := []Gap{}
+	for _, x := range read {
+		if x.Answered {
+			continue
+		}
+		var a config.Adapter
+		if i := slices.IndexFunc(all, func(a config.Adapter) bool { return a.Key == x.Adapter }); i >= 0 {
+			a = all[i]
+		}
+		how := why(x.Why, a, nil)
+		if how == nil {
+			how = &snapshot.Text{Key: "gaps.source_error", Args: map[string]any{"name": x.Adapter}}
+		} else {
+			how.Args["name"] = x.Adapter
+			delete(how.Args, "host")
+		}
+		out = append(out, Gap{
+			Kind: "source", Source: x.Name, Adapter: x.Adapter, Error: x.Error,
+			Say: snapshot.Text{Key: "gaps.source", Args: map[string]any{"name": x.Name}}, How: *how,
+		})
+	}
+	return out
+}
+
+// keyReads is a gap for each source that declares controls but whose key can
+// only read, naming the controls that keeps from the owner, granted or not.
+func keyReads(declared []control.Declared) []Gap {
+	out := []Gap{}
+	for _, d := range declared {
+		if d.Write {
+			continue
+		}
+		if i := slices.IndexFunc(out, func(g Gap) bool { return g.Source == d.Source }); i >= 0 {
+			out[i].Controls = append(out[i].Controls, d.ID)
+			continue
+		}
+		out = append(out, Gap{
+			Kind: "key", Source: d.Source, Adapter: d.Adapter, Controls: []string{d.ID},
+			Say: snapshot.Text{Key: "gaps.key", Args: map[string]any{"name": d.Source}},
+			How: snapshot.Text{Key: "gaps.key_how", Args: map[string]any{"name": d.Adapter}},
+		})
+	}
+	return out
 }
 
 // levels is the order a grant's levels are written in, gentlest first.
 var levels = []fetch.Level{fetch.Gentle, fetch.Disruptive, fetch.Stopping}
 
 // Gaps works out what the config lacks, from what the server already holds:
-// no password, then each source that declares controls none of which is
-// granted, in the config's order.
-func Gaps(password bool, declared []control.Declared) []Gap {
-	out := []Gap{}
+// each source that doesn't read, first, since what is broken comes before
+// what is only off; no password; each source whose key can only read; then
+// each source that declares controls none of which is granted, in the
+// config's order.
+func Gaps(password bool, declared []control.Declared, read []snapshot.SourceRead) []Gap {
+	out := failing(read)
 	if !password {
 		out = append(out, Gap{
 			Kind: "password", Say: snapshot.Text{Key: "gaps.password"},
@@ -45,6 +109,7 @@ func Gaps(password bool, declared []control.Declared) []Gap {
 			Lines: "overlook password\n", In: ".env",
 		})
 	}
+	out = append(out, keyReads(declared)...)
 	var order []string
 	bySource := map[string][]control.Declared{}
 	for _, d := range declared {

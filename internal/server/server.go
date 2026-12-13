@@ -151,7 +151,7 @@ func New(ctx context.Context, c config.Config, dir string) (http.Handler, error)
 	svc := control.New(ctx, c.Targets(), m)
 	svc.Names = reader.NameOf
 	controls(mux, guard, svc)
-	settings(mux, guard, m, svc, c, dir)
+	settings(mux, guard, m, svc, c, dir, func() []snapshot.SourceRead { return reader.Snapshot().Sources })
 	facts(mux, guard, reader, m, english)
 	return secure(mux), nil
 }
