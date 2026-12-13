@@ -403,8 +403,10 @@ export const slowest = (checks) => niceMax(Math.max(0, ...checks.map((c) => c?.m
 
 /**
  * A check's response times as a bar from the least to the most of its last
- * results that passed, on a scale up to top, with a tick at the middle one
- * and the most beside it. Nothing for a check that gives no times.
+ * results that passed, on a scale up to top, with a tick at the middle one,
+ * and the middle again as a number in a slot of its own after the bar, so
+ * that a column's numbers end in one line. Its hover names the fastest,
+ * middle and slowest. Nothing for a check that gives no times.
  */
 export function responses(check, top) {
   const times = check.recent
@@ -416,7 +418,12 @@ export function responses(check, top) {
   // By the square root, so that one slow check doesn't squeeze the rest to ticks.
   const part = (v) => 100 * Math.sqrt(v / top);
   const x = (v) => `${part(v).toFixed(1)}%`;
-  return `<span class="responses" role="img" aria-label="${t("response.range", { low, mid, high })}"><i style="left:${x(low)};width:${(part(high) - part(low)).toFixed(1)}%"></i><b style="left:${x(mid)}"></b><span style="left:${x(high)}">${ms(high)}</span></span>`;
+  const said = tip(t("response.window", { n: RECENT }), [
+    ["", t("response.fastest"), ms(low)],
+    ["", t("response.middle"), ms(mid)],
+    ["", t("response.slowest"), ms(high)],
+  ]);
+  return `<span class="responses" role="img" aria-label="${t("response.range", { low, mid, high })}" data-tip="${said}"><i style="left:${x(low)};width:${(part(high) - part(low)).toFixed(1)}%"></i><b style="left:${x(mid)}"></b><span>${ms(mid)}</span></span>`;
 }
 
 /**

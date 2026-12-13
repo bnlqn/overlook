@@ -2461,10 +2461,14 @@ a.chore:hover,
   border-radius: 1px;
   background: var(--o-ink-1);
 }
+/* The middle, in the bar's right margin and flush with its right edge, so
+   that a column's numbers end in one line wherever each bar ends. */
 .responses span {
   position: absolute;
   top: 2px;
-  margin-left: 6px;
+  left: 100%;
+  width: 60px;
+  text-align: right;
   white-space: nowrap;
   font: var(--o-type-micro);
   font-variant-numeric: var(--o-figures);
