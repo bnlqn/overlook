@@ -72,8 +72,9 @@ func Gaps(password bool, declared []control.Declared) []Gap {
 		in := "sources." + list[0].Adapter
 		out = append(out, Gap{
 			Kind: "controls", Source: source, Adapter: list[0].Adapter,
-			Say:   snapshot.Text{Key: "gaps.controls", Args: map[string]any{"name": source}},
-			How:   snapshot.Text{Key: "gaps.controls_how", Args: map[string]any{"name": source, "in": in}},
+			Say: snapshot.Text{Key: "gaps.controls", Args: map[string]any{"name": source}},
+			// The words name the place as the config writes it, not as a path.
+			How:   snapshot.Text{Key: "gaps.controls_how", Args: map[string]any{"name": source, "in": "sources: " + list[0].Adapter + ":"}},
 			Lines: lines, In: in,
 		})
 	}

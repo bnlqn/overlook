@@ -32,7 +32,7 @@ named by the state: `down`, `down-text`, `down-tint`, `down-line`.
 | [Over the page](#over-the-page) | peek · palette · menu · control dialog · toast · keys sheet |
 | [Controls and fields](#controls-and-fields) | button · icon button · segmented switch · toggle · field · select · checkbox · copy block · log lines |
 | [Screens in waiting](#screens-in-waiting) | all quiet · nothing to show · loading · missing source · signed out |
-| [Setting up](#setting-up) | setup step · sign-in |
+| [Setting up](#setting-up) | setup step · sign-in · gap |
 
 ---
 
@@ -1082,3 +1082,14 @@ Settings.
 - **Looks:** the mark at 40 px and "Overlook" in `display` in the middle of `canvas`, over the
   mark's faint field; under them a 360 px tile: one password field and "Sign in" as the primary
   button, full width. A wrong password says so under the field.
+
+### Gap
+
+**For** what the config lacks for Overlook to do all it can, on Settings' Gaps.
+
+- **Looks:** a section: its title in `heading` says what is lacking, the line under it how to
+  close it, then the rows it needs, such as a source's controls by level, and a copy block with
+  the lines to paste. The restart closes the screen as a `detail` line. Neutral throughout: no
+  ember and no state colour, since a gap is a choice the config hasn't made, not a fault. No
+  button dismisses it.
+- **Reads aloud:** the section by its title; its Copy described by the same title.

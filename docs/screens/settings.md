@@ -49,6 +49,28 @@ in it.
 
 Each part is one screen, reached from a list on the left:
 
+### Gaps
+
+**Address** `/settings/gaps` · **From** Settings, which opens on it while there is
+any; the notes in Access and Controls
+
+**Answers** What does the config lack for Overlook to do all it can?
+
+1. **Each gap**, worked out on the server (`gaps` in `/settings.json`): what it is,
+   how to close it, the lines to paste in a copy block with Copy, and where in the
+   config they go. The lines are built with the YAML parser and name variables, never
+   values, so no gap holds a secret.
+   - **No password**: `overlook password`, and that the line it prints,
+     `OVERLOOK_PASSWORD_HASH=…`, goes in `.env`.
+   - **Controls none of which is granted**, one per source: its declared controls by
+     level, and the `control:` lines that grant those levels, to keep or delete.
+2. **The restart** that makes them count, in the words that fit where Overlook runs:
+   a container, Unraid or Home Assistant.
+
+A gap is neutral, never ember: it is the config, not the homelab. It can't be
+dismissed, only closed in the config. With no gaps the screen says so, and Settings
+opens on its list of parts. Nothing on the overview or the sidebar counts them.
+
 ### Ties
 
 **Address** `/settings/ties` · **From** a chain's "not tied", a close-up's "same
