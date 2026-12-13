@@ -1424,6 +1424,10 @@
   "gaps.password_how": "パスワードがないと誰もサインインできないため、どの操作も実行できません。Overlookが動いている場所で、コンテナなら<code>-it</code>を付けてこれを実行してください。パスワードを2回尋ね、<code>{var}=…</code>という行を出力します。それを設定の隣の<code>.env</code>に入れてください。",
   "gaps.controls": "{name}の操作はどれも許可されていません",
   "gaps.controls_how": "{name}はこれらの操作を宣言しています。<code>{in}</code>の中の、このソースの<code>control:</code>に使いたいレベルを書き、それ以外は削除してください。操作を1つずつ書くこともできます。",
+  "gaps.memory": "記録用に書き込めるフォルダーがありません",
+  "gaps.memory_how": "Overlookは、クライアントを最初に確認した時刻や履歴など、どのソースも保持しないものを<code>{path}</code>内のファイルに保存しますが、そこに書き込めません。Overlookを実行しているユーザーがそのフォルダーに書き込めるようにするか、書き込めるフォルダーを設定の先頭の<code>memory:</code>に指定してください。",
+  "gaps.mcp": "MCPはオフです",
+  "gaps.mcp_how": "オンにすると、エージェントが<code>/mcp</code>でスナップショットを読み取れますが、操作は一切実行しません。オフのままにするのも妥当な選択です。オンにするには、設定の先頭にこの行を書いてください。",
   "gaps.restart": "その後、<code>docker compose restart</code>などでOverlookを再起動してください。Overlookが設定を読み直すと、不足は解消されます。",
   "gaps.restart_unraid": "その後、UnraidのDockerページでOverlookを再起動してください。Overlookが設定を読み直すと、不足は解消されます。",
   "gaps.restart_homeassistant": "その後、Home Assistantの「設定」の「アプリ」にあるOverlookのページで再起動してください。Overlookが設定を読み直すと、不足は解消されます。"

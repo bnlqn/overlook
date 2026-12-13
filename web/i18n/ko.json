@@ -1424,6 +1424,10 @@
   "gaps.password_how": "비밀번호가 없으면 아무도 로그인할 수 없어 어떤 제어도 실행할 수 없습니다. Overlook이 실행되는 곳에서, 컨테이너라면 <code>-it</code>를 붙여 이것을 실행하세요. 비밀번호를 두 번 묻고 <code>{var}=…</code> 줄을 출력합니다. 이 줄을 설정 옆의 <code>.env</code>에 넣으세요.",
   "gaps.controls": "{name}의 제어가 하나도 허용되지 않았습니다",
   "gaps.controls_how": "{name}은(는) 이 제어들을 선언합니다. <code>{in}</code> 안에서 이 소스의 <code>control:</code> 아래에 원하는 단계를 허용하고 나머지는 지우세요. 제어를 하나씩 적을 수도 있습니다.",
+  "gaps.memory": "기록을 쓸 수 있는 폴더가 없습니다",
+  "gaps.memory_how": "Overlook은 클라이언트를 처음 확인한 시점과 이력처럼 어떤 소스도 보관하지 않는 것을 <code>{path}</code> 안의 파일에 보관하는데, 그곳에 쓸 수 없습니다. Overlook을 실행하는 사용자가 그 폴더에 쓸 수 있게 하거나, 쓸 수 있는 폴더를 설정 맨 위의 <code>memory:</code> 아래에 지정하세요.",
+  "gaps.mcp": "MCP가 꺼져 있습니다",
+  "gaps.mcp_how": "켜면 에이전트가 <code>/mcp</code>에서 스냅샷을 읽을 수 있으며, 제어는 실행하지 않습니다. 꺼 두는 것도 타당한 선택입니다. 켜려면 설정 맨 위에 이 줄을 넣으세요.",
   "gaps.restart": "그런 다음 <code>docker compose restart</code> 등으로 Overlook을 다시 시작하세요. Overlook이 설정을 다시 읽으면 빠진 것이 채워집니다.",
   "gaps.restart_unraid": "그런 다음 Unraid의 Docker 페이지에서 Overlook을 다시 시작하세요. Overlook이 설정을 다시 읽으면 빠진 것이 채워집니다.",
   "gaps.restart_homeassistant": "그런 다음 Home Assistant 설정의 앱에 있는 Overlook 페이지에서 다시 시작하세요. Overlook이 설정을 다시 읽으면 빠진 것이 채워집니다."

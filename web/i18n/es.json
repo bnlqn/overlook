@@ -1532,6 +1532,10 @@
   "gaps.password_how": "Sin ella nadie puede iniciar sesión, así que no se puede usar ningún control. Ejecuta esto donde corre Overlook, con <code>-it</code> en un contenedor: pide una contraseña dos veces e imprime una línea, <code>{var}=…</code>, que va en el <code>.env</code> junto a la configuración.",
   "gaps.controls": "No se ha concedido ningún control de {name}",
   "gaps.controls_how": "{name} declara estos controles. Concede los niveles que quieras bajo su <code>control:</code>, en <code>{in}</code>, y borra los demás; o nombra los controles uno a uno.",
+  "gaps.memory": "La memoria no tiene ninguna carpeta donde pueda escribir",
+  "gaps.memory_how": "Overlook guarda lo que ninguna fuente guarda, como el registro o cuándo se vio un cliente por primera vez, en un archivo en <code>{path}</code>, y no puede escribir ahí. Haz que el usuario con el que corre Overlook pueda escribir en esa carpeta, o indica bajo <code>memory:</code>, al principio de la configuración, una en la que sí pueda.",
+  "gaps.mcp": "MCP está desactivado",
+  "gaps.mcp_how": "Si está activado, un agente puede leer la instantánea en <code>/mcp</code>, pero nunca ejecuta un control. Dejarlo desactivado es una opción válida. Para activarlo, pon esta línea al principio de la configuración.",
   "gaps.restart": "Luego reinicia Overlook, por ejemplo con <code>docker compose restart</code>. Una carencia se subsana cuando Overlook vuelve a leer la configuración.",
   "gaps.restart_unraid": "Luego reinicia Overlook en la página Docker de Unraid. Una carencia se subsana cuando Overlook vuelve a leer la configuración.",
   "gaps.restart_homeassistant": "Luego reinicia Overlook desde su página en Configuración, Aplicaciones de Home Assistant. Una carencia se subsana cuando Overlook vuelve a leer la configuración."

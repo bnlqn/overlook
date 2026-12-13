@@ -91,3 +91,24 @@ func yamlOf(v any) (string, error) {
 	}
 	return b.String(), enc.Close()
 }
+
+// OwnGaps is what Overlook's own part of the config lacks: a folder the
+// memory can write in, where why says it has none, and the MCP, while it's
+// off. Leaving the MCP off is a fair choice, so its gap only says how.
+func OwnGaps(why *snapshot.Text, mcp bool) []Gap {
+	out := []Gap{}
+	if why != nil && why.Key == "memory.why.folder" {
+		lines, err := yamlOf(map[string]map[string]any{"memory": {"path": why.Args["path"]}})
+		if err == nil {
+			out = append(out, Gap{
+				Kind: "memory", Say: snapshot.Text{Key: "gaps.memory"},
+				How:   snapshot.Text{Key: "gaps.memory_how", Args: why.Args},
+				Lines: lines,
+			})
+		}
+	}
+	if !mcp {
+		out = append(out, Gap{Kind: "mcp", Say: snapshot.Text{Key: "gaps.mcp"}, How: snapshot.Text{Key: "gaps.mcp_how"}, Lines: "mcp: true\n"})
+	}
+	return out
+}
