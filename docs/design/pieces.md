@@ -27,7 +27,7 @@ named by the state: `down`, `down-text`, `down-tint`, `down-line`.
 | [What the homelab is and did](#what-the-homelab-is-and-did) | area tile · figure · figure strip · source tile · event row · person row |
 | [Lists](#lists) | section · table · row · list bar · saved views · selection bar · more rows · bar list |
 | [A close-up](#a-close-up) | close-up · close-up head · jump row · facts · side by side · ties · chain · reach |
-| [Charts](#charts) | sparkline · line chart · count chart · lanes · result strip · backup grid · presence grid · room meter · gauge · range bars · hour strip · share ring · range switch · moment · legend |
+| [Charts](#charts) | sparkline · line chart · count chart · lanes · result strip · backup grid · presence grid · room meter · gauge · range bars · hour strip · share ring · range switch · moment · hover box · legend |
 | [The network](#the-network) | map · switch front · address map · signal |
 | [Over the page](#over-the-page) | peek · palette · menu · control dialog · toast · keys sheet |
 | [Controls and fields](#controls-and-fields) | button · icon button · segmented switch · toggle · field · select · checkbox · copy block · log lines |
@@ -730,7 +730,10 @@ hours.
   the rest in `line-2`. It stays grey however full it is; it takes `between` or `down` only while
   a check that watches the store is failing or down, since Overlook draws no line of its own for
   too full. Beside it: "1.8 of 4 TB" in `meta` `ink-1` with "45 %" in `ink-3`, and the days until
-  full when the memory can tell.
+  full when the memory can tell. In a right-aligned column the share after it takes the width of
+  "100 %", so that every meter in the column starts at the same place.
+- **Behaves:** hover, a press or the keyboard reaching its row shows the hover box: "31 % used ·
+  11 TB free of 16 TB". Letting go of a press in a row still opens the row's close-up.
 - **On:** Storage, a store's or a disk's close-up.
 
 ### Gauge
@@ -741,6 +744,7 @@ dial.
 - **Looks:** 48 ticks round three quarters of a circle, 2 px wide and 10 px long, filled to the
   share in `ink-1`, the rest in `line-2`; in the middle the share in `figure` and "of 4 TB" in
   `small` `ink-3`. Grey, unless a check watching it is failing or down, as the room meter.
+- **Behaves:** hover or a press shows the hover box, in the room meter's words for the same store.
 - **Reads aloud:** "Pool tank, 45 % full, 1.8 of 4 TB".
 - **On:** a store's close-up, a host's close-up.
 
@@ -792,6 +796,20 @@ the mockups' ring with its legend.
   `meta` `ink-3`, then each series as its dot, name in `small` `ink-2` and value in `meta`
   `ink-1`; then that moment's events in `small`.
 - **Behaves:** follows the pointer, flips sides at the edge, never covers the crosshair.
+
+### Hover box
+
+**For** the values of a chart or a meter with no crosshair, a result's time and a word's meaning:
+the one box every hover on the page shows.
+
+- **Looks:** as the moment's box, on `raised` with a `line-2` edge, `shadow-1`, `radius-3`, 12 px
+  inside: a title in `meta` `ink-3`, then any rows as the moment's, then a line in `small`.
+- **Behaves:** shows over the pointer, or under a finger while it presses, and under it where
+  there is no room above; the keyboard reaching what carries it shows it over that, and leaving
+  hides it. It never takes a press, so a row under it still opens.
+- **Reads aloud:** nothing of its own; what carries it says the same words to a screen reader.
+- **On:** every screen: result strips, Timeline lanes, figure hours, the room meter and gauge, a
+  switch front's ports, an address map's addresses.
 
 ### Legend
 
