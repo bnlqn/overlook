@@ -669,7 +669,7 @@ function tooltips() {
       ((tipped(el) && el.dataset.tip) ||
         el.querySelector(".strip > .spoken")?.innerHTML ||
         el.querySelector(".meter[data-tip]")?.dataset.tip);
-    // A click focuses what the keys reach too, and leaves a press's tooltip be.
+    // A click focuses what the keys reach too, and leaves a press's hover box be.
     if (!said) return;
     on = null;
     focused = el;

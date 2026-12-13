@@ -41,7 +41,7 @@ const AREA_FIGURES = {
         value: percentage(mean(busy)),
         label: { key: "tile.processor" },
         hours: levels[0]?.hours.map((_, i) => mean(levels.map((s) => s.hours[i]))),
-        said: percent,
+        said: outOfHundred,
       }
     );
   },
@@ -56,7 +56,7 @@ const AREA_FIGURES = {
         value: percentage(share(fullest)),
         label: { key: "tile.room", args: { name: fullest.name } },
         hours: fullest.charts[0]?.series[0].hours,
-        said: percent,
+        said: outOfHundred,
       }
     );
   },
@@ -81,7 +81,8 @@ const AREA_FIGURES = {
 
 const count = (n) => ({ key: "number", args: { n } });
 const percentage = (share) => ({ key: "percent", args: { n: Math.round(100 * share) } });
-const percent = (n) => percentage(n / 100);
+// A reading already out of a hundred, such as a processor's, said as a percentage.
+const outOfHundred = (n) => percentage(n / 100);
 const mean = (values) => values.reduce((sum, v) => sum + v, 0) / values.length;
 
 /**
@@ -654,8 +655,8 @@ const TICKS = 12;
  * An area's tile on the overview: its state, null while it is up or no check
  * judges it; what it holds, as texts; its one figure (AREA_FIGURES), with its
  * unit and label; its last hours, oldest first, null with no readings, and
- * each said as the figure is; and the one line at its foot, as texts said side by side, with the state whose
- * mark it has, or null.
+ * each said as the figure is; and the one line at its foot, as texts said
+ * side by side, with the state whose mark it has, or null.
  */
 function areaTile(area, tiles, notices, now) {
   const rows = rowsOf(area.lists, "client");
