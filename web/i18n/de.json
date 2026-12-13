@@ -1055,6 +1055,7 @@
   "store.section": "Datenspeicher",
   "store.room": "{used:bytes} von {size:bytes}",
   "store.room_used": "{n} % belegt · {free:bytes} von {size:bytes} frei",
+  "store.full_in": { "one": "in rund {n} Tag voll", "other": "in rund {n} Tagen voll" },
   "store.healthy": "Gesund",
   "store.unhealthy": "Ungesund",
   "store.fact.room": "Belegung",

@@ -299,14 +299,20 @@ export function meter({ used, total, tone }, n = 40, state = "", said = "") {
 
 /**
  * A store's room in words, for its meter and its gauge alike, so that the two
- * never disagree: how much is used, how much is free and its size.
+ * never disagree: how much is used, how much is free and its size, and about
+ * when it will be full where the memory forecasts it.
  */
-const roomSaid = ({ used, total }) =>
-  t("store.room_used", {
-    n: Math.round(100 * Math.min(1, used / total)),
-    free: Math.max(0, total - used),
-    size: total,
-  });
+const roomSaid = ({ used, total, fullIn }) =>
+  [
+    t("store.room_used", {
+      n: Math.round(100 * Math.min(1, used / total)),
+      free: Math.max(0, total - used),
+      size: total,
+    }),
+    fullIn && t("store.full_in", { n: fullIn }),
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
 /**
  * One share on its own, large: 48 ticks round three quarters of a circle,

@@ -744,7 +744,8 @@ hours.
   full when the memory can tell. In a right-aligned column the share after it takes the width of
   "100 %", so that every meter in the column starts at the same place.
 - **Behaves:** hover, a press or the keyboard reaching its row shows the hover box: "31 % used ·
-  11 TB free of 16 TB". Letting go of a press in a row still opens the row's close-up.
+  11 TB free of 16 TB", and " · full in about 40 days" after it when the memory forecasts it.
+  Letting go of a press in a row still opens the row's close-up.
 - **On:** Storage, a store's or a disk's close-up.
 
 ### Gauge

@@ -1267,6 +1267,12 @@
   "store.section": "Magazyny",
   "store.room": "{used:bytes} z {size:bytes}",
   "store.room_used": "{n}% zajęte · wolne {free:bytes} z {size:bytes}",
+  "store.full_in": {
+    "one": "zapełni się za około {n} dzień",
+    "few": "zapełni się za około {n} dni",
+    "many": "zapełni się za około {n} dni",
+    "other": "zapełni się za około {n} dnia"
+  },
   "store.healthy": "Sprawny",
   "store.unhealthy": "Niesprawny",
   "store.fact.room": "Zajętość",

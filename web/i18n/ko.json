@@ -970,6 +970,7 @@
   "store.section": "저장소",
   "store.room": "{size:bytes} 중 {used:bytes} 사용",
   "store.room_used": "{n}% 사용 · {size:bytes} 중 {free:bytes} 남음",
+  "store.full_in": "약 {n}일 후 가득 참",
   "store.healthy": "정상",
   "store.unhealthy": "비정상",
   "store.fact.room": "사용률",

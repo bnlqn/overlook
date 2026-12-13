@@ -580,23 +580,36 @@ test("a chore says what to do, and a certificate's how long is left", () => {
   assert.equal(choreName({ name: "Dust <it>" }), "Dust &lt;it&gt;", "the owner's own words say it already");
 });
 
-// The demo's backups store, at Backup Server: 1.24 TB used of 3.85 TB.
+// The demo's backups store, at Backup Server: 1.24 TB used of 3.85 TB, and
+// full in about 536 days at the rate its room grew over the month.
 const ROOM_SAID = "&lt;b&gt;32% used · 2.6 TB free of 3.8 TB&lt;/b&gt;";
+const FULL_SAID = "&lt;b&gt;32% used · 2.6 TB free of 3.8 TB · full in about 536 days&lt;/b&gt;";
 
-test("a store's Room meter says how much is used, how much is free and its size, on hover", () => {
-  const storage = demoArea("storage");
+// The backups store's meter's and gauge's hover words, in the demo, as edit
+// leaves it.
+function roomTips(edit) {
+  const storage = demoArea("storage", edit);
   const { body } = thingsTable(
     storage.lists.find((l) => l.kind === "store"),
     {},
   );
   const row = body.match(/<tr [^>]*data-id="Backup Server\/backups"[\s\S]*?<\/tr>/)[0];
-  assert.ok(row.includes(`class="meter tone-ink" data-tip="${ROOM_SAID}"`), row);
+  const gauge = thingView(thingCloseup(storage, "store", "Backup Server", "backups"));
+  return [
+    row.match(/class="meter tone-ink" data-tip="([^"]*)"/)?.[1],
+    gauge.match(/class="gauge[^"]*" [^>]*data-tip="([^"]*)"/)?.[1],
+  ];
+}
+
+// The demo as if its memory could forecast no store.
+const noForecast = (read) => JSON.parse(JSON.stringify(read, (k, v) => (k === "fullIn" ? undefined : v)));
+
+test("a store's Room meter and gauge say how much is used, how much is free and its size, on hover", () => {
+  assert.deepEqual(roomTips(noForecast), [ROOM_SAID, ROOM_SAID]);
 });
 
-test("a store's gauge says the same words as its meter", () => {
-  const html = thingView(thingCloseup(demoArea("storage"), "store", "Backup Server", "backups"));
-  assert.match(html, /class="gauge[^"]*" [^>]*data-tip="([^"]*)"/);
-  assert.equal(html.match(/class="gauge[^"]*" [^>]*data-tip="([^"]*)"/)[1], ROOM_SAID);
+test("a store's Room meter and gauge add when it will be full, only when the memory forecasts it", () => {
+  assert.deepEqual(roomTips(), [FULL_SAID, FULL_SAID]);
 });
 
 test("a store's close-up draws the room the memory kept, under Charts", () => {
