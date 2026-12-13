@@ -6,6 +6,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   bandRows,
+  choreControls,
+  decorate,
   dialog,
   headControls,
   offersFor,
@@ -240,6 +242,21 @@ test("signing out sends the session's token, and draws the page again only once 
   } finally {
     globalThis.fetch = realFetch;
     delete globalThis.location;
+    delete globalThis.document;
+  }
+});
+
+test("with nothing granted, the overview's rows and a problem's close-up draw, with no control on them", () => {
+  // What GET /controls answers with nothing granted, word for word.
+  const answer = '{"password":false,"signed":false,"offers":[],"running":[],"finished":[]}';
+  globalThis.document = { dispatchEvent() {} };
+  try {
+    use(JSON.parse(answer));
+    const chore = { kind: "guest", source: "Fixture", thing: "web", name: "Web server" };
+    assert.equal(choreControls(chore).acts, "");
+    // A close-up with nothing to add is left as it was, so it needs no panel.
+    decorate(null, { kind: "guest", source: "Fixture", id: "web", name: "Web server" });
+  } finally {
     delete globalThis.document;
   }
 });
