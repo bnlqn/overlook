@@ -330,6 +330,41 @@ function bubble(title, rows = [], note = "") {
 export const tip = (...said) => esc(bubble(...said));
 
 /**
+ * A mark of a chart the keyboard reaches, from a bubble's words: they show
+ * as its tooltip, and a screen reader hears them as its name. Of a row of
+ * them only the newest is a stop, and ← → move along the row (shell.js), so
+ * that a chart costs the keys one press of Tab.
+ */
+const keyedAttrs = (said, newest) =>
+  ` role="img" tabindex="${newest ? 0 : -1}" aria-label="${said
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/"/g, "&quot;")}" data-tip="${esc(said)}"`;
+
+// How many lines a lane cell's tooltip has before it counts the rest.
+const TOLD = 8;
+
+/**
+ * A lane cell's words, as the Timeline lanes and the headline's last 24 hours
+ * say them: when it was, each check that failed in it, and what happened.
+ */
+export function cellSaid(c) {
+  const said = [
+    ...c.checks.map((x) => {
+      const state =
+        c.state === "down" && x.outages.some((o) => o.from < c.to && (!o.to || o.to > c.from)) ? "down" : "failing";
+      return [TONE_COLOUR[TONE[state]], esc(x.name) + by(x), word(state)];
+    }),
+    ...(c.checks.length ? [] : [[TONE_COLOUR[TONE[c.state]], word(c.state), ""]]),
+    ...c.events.map((e) => ["", say(e.text) + by(e), clock(e.at)]),
+  ];
+  const over = said.length - TOLD;
+  const title = `${day(c.from)}, ${clock(c.from)} – ${clock(c.to)}`;
+  return bubble(title, said.slice(0, TOLD), over > 0 ? t("list.more", { n: over }) : "");
+}
+
+/**
  * The last RECENT results, a cell each, the newest at the right: grey for one
  * that passed, yellow for one that failed and ember for one its check engine
  * had alerted on, or an empty one where there's no result yet.
@@ -2053,23 +2088,29 @@ export function lastDay({ hours, problems, ms, failing }) {
     ...(problems ? [t("week.problems", { n: problems }), t("week.in_all", { ms })] : [t("week.no_problems")]),
     ...(failing ? [t("status.day_failing", { n: failing })] : []),
   ];
-  const cells = hours.map((h) => `<i class="${h.state ?? "unknown"}"></i>`);
+  const cells = hours.map((h, i) => {
+    const state = h.state ?? "unknown";
+    const words = cellSaid({ from: h.at, to: h.to, state, checks: h.checks, events: [] });
+    return `<i class="${state}"${keyedAttrs(words, i === hours.length - 1)}></i>`;
+  });
   const ticks = [0, 6, 12, 18].map((i) => `<span>${clock(hours[i].at)}</span>`);
   return `<p class="eyebrow">${t("status.day")}</p><span class="spoken">${said.join(" · ")}</span>
-    <div class="cells" aria-hidden="true">${cells.join("")}</div>
+    <div class="cells">${cells.join("")}</div>
     <div class="ticks" aria-hidden="true">${ticks.join("")}<span>${t("status.now")}</span></div>`;
 }
 
 /**
  * Hours as ticks, grey with the newest in ink, the highest the full height.
- * Each brings its tooltip, from tips.
+ * Each brings its tooltip, from tips, as a bubble's words; keyed, the keys
+ * reach them too and a screen reader hears each.
  */
-export function hourTicks(hours, tips = []) {
+export function hourTicks(hours, tips = [], keyed = false) {
   const max = Math.max(...hours) || 1;
-  const ticks = hours.map(
-    (v, i) => `<i style="--h:${(Math.max(0, v) / max).toFixed(2)}"${tips[i] ? ` data-tip="${tips[i]}"` : ""}></i>`,
-  );
-  return `<span class="tk" aria-hidden="true">${ticks.join("")}</span>`;
+  const ticks = hours.map((v, i) => {
+    const said = !tips[i] ? "" : keyed ? keyedAttrs(tips[i], i === hours.length - 1) : ` data-tip="${esc(tips[i])}"`;
+    return `<i style="--h:${(Math.max(0, v) / max).toFixed(2)}"${said}></i>`;
+  });
+  return `<span class="tk"${keyed ? "" : ' aria-hidden="true"'}>${ticks.join("")}</span>`;
 }
 
 /** A value as a figure shows it: its number, then what follows the number smaller, such as % or days. */
@@ -2078,17 +2119,26 @@ const figured = (value) => say(value).replace(/([^\d]+)$/, "<small>$1</small>");
 /**
  * An area's tile on the overview, which opens the area: its icon in a box,
  * its name, what it holds and, where it isn't up, its state; its one figure
- * beside the ticks of its last hours; and a line at its foot, its worst.
+ * beside the ticks of its last hours, each saying its hour in a figure's
+ * hours' words; and a line at its foot, its worst. The area's name is the link,
+ * stretched over the tile, so that the ticks the keys reach aren't inside it.
  */
-export function areaTile({ area, state, holds, figure, ticks, foot }) {
+export function areaTile({ area, state, holds, figure, ticks, said, foot }, now) {
   const { icon, href } = PAGES.find((p) => p.area === area);
   const what = figure
     ? `<span class="tv">${figured(figure.value)}${figure.unit ? `<small> ${say(figure.unit)}</small>` : ""}</span><span class="tl">${say(figure.label)}</span>`
     : "";
-  return `<a class="area-tile" data-area="${area}" href="${to(href)}">
-    <span class="tile-h"><span class="ibox">${svg(icon)}</span><span class="nm"><b>${t(`area.${area}`)}</b><span>${sideBySide(holds.map(say))}</span></span>${state ? statePill(state) : ""}</span>
-    ${what}${ticks ? hourTicks(ticks) : ""}
-    <span class="ts">${foot.mark ? stateIcon(foot.mark, true, 12) : ""}<span>${foot.text.map(say).join(" · ")}</span></span></a>`;
+  const tips = (said || []).map((v, k) =>
+    bubble(
+      hourTitle(hourStart(k, said.length, now)),
+      [[HOURS, say(figure.label), say(v)]],
+      k === said.length - 1 ? t("chart.so_far") : "",
+    ),
+  );
+  return `<div class="area-tile" data-area="${area}">
+    <span class="tile-h"><span class="ibox">${svg(icon)}</span><span class="nm"><a href="${to(href)}"><b>${t(`area.${area}`)}</b></a><span>${sideBySide(holds.map(say))}</span></span>${state ? statePill(state) : ""}</span>
+    ${what}${ticks ? hourTicks(ticks, tips, true) : ""}
+    <span class="ts">${foot.mark ? stateIcon(foot.mark, true, 12) : ""}<span>${foot.text.map(say).join(" · ")}</span></span></div>`;
 }
 
 /** A figure's hours as series: its own, then the part within them, if any. */
@@ -2163,9 +2213,9 @@ function countRows(series, colours, i, sources = []) {
   return [...rows.reverse(), ...sources.map((s) => ["", esc(s.name), number(s.hours[i])])];
 }
 
-/** An hour's tooltip, for a figure's sparkline: when it was, and what it counted. */
+/** An hour's words, for a figure's sparkline: when it was, and what it counted. */
 export const hourTip = (series, colours, i, from, { last = false } = {}) =>
-  tip(hourTitle(from), countRows(series, colours, i), last ? t("chart.so_far") : "");
+  bubble(hourTitle(from), countRows(series, colours, i), last ? t("chart.so_far") : "");
 
 // An hour's title: "14:00 – 15:00", after its day over a long chart.
 const hourTitle = (from, long = false) => `${long ? `${day(from)}, ` : ""}${clock(from)} – ${clock(+from + 3600e3)}`;

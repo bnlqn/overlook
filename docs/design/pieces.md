@@ -304,8 +304,11 @@ filter.
     `between`.
   - **All quiet**, no tile: "All quiet for 12 days." on the canvas, its full stop in `ink-1`,
     and nothing round it.
-- **Behaves:** a change of state brings the arrival wash.
-- **Reads aloud:** the page's first heading; changes announced politely.
+- **Behaves:** a change of state brings the arrival wash. Each hour of the lane answers a hover,
+  a press and keyboard focus in the Lanes' words: the hour, and each check that failed in it.
+  The lane is one stop for Tab, at the newest hour; ← → move along it.
+- **Reads aloud:** the page's first heading; changes announced politely. Each hour of the lane
+  says its words when the keys reach it.
 - **Phone:** `headline` drops to 30/34 and the heading beneath it to 20/28; the lane goes
   under the sentence.
 - **On:** the overview.
@@ -381,9 +384,13 @@ mockups' tile of one figure.
   - **Its foot**, under a line-1 rule: one line in `small` `ink-3`, the worst there is to say:
     its problem, its failing check, a source that didn't answer, its notice, or what is new
     ("3 new clients this week"), each with its icon, or else how its checks are.
-- **Behaves:** the whole tile opens the area. With no reading of its hours it has no ticks, and
-  an area with nothing in it has no tile.
-- **Reads aloud:** "Network, degraded: 41 % of lookups blocked, 3 new clients this week".
+- **Behaves:** the whole tile opens the area, its name the link stretched over it, but for its
+  ticks: each answers a hover, a press and keyboard focus with its hour in the Figure's words
+  ("14:00 – 15:00 · lookups blocked 212"). The ticks are one stop for Tab, at the newest hour;
+  ← → move along them. With no reading of its hours it has no ticks, and an area with nothing
+  in it has no tile.
+- **Reads aloud:** "Network, degraded: 41 % of lookups blocked, 3 new clients this week"; each
+  tick says its hour when the keys reach it.
 - **Phone:** the tiles stack, full width, their ticks kept.
 - **On:** the overview.
 
