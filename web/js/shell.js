@@ -676,7 +676,7 @@ function tooltips() {
     placeFocused();
   });
   document.addEventListener("focusout", () => focused && hide());
-  // A chart's marks are one stop for Tab, and ← → Home End move along them.
+  // A chart's marks are one stop for Tab, and the arrow keys, Home and End move along them.
   document.addEventListener("keydown", (e) => {
     const el = e.target;
     if (!el.matches?.('[role="img"][tabindex]')) return;

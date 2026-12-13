@@ -332,8 +332,8 @@ export const tip = (...said) => esc(bubble(...said));
 /**
  * A mark of a chart the keyboard reaches, from a bubble's words: they show
  * as its tooltip, and a screen reader hears them as its name. Of a row of
- * them only the newest is a stop, and ← → move along the row (shell.js), so
- * that a chart costs the keys one press of Tab.
+ * them only the newest is a stop, and the arrow keys move along the row
+ * (shell.js), so that a chart costs the keys one press of Tab.
  */
 const keyedAttrs = (said, newest) =>
   ` role="img" tabindex="${newest ? 0 : -1}" aria-label="${said
