@@ -1,8 +1,26 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ago, autonym, bytes, drawnAt, matches, ms, say, setWords, span, t, viewerLanguage, when } from "../js/text.js";
+import {
+  age,
+  ago,
+  autonym,
+  bytes,
+  drawnAt,
+  matches,
+  ms,
+  say,
+  setWords,
+  span,
+  speed,
+  stamp,
+  t,
+  tabTitle,
+  viewerLanguage,
+  when,
+} from "../js/text.js";
 
 const en = {
+  "span.seconds": "{n} s",
   "span.minutes": "{n} min",
   "span.hours": "{n} h",
   "span.days": { one: "{n} day", other: "{n} days" },
@@ -11,6 +29,9 @@ const en = {
   "when.today": "today, {at:clock}",
   "when.yesterday": "yesterday, {at:clock}",
   ms: "{n} ms",
+  "front.mbit": "{n} Mbit/s",
+  "front.gbit": "{n} Gbit/s",
+  link: "Down {down:speed}, up {up:speed}",
   "ms.under": "&lt;1 ms",
   back: "<b>{name}</b> came back after {ms:span}",
   count: "{n}",
@@ -78,6 +99,21 @@ test("⌘K matches the letters typed, in order, whatever their case and accents"
   assert.ok(!matches("span", "DNS", "gatus"));
 });
 
+test("a reading's age is in seconds under a minute, then a span", () => {
+  setWords(en, {}, "en");
+  assert.equal(age(0), "0 s");
+  assert.equal(age(12.9e3), "12 s");
+  assert.equal(age(59e3), "59 s");
+  assert.equal(age(60e3), "1 min");
+  assert.equal(age(-3e3), "0 s", "a clock that is a little behind never reads a negative age");
+});
+
+test("a link's speed is in Gbit/s from a thousand Mbit/s, in a message too", () => {
+  setWords(en, {}, "en");
+  assert.deepEqual([100, 1000, 2500].map(speed), ["100 Mbit/s", "1 Gbit/s", "2.5 Gbit/s"]);
+  assert.equal(t("link", { down: 1200, up: 489 }), "Down 1.2 Gbit/s, up 489 Mbit/s");
+});
+
 test("spans, sizes and response times", () => {
   setWords(en, {}, "en");
   assert.equal(span(37 * 60e3), "37 min");
@@ -105,6 +141,14 @@ test("moments, from now", () => {
   assert.match(when(new Date(2026, 9, 20, 9, 30), now), /20 Oct/);
 });
 
+test("an event's time is the clock today, the weekday this week and the day before", () => {
+  setWords(en, {}, "en-GB");
+  const now = new Date(2026, 9, 28, 15, 0);
+  assert.equal(stamp(new Date(2026, 9, 28, 14, 5), now), "14:05");
+  assert.equal(stamp(new Date(2026, 9, 27, 23, 40), now), "Tue 23:40");
+  assert.match(stamp(new Date(2026, 9, 20, 9, 30), now), /^20 Oct$/);
+});
+
 test("a message's moment counts from the moment the page is drawn for", () => {
   setWords({ ...en, since: "since {at:when}" }, {}, "en-GB");
   drawnAt(+new Date(2026, 9, 28, 15, 0));
@@ -125,4 +169,12 @@ test("the footer names each language as it names itself, and keeps a browser's r
   assert.equal(viewerLanguage("pt", "en-US"), "pt-BR", "its numbers and dates as its words");
   assert.equal(viewerLanguage("zh", "fr"), "zh-Hans");
   assert.equal(viewerLanguage("xx", "en-GB"), "en-GB", "one the page doesn't speak is no choice");
+});
+
+test("the tab title is the number of problems, then Overlook, an area page's name first", () => {
+  setWords({ title: "Overlook" }, {}, "en-GB");
+  assert.equal(tabTitle(0), "Overlook");
+  assert.equal(tabTitle(3), "(3) Overlook");
+  assert.equal(tabTitle(1, "Network"), "(1) Network · Overlook");
+  assert.equal(tabTitle(0, "Network"), "Network · Overlook");
 });

@@ -1,6 +1,8 @@
 {
   "at": "2026-10-28T09:30:00Z",
-  "sources": [{ "name": "Gatus", "adapter": "gatus", "kind": "checkengine", "answered": true }],
+  "sources": [
+    { "name": "Gatus", "adapter": "gatus", "kind": "checkengine", "icon": "gatus.svg", "answered": true, "took": 227 }
+  ],
   "checks": [
     {
       "key": "apps_photos",
@@ -124,7 +126,47 @@
     { "area": "servers", "state": "unknown", "sources": ["Gatus"] },
     { "area": "network", "state": "unknown", "sources": ["Gatus"] },
     { "area": "storage", "state": "unknown", "sources": ["Gatus"] },
-    { "area": "apps", "state": "up", "sources": ["Gatus"] }
+    { "area": "apps", "state": "up", "sources": ["Gatus"] },
+    { "area": "security", "state": "unknown", "sources": ["Gatus"] }
+  ],
+  "findings": [
+    {
+      "kind": "sources",
+      "address": "checks/sources",
+      "fails": false,
+      "says": {
+        "key": "finding.sources.ok"
+      }
+    },
+    {
+      "kind": "new-clients",
+      "address": "checks/new-clients",
+      "fails": true,
+      "unavailable": true,
+      "says": {
+        "key": "finding.nomemory"
+      }
+    },
+    {
+      "kind": "notices",
+      "address": "checks/notices/servers",
+      "fails": false,
+      "says": {
+        "key": "finding.notices.ok",
+        "args": {
+          "area": "servers"
+        }
+      }
+    },
+    {
+      "kind": "room",
+      "address": "checks/room?days=14",
+      "fails": true,
+      "unavailable": true,
+      "says": {
+        "key": "finding.nomemory"
+      }
+    }
   ],
   "homelab": { "state": "up" }
 }

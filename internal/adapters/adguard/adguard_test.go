@@ -3,11 +3,18 @@ package adguard
 import (
 	"context"
 	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"slices"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
 	"github.com/bnlqn/overlook/internal/adapters/adaptertest"
+	"github.com/bnlqn/overlook/internal/control"
+	"github.com/bnlqn/overlook/internal/fetch"
 	"github.com/bnlqn/overlook/internal/snapshot"
 )
 
@@ -24,7 +31,7 @@ func TestRead(t *testing.T) {
 		if err := c.Check(); err != nil {
 			t.Fatal(err)
 		}
-		p, err := Read(context.Background(), c, recorded)
+		p, err := Read(snapshot.WithLookups(context.Background(), true), c, recorded)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -139,6 +146,50 @@ func TestConfigCheck(t *testing.T) {
 	}
 }
 
+// Pausing blocking is POST /control/protection with a fixed body, sent with
+// the user and password and nothing else, and it is said to have happened only
+// when the status says so: never from the answer to the request (ADR 0021).
+func TestPauseControls(t *testing.T) {
+	t.Parallel()
+	c := Config{URL: "http://dns.example.com", User: "overlook", Password: "s3cret", Control: control.Grant{"gentle"}}
+	if err := c.Check(); err != nil {
+		t.Fatal(err)
+	}
+	s := Adapter.Source(c)
+	adaptertest.Controls(t, s)
+	adaptertest.ControlWords(t, "adguard", s)
+	pause, resume := s.Controls[0], s.Controls[1]
+	if pause.ID != "pause" || pause.Level != fetch.Gentle || pause.Path != "/control/protection" || pause.Body != `{"enabled":false,"duration":600000}` || pause.Undo != "resume" || pause.Kind != "resolver" {
+		t.Fatalf("%+v", pause)
+	}
+	if resume.ID != "resume" || resume.Body != `{"enabled":true}` || resume.Undo != "" {
+		t.Fatalf("%+v", resume)
+	}
+	for _, tc := range []struct {
+		c       fetch.Control
+		status  string
+		done    bool
+		said    string
+		explain string
+	}{
+		{pause, `{"protection_enabled":false,"protection_disabled_duration":598000}`, true, "adguard.control.pause.done", "paused"},
+		{pause, `{"protection_enabled":true,"protection_disabled_duration":0}`, false, "", "still on"},
+		{resume, `{"protection_enabled":true,"protection_disabled_duration":0}`, true, "adguard.control.resume.done", "back on"},
+		{resume, `{"protection_enabled":false,"protection_disabled_duration":5000}`, false, "", "still paused"},
+	} {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write([]byte(tc.status)) }))
+		cc := Config{URL: srv.URL}
+		if err := cc.Check(); err != nil {
+			t.Fatal(err)
+		}
+		got := tc.c.Check(context.Background(), cc.source, "AdGuard Home")
+		srv.Close()
+		if got.Done != tc.done || got.Said != tc.said {
+			t.Errorf("%s: %+v", tc.explain, got)
+		}
+	}
+}
+
 // An odd item in one of its answers costs a row, never the source.
 func TestBend(t *testing.T) {
 	t.Parallel()
@@ -149,7 +200,7 @@ func TestBend(t *testing.T) {
 			if err := c.Check(); err != nil {
 				return snapshot.Parts{}, err
 			}
-			one, err := Read(context.Background(), c, recorded)
+			one, err := Read(snapshot.WithLookups(context.Background(), true), c, recorded)
 			if err != nil {
 				return snapshot.Parts{}, err
 			}
@@ -157,4 +208,45 @@ func TestBend(t *testing.T) {
 		}
 		return p, nil
 	})
+}
+
+// With lookups off AdGuard Home's clients are not asked for, and the top
+// clients its statistics hold are dropped at once: no section shows them. On,
+// both are as they always were (ADR 0025).
+func TestTopClientsAreKeptOnlyWithLookupsOn(t *testing.T) {
+	t.Parallel()
+	for _, on := range []bool{false, true} {
+		var mu sync.Mutex
+		var asked []string
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			mu.Lock()
+			asked = append(asked, r.URL.Path)
+			mu.Unlock()
+			body, err := os.ReadFile(filepath.Join("testdata", "primary", filepath.FromSlash(r.URL.Path)+".json"))
+			if err != nil {
+				http.NotFound(w, r)
+				return
+			}
+			_, _ = w.Write(body)
+		}))
+		c := Config{URL: srv.URL, User: "overlook", Password: "s3cret"}
+		if err := c.Check(); err != nil {
+			t.Fatal(err)
+		}
+		p, err := Read(snapshot.WithLookups(context.Background(), on), c, recorded)
+		srv.Close()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := slices.Contains(asked, "/control/clients"); got != on {
+			t.Errorf("lookups on: %v, but the clients asked for: %v", on, got)
+		}
+		shown := slices.ContainsFunc(p.Sections, func(s snapshot.Section) bool { return s.Title.Key == "resolver.top_clients" })
+		if shown != on {
+			t.Errorf("lookups on: %v, but the top clients shown: %v", on, shown)
+		}
+		if !slices.ContainsFunc(p.Sections, func(s snapshot.Section) bool { return s.Title.Key == "resolver.top_domains" }) {
+			t.Error("the domains are shown whatever the switch says")
+		}
+	}
 }

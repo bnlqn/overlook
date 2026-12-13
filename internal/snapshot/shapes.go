@@ -2,8 +2,9 @@ package snapshot
 
 import "time"
 
-// Areas are the four fixed parts of a homelab, in the page's order (ADR 0001).
-var Areas = []string{"servers", "network", "storage", "apps"}
+// Areas are the five fixed parts of a homelab, in the page's order (ADR 0001,
+// ADR 0024).
+var Areas = []string{"servers", "network", "storage", "apps", "security"}
 
 // Tones are the colours a value may ask for; empty is the page's own.
 var Tones = []string{"", "green", "orange", "red", "blue", "gray"}
@@ -162,13 +163,142 @@ type Row struct {
 	// Meters are drawn under the row side by side, each with its label, as
 	// a figure's are, such as a host's processor and memory.
 	Meters []Meter `json:"meters,omitempty"`
+	// Thing says the row is a thing that opens on its own, in a close-up.
+	Thing *Thing `json:"thing,omitempty"`
+	// To is where a route sends what it receives, such as
+	// http://10.0.20.14:80, which its close-up says.
+	To *Text `json:"to,omitempty"`
 	// on is a store's On, kept for the reader, which leaves the row out
 	// while a source of that adapter answers.
 	on string
+	// asked is a resolver's top client: the address its lookups came from,
+	// kept for the reader, which gives them to the client that holds it
+	// once the owner turns lookups on (ADR 0025).
+	asked *asked
 }
 
-// Meter is how full something is. With no tone it's blue, turning orange
-// past 80% and red past 90%, as a disk's does.
+// asked is the lookups a resolver says came from one address, over how long
+// its statistics reach.
+type asked struct {
+	address string
+	n       int
+	over    time.Duration
+}
+
+// ThingKinds are the kinds of thing a row may be, in the order the page lists
+// them: the Network area's, then Storage's, then Servers' hosts and guests.
+var ThingKinds = []string{"client", "device", "port", "wifi", "segment", "store", "backup", "backuprun", "folder", "host", "guest", "certificate"}
+
+// Thing is what a row says of the thing it is: the identifier its source
+// gives it, which survives a restart and is its address with its source's name
+// (ADR 0018 (ties)), the facts its list shows as columns and its close-up as lines,
+// and its ties to other things of the same source, which only the source says.
+type Thing struct {
+	Kind string `json:"kind"`
+	ID   string `json:"id"`
+	// Is says which sort of its kind a thing is where its source does, such
+	// as a guest that is a vm, an lxc container or a docker container.
+	Is string `json:"is,omitempty"`
+	// Host is the ID of the host a guest runs on and Stack the stack it was
+	// started with, each only as its source says.
+	Host  string `json:"host,omitempty"`
+	Stack string `json:"stack,omitempty"`
+	// Uptime is how long it has been up, in milliseconds, where its source
+	// says.
+	Uptime int64  `json:"uptime,omitempty"`
+	Facts  []Fact `json:"facts,omitempty"`
+	Ties   []Tie  `json:"ties,omitempty"`
+	// Uplink is what a device joins the network through, and Ports every port
+	// it has, the empty ones too, each where its source says.
+	Uplink *Uplink `json:"uplink,omitempty"`
+	Ports  []Port  `json:"ports,omitempty"`
+	// Range is a segment's addresses, where its source says.
+	Range *Range `json:"range,omitempty"`
+	// Kept says that a client's address is kept for it alone.
+	Kept bool `json:"kept,omitempty"`
+	// Address is the IP address a client holds now, where its source says,
+	// which a resolver's lookups are tied by (ADR 0025).
+	Address string `json:"address,omitempty"`
+	// Lookups are the lookups of a resolver tied to a client by its address,
+	// which the reader gives only while the owner has them on.
+	Lookups []Lookups `json:"lookups,omitempty"`
+	// Seen is what Overlook's memory knows of a client; none where there is
+	// no memory (ADR 0022).
+	Seen *Seen `json:"seen,omitempty"`
+	// Charts are what the memory keeps by the hour of it where its source
+	// keeps none, such as a store's room, over as many hours as it has.
+	Charts []Chart `json:"charts,omitempty"`
+}
+
+// Uplink is the ID of the device another joins through and the number of the
+// port it is plugged into there, 0 where it joins by radio or its source
+// doesn't say. It may be the last one known of a device that is gone.
+type Uplink struct {
+	Device string `json:"device"`
+	Port   int    `json:"port,omitempty"`
+}
+
+// Port is one port of a device, by its number. ID is that of the port's own
+// thing, which only a port with a link has; Speed is the link's, in Mbit/s,
+// and PoE says that the port powers what is plugged in.
+type Port struct {
+	N     int    `json:"n"`
+	ID    string `json:"id,omitempty"`
+	Speed int    `json:"speed,omitempty"`
+	PoE   bool   `json:"poe,omitempty"`
+}
+
+// Range is a segment's IPv4 addresses, as 192.0.2.0/24: Own is the address
+// the gateway holds in it, and From and To the first and the last DHCP hands
+// out, empty where it hands out none.
+type Range struct {
+	Net  string `json:"net"`
+	Own  string `json:"own,omitempty"`
+	From string `json:"from,omitempty"`
+	To   string `json:"to,omitempty"`
+}
+
+// Lookups are the lookups one resolver counted from the address a client
+// holds: N of them over Over milliseconds, through the resolver named Source.
+type Lookups struct {
+	Source string `json:"source"`
+	N      int    `json:"n"`
+	Over   int64  `json:"over"`
+}
+
+// NewFor is how long after it was first seen a client is new, unless the
+// owner has said it is known.
+const NewFor = 7 * 24 * time.Hour
+
+// Seen is when a client was first and last seen, whether it is new, and
+// whether it was online in each hour of the last week, oldest first, ending
+// with this one.
+type Seen struct {
+	First time.Time `json:"first"`
+	Last  time.Time `json:"last"`
+	New   bool      `json:"new,omitempty"`
+	Hours []bool    `json:"hours"`
+}
+
+// Fact is one line of a thing and one column of its list. Its Label's key,
+// which is also its column's identifier in the address, must be the same on
+// every thing of its kind.
+type Fact struct {
+	Label Text `json:"label"`
+	Value Text `json:"value"`
+}
+
+// Tie joins a thing to another of its source, a client to the port it is on:
+// Role says what the other is to it, as a message.
+type Tie struct {
+	Kind string `json:"kind"`
+	ID   string `json:"id"`
+	Role Text   `json:"role"`
+}
+
+// Meter is how full something is. It is grey however full, since Overlook
+// draws no line of its own for too full; its tone is orange or red where a
+// source says it is a problem, and any other tone is drawn grey.
 type Meter struct {
 	// Label names a figure's meter, such as Battery; a row's meter has the
 	// row's title.
@@ -189,8 +319,8 @@ type Figure struct {
 	Unit   *Text   `json:"unit,omitempty"`
 	Detail *Text   `json:"detail,omitempty"`
 	Tone   string  `json:"tone,omitempty"`
-	// Hours are the last 24 hours, oldest first, ending with this one: a
-	// line under the figure, and a chart of their own on the overview.
+	// Hours are the last 24 hours, oldest first, ending with this one:
+	// ticks under the figure, and a chart of their own on the overview.
 	Hours []float64 `json:"hours,omitempty"`
 	// Within is the part of each of the hours its label names, such as the
 	// blocked lookups.
@@ -208,6 +338,9 @@ type Figure struct {
 	// Meters are drawn under the figure, each with its label, such as a
 	// battery's charge.
 	Meters []Meter `json:"meters,omitempty"`
+	// Added is what it grew by on each of the last days, where its source
+	// says, such as the photos added.
+	Added *Added `json:"added,omitempty"`
 	// Adds says the page may add it up with the others that add up and share
 	// its label key, such as two resolvers' lookups: their values, their
 	// hours and the parts within them hour by hour, their meters, and the
@@ -217,6 +350,13 @@ type Figure struct {
 	// Source is the name of the source it came from, which the reader fills
 	// in, as the config gives it.
 	Source string `json:"source"`
+}
+
+// Added is what a figure grew by on each of the last days, by its source's
+// days, oldest first, the last today's so far.
+type Added struct {
+	Label Text      `json:"label"`
+	Days  []float64 `json:"days"`
 }
 
 // Share is one part of a figure, such as one person's photos. Its width in
@@ -241,6 +381,10 @@ type Event struct {
 	// Source is the name of the source it came from, which the reader fills
 	// in, as the config gives it.
 	Source string `json:"source"`
+	// Control says the event is a line of the record: a control asked for,
+	// refused, done or failed (ADR 0021), and Who is who asked.
+	Control bool   `json:"control,omitempty"`
+	Who     string `json:"who,omitempty"`
 }
 
 // Update is one waiting for the owner's merge.
@@ -248,6 +392,9 @@ type Update struct {
 	Name string    `json:"name"`
 	URL  string    `json:"url"`
 	At   time.Time `json:"at"`
+	// Source is the name of the source it waits in, such as GitHub, which
+	// the reader fills in, as the config gives it.
+	Source string `json:"source"`
 }
 
 // Parts are what one source gives back, in Overlook's shapes.
@@ -277,9 +424,14 @@ type Link struct {
 	// down or unknown, and unknown with none.
 	State       string `yaml:"-" json:"state"`
 	Description string `yaml:"description" json:"description,omitempty"`
-	// Color tints its tile, as #rgb or #rrggbb.
+	// Color is read so that an old config still loads; the page no longer draws
+	// it, since colour means a state and nothing else (ADR 0029).
 	Color string `yaml:"color" json:"color,omitempty"`
 }
+
+// ChoreKinds are the kinds of chore an adapter may name, beside none, each of
+// which the page has a group for.
+var ChoreKinds = []string{"update", "request", "adopt", "accept", "certificate", "battery"}
 
 // Chore is something the owner does while nothing is broken, which is done
 // in the source it waits in, never on the page: one kept on a to-do list,
@@ -296,4 +448,14 @@ type Chore struct {
 	// Source is the name of the source it waits in, such as a to-do list or
 	// Seerr, which the reader fills in, as the config gives it.
 	Source string `json:"source"`
+	// Until is the day a certificate to renew ends, as From is written.
+	Until string `json:"until,omitempty"`
+	// Kind says what there is to do, one of ChoreKinds, for the page to group
+	// it by and put in words: a certificate to renew, an update to install, a
+	// device to adopt or accept, a request to answer, or a battery to change,
+	// whose name says it; with none, it is the owner's own. Thing is the
+	// source's own id of it, such as a request's number, where the source has a
+	// control that acts on that kind (ADR 0021).
+	Kind  string `json:"kind,omitempty"`
+	Thing string `json:"thing,omitempty"`
 }

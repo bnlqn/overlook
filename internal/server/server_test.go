@@ -4,8 +4,10 @@ import (
 	"encoding/json"
 	"fmt"
 	"io/fs"
+	"maps"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -35,19 +37,29 @@ func TestRoutes(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, "overlook.yaml"), []byte("apps: []"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	h, err := New(config.Config{}, dir)
+	h, err := New(t.Context(), config.Config{}, dir)
 	if err != nil {
 		t.Fatal(err)
 	}
 	for path, want := range map[string]string{
-		"/":                "<main",
-		"/network":         `src="js/area.js"`,
-		"/js/text.js":      "export function t",
-		"/custom.css":      "body{}",
-		"/icons/gatus.svg": "<svg",
-		"/i18n/en.json":    `"title":"Overlook"`,
-		"/i18n/fr.json":    `"title": "`,
-		"/i18n/nl.json":    `{}`, // a language with no translation yet
+		"/":                 "<main",
+		"/network":          `src="js/area.js"`,
+		"/network/clients":  `src="../js/area.js"`,
+		"/servers/hosts":    `src="../js/area.js"`,
+		"/servers/guests":   `src="../js/area.js"`,
+		"/servers/stacks":   `src="../js/area.js"`,
+		"/checks":           `src="js/checks.js"`,
+		"/checks/unwatched": `src="../js/checks.js"`,
+		"/checks/findings":  `src="../js/checks.js"`,
+		"/chores":           `src="js/chores.js"`,
+		"/timeline":         `src="js/timeline.js"`,
+		"/js/text.js":       "export function t",
+		"/custom.css":       "body{}",
+		"/tokens.css":       "--o-canvas:",
+		"/icons/gatus.svg":  "<svg",
+		"/i18n/en.json":     `"title":"Overlook"`,
+		"/i18n/fr.json":     `"title": "`,
+		"/i18n/nl.json":     `{}`, // a language with no translation yet
 		// What installs the page on a phone, from Overlook itself, at an
 		// address relative to the page's own.
 		"/manifest.json":        `"start_url": "./"`,
@@ -58,10 +70,17 @@ func TestRoutes(t *testing.T) {
 			t.Errorf("%s: %d, want %q", path, rec.Code, want)
 		}
 		// Its own scripts only, and framed only from its own address, as Home
-		// Assistant's sidebar frames it (ADR 0019).
+		// Assistant's sidebar frames it (ADR 0019 (Home Assistant)).
 		if csp := rec.Header().Get("Content-Security-Policy"); !strings.Contains(csp, "script-src 'self';") || !strings.HasSuffix(csp, "frame-ancestors 'self'") {
 			t.Errorf("%s: no policy: %q", path, csp)
 		}
+	}
+	// The owner's custom.css comes last, so it can change what the tokens and
+	// the stylesheet set.
+	page := get(t, h, "/").Body.String()
+	tokens, style, custom := strings.Index(page, `href="tokens.css"`), strings.Index(page, `href="style.css"`), strings.Index(page, `href="custom.css"`)
+	if tokens < 0 || tokens > style || style > custom {
+		t.Errorf("stylesheets in the wrong order: tokens %d, style %d, custom %d", tokens, style, custom)
 	}
 	// /setup too, which a setup page still open asks for until Overlook is
 	// back with its config.
@@ -69,6 +88,70 @@ func TestRoutes(t *testing.T) {
 		if rec := get(t, h, path); rec.Code != http.StatusNotFound && rec.Code != http.StatusBadRequest {
 			t.Errorf("%s: %d, want nothing", path, rec.Code)
 		}
+	}
+}
+
+// Every page works under a path a proxy gives it, as Home Assistant's ingress
+// does (ADR 0019 (Home Assistant)): each address in a page, resolved against the page's own,
+// reaches a file, however deep the page is.
+func TestPagesUnderAPath(t *testing.T) {
+	t.Parallel()
+	h, err := New(t.Context(), config.Config{}, t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	const prefix = "/api/hassio_ingress/0a1b2c3d"
+	under := http.StripPrefix(prefix, h)
+	attribute := regexp.MustCompile(`(?:href|src)="([^"#]*)"`)
+	pages := slices.Sorted(maps.Keys(web.Pages))
+	for _, address := range append(pages, "") {
+		base, err := url.Parse("http://host" + prefix + "/" + address)
+		if err != nil {
+			t.Fatal(err)
+		}
+		rec := get(t, under, base.Path)
+		if rec.Code != http.StatusOK {
+			t.Errorf("%s: %d", address, rec.Code)
+			continue
+		}
+		for _, m := range attribute.FindAllStringSubmatch(rec.Body.String(), -1) {
+			ref, err := base.Parse(m[1])
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !strings.HasPrefix(ref.Path, prefix+"/") {
+				t.Errorf("%s: %q leaves the path it is under, for %s", address, m[1], ref.Path)
+				continue
+			}
+			if got := get(t, under, ref.Path); got.Code != http.StatusOK {
+				t.Errorf("%s: %q is %d at %s", address, m[1], got.Code, ref.Path)
+			}
+		}
+	}
+}
+
+// The pages the server has are the areas', their lists, the checks, the
+// chores and the timeline, and the page's own table of pages names no other.
+func TestPagesAreServed(t *testing.T) {
+	t.Parallel()
+	for _, area := range snapshot.Areas {
+		if _, ok := web.Pages[area]; !ok {
+			t.Errorf("no page for the %s area", area)
+		}
+	}
+	shell, err := os.ReadFile("../../web/js/pages.js")
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := 0
+	for _, m := range regexp.MustCompile(`href: "([^"]+)"`).FindAllStringSubmatch(string(shell), -1) {
+		found++
+		if _, ok := web.Pages[m[1]]; !ok {
+			t.Errorf("js/pages.js has %q, which the server doesn't serve", m[1])
+		}
+	}
+	if found != len(web.Pages) {
+		t.Errorf("js/pages.js names %d pages, the server serves %d", found, len(web.Pages))
 	}
 }
 
@@ -85,7 +168,7 @@ func TestSnapshot(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	h, err := New(c, dir)
+	h, err := New(t.Context(), c, dir)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -96,6 +179,60 @@ func TestSnapshot(t *testing.T) {
 	}
 	if len(snap.Sources) != 1 || snap.Sources[0].Answered || rec.Header().Get("Cache-Control") != "no-store" {
 		t.Errorf("Gatus didn't answer: %+v", snap.Sources)
+	}
+}
+
+// What the page needs before it has a snapshot, or where nothing fills a
+// screen: the sources a reading still waits on, and what each adapter asks.
+func TestSources(t *testing.T) {
+	t.Parallel()
+	asked, answer := make(chan struct{}), make(chan struct{})
+	slow := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		select {
+		case asked <- struct{}{}:
+		default:
+		}
+		<-answer
+		w.WriteHeader(http.StatusBadGateway)
+	}))
+	defer slow.Close()
+	c, err := config.Tried("gatus", map[string]any{"url": slow.URL, "name": "Slow checks"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	h, err := New(t.Context(), c, t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	waiting := func() []string {
+		var got struct {
+			Waiting  []string         `json:"waiting"`
+			Adapters []config.Adapter `json:"adapters"`
+		}
+		if err := json.Unmarshal(get(t, h, "/sources.json").Body.Bytes(), &got); err != nil {
+			t.Fatal(err)
+		}
+		if !slices.ContainsFunc(got.Adapters, func(a config.Adapter) bool { return a.Key == "unifi" && a.Area == "network" && len(a.Asks) > 0 }) {
+			t.Error("no UniFi Network among the adapters")
+		}
+		return got.Waiting
+	}
+	if got := waiting(); got == nil || len(got) != 0 {
+		t.Errorf("before a reading it waits on %v, want an empty list", got)
+	}
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		h.ServeHTTP(httptest.NewRecorder(), httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/snapshot", nil))
+	}()
+	<-asked
+	if got := waiting(); !slices.Equal(got, []string{"Slow checks"}) {
+		t.Errorf("during a reading it waits on %v", got)
+	}
+	close(answer)
+	<-done
+	if got := waiting(); len(got) != 0 {
+		t.Errorf("after a reading it waits on %v", got)
 	}
 }
 

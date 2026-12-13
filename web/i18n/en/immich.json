@@ -1,5 +1,6 @@
 {
   "immich.photos": "Photos",
+  "immich.added": "Photos added",
   "immich.this_week": "+{n} this week",
   "immich.videos": { "one": "{n} video", "other": "{n} videos" },
   "immich.person": "Photos {photos} · videos {videos} · {usage:bytes}",

@@ -95,6 +95,11 @@ sources:
       # /etc/pve/pve-root-ca.pem and say where it is; Overlook never reads
       # a source it can't check.
       # ca: /etc/overlook/pve-root-ca.pem
+      # A second token, for starting and shutting down guests, so that the one
+      # above can only read. Off until both it and a grant are given.
+      # write_token: overlook@pve!power
+      # write_secret: ${PROXMOX_WRITE_SECRET}
+      # control: [start, shutdown]
 
   # Each system Beszel's agents report on, as a host: whether it's up, how
   # busy and how full it is, and its week by the hour.
@@ -109,6 +114,7 @@ sources:
   docker:
     - url: http://socket-proxy:2375    # the proxy, over HTTP
       # name: Media                    # with more than one engine, tell them apart
+      # control: [restart]             # off until granted; the proxy must allow restarts
 
   # Each environment Portainer manages, up or down, its containers and
   # stacks, and whether a newer Portainer is out. Its containers add up with
@@ -188,6 +194,7 @@ sources:
     - url: http://seerr:5055           # where Overlook reads Seerr
       key: ${SEERR_KEY}                # Settings, General, API Key
       # link: https://requests.example.com # where the page sends you, if not the same
+      # control: [approve]               # off until granted; the key must be able to manage requests
 
   # The home: broken automations and devices that dropped off, and, as
   # chores, the updates waiting to be installed and the batteries to change.
@@ -239,6 +246,7 @@ sources:
       # ca: /etc/overlook/unifi.pem
       # server_name: unifi.local
       # link: https://unifi.ui.com/consoles/… # where the page sends you, if not the same
+      # control: [reconnect]           # off until granted: block, unblock, reconnect
 
   # Each DNS resolver: whether it filters, today's lookups and blocks, and
   # its top clients and domains. Give each its own name.
@@ -247,6 +255,7 @@ sources:
       url: http://dns1.example.com
       user: overlook                   # its login
       password: ${ADGUARD_PASSWORD}
+      # control: [pause]               # off until granted: pause blocking for 10 minutes
     - name: Standby DNS
       url: http://dns2.example.com
       user: overlook
@@ -257,6 +266,7 @@ sources:
     - name: Kids' DNS
       url: http://pihole.example.com   # where Overlook reads Pi-hole's web interface
       password: ${PIHOLE_PASSWORD}     # an app password, from Settings, Web interface / API
+      # control: [pause]               # off until granted: pause blocking for 10 minutes
 
   # Nginx Proxy Manager's hosts and streams, in red when nginx refused one,
   # and the certificates they serve, a chore within 30 days of their end.
@@ -326,3 +336,28 @@ tools:
 # the page has none. The model behind the agent then sees your hosts, names
 # and problems, so it's off until you turn it on.
 # mcp: true
+
+# What you say of things the sources give: a name, that a client is known, the
+# person it belongs to, the check that watches it (Engine/Check where two check
+# engines share a name), and the thing it is the same machine as. A thing is
+# named by its address as its close-up has it, without the hash. The page can
+# set the same facts and hand them back as this list, at /things.yaml; where
+# the two disagree, this list wins.
+# things:
+#   - thing: guest/Proxmox/105
+#     check: Gatus/Photos
+#     same: host/Beszel/photos
+#   - thing: client/UniFi/00:00:5e:00:53:52
+#     name: Kim's phone
+#     person: Kim
+#   - thing: person/Kim
+
+# Overlook keeps a small memory, overlook.db, of the clients it has seen: when
+# each was first and last seen and the hours it was online. It writes it in
+# the folder of this config, or the folder named here, which it must be able
+# to write in; with none it starts without a memory and says why on the page.
+# memory:
+#   path: /var/lib/overlook
+#   keep:
+#     clients: 90                      # days a client not seen again is kept
+#     readings: 30                     # days the hourly readings, such as a store's room, are kept

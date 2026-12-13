@@ -61,6 +61,9 @@ func TestRead(t *testing.T) {
 	names := []string{}
 	for _, r := range rows {
 		names = append(names, r.Title.Name)
+		if r.Thing == nil || r.Thing.Kind != "backup" || !strings.HasPrefix(r.Thing.ID, "archive/") {
+			t.Errorf("a backup is a thing, by its datastore and group: %+v", r.Thing)
+		}
 	}
 	if strings.Join(names, " ") != "house workbench gate ct/140 family" {
 		t.Errorf("by number, named by their notes, or by their group without: %v", names)

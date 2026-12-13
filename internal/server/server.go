@@ -5,6 +5,7 @@
 package server
 
 import (
+	"cmp"
 	"context"
 	"crypto/rand"
 	"crypto/subtle"
@@ -22,8 +23,11 @@ import (
 	"strings"
 	"time"
 
+	"github.com/bnlqn/overlook/internal/access"
 	"github.com/bnlqn/overlook/internal/config"
+	"github.com/bnlqn/overlook/internal/control"
 	"github.com/bnlqn/overlook/internal/fetch"
+	"github.com/bnlqn/overlook/internal/memory"
 	"github.com/bnlqn/overlook/internal/snapshot"
 	"github.com/bnlqn/overlook/web"
 )
@@ -32,27 +36,51 @@ import (
 // name a source sends can never run as code. Icons may come from anywhere;
 // style attributes carry the page's per-element colours and delays. Only a
 // page at Overlook's own address may frame it, as Home Assistant's does, its
-// sidebar showing Overlook from Home Assistant's address (ADR 0019).
+// sidebar showing Overlook from Home Assistant's address (ADR 0019 (Home Assistant)).
 const policy = "default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; " +
 	"img-src * data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'"
 
 // language is a translation's file name: its language's code.
 var language = regexp.MustCompile(`^[a-z]{2,3}\.json$`)
 
-// New serves the page for c, whose own files are in dir.
-func New(c config.Config, dir string) (http.Handler, error) {
+// New serves the page for c, whose own files are in dir, and keeps its
+// memory (ADR 0022) until ctx ends, reading the sources that give clients
+// every five minutes meanwhile. Where it can't open the memory it serves the
+// page without one and says why in the snapshot.
+func New(ctx context.Context, c config.Config, dir string) (http.Handler, error) {
 	words, err := words()
 	if err != nil {
 		return nil, err
 	}
 	reader := snapshot.NewReader(c.Readers(), c.Apps, c.Tools)
+	reader.Say(c.Things)
+	folder := cmp.Or(c.Memory.Path, dir)
+	m, err := memory.Open(folder, memory.Keep{Clients: c.Memory.Clients(), Readings: c.Memory.Readings()})
+	if err != nil {
+		slog.Warn("starting without a memory", "folder", folder, "error", err)
+		reader.Remember(nil, nowhere(err, folder))
+	} else {
+		reader.Remember(m, nil)
+		go func() {
+			reader.Watch(ctx, snapshot.ClientsEvery)
+			_ = m.Close()
+		}()
+	}
 	own := os.DirFS(filepath.Join(dir, "icons"))
 
 	mux := http.NewServeMux()
 	mux.Handle("GET /", http.FileServerFS(web.FS))
-	for _, area := range snapshot.Areas {
-		mux.HandleFunc("GET /"+area, func(w http.ResponseWriter, r *http.Request) {
-			http.ServeFileFS(w, r, web.FS, "area.html")
+	// Each page at its own address, a list of an area under the area's, with
+	// its addresses written for the depth it sits at, so that they stay
+	// relative and work under any path a proxy gives the page (ADR 0019 (Home Assistant)).
+	for address := range web.Pages {
+		html, err := web.Page(address)
+		if err != nil {
+			return nil, err
+		}
+		mux.HandleFunc("GET /"+address, func(w http.ResponseWriter, _ *http.Request) {
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_, _ = w.Write(html)
 		})
 	}
 	mux.HandleFunc("GET /snapshot", func(w http.ResponseWriter, _ *http.Request) {
@@ -62,7 +90,26 @@ func New(c config.Config, dir string) (http.Handler, error) {
 			slog.Warn("sending the snapshot", "error", err)
 		}
 	})
+	// What the page needs where it has nothing to show: the sources a reading
+	// still waits on, and what each adapter asks, to say which of them would
+	// fill a screen and the config that adds one.
+	adapters, err := config.Adapters()
+	if err != nil {
+		return nil, err
+	}
+	mux.HandleFunc("GET /sources.json", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("Cache-Control", "no-store")
+		if err := json.NewEncoder(w).Encode(map[string]any{"waiting": reader.Waiting(), "adapters": adapters}); err != nil {
+			slog.Warn("sending the sources", "error", err)
+		}
+	})
 	mux.Handle("GET /i18n/{file}", words)
+	english, err := web.English()
+	if err != nil {
+		return nil, err
+	}
+	findings(mux, reader, english)
 	mux.HandleFunc("GET /icons/{name}", func(w http.ResponseWriter, r *http.Request) {
 		name := r.PathValue("name")
 		if !fs.ValidPath(name) || strings.Contains(name, "/") {
@@ -84,10 +131,6 @@ func New(c config.Config, dir string) (http.Handler, error) {
 		_, _ = w.Write(css)
 	})
 	if c.MCP {
-		english, err := web.English()
-		if err != nil {
-			return nil, err
-		}
 		mux.Handle("POST /mcp", mcp(reader, english))
 		// Nothing is streamed, so there is no stream to open with GET.
 		mux.HandleFunc("GET /mcp", func(w http.ResponseWriter, _ *http.Request) {
@@ -95,10 +138,37 @@ func New(c config.Config, dir string) (http.Handler, error) {
 			http.Error(w, "MCP is answered to POST", http.StatusMethodNotAllowed)
 		})
 	}
+	// What the page needs to draw controls and to ask for one (ADR 0021): it
+	// is served whether or not any is offered, so the page asks the same
+	// question of every Overlook.
+	var guard *access.Guard
+	if c.PasswordHash != "" {
+		guard = access.New(c.PasswordHash, m.SessionKey())
+		if err := signin(mux, guard, m); err != nil {
+			return nil, err
+		}
+	}
+	svc := control.New(ctx, c.Targets(), m)
+	svc.Names = reader.NameOf
+	controls(mux, guard, svc)
+	settings(mux, guard, m, svc, c, dir)
+	facts(mux, guard, reader, m, english)
 	return secure(mux), nil
 }
 
-// Code makes a setup code (ADR 0018): twelve characters of base32, which
+// nowhere is why there is no memory, in the page's words: no folder to write
+// in, a file of a newer Overlook, or something else.
+func nowhere(err error, folder string) *snapshot.Text {
+	switch {
+	case errors.Is(err, memory.ErrFolder):
+		return &snapshot.Text{Key: "memory.why.folder", Args: map[string]any{"path": folder}}
+	case errors.Is(err, memory.ErrNewer):
+		return &snapshot.Text{Key: "memory.why.newer"}
+	}
+	return &snapshot.Text{Key: "memory.why.other"}
+}
+
+// Code makes a setup code (ADR 0018 (the setup code)): twelve characters of base32, which
 // leaves out 0, 1 and 8, so that none is taken for O, I or B, in three
 // groups of four.
 func Code() string {
@@ -108,7 +178,7 @@ func Code() string {
 
 // Setup serves the setup page, while there is no config (ADR 0014): the
 // page's own files, what to ask of each adapter's sources, and a try of one
-// for whoever gives code, the setup code from the log (ADR 0018).
+// for whoever gives code, the setup code from the log (ADR 0018 (the setup code)).
 func Setup(code string) (http.Handler, error) {
 	words, err := words()
 	if err != nil {
@@ -169,8 +239,7 @@ type tried struct {
 // The code alone, with no source, is how the page asks whether it's right.
 func try(adapters []config.Adapter, code string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		if origin, err := url.Parse(r.Header.Get("Origin")); err != nil || origin.Host != r.Host {
-			http.Error(w, "only Overlook's own setup page may try a source", http.StatusForbidden)
+		if !fromOwnPage(w, r, "only Overlook's own setup page may try a source") {
 			return
 		}
 		var source struct {

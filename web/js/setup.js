@@ -6,9 +6,11 @@
 
 import { choices, listen } from "./choices.js";
 import { anchor, dotenv, readme, yaml } from "./config.js";
-import { badge, stateIcon, svg } from "./draw.js";
+import { copyFrom } from "./copy.js";
+import { badge, MARK, stateIcon, statePill, svg } from "./draw.js";
+import { refuse } from "./field.js";
 import { AREAS } from "./page.js";
-import { english, esc, list, loadWords, say, t, translate } from "./text.js";
+import { english, esc, loadWords, code as machine, say, t, translate, yamlCode } from "./text.js";
 
 const GROUPS = ["checkengines", ...AREAS, "chores"];
 const group = (a) => (a.kind === "checkengine" ? "checkengines" : a.area || "chores");
@@ -27,15 +29,17 @@ let code = "";
 const post = (body) =>
   fetch("setup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 
-// Shows the code's form, saying why, in place of the adapters; or, with no
-// reason, the adapters, once Overlook has taken the code.
-function ask(why) {
+// Shows the code's form, saying why, in place of the adapters, under the code
+// where it is the code that was refused; or, with no reason, the adapters,
+// once Overlook has taken the code.
+function ask(why, refused = false) {
   const form = $("code-form");
   const answer = form.querySelector(".answer");
   answer.className = "answer bad";
-  answer.innerHTML = why ?? "";
+  answer.innerHTML = why && !refused ? bad(why) : "";
+  refuse(form.elements.code, refused ? why : "");
   $("code").hidden = why === undefined;
-  $("groups").hidden = why !== undefined;
+  $("read").hidden = why !== undefined;
   if (why === undefined) $("groups").querySelector("summary").focus();
   else form.elements.code.focus();
 }
@@ -59,21 +63,25 @@ async function takeCode(form) {
     form.reset();
     return ask();
   }
-  ask(r?.status === 401 ? t("setup.code_wrong") : r ? esc((await r.text()).trim()) : t("overlook.no_answer"));
+  if (r?.status === 401) return ask(t("setup.code_wrong"), true);
+  ask(r ? esc((await r.text()).trim()) : t("overlook.no_answer"));
 }
+
+// The fields that hold what a machine wrote, which are set in Mono.
+const MACHINE = new Set(["url", "host", "alertmanager", "ca", "repos", "datastore", "ups", "server_name"]);
 
 // One field of a source to type.
 function field(ask) {
   const label = t(`setup.field.${ask.field}`);
   return `<label class="ask"><span>${label}${ask.optional ? `<i>${t("setup.optional")}</i>` : ""}</span>
-    <input name="${ask.field}" type="${ask.key ? "password" : "text"}" placeholder="${esc(ask.example ?? "")}"
+    <input name="${ask.field}" type="${ask.key ? "password" : "text"}"${MACHINE.has(ask.field) || ask.key ? ' class="machine"' : ""} placeholder="${esc(ask.example ?? "")}"
       autocomplete="off" spellcheck="false" autocapitalize="off"${ask.optional ? "" : " required"}></label>`;
 }
 
 function adapter(a) {
   const asks = [...a.asks.filter((k) => !k.optional), ...a.asks.filter((k) => k.optional)];
   const link = `${base}#${anchor(english(`setup.adapter.${a.key}`))}`;
-  return `<details class="card adapter" id="adapter-${a.key}">
+  return `<details class="tile adapter" id="adapter-${a.key}">
     <summary>${svg("caret", "ic caret")}${badge({ icon: a.icon }, "xs")}<span class="adapter-name">${t(`setup.adapter.${a.key}`)}</span><span class="n"></span></summary>
     <ul class="added"></ul>
     <form class="asks" data-key="${a.key}">
@@ -87,8 +95,8 @@ function adapter(a) {
   </details>`;
 }
 
-// What a try found, in the page's words, or that it found nothing.
-function found(got) {
+// What a try found and where, in the page's words, or that it found nothing.
+function found(got, fields) {
   const parts = [
     got.checks && t("setup.found.checks", { n: got.checks }),
     got.problems && t("setup.found.problems", { n: got.problems }),
@@ -98,14 +106,46 @@ function found(got) {
     got.events && t("setup.found.events", { n: got.events }),
     got.chores && t("setup.found.chores", { n: got.chores }),
   ].filter(Boolean);
-  return parts.length ? `${t("setup.answered")} · ${list(parts)}` : t("setup.answered_empty");
+  // An address as typed may lack its scheme, and a source such as GitHub has none to give.
+  const from = URL.parse(fields.url ?? "")?.hostname || fields.host || got.name;
+  const said = parts.length ? t("setup.read_from", { what: parts, from }) : t("setup.answered_empty");
+  return `${statePill("up", t("setup.reading"))}<span>${said}</span>`;
 }
 
 // Why a try failed, as what to do about it, which the server words, with
-// the error as Overlook got it beneath; or the error alone, when it's the
-// config's own, such as "key is missing", or one of no kind the server
-// tells apart.
-const why = (got) => (got.why ? `${say(got.why)}<span class="detail">${esc(got.error)}</span>` : esc(got.error));
+// the error as Overlook got it beneath.
+const reason = (got) => `${say(got.why)}<span class="detail">${esc(got.error)}</span>`;
+
+// The same beside the button, where it is about no one field; or the error
+// alone, when it's the config's own, such as "key is missing", or one of no
+// kind the server tells apart.
+const why = (got) =>
+  got.why ? `${statePill("down", t("setup.didnt"))}<span>${reason(got)}</span>` : bad(esc(got.error));
+
+// Why there is nothing to read yet, where the source itself said nothing.
+const bad = (html) => `${stateIcon("down", false, 12)}<span>${html}</span>`;
+
+// The field each kind of failure is about, the first of them an adapter asks
+// for; a kind not here is about no one field.
+const ADDRESS = ["url", "host", "alertmanager"];
+const ABOUT = {
+  certificate: ["ca"],
+  certificate_name: ["server_name"],
+  plain: ADDRESS,
+  refused: ADDRESS,
+  localhost: ADDRESS,
+  no_host: ADDRESS,
+  local: ADDRESS,
+  timeout: ADDRESS,
+  not_found: ADDRESS,
+};
+
+/** The name of the field that a try's answer is about, or undefined. */
+function about(got, asks) {
+  const kind = got.why?.key.replace("setup.why.", "");
+  if (kind === "key") return asks.find((a) => a.key)?.field;
+  return ABOUT[kind]?.find((f) => asks.some((a) => a.field === f));
+}
 
 async function tryOne(form) {
   const a = adapters.find((x) => x.key === form.dataset.key);
@@ -120,6 +160,7 @@ async function tryOne(form) {
     answer.className = `answer ${tone}`;
     answer.innerHTML = html;
   };
+  for (const ask of a.asks) refuse(form.elements[ask.field]);
   button.disabled = true;
   tell("", t("setup.trying"));
   let got;
@@ -134,14 +175,21 @@ async function tryOne(form) {
   }
   if (got.code === false) {
     tell("", "");
-    return ask(t("setup.code_again"));
+    return ask(t("setup.code_again"), true);
   }
-  if (!got.name && !got.error) return tell("bad", t("overlook.no_answer"));
+  if (!got.name && !got.error) return tell("bad", bad(t("overlook.no_answer")));
+  const wrong = got.error && about(got, a.asks);
+  if (wrong) {
+    // A source that refused the key did answer.
+    tell("bad", got.why.key === "setup.why.key" ? "" : statePill("down", t("setup.didnt")));
+    refuse(form.elements[wrong], reason(got));
+    return form.elements[wrong].focus();
+  }
   if (got.error) return tell("bad", why(got));
-  if (added.some((s) => s.name === got.name)) return tell("bad", t("setup.same_name", { name: got.name }));
+  if (added.some((s) => s.name === got.name)) return tell("bad", bad(t("setup.same_name", { name: got.name })));
   added.push({ adapter: a.key, name: got.name, fields });
   form.reset();
-  tell("good", found(got));
+  tell("good", found(got, fields));
   draw();
 }
 
@@ -149,36 +197,19 @@ async function tryOne(form) {
 function draw() {
   for (const a of adapters) {
     const mine = added.filter((s) => s.adapter === a.key);
-    const card = $(`adapter-${a.key}`);
-    card.querySelector(".n").textContent = mine.length || "";
-    card.querySelector(".added").innerHTML = mine
+    const entry = $(`adapter-${a.key}`);
+    entry.querySelector(".n").textContent = mine.length || "";
+    entry.querySelector(".added").innerHTML = mine
       .map(
         (s) =>
-          `<li>${stateIcon("up")}<b>${esc(s.name)}</b><span class="where">${esc(s.fields.url ?? s.fields.host ?? [s.fields.repos].flat().join(" "))}</span>
-          <button class="icon-btn" type="button" data-drop="${added.indexOf(s)}" aria-label="${t("setup.drop")}">×</button></li>`,
+          `<li>${stateIcon("up")}<b>${esc(s.name)}</b>${machine(s.fields.url ?? s.fields.host ?? [s.fields.repos].flat().join(" "))}
+          <button class="icon-btn" type="button" data-drop="${added.indexOf(s)}" aria-label="${t("setup.drop")}">${svg("close")}</button></li>`,
       )
       .join("");
   }
   $("files").hidden = !added.length;
-  $("yaml").textContent = yaml(adapters, added, base);
+  $("yaml").innerHTML = yamlCode(yaml(adapters, added, base));
   $("env").textContent = dotenv(adapters, added);
-}
-
-// Copies a file's text, or, where the browser won't let a page copy, as on
-// an address without HTTPS, selects it for the owner to copy.
-async function copy(button) {
-  const pre = $(button.dataset.copy);
-  const label = button.querySelector("span");
-  try {
-    await navigator.clipboard.writeText(pre.textContent);
-    label.innerHTML = t("setup.copied");
-  } catch {
-    getSelection().selectAllChildren(pre);
-    label.innerHTML = t("setup.selected");
-  }
-  setTimeout(() => {
-    label.innerHTML = t("setup.copy");
-  }, 2000);
 }
 
 // Saves a file under the name its button gives. Its type isn't text, since a
@@ -198,7 +229,9 @@ async function start() {
   document.querySelector("main").insertAdjacentHTML("afterend", `<footer class="foot">${choices()}</footer>`);
   listen();
   document.title = t("setup.title");
-  $("status-icon").innerHTML = svg("mark", "ic si");
+  $("hello-mark").innerHTML = MARK();
+  const steps = [...document.querySelectorAll(".step > .eyebrow")];
+  for (const [i, el] of steps.entries()) el.innerHTML = t("setup.step", { n: i + 1, of: steps.length });
   $("code-form").insertAdjacentHTML("afterbegin", field({ field: "code" }));
   const setup = await fetch("setup").then((r) => r.json());
   adapters = setup.adapters;
@@ -213,7 +246,7 @@ async function start() {
   }
   $("groups").innerHTML = GROUPS.map(
     (g) => `<section class="block">
-      <h2 class="block-title">${groupName(g)}</h2>${g === "checkengines" ? `<p class="block-ask">${t("setup.group.checkengines_ask")}</p>` : ""}
+      <h3 class="block-title">${groupName(g)}</h3>${g === "checkengines" ? `<p class="block-ask">${t("setup.group.checkengines_ask")}</p>` : ""}
       <div class="adapters">${adapters
         .filter((a) => group(a) === g)
         .map(adapter)
@@ -230,7 +263,7 @@ async function start() {
     if (b?.dataset.drop) {
       added.splice(+b.dataset.drop, 1);
       draw();
-    } else if (b?.dataset.copy) copy(b);
+    } else if (b?.dataset.copy) copyFrom(b, $(b.dataset.copy).textContent);
     else if (b?.dataset.save) download(b);
   });
   draw();

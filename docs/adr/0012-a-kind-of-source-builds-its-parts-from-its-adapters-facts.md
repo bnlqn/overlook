@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: accepted, amended by ADR 0024
 ---
 
 # A kind of source builds its parts from its adapters' facts

@@ -63,17 +63,17 @@ func TestRead(t *testing.T) {
 		t.Fatalf("three sections, the domains, the streams and the certificates: %+v", p.Sections)
 	}
 	rows := slices.Concat(p.Sections[0].Rows, p.Sections[1].Rows)
-	want := []struct{ title, key, tone, detail string }{
-		{"blog.example.com", "npm.redirect", "", "→ https://www.example.com/blog"},
-		{"cinema.example.com", "npm.proxy", "", "films.example.com · → http://jellyfin.example.com:8096"},
-		{"dns.example.com", "npm.refused", "red", `unknown directive "proxy_read_timout" in /data/nginx/proxy_host/4.conf:37`},
-		{"grafana.example.com", "npm.disabled", "gray", "→ http://grafana.example.com:3000"},
-		{"old.example.com", "npm.dead", "", ""},
-		{"photos.example.com", "npm.proxy", "", "→ http://immich.example.com:2283"},
-		{"wiki.example.com", "npm.proxy", "", "→ http://10.0.10.99:8080"},
-		{"version", "", "", ""},
-		{"2222", "npm.refused", "red", `host not found in upstream "git.example.com" in /data/nginx/stream/1.conf:10`},
-		{"51820", "npm.udp", "", "→ 10.0.10.1:51820"},
+	want := []struct{ title, key, tone, detail, to string }{
+		{"blog.example.com", "npm.redirect", "", "", "https://www.example.com/blog"},
+		{"cinema.example.com", "npm.proxy", "", "films.example.com", "http://jellyfin.example.com:8096"},
+		{"dns.example.com", "npm.refused", "red", `unknown directive "proxy_read_timout" in /data/nginx/proxy_host/4.conf:37`, "http://10.0.10.53:80"},
+		{"grafana.example.com", "npm.disabled", "gray", "", "http://grafana.example.com:3000"},
+		{"old.example.com", "npm.dead", "", "", ""},
+		{"photos.example.com", "npm.proxy", "", "", "http://immich.example.com:2283"},
+		{"wiki.example.com", "npm.proxy", "", "", "http://10.0.10.99:8080"},
+		{"version", "", "", "", ""},
+		{"2222", "npm.refused", "red", `host not found in upstream "git.example.com" in /data/nginx/stream/1.conf:10`, "git.example.com:22"},
+		{"51820", "npm.udp", "", "", "10.0.10.1:51820"},
 	}
 	if len(rows) != len(want) {
 		t.Fatalf("seven domains and the version, then two streams: %+v", rows)
@@ -94,8 +94,12 @@ func TestRead(t *testing.T) {
 		if r.Detail != nil {
 			detail = r.Detail.Name
 		}
-		if title != w.title || r.Value.Key != w.key || r.Tone != w.tone || detail != w.detail {
-			t.Errorf("%s: want %s in %q, %q, got %+v", w.title, w.key, w.tone, w.detail, r)
+		to := ""
+		if r.To != nil {
+			to = r.To.Name
+		}
+		if title != w.title || r.Value.Key != w.key || r.Tone != w.tone || detail != w.detail || to != w.to {
+			t.Errorf("%s: want %s in %q, %q, to %q, got %+v", w.title, w.key, w.tone, w.detail, w.to, r)
 		}
 	}
 	if blog := rows[0].Value.Args["code"]; blog != "301" {
@@ -107,7 +111,7 @@ func TestRead(t *testing.T) {
 		t.Fatalf("two certificates, Wildcard once though two hosts serve it: %+v", certs)
 	}
 	films, wildcard := certs[0], certs[1]
-	if films.Title.Name != "Films" || films.Tone != "orange" || films.Value.Key != "npm.expires" ||
+	if films.Title.Name != "Films" || films.Tone != "orange" || films.Value.Key != "certificate.expires" ||
 		films.Value.Args["ms"] != (12*24*time.Hour-2*time.Second).Milliseconds() ||
 		films.Detail.Key != "npm.custom" || films.Detail.Args["domains"] != "films.example.com" {
 		t.Errorf("Films, uploaded, ends in 12 days, in orange: %+v", films)
@@ -119,7 +123,7 @@ func TestRead(t *testing.T) {
 	if len(p.Chores) != 1 {
 		t.Fatalf("one chore, Films: %+v", p.Chores)
 	}
-	if c := p.Chores[0]; c.Name != "Films" || c.Note != "films.example.com · 2026-11-21" || c.From != "2026-10-22" ||
+	if c := p.Chores[0]; c.Name != "Films" || c.Kind != "certificate" || c.Note != "films.example.com" || c.Until != "2026-11-21" || c.From != "2026-10-22" ||
 		c.URL != "https://npm.example.com/certificates" {
 		t.Errorf("Films, due since 30 days before it ends, renewed in Nginx Proxy Manager: %+v", c)
 	}
@@ -156,19 +160,19 @@ func TestParts(t *testing.T) {
 		streams:      []item{{Port: 53, Enabled: true, TCP: true, UDP: true, ForwardingHost: "10.0.10.53", ForwardingPort: 53}},
 	}, "https://npm.example.com", recorded)
 	adaptertest.Validate(t, Adapter, p)
-	if r := p.Sections[0].Rows[0]; r.Detail.Name != "→ code.example.com" {
+	if r := p.Sections[0].Rows[0]; r.To == nil || r.To.Name != "code.example.com" {
 		t.Errorf("a redirection that keeps its scheme: %+v", r)
 	}
 	if r := p.Sections[1].Rows[0]; r.Value.Key != "npm.tcp_udp" || r.Title.Args["port"] != "53" {
 		t.Errorf("a stream of both TCP and UDP on port 53: %+v", r)
 	}
 	c := p.Sections[2].Rows[0]
-	if c.Title.Name != "git.example.com" || c.Tone != "red" || c.Value.Key != "npm.expired" ||
+	if c.Title.Name != "git.example.com" || c.Tone != "red" || c.Value.Key != "certificate.expired" ||
 		c.Value.Args["ms"] != (3*24*time.Hour).Milliseconds() || c.Detail.Key != "npm.letsencrypt" {
 		t.Errorf("ended three days ago, named after its domain, from Let's Encrypt: %+v", c)
 	}
-	if len(p.Chores) != 1 || p.Chores[0].Name != "git.example.com" || p.Chores[0].Note != "2026-11-06" {
-		t.Errorf("a chore, its note the day it ended, since its name is its domain: %+v", p.Chores)
+	if len(p.Chores) != 1 || p.Chores[0].Name != "git.example.com" || p.Chores[0].Note != "" || p.Chores[0].Until != "2026-11-06" {
+		t.Errorf("a chore, with no note, since its name is its domain: %+v", p.Chores)
 	}
 }
 

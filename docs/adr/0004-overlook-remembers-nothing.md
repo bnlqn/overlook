@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: replaced by ADR 0022
 ---
 
 # Overlook remembers nothing

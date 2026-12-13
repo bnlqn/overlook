@@ -11,5 +11,14 @@
   "docker.restarting": "Restarting",
   "docker.dead": "Dead",
   "docker.paused": "Paused",
-  "docker.created": "Not started"
+  "docker.created": "Not started",
+  "docker.control.restart.pill": "Restart",
+  "docker.control.restart.signin": "Sign in to restart",
+  "docker.control.restart.title": "Restart {name}?",
+  "docker.control.restart.about": "Docker restarts the container. It is usually back in under 20 seconds.",
+  "docker.control.restart.verb": "Restart {name}",
+  "docker.control.restart.running": "Restarting {name}",
+  "docker.control.restart.busy": "Restarting…",
+  "docker.control.restart.done": "{name} is running again",
+  "docker.control.restart.exited": "{name} exited again ({code})"
 }

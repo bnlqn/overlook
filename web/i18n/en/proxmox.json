@@ -17,5 +17,21 @@
   "proxmox.of_up": "of {n} up",
   "proxmox.hosts_online": { "one": "{online} of {n} host online", "other": "{online} of {n} hosts online" },
   "proxmox.cpu_meter": "CPU",
-  "proxmox.ram_meter": "RAM"
+  "proxmox.ram_meter": "RAM",
+  "proxmox.control.start.pill": "Start",
+  "proxmox.control.start.signin": "Sign in to start",
+  "proxmox.control.start.title": "Start {name}?",
+  "proxmox.control.start.about": "Proxmox VE starts the guest. It is usually running in under a minute.",
+  "proxmox.control.start.verb": "Start {name}",
+  "proxmox.control.start.running": "Starting {name}",
+  "proxmox.control.start.busy": "Starting…",
+  "proxmox.control.start.done": "{name} is running",
+  "proxmox.control.shutdown.pill": "Shut down",
+  "proxmox.control.shutdown.signin": "Sign in to shut down",
+  "proxmox.control.shutdown.title": "Shut down {name}?",
+  "proxmox.control.shutdown.about": "Proxmox VE asks the guest to shut down, as pressing its power button does. It stays off until someone starts it, and a guest that ignores the request keeps running.",
+  "proxmox.control.shutdown.verb": "Shut down {name}",
+  "proxmox.control.shutdown.running": "Shutting down {name}",
+  "proxmox.control.shutdown.busy": "Shutting down…",
+  "proxmox.control.shutdown.done": "{name} is shut down"
 }

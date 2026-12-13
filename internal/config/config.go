@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"net/url"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -20,6 +21,7 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
+	"github.com/bnlqn/overlook/internal/access"
 	"github.com/bnlqn/overlook/internal/adapters/adguard"
 	"github.com/bnlqn/overlook/internal/adapters/audiobookshelf"
 	"github.com/bnlqn/overlook/internal/adapters/beszel"
@@ -56,6 +58,7 @@ import (
 	"github.com/bnlqn/overlook/internal/adapters/traefik"
 	"github.com/bnlqn/overlook/internal/adapters/unifi"
 	"github.com/bnlqn/overlook/internal/adapters/uptimekuma"
+	"github.com/bnlqn/overlook/internal/control"
 	"github.com/bnlqn/overlook/internal/fetch"
 	"github.com/bnlqn/overlook/internal/snapshot"
 )
@@ -65,15 +68,57 @@ type Config struct {
 	Sources Sources         `yaml:"sources"`
 	Apps    []snapshot.Link `yaml:"apps"`
 	Tools   []snapshot.Link `yaml:"tools"`
+	// Things are what the owner says of things a source gives: a name, that a
+	// client is known, the person it belongs to, the check that watches it
+	// and the thing it is the same machine as, and the people themselves. Each
+	// names its thing by its address as the close-up has it, and where it
+	// disagrees with the memory, the config wins (ADR 0018 (ties), ADR 0028).
+	Things []snapshot.Said `yaml:"things"`
 	// MCP says whether agents may read the page through MCP, at /mcp: off
 	// unless the owner turns it on, since it hands the homelab's state to a
 	// model (ADR 0015).
 	MCP bool `yaml:"mcp"`
+	// Memory says where Overlook keeps what it remembers and for how long
+	// (ADR 0022).
+	Memory Memory `yaml:"memory"`
+	// PasswordHash is OVERLOOK_PASSWORD_HASH, from the environment or from
+	// .env, which `overlook password` prints (ADR 0023). With one, the owner
+	// can sign in at /signin. It is never written to a log or an error.
+	PasswordHash string `yaml:"-"`
 
 	// readers are the sources check let through, each with its read.
 	readers []snapshot.Source
+	// targets are the sources whose adapters declare controls, each with the
+	// owner's grant (ADR 0021).
+	targets []control.Target
 	// adapters are every adapter, as check met them.
 	adapters []Adapter
+}
+
+// Memory is the config's `memory:`: the folder the memory's file is in, which
+// is the config's own when it says none, and how many days each part of the
+// memory is kept.
+type Memory struct {
+	Path string `yaml:"path"`
+	Keep struct {
+		// Clients is the days a client not seen again is kept, 90 unless the
+		// config says. The other parts of the memory take their own keys
+		// as they are built (ADR 0022).
+		Clients int `yaml:"clients"`
+		// Readings is the days the hourly readings are kept, 30 unless
+		// the config says.
+		Readings int `yaml:"readings"`
+	} `yaml:"keep"`
+}
+
+// Readings is how long the hourly readings are kept.
+func (m Memory) Readings() time.Duration {
+	return time.Duration(cmp.Or(m.Keep.Readings, 30)) * 24 * time.Hour
+}
+
+// Clients is how long a client not seen again is kept.
+func (m Memory) Clients() time.Duration {
+	return time.Duration(cmp.Or(m.Keep.Clients, 90)) * 24 * time.Hour
 }
 
 // Sources are the sources to read, by adapter: each adapter's own config.
@@ -128,6 +173,33 @@ type Sources struct {
 // them.
 func (c Config) Readers() []snapshot.Source { return c.readers }
 
+// Targets are the sources whose adapters declare controls, with what the
+// owner granted of each. A source with no grant is still one: it shows what
+// could be granted, and offers nothing.
+func (c Config) Targets() []control.Target { return c.targets }
+
+// checkAccess refuses a grant when nobody can sign in to use it. The password
+// is the one way so far (ADR 0023).
+func (c Config) checkAccess() error {
+	for _, t := range c.targets {
+		if len(t.Grant) > 0 && c.PasswordHash == "" {
+			return fmt.Errorf("sources: %s grants controls, but nobody can sign in to use them: set %s in .env, which `overlook password` prints", t.Source, PasswordHashVar)
+		}
+	}
+	return nil
+}
+
+// grantOf is the owner's grant in a source's config: its field of type
+// control.Grant, tagged yaml:"control".
+func grantOf(v reflect.Value) control.Grant {
+	for i := range v.NumField() {
+		if g, ok := v.Field(i).Interface().(control.Grant); ok {
+			return g
+		}
+	}
+	return nil
+}
+
 // add checks the sources under sources.<a.Key>, which list holds, and keeps
 // each with a's read and what a says it is. Each source's name must be its
 // own.
@@ -141,12 +213,31 @@ func add[C any, P interface {
 			return fmt.Errorf("sources.%s[%d]: %w", a.Key, i, err)
 		}
 		src, n := list[i], name(reflect.ValueOf(list[i]))
+		if a.Source != nil {
+			grant, controls := grantOf(reflect.ValueOf(src)), a.Source(src).Controls
+			if err := control.CheckGrant(grant, controls); err != nil {
+				return fmt.Errorf("sources.%s[%d]: control: %w", a.Key, i, err)
+			}
+			c.targets = append(c.targets, control.Target{Source: n, Adapter: a.Key, Src: a.Source(src), Grant: grant})
+		}
 		if slices.ContainsFunc(c.readers, func(s snapshot.Source) bool { return s.Name == n }) {
 			return fmt.Errorf("sources.%s[%d]: another source is named %s: give each a name", a.Key, i, n)
 		}
-		c.readers = append(c.readers, snapshot.Source{Name: n, Adapter: a.Key, Area: a.Area, Kind: a.Kind, Storage: a.Storage, Read: func(ctx context.Context, now time.Time) (snapshot.Parts, error) { return a.Read(ctx, src, now) }})
+		c.readers = append(c.readers, snapshot.Source{Name: n, Adapter: a.Key, Area: a.Area, Kind: a.Kind, Storage: a.Storage, Clients: a.Clients, Icon: icon(a.Key), Read: func(ctx context.Context, now time.Time) (snapshot.Parts, error) { return a.Read(ctx, src, now) }})
 	}
 	return nil
+}
+
+// icon is the logo of the adapter whose key under sources is key: the icon
+// tag of its field in Sources.
+func icon(key string) string {
+	sources := reflect.TypeFor[Sources]()
+	for i := range sources.NumField() {
+		if f := sources.Field(i); f.Tag.Get("yaml") == key {
+			return f.Tag.Get("icon")
+		}
+	}
+	return ""
 }
 
 // name is the name of the source configured as v, once its Check has filled
@@ -217,8 +308,25 @@ func load(path string) (Config, error) {
 	if err != nil {
 		return Config{}, err
 	}
-	return decode(out)
+	c, err := decode(out)
+	if err != nil {
+		return c, err
+	}
+	hash, ok := os.LookupEnv(PasswordHashVar)
+	if !ok {
+		hash = env[PasswordHashVar]
+	}
+	if hash = strings.TrimSpace(hash); hash != "" {
+		if err := access.Check(hash); err != nil {
+			return c, fmt.Errorf("%s %w", PasswordHashVar, err)
+		}
+		c.PasswordHash = hash
+	}
+	return c, c.checkAccess()
 }
+
+// PasswordHashVar names the line `overlook password` prints for .env.
+const PasswordHashVar = "OVERLOOK_PASSWORD_HASH"
 
 // decode reads a config with every ${VAR} already replaced, and checks it.
 func decode(raw []byte) (Config, error) {
@@ -340,6 +448,13 @@ func (c *Config) check() error {
 	); err != nil {
 		return err
 	}
+	// A day count that doesn't fit a duration would wrap into the past.
+	if d := c.Memory.Keep.Clients; d < 0 || d > 36500 {
+		return fmt.Errorf("memory.keep.clients: %d days isn't between 1 and 36500", d)
+	}
+	if d := c.Memory.Keep.Readings; d < 0 || d > 36500 {
+		return fmt.Errorf("memory.keep.readings: %d days isn't between 1 and 36500", d)
+	}
 	// The check engines, which a link's check names.
 	var engines []string
 	for _, r := range c.readers {
@@ -371,6 +486,54 @@ func (c *Config) check() error {
 				list.links[i].Engine, list.links[i].Check = engine, name
 			}
 		}
+	}
+	return c.checkThings(engines)
+}
+
+// Address is a thing's address as the owner may write it, with or without
+// the hash and with its URL escapes, as kind/source/id, or person/<name>. It
+// says why it isn't one.
+func Address(s string) (string, error) {
+	s = strings.TrimPrefix(s, "#")
+	if u, err := url.PathUnescape(s); err == nil {
+		s = u
+	}
+	kind, rest, _ := strings.Cut(s, "/")
+	if kind == "person" && rest != "" {
+		return s, nil
+	}
+	source, id, _ := strings.Cut(rest, "/")
+	if !slices.Contains(snapshot.ThingKinds, kind) || source == "" || id == "" {
+		return "", fmt.Errorf("%q isn't the address of a thing: it is kind/source/id, as the close-up's has it, such as guest/Proxmox/105", s)
+	}
+	return s, nil
+}
+
+// checkThings refuses a `things:` that can't work, and gives each thing its
+// address as written plainly.
+func (c *Config) checkThings(engines []string) error {
+	seen := map[string]bool{}
+	for i, t := range c.Things {
+		var err error
+		if t.Thing, err = Address(t.Thing); err != nil {
+			return fmt.Errorf("things[%d]: thing %w", i, err)
+		}
+		if seen[t.Thing] {
+			return fmt.Errorf("things[%d]: %s is named twice", i, t.Thing)
+		}
+		seen[t.Thing] = true
+		if strings.HasPrefix(t.Thing, "person/") && (t.Name != "" || t.Known || t.Person != "" || t.Check != "" || t.Same != "") {
+			return fmt.Errorf("things[%d]: a person is only named", i)
+		}
+		if t.Same != "" {
+			if t.Same, err = Address(t.Same); err != nil || strings.HasPrefix(t.Same, "person/") {
+				return fmt.Errorf("things[%d]: same is not the address of a thing: it is kind/source/id", i)
+			}
+		}
+		if t.Check != "" && len(engines) == 0 {
+			return fmt.Errorf("things[%d]: check %q, but no check engine is configured", i, t.Check)
+		}
+		c.Things[i] = t
 	}
 	return nil
 }

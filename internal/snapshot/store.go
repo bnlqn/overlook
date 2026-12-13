@@ -1,6 +1,12 @@
 package snapshot
 
-import "cmp"
+import (
+	"cmp"
+	"fmt"
+	"math"
+	"slices"
+	"strings"
+)
 
 // Store is one place the homelab keeps its data (CONTEXT.md), such as a ZFS
 // pool, a Proxmox VE storage or a backup server's datastore, as an adapter
@@ -41,12 +47,30 @@ func (s Stores) Parts() Parts {
 		return Parts{}
 	}
 	rows := make([]Row, len(s))
+	seen := map[string]int{}
 	for i, st := range s {
 		row := Row{Title: st.Name, on: st.On}
+		// Each store is a thing with an identifier of its own.
+		//
+		// ponytail: two stores of one name in a source, such as a pool and
+		// the storage on it, are told apart by their order, which changes
+		// when a store is added before one. A source that gives each store
+		// its own identifier, such as a node and a kind, should pass it
+		// instead.
+		id := PlainName(st.Name)
+		seen[id]++
+		if seen[id] > 1 {
+			id = fmt.Sprintf("%s#%d", id, seen[id])
+		}
+		row.Thing = &Thing{Kind: "store", ID: id}
 		var room *Text
 		if st.Size > 0 {
 			room = Msg("store.room", map[string]any{"used": st.Used, "size": st.Size})
 			row.Meter = &Meter{Used: float64(st.Used), Total: float64(st.Size)}
+			row.Thing.Facts = []Fact{
+				{Label: Text{Key: "store.fact.room"}, Value: *Percent(math.Round(100 * float64(st.Used) / float64(st.Size)))},
+				{Label: Text{Key: "store.fact.size"}, Value: *Bytes(st.Size)},
+			}
 		}
 		var health *Text
 		if st.Health != "" {
@@ -67,4 +91,23 @@ func (s Stores) Parts() Parts {
 		rows[i] = row
 	}
 	return Parts{Sections: []Section{{Area: "storage", Title: Text{Key: "store.section"}, Rows: rows}}}
+}
+
+// PlainName is a text as plain words, which a thing's identifier is made of:
+// its name, or the values of its message in the order of their keys, such as
+// a pool and the node it is on.
+func PlainName(t Text) string {
+	if t.Name != "" || len(t.Args) == 0 {
+		return cmp.Or(t.Name, t.Key)
+	}
+	keys := make([]string, 0, len(t.Args))
+	for k := range t.Args {
+		keys = append(keys, k)
+	}
+	slices.Sort(keys)
+	values := make([]string, len(keys))
+	for i, k := range keys {
+		values[i] = fmt.Sprint(t.Args[k])
+	}
+	return strings.Join(values, "/")
 }

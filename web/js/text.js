@@ -2,6 +2,8 @@
 // spans: English, under the viewer's language wherever a translation has it.
 // And whether the letters typed into ⌘K match a name.
 
+import { UP } from "./pages.js";
+
 let words = { en: {}, mine: {} };
 let locale = "en";
 let numbers = new Intl.NumberFormat(locale);
@@ -64,7 +66,7 @@ export function chosenLanguage() {
 /** Reads the English table and the one for the viewer's language. */
 export async function loadWords(viewer = viewerLanguage(chosenLanguage(), navigator.language || "en")) {
   const get = (language) =>
-    fetch(`i18n/${language}.json`).then(
+    fetch(`${UP}i18n/${language}.json`).then(
       (r) => (r.ok ? r.json() : {}),
       () => ({}),
     );
@@ -103,11 +105,33 @@ export function t(key, args = {}) {
   });
 }
 
+/**
+ * A list's name inside a sentence, such as "Search clients": its capital goes
+ * where it is only the capital a title starts with, so DNS and Wi-Fi keep
+ * theirs, and German keeps every noun's.
+ */
+export const inSentence = (name) =>
+  !locale.startsWith("de") && /^\p{Lu}\p{Ll}+( \p{Ll}+)*$/u.test(name) ? name.toLocaleLowerCase(locale) : name;
+
 /** A message as the English table has it, such as a README heading. */
 export const english = (key) => words.en[key] ?? key;
 
 /** A snapshot's text: a message, or a name as written. */
 export const say = (x) => (x.key ? t(x.key, x.args) : esc(x.name));
+
+/**
+ * What a machine wrote and a person copies or compares, in code, Mono
+ * (design section 5): an address, a MAC, an image tag, an identifier, a path.
+ * The one place the page sets such text apart; a name stays Geist.
+ */
+export const code = (s) => (s ? `<code>${esc(s)}</code>` : "");
+
+/** YAML as code, each name in it apart from what it holds. */
+export const yamlCode = (s) =>
+  `<code>${esc(s).replace(/^(\s*(?:- )?)([\w-]+:)/gm, '$1<span class="k">$2</span>')}</code>`;
+
+/** A snapshot's text where its name is machine text, such as an image: a message stays words. */
+export const sayCode = (x) => (x.key ? t(x.key, x.args) : code(x.name));
 
 /**
  * Whether the letters typed are in the words, in order but not always side
@@ -138,14 +162,26 @@ export const compact = (n) => new Intl.NumberFormat(locale, { notation: "compact
 /** Items as one phrase, the viewer's way: "a, b and c". */
 export const list = (items) => new Intl.ListFormat(locale).format(items);
 
+/** Counts side by side, with no "and": "1 problem, 3 failing". */
+export const sideBySide = (items) => new Intl.ListFormat(locale, { type: "unit", style: "short" }).format(items);
+
 /** A time of day: "14:05", or "2:05 PM". */
 export const clock = (d) => new Date(d).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
+
+/** A time of day to the second, as a reading's: "14:05:31". */
+const second = (d) => new Date(d).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 
 /** A day of the week, short: "Tue". */
 export const weekday = (d) => new Date(d).toLocaleDateString(locale, { weekday: "short" });
 
-/** A day of the month: "28". */
-export const date = (d) => new Date(d).toLocaleDateString(locale, { day: "numeric" });
+// Today and now as the viewer's language says them by themselves.
+const said = (unit) => new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(0, unit);
+
+/** Today, beside the days of the week: "Today". */
+export const today = () => said("day").replace(/^./u, (c) => c.toLocaleUpperCase(locale));
+
+/** The end of a span that runs to this moment: "now". */
+export const rightNow = () => said("second");
 
 /** A day: "Tue 28 Oct", or "Tue, Oct 28". */
 export const day = (d) => new Date(d).toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "short" });
@@ -159,6 +195,9 @@ export function span(ms) {
   return t("span.days", { n: Math.round(h / 24) });
 }
 
+/** How old a reading is, for the freshness: "12 s" under a minute, then as a span. */
+export const age = (ms) => (ms < 60e3 ? t("span.seconds", { n: Math.max(0, Math.floor(ms / 1000)) }) : span(ms));
+
 /** How long ago a moment was, from now: "just now", "5 h ago". */
 export const ago = (d, now) => (now - d < 60e3 ? t("ago.now") : t("ago", { ms: now - d }));
 
@@ -171,6 +210,22 @@ export function when(d, now) {
   if (at >= today - 864e5) return t("when.yesterday", { at });
   return day(at);
 }
+
+/**
+ * An event's time: the clock today, the weekday and clock within the last
+ * week, and the day before that: "14:02", "Tue 08:15", "3 Dec".
+ */
+export function stamp(d, now) {
+  const at = new Date(d);
+  const today = new Date(now);
+  today.setHours(0, 0, 0, 0);
+  if (at >= today) return clock(at);
+  if (at >= today - 6 * 864e5) return `${weekday(at)} ${clock(at)}`;
+  return at.toLocaleDateString(locale, { day: "numeric", month: "short" });
+}
+
+/** A link's speed, given in Mbit/s, in Gbit/s from a thousand of them, as the port's label has it. */
+export const speed = (mbit) => (mbit < 1000 ? t("front.mbit", { n: mbit }) : t("front.gbit", { n: mbit / 1000 }));
 
 /**
  * Bytes in the units disks are sold in, as the viewer's language writes
@@ -201,10 +256,14 @@ export const ms = (v) => (v === null || v === undefined ? "" : v < 1 ? t("ms.und
 // an adapter is its key, named as the setup page names it.
 const FORMAT = {
   span,
+  age,
   when: (d) => when(d, moment),
   day,
   clock,
+  second,
+  stamp: (d) => stamp(d, moment),
   bytes,
+  speed,
   ms,
   area: (a) => t(`area.${a}`),
   adapter: (key) => t(`setup.adapter.${key}`),
@@ -216,3 +275,13 @@ const FORMAT = {
       links.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${say(l)}</a>`),
     ),
 };
+
+/**
+ * The tab's title: how many problems there are, then Overlook, so that a tab
+ * among many says something is wrong without being opened. An area's page
+ * puts its name before Overlook's.
+ */
+export function tabTitle(problems, name = "") {
+  const overlook = [name, t("title")].filter(Boolean).join(" · ");
+  return problems ? `(${number(problems)}) ${overlook}` : overlook;
+}

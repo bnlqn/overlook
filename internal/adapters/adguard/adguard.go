@@ -9,9 +9,11 @@ import (
 	"errors"
 	"maps"
 	"math"
+	"net/http"
 	"strings"
 	"time"
 
+	"github.com/bnlqn/overlook/internal/control"
 	"github.com/bnlqn/overlook/internal/fetch"
 	"github.com/bnlqn/overlook/internal/snapshot"
 )
@@ -20,7 +22,39 @@ import (
 const Area = "network"
 
 // Adapter says what this adapter is, for the config and its test.
-var Adapter = snapshot.Adapter[Config]{Key: "adguard", Area: Area, Kind: "resolver", Read: Read}
+var Adapter = snapshot.Adapter[Config]{Key: "adguard", Area: Area, Kind: "resolver", Read: Read, Source: func(c Config) fetch.Source { return c.source }}
+
+// pause and resume are AdGuard Home's controls: POST /control/protection,
+// which takes a body, as the status it is checked against says whether
+// filtering is on. A pause ends by itself at the end of its time.
+//
+// ponytail: one length, 10 minutes, the plan's example. 1 and 60 minutes
+// are two entries more, each with its words; a free length needs a body that
+// holds the number, which the list doesn't carry.
+var (
+	pause = fetch.Control{
+		ID: "pause", Level: fetch.Gentle, Method: http.MethodPost, Path: "/control/protection",
+		Body: `{"enabled":false,"duration":600000}`, Kind: "resolver", Undo: "resume",
+		Check: protection(false, "adguard.control.pause.done"),
+	}
+	resume = fetch.Control{
+		ID: "resume", Level: fetch.Gentle, Method: http.MethodPost, Path: "/control/protection",
+		Body: `{"enabled":true}`, Kind: "resolver",
+		Check: protection(true, "adguard.control.resume.done"),
+	}
+)
+
+// protection checks that the status says filtering is on, or off, reading it
+// again.
+func protection(on bool, said string) func(context.Context, fetch.Source, string) fetch.Outcome {
+	return func(ctx context.Context, s fetch.Source, _ string) fetch.Outcome {
+		var st status
+		if s.JSON(ctx, "/control/status", &st) != nil || st.Filtering != on {
+			return fetch.Outcome{}
+		}
+		return fetch.Outcome{Done: true, Said: said}
+	}
+}
 
 // Config is one AdGuard Home, under sources.adguard in overlook.yaml.
 type Config struct {
@@ -31,12 +65,21 @@ type Config struct {
 	User     string `yaml:"user" setup:"text,optional"`
 	Password string `yaml:"password" setup:"key,optional"`
 
+	// Control is the owner's grant (ADR 0021): pause, resume, or gentle.
+	Control control.Grant `yaml:"control"`
+
 	source fetch.Source
 }
 
 // Check fills c's defaults and refuses what can't work.
 func (c *Config) Check() error {
-	c.source = fetch.Source{URL: c.URL, Header: fetch.Basic(c.User, c.Password)}
+	// AdGuard Home's one login reads and writes, with no key that only
+	// reads, so the grant and the list are the only fence a pause passes.
+	// CanWrite wants a header: with no login, Accept stands for it, which
+	// isn't a key.
+	write := http.Header{"Accept": {"application/json"}}
+	maps.Copy(write, fetch.Basic(c.User, c.Password))
+	c.source = fetch.Source{URL: c.URL, Header: fetch.Basic(c.User, c.Password), Write: write, Controls: []fetch.Control{pause, resume}}
 	if err := c.source.Check(); err != nil {
 		return err
 	}
@@ -97,13 +140,30 @@ func Read(ctx context.Context, c Config, now time.Time) (snapshot.Parts, error) 
 	var s stats
 	var st status
 	var cl clients
-	for _, r := range []struct {
+	paths := []struct {
 		path string
 		v    any
-	}{{"/control/stats", &s}, {"/control/status", &st}, {"/control/clients", &cl}} {
+	}{{"/control/stats", &s}, {"/control/status", &st}}
+	// Which client asked for what is read only once the owner has turned
+	// lookups on (ADR 0025): the clients' names only name them.
+	on := snapshot.LookupsOn(ctx)
+	if on {
+		paths = append(paths, struct {
+			path string
+			v    any
+		}{"/control/clients", &cl})
+	}
+	for _, r := range paths {
 		if err := c.source.JSON(ctx, r.path, r.v); err != nil {
 			return snapshot.Parts{}, err
 		}
+	}
+	// ponytail: AdGuard Home's one statistics answer holds its top clients
+	// among everything else, so it can't be asked for less. They are read off
+	// the wire and dropped at once, never kept or shown, while lookups are
+	// off. Nothing short of another endpoint changes that.
+	if !on {
+		s.Clients = nil
 	}
 	return resolver(s, st, cl, now).Parts(Area, now), nil
 }

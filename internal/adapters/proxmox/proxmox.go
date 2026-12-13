@@ -19,6 +19,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/bnlqn/overlook/internal/control"
 	"github.com/bnlqn/overlook/internal/fetch"
 	"github.com/bnlqn/overlook/internal/snapshot"
 )
@@ -27,7 +28,7 @@ import (
 const Area = "servers"
 
 // Adapter says what this adapter is, for the config and its test.
-var Adapter = snapshot.Adapter[Config]{Key: "proxmox", Area: Area, Storage: true, Read: Read}
+var Adapter = snapshot.Adapter[Config]{Key: "proxmox", Area: Area, Storage: true, Read: Read, Source: func(c Config) fetch.Source { return c.source }}
 
 // week is how far back the backup runs are read, for the page's week.
 const week = 7 * 24 * time.Hour
@@ -44,6 +45,13 @@ type Config struct {
 	// CA is a PEM file of the CA that signed Proxmox's certificate, such as
 	// the host's /etc/pve/pve-root-ca.pem, when the system doesn't trust it.
 	CA string `yaml:"ca" setup:"text,optional" example:"/etc/overlook/pve-root-ca.pem"`
+	// WriteToken and WriteSecret are a second API token, for the controls
+	// only, so that the one that reads can only read. With none, no control
+	// is offered.
+	WriteToken  string `yaml:"write_token"`
+	WriteSecret string `yaml:"write_secret"`
+	// Control is the owner's grant (ADR 0021): start, shutdown, or a level.
+	Control control.Grant `yaml:"control"`
 
 	source fetch.Source
 }
@@ -52,7 +60,16 @@ var tokenID = regexp.MustCompile(`^[^@!\s]+@[^@!\s]+![^@!\s]+$`)
 
 // Check fills c's defaults and refuses what can't work.
 func (c *Config) Check() error {
-	c.source = fetch.Source{URL: c.URL, CA: c.CA, Header: http.Header{"Authorization": {"PVEAPIToken=" + c.Token + "=" + c.Secret}}}
+	c.source = fetch.Source{URL: c.URL, CA: c.CA, Header: http.Header{"Authorization": {"PVEAPIToken=" + c.Token + "=" + c.Secret}}, Controls: []fetch.Control{start, shutdown}}
+	if c.WriteToken != "" || c.WriteSecret != "" {
+		if !tokenID.MatchString(c.WriteToken) {
+			return errors.New("write_token needs to be an API token's ID, such as overlook@pve!power")
+		}
+		if c.WriteSecret == "" {
+			return errors.New("write_secret is missing")
+		}
+		c.source.Write = http.Header{"Authorization": {"PVEAPIToken=" + c.WriteToken + "=" + c.WriteSecret}}
+	}
 	if err := c.source.Check(); err != nil {
 		return err
 	}
@@ -126,6 +143,7 @@ type task struct {
 	Start  int64  `json:"starttime"`
 	End    int64  `json:"endtime"`
 	Status string `json:"status"`
+	UPID   string `json:"upid"`
 }
 
 // Read reads the Proxmox at c: its nodes, then each online node's status,
@@ -200,11 +218,11 @@ func parts(resources []resource, hosts []*host, nodes int, now time.Time) snapsh
 		}
 	}
 	slices.Sort(names)
-	hostRows := []snapshot.Row{}
+	var hostList []snapshot.Host
 	for _, name := range names {
 		h := online[name]
 		if h == nil {
-			hostRows = append(hostRows, snapshot.Row{Title: snapshot.Text{Name: name}, Value: snapshot.Msg("proxmox.offline", nil), Tone: "red"})
+			hostList = append(hostList, snapshot.Host{ID: name, Name: name, Says: snapshot.Msg("proxmox.offline", nil), Tone: "red"})
 			continue
 		}
 		s := h.status
@@ -215,9 +233,10 @@ func parts(resources []resource, hosts []*host, nodes int, now time.Time) snapsh
 		// "pve-manager/9.2.21/…".
 		_, version, _ := strings.Cut(s.PVEVersion, "/")
 		version, _, _ = strings.Cut(version, "/")
-		row := snapshot.Row{
-			Title:  snapshot.Text{Name: name},
-			Value:  snapshot.Msg("proxmox.up_for", map[string]any{"ms": s.Uptime * 1000}),
+		row := snapshot.Host{
+			ID: name, Name: name,
+			Says:   snapshot.Msg("proxmox.up_for", map[string]any{"ms": s.Uptime * 1000}),
+			Uptime: time.Duration(s.Uptime) * time.Second,
 			Detail: snapshot.Msg("proxmox.host_detail", map[string]any{"model": model(s.CPUInfo.Model), "n": s.CPUInfo.CPUs, "load": load, "version": version}),
 		}
 		if s.CPUInfo.CPUs > 0 && s.Memory.Total > 0 {
@@ -228,9 +247,9 @@ func parts(resources []resource, hosts []*host, nodes int, now time.Time) snapsh
 				{Label: snapshot.Msg("proxmox.ram_meter", nil), Used: float64(s.Memory.Used), Total: float64(s.Memory.Total), Tone: "blue"},
 			}
 		}
-		hostRows = append(hostRows, row)
+		hostList = append(hostList, row)
 	}
-	p.Sections = append(p.Sections, snapshot.Section{Area: Area, Title: snapshot.HostsSection, Rows: hostRows})
+	p.Sections = append(p.Sections, snapshot.Section{Area: Area, Title: snapshot.HostsSection, Rows: snapshot.HostRows(hostList)})
 
 	// The guests, by their IDs, leaving out templates, which never run.
 	var guests []resource
@@ -240,29 +259,32 @@ func parts(resources []resource, hosts []*host, nodes int, now time.Time) snapsh
 		}
 	}
 	slices.SortFunc(guests, func(a, b resource) int { return cmp.Compare(a.VMID, b.VMID) })
-	rows, running := []snapshot.Row{}, 0
+	list, running := []snapshot.Guest{}, 0
 	for _, g := range guests {
-		kind := "proxmox.vm"
+		kind, is := "proxmox.vm", "vm"
 		if g.Type == "lxc" {
-			kind = "proxmox.container"
+			kind, is = "proxmox.container", "lxc"
 		}
-		row := snapshot.Row{
+		row := snapshot.Guest{
 			Title:  onNode(g.Name, g.Node),
 			Detail: snapshot.Msg(kind, map[string]any{"id": g.VMID, "n": g.MaxCPU, "gb": gb(g.MaxMem)}),
+			ID:     strconv.Itoa(g.VMID),
+			Is:     is,
+			Host:   g.Node,
 		}
 		switch g.Status {
 		case "running":
 			running++
-			row.Value = snapshot.Msg("proxmox.up_for", map[string]any{"ms": g.Uptime * 1000})
+			row.Says, row.Uptime = snapshot.Msg("proxmox.up_for", map[string]any{"ms": g.Uptime * 1000}), time.Duration(g.Uptime)*time.Second
 		case "stopped":
-			row.Value, row.Tone = snapshot.Msg("proxmox.stopped", nil), "gray"
+			row.Says, row.Tone = snapshot.Msg("proxmox.stopped", nil), "gray"
 		default:
-			row.Value, row.Tone = &snapshot.Text{Name: g.Status}, "gray"
+			row.Says, row.Tone = &snapshot.Text{Name: g.Status}, "gray"
 		}
-		rows = append(rows, row)
+		list = append(list, row)
 	}
 	if len(guests) > 0 {
-		p.Sections = append(p.Sections, snapshot.Section{Area: Area, Title: snapshot.Text{Key: "proxmox.guests"}, Rows: rows})
+		p.Sections = append(p.Sections, snapshot.Section{Area: Area, Title: snapshot.Text{Key: "proxmox.guests"}, Rows: snapshot.GuestRows(list)})
 	}
 
 	// The stores: each host's ZFS pools, then the storage, a shared one
@@ -304,7 +326,7 @@ func parts(resources []resource, hosts []*host, nodes int, now time.Time) snapsh
 	var runs snapshot.BackupRuns
 	for _, h := range hosts {
 		for _, t := range h.runs {
-			run := snapshot.BackupRun{Start: time.Unix(t.Start, 0).UTC(), Running: t.End == 0}
+			run := snapshot.BackupRun{ID: t.UPID, Start: time.Unix(t.Start, 0).UTC(), Running: t.End == 0}
 			if cluster {
 				run.Host = h.name
 			}
@@ -386,3 +408,61 @@ func gb(bytes int64) float64 {
 	}
 	return math.Round(10*g) / 10
 }
+
+// where finds a guest's address from its VMID, which is all Overlook holds of
+// it: Proxmox VE puts a guest under its node and its kind, as
+// nodes/nova/qemu/105. A template never runs, so it has none.
+func where(ctx context.Context, s fetch.Source, vmid string) ([]string, error) {
+	g, err := guest(ctx, s, vmid)
+	if err != nil {
+		return nil, err
+	}
+	return []string{"nodes", g.Node, g.Type, vmid}, nil
+}
+
+// guest reads the list of resources again for the guest with this VMID.
+func guest(ctx context.Context, s fetch.Source, vmid string) (resource, error) {
+	var all []resource
+	if err := s.JSON(ctx, "/api2/json/cluster/resources", &struct {
+		Data any `json:"data"`
+	}{&all}); err != nil {
+		return resource{}, err
+	}
+	for _, r := range all {
+		if (r.Type == "qemu" || r.Type == "lxc") && r.Template == 0 && strconv.Itoa(r.VMID) == vmid {
+			return r, nil
+		}
+	}
+	return resource{}, errors.New("no such guest")
+}
+
+// power is the Check of a control that ends with the guest in a status: the
+// list of resources says so, and the answer to the request never does.
+func power(want, said string) func(context.Context, fetch.Source, string) fetch.Outcome {
+	return func(ctx context.Context, s fetch.Source, vmid string) fetch.Outcome {
+		if g, err := guest(ctx, s, vmid); err == nil && g.Status == want {
+			return fetch.Outcome{Done: true, Said: said}
+		}
+		return fetch.Outcome{}
+	}
+}
+
+// start and shutdown are Proxmox VE's controls, which need VM.PowerMgmt on
+// the guest and no body: both answer at once with a task, and the check reads
+// the guest's status. Shutdown is the gentle one, as pressing a power button
+// is: it sends no forceStop, so a guest that won't stop stays running, and
+// forcing it is left to Proxmox VE itself.
+// ponytail: both are offered on every guest, whatever its status, since the
+// page doesn't know a guest's status as a fact; Proxmox VE refuses the wrong
+// one and Overlook says it didn't take it. Better: a control that says which
+// status it needs, once guests carry one.
+var (
+	start = fetch.Control{
+		ID: "start", Level: fetch.Gentle, Method: http.MethodPost, Path: "/api2/json/{thing}/status/start", Kind: "guest", Undo: "shutdown",
+		Within: time.Minute, Where: where, Check: power("running", "proxmox.control.start.done"),
+	}
+	shutdown = fetch.Control{
+		ID: "shutdown", Level: fetch.Stopping, Method: http.MethodPost, Path: "/api2/json/{thing}/status/shutdown", Kind: "guest", Undo: "start",
+		Within: 2 * time.Minute, Where: where, Check: power("stopped", "proxmox.control.shutdown.done"),
+	}
+)

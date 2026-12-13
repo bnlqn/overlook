@@ -42,6 +42,11 @@ func TestRead(t *testing.T) {
 		t.Fatalf("two sections, the folders and the devices: %+v", p.Sections)
 	}
 	folders := p.Sections[0].Rows
+	for _, f := range folders {
+		if f.Thing == nil || f.Thing.Kind != "folder" || f.Thing.ID == "" {
+			t.Errorf("a folder is a thing, by its id: %+v", f)
+		}
+	}
 	want := []struct{ name, key, tone, detail string }{
 		{"Documents", "syncthing.failed", "red", "syncthing.failed_at"},
 		{"Music", "syncthing.paused", "gray", ""},
@@ -91,7 +96,7 @@ func TestRead(t *testing.T) {
 		t.Fatalf("two chores, a folder and a device to accept: %+v", p.Chores)
 	}
 	recipes, phone := p.Chores[0], p.Chores[1]
-	if recipes.Name != "Recipes" || recipes.Note != "laptop" || recipes.From != "2026-11-07" || recipes.URL != src.URL {
+	if recipes.Kind != "accept" || recipes.Name != "Recipes" || recipes.Note != "laptop" || recipes.From != "2026-11-07" || recipes.URL != src.URL {
 		t.Errorf("Recipes, offered by laptop, accepted in Syncthing: %+v", recipes)
 	}
 	if phone.Name != "phone" || phone.Note != "172.18.0.3:22000" || phone.From != "2026-11-07" {

@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: accepted, amended by ADR 0022
 ---
 
 # The server is Go, and the page is plain HTML, CSS and JavaScript inside it

@@ -14,6 +14,7 @@ import (
 	"net/url"
 	"time"
 
+	"github.com/bnlqn/overlook/internal/control"
 	"github.com/bnlqn/overlook/internal/fetch"
 	"github.com/bnlqn/overlook/internal/snapshot"
 )
@@ -22,7 +23,40 @@ import (
 const Area = "network"
 
 // Adapter says what this adapter is, for the config and its test.
-var Adapter = snapshot.Adapter[Config]{Key: "pihole", Area: Area, Kind: "resolver", Read: Read}
+var Adapter = snapshot.Adapter[Config]{Key: "pihole", Area: Area, Kind: "resolver", Read: Read, Source: func(c Config) fetch.Source { return c.source }}
+
+// pause and resume are Pi-hole's controls: POST /api/dns/blocking, whose
+// timer is in seconds and brings blocking back by itself. They are checked
+// against the same endpoint read.
+//
+// ponytail: one length, 10 minutes. Others are more entries in the list,
+// each with its words; Pi-hole takes any number of seconds, but the list
+// carries a fixed body.
+var (
+	pause = fetch.Control{
+		ID: "pause", Level: fetch.Gentle, Method: http.MethodPost, Path: "/api/dns/blocking",
+		Body: `{"blocking":false,"timer":600}`, Kind: "resolver", Undo: "resume",
+		Check: blocking("disabled", "pihole.control.pause.done"),
+	}
+	resume = fetch.Control{
+		ID: "resume", Level: fetch.Gentle, Method: http.MethodPost, Path: "/api/dns/blocking",
+		Body: `{"blocking":true}`, Kind: "resolver",
+		Check: blocking("enabled", "pihole.control.resume.done"),
+	}
+)
+
+// blocking checks that Pi-hole says its blocking is state, reading it again.
+func blocking(state, said string) func(context.Context, fetch.Source, string) fetch.Outcome {
+	return func(ctx context.Context, s fetch.Source, _ string) fetch.Outcome {
+		var b struct {
+			Blocking string `json:"blocking"`
+		}
+		if s.JSON(ctx, "/api/dns/blocking", &b) != nil || b.Blocking != state {
+			return fetch.Outcome{}
+		}
+		return fetch.Outcome{Done: true, Said: said}
+	}
+}
 
 // Config is one Pi-hole, under sources.pihole in overlook.yaml.
 type Config struct {
@@ -33,13 +67,19 @@ type Config struct {
 	// Password is an app password, which Overlook logs in with once
 	// (ADR 0009). With none, Pi-hole must ask for none.
 	Password string `yaml:"password" setup:"key,optional"`
+	// Control is the owner's grant (ADR 0021): pause, resume, or gentle.
+	Control control.Grant `yaml:"control"`
 
 	source fetch.Source
 }
 
 // Check fills c's defaults and refuses what can't work.
 func (c *Config) Check() error {
-	c.source = fetch.Source{URL: c.URL}
+	// The one password reads and writes, through the session it logs in
+	// for, so the grant and the list are the only fence a pause passes.
+	// CanWrite wants a header, and the session is not known until the
+	// login: Accept stands for it, which isn't a key.
+	c.source = fetch.Source{URL: c.URL, Write: http.Header{"Accept": {"application/json"}}, Controls: []fetch.Control{pause, resume}}
 	if c.Password != "" {
 		c.source.Login = &fetch.Login{Path: "/api/auth", Credentials: map[string]string{"password": c.Password}, Take: sid}
 	}
@@ -139,20 +179,28 @@ func Read(ctx context.Context, c Config, now time.Time) (snapshot.Parts, error) 
 		}
 	)
 	count := url.Values{"count": {fmt.Sprint(snapshot.TopRows)}}
-	for _, r := range []struct {
+	reads := []struct {
 		path string
 		v    any
 	}{
 		{"/api/stats/summary", &sum},
 		{"/api/history", &history},
 		{"/api/dns/blocking", &blocking},
-		{"/api/stats/top_clients?" + count.Encode(), &clients},
 		{"/api/stats/top_domains?" + count.Encode(), &domains},
 		{"/api/stats/top_domains?" + url.Values{"count": count["count"], "blocked": {"true"}}.Encode(), &blocked},
 		{"/api/stats/upstreams", &upstreams},
 		{"/api/info/version", &versions},
 		{"/api/info/messages", &messages},
-	} {
+	}
+	// Which client asked for what is read only once the owner has turned
+	// lookups on (ADR 0025).
+	if snapshot.LookupsOn(ctx) {
+		reads = append(reads, struct {
+			path string
+			v    any
+		}{"/api/stats/top_clients?" + count.Encode(), &clients})
+	}
+	for _, r := range reads {
 		if err := c.source.JSON(ctx, r.path, r.v); err != nil {
 			return snapshot.Parts{}, err
 		}

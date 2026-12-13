@@ -41,13 +41,13 @@ const instructions = "Overlook reads the tools a homelab already runs and shows 
 	"what is wrong, how each area is, and what the homelab did today and this week. " +
 	"Each tool returns one part of that page as JSON, as read at its at, at most 30 seconds before. " +
 	"A text with a key has its English words beside it, and its args fill their {placeholders}: " +
-	"{x:span} and {x:ms} take milliseconds; {x:when}, {x:day} and {x:clock} a time; {x:bytes} bytes; " +
+	"{x:span} and {x:ms} take milliseconds; {x:when}, {x:day} and {x:clock} a time; {x:bytes} bytes; {x:speed} megabits a second; " +
 	"and words with one and other forms pick theirs by n. A text with only a name is that name. " +
 	"Each check, app, tool and area, and the homelab, has a state, decided as the page shows it. " +
 	"A check is up when its last result passed, failing while it fails short of a problem, down while it is a problem, " +
 	"and unknown with no result yet. An app or a tool has the state of the check that says whether it answers, " +
 	"in the check engine its engine names. An area or the homelab is up with no problem, degraded while it still works " +
-	"with one, down when it doesn't work, and unknown with no checks, since nothing says whether it works; " +
+	"with one, down when it doesn't work, and unknown with no checks or none with a result yet, since nothing says whether it works; " +
 	"the homelab is down with no checks when no check engine answered. " +
 	"Overlook only reads: it changes nothing in the homelab."
 
@@ -98,7 +98,7 @@ var tools = []tool{
 		InputSchema: map[string]any{
 			"type": "object",
 			"properties": map[string]any{
-				"area": map[string]any{"type": "string", "enum": snapshot.Areas, "description": "The area: servers, network, storage or apps."},
+				"area": map[string]any{"type": "string", "enum": snapshot.Areas, "description": "The area: servers, network, storage, apps or security."},
 			},
 			"required":             []string{"area"},
 			"additionalProperties": false,
@@ -107,7 +107,7 @@ var tools = []tool{
 		read: func(s snapshot.Snapshot, args map[string]any) (any, error) {
 			area, _ := args["area"].(string)
 			if !slices.Contains(snapshot.Areas, area) {
-				return nil, errors.New("area is one of servers, network, storage and apps")
+				return nil, errors.New("area is one of servers, network, storage, apps and security")
 			}
 			decided := s.Areas[slices.Index(snapshot.Areas, area)]
 			return map[string]any{
@@ -320,7 +320,7 @@ func mcp(reader *snapshot.Reader, words map[string]any) http.HandlerFunc {
 		// A website its owner visits mustn't read the homelab through their
 		// browser; an agent sends no Origin. ponytail: a website that points
 		// its own name at Overlook's address passes, which the setup page's
-		// try stops with its code (ADR 0018), and then reads what /snapshot
+		// try stops with its code (ADR 0018 (the setup code)), and then reads what /snapshot
 		// already gives it.
 		// The names Overlook answers to, given in the config, would close
 		// that, the day /mcp reads more than /snapshot does.

@@ -1,0 +1,42 @@
+{
+  "meta": {
+    "rc": "ok"
+  },
+  "data": [
+    {
+      "_id": "5f0000000000000000000001",
+      "name": "Default",
+      "purpose": "corporate",
+      "vlan_enabled": false,
+      "ip_subnet": "192.0.2.1/24",
+      "enabled": true,
+      "dhcpd_enabled": true,
+      "dhcpd_start": "192.0.2.50",
+      "dhcpd_stop": "192.0.2.249"
+    },
+    {
+      "_id": "5f0000000000000000000002",
+      "name": "IoT",
+      "purpose": "corporate",
+      "vlan_enabled": true,
+      "vlan": 20,
+      "ip_subnet": "198.51.100.1/24",
+      "enabled": true,
+      "dhcpd_enabled": true,
+      "dhcpd_start": "198.51.100.50",
+      "dhcpd_stop": "198.51.100.249"
+    },
+    {
+      "_id": "5f0000000000000000000003",
+      "name": "Guest",
+      "purpose": "guest",
+      "vlan_enabled": true,
+      "vlan": 30,
+      "ip_subnet": "203.0.113.1/24",
+      "enabled": true,
+      "dhcpd_enabled": false,
+      "dhcpd_start": "203.0.113.50",
+      "dhcpd_stop": "203.0.113.249"
+    }
+  ]
+}

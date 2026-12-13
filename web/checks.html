@@ -1,0 +1,46 @@
+<!doctype html>
+<!--
+  The checks page, at /checks, and the unwatched page, at /checks/unwatched, which
+  are one file: each is a list of what the snapshot says, drawn by
+  js/checks.js, and the address says which.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<!-- The bar a phone draws above the page, in the screen's colour, light or
+     dark (style.css), as theme.js picks. -->
+<meta name="theme-color" content="#f9fbff" media="(prefers-color-scheme: light)" data-theme="light">
+<meta name="theme-color" content="#161616" data-theme="dark">
+<!-- The look the viewer chose, or the system's, before anything is drawn. -->
+<script src="js/theme.js"></script>
+<title></title>
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="custom.css">
+</head>
+<body>
+<main>
+  <header class="screen-head">
+    <h1 id="title"></h1>
+    <p id="summary"></p>
+  </header>
+  <div id="tabs"></div>
+  <section id="nothing" hidden></section>
+  <section class="lst" id="quiet" hidden></section>
+  <section class="lst list" id="list" hidden aria-labelledby="title">
+    <div id="list-bar"></div>
+    <div id="list-body"></div>
+    <p class="spoken" id="list-status" role="status" aria-live="polite"></p>
+  </section>
+</main>
+<!-- A problem's or a check's close-up, over the page (js/closeup.js). -->
+<div class="cu-scrim" id="cu-scrim" hidden></div>
+<aside class="closeup" id="closeup" role="dialog" aria-labelledby="cu-name" hidden></aside>
+<script type="module" src="js/checks.js"></script>
+</body>
+</html>

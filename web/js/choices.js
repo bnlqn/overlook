@@ -1,6 +1,6 @@
 // The viewer's own choices, in the footer of the page and of the setup page,
 // and in ⌘K: the look, and the language. This browser keeps them for the
-// next visit; Overlook keeps nothing (ADR 0004). A look changes at once,
+// next visit, and Overlook's memory holds neither (ADR 0022). A look changes at once,
 // through theme.js, and a language reads the page again in it.
 
 import { svg } from "./draw.js";
@@ -98,7 +98,7 @@ function choose({ look, language }) {
 }
 
 /** What this browser keeps for the viewer under key, or nothing, as in a browser that keeps nothing. */
-function kept(key) {
+export function kept(key) {
   try {
     return localStorage.getItem(key) ?? "";
   } catch {
@@ -107,7 +107,7 @@ function kept(key) {
 }
 
 /** Keeps value under key in this browser, or forgets the key for none. */
-function keep(key, value) {
+export function keep(key, value) {
   try {
     if (value) localStorage.setItem(key, value);
     else localStorage.removeItem(key);

@@ -1,12 +1,15 @@
 // Package unifi reads UniFi Network on a UniFi OS console: each WAN, each
 // device and its state, the clients connected and, as chores, the firmware
 // waiting to be installed, the devices waiting to be adopted and the Network
-// application's update. Everything it gives goes in Network.
+// application's update, and as things, with a close-up each, the devices, the
+// clients, their ports, the Wi-Fi networks and the segments. Everything it gives
+// goes in Network.
 package unifi
 
 import (
 	"cmp"
 	"context"
+	"encoding/json"
 	"errors"
 	"maps"
 	"math"
@@ -17,6 +20,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/bnlqn/overlook/internal/control"
 	"github.com/bnlqn/overlook/internal/fetch"
 	"github.com/bnlqn/overlook/internal/snapshot"
 )
@@ -25,7 +29,7 @@ import (
 const Area = "network"
 
 // Adapter says what this adapter is, for the config and its test.
-var Adapter = snapshot.Adapter[Config]{Key: "unifi", Area: Area, Read: Read}
+var Adapter = snapshot.Adapter[Config]{Key: "unifi", Area: Area, Clients: true, Read: Read, Source: func(c Config) fetch.Source { return c.source }}
 
 // integration is where the console serves the Network application's
 // documented API. older is where it serves the API before it, which nothing
@@ -58,13 +62,17 @@ type Config struct {
 	// Link is where the page sends the owner to update or adopt a device,
 	// if not URL, such as the console's page on unifi.ui.com.
 	Link string `yaml:"link"`
+	// Control is the owner's grant (ADR 0021): block, unblock, reconnect,
+	// or a level.
+	Control control.Grant `yaml:"control"`
 
 	source fetch.Source
 }
 
 // Check fills c's defaults and refuses what can't work.
 func (c *Config) Check() error {
-	c.source = fetch.Source{URL: c.URL, CA: c.CA, ServerName: c.ServerName, Header: http.Header{"X-Api-Key": {c.Key}}}
+	key := http.Header{"X-Api-Key": {c.Key}}
+	c.source = fetch.Source{URL: c.URL, CA: c.CA, ServerName: c.ServerName, Header: key, Write: key, Controls: controls}
 	if err := c.source.Check(); err != nil {
 		return err
 	}
@@ -92,6 +100,7 @@ type site struct {
 // device is an adopted device: a gateway, a switch or an access point.
 type device struct {
 	ID       string `json:"id"`
+	MAC      string `json:"macAddress"`
 	Name     string `json:"name"`
 	Model    string `json:"model"`
 	State    string `json:"state"`
@@ -99,6 +108,10 @@ type device struct {
 	// Updatable says that newer firmware waits to be installed. A gateway
 	// console's firmware is UniFi OS itself.
 	Updatable bool `json:"firmwareUpdatable"`
+	// Features are what it does, such as switching or accessPoint. They were
+	// in the recorded answer, and are read as tolerantly since only an icon
+	// needs them.
+	Features unseen[[]string] `json:"features"`
 }
 
 // pending is a device waiting to be adopted, which has no name yet.
@@ -155,6 +168,92 @@ type sysinfo struct {
 	} `json:"data"`
 }
 
+// The older API's lists, which say what the documented one doesn't: which
+// port, Wi-Fi network and segment each client is on.
+
+// station is a client the site sees now.
+type station struct {
+	MAC      string `json:"mac"`
+	IP       string `json:"ip"`
+	Name     string `json:"name"`
+	Hostname string `json:"hostname"`
+	Maker    string `json:"oui"`
+	Wired    bool   `json:"is_wired"`
+	// ESSID is the Wi-Fi network's name, of a wireless client; AP the access
+	// point's MAC. Switch and Port are a wired client's.
+	ESSID   string `json:"essid"`
+	AP      string `json:"ap_mac"`
+	Switch  string `json:"sw_mac"`
+	Port    int    `json:"sw_port"`
+	Network string `json:"network_id"`
+	// Uptime is how long it has been connected, in seconds.
+	Uptime int64 `json:"uptime"`
+	// Fixed says that its address is kept for it.
+	Fixed unseen[bool] `json:"use_fixedip"`
+}
+
+// unseen is a field that was added from what is known of UniFi's API and has
+// never been seen in a real console's answer: what a device joins through, the
+// ports that give power, the addresses DHCP hands out and those it keeps. One
+// of another type than expected reads as absent, so that it costs the
+// drawing it is for and never the device, the client or the segment.
+type unseen[T any] struct{ is T }
+
+func (u *unseen[T]) UnmarshalJSON(b []byte) error {
+	var is T
+	if json.Unmarshal(b, &is) == nil {
+		u.is = is
+	}
+	return nil
+}
+
+// uplink is what a device is joined to the network through: the other
+// device's MAC and its port's number, which one joined by radio has none of.
+type uplink struct {
+	MAC  unseen[string] `json:"uplink_mac"`
+	Port unseen[int]    `json:"uplink_remote_port"`
+}
+
+// hardware is a device as the older API has it, which alone lists its ports
+// and says what it joins through: Uplink now, and Last when it was last
+// connected.
+type hardware struct {
+	Uplink unseen[uplink] `json:"uplink"`
+	Last   unseen[uplink] `json:"last_uplink"`
+
+	MAC   string `json:"mac"`
+	Ports []struct {
+		Index int    `json:"port_idx"`
+		Name  string `json:"name"`
+		Up    bool   `json:"up"`
+		// Speed is the link's, in Mbit/s.
+		Speed int `json:"speed"`
+		// Power says that the port powers what is plugged in.
+		Power unseen[bool] `json:"poe_enable"`
+	} `json:"port_table"`
+}
+
+// segment is a network of the site, which the older API calls its networkconf.
+type segment struct {
+	ID     string `json:"_id"`
+	Name   string `json:"name"`
+	VLAN   int    `json:"vlan"`
+	Subnet string `json:"ip_subnet"`
+	// DHCP says whether the gateway hands out addresses in it, From the first
+	// To the last.
+	DHCP unseen[bool]   `json:"dhcpd_enabled"`
+	From unseen[string] `json:"dhcpd_start"`
+	To   unseen[string] `json:"dhcpd_stop"`
+}
+
+// wifi is a Wi-Fi network, which the older API calls its wlanconf.
+type wifi struct {
+	ID      string   `json:"_id"`
+	Name    string   `json:"name"`
+	Segment string   `json:"networkconf_id"`
+	Bands   []string `json:"wlan_bands"`
+}
+
 // read is what Read reads of one site.
 type read struct {
 	site    site
@@ -166,6 +265,24 @@ type read struct {
 	clients, wired, wireless int
 	// health is nil when the older API didn't give it.
 	health *health
+	// The older API's lists, nil where it didn't give them, which leaves out
+	// only the rows that need them.
+	stations []station
+	hardware []hardware
+	segments []segment
+	wifis    []wifi
+}
+
+// listed reads one of the older API's lists of a site, nil where it fails and
+// empty where it has nothing.
+func listed[T any](ctx context.Context, c Config, ref, path string) []T {
+	var l struct {
+		Data []T `json:"data"`
+	}
+	if c.source.JSON(ctx, older+url.PathEscape(ref)+path, &l) != nil {
+		return nil
+	}
+	return append([]T{}, l.Data...)
 }
 
 // Read reads the console at c, which Check has filled.
@@ -245,6 +362,10 @@ func readSite(ctx context.Context, c Config, s site) (read, error) {
 	if c.source.JSON(ctx, older+url.PathEscape(s.Ref)+"/stat/health", &h) == nil {
 		r.health = &h
 	}
+	r.stations = listed[station](ctx, c, s.Ref, "/stat/sta")
+	r.hardware = listed[hardware](ctx, c, s.Ref, "/stat/device")
+	r.segments = listed[segment](ctx, c, s.Ref, "/rest/networkconf")
+	r.wifis = listed[wifi](ctx, c, s.Ref, "/rest/wlanconf")
 	return r, nil
 }
 
@@ -284,11 +405,19 @@ func parts(all []read, waiting []pending, app *sysinfo, link string, now time.Ti
 		// how busy and full it is, or its state, in red or orange where it
 		// went wrong.
 		slices.SortFunc(r.devices, func(a, b device) int { return cmp.Compare(a.Name, b.Name) })
+		named := names(r.devices)
 		rows := []snapshot.Row{}
 		for _, d := range r.devices {
 			row := snapshot.Row{
 				Title:  snapshot.Text{Name: cmp.Or(d.Name, d.Model)},
 				Detail: snapshot.Msg("unifi.device_detail", map[string]any{"model": d.Model, "firmware": d.Firmware}),
+			}
+			if id := cmp.Or(d.MAC, d.ID); id != "" {
+				row.Thing = &snapshot.Thing{Kind: "device", ID: id}
+				if slices.Contains(d.Features.is, "accessPoint") {
+					row.Thing.Is = "access_point"
+				}
+				joined(row.Thing, r.hardware, named)
 			}
 			if s, ok := r.stats[d.ID]; ok {
 				online++
@@ -305,10 +434,11 @@ func parts(all []read, waiting []pending, app *sysinfo, link string, now time.Ti
 			wrong = wrong || row.Tone == "red" || row.Tone == "orange"
 			rows = append(rows, row)
 			if d.Updatable {
-				chores = append(chores, snapshot.Chore{Name: row.Title.Name, Note: d.Firmware + " →", URL: link + "/network/" + r.site.Ref + "/devices"})
+				chores = append(chores, snapshot.Chore{Kind: "update", Name: row.Title.Name, Note: d.Firmware + " →", URL: link + "/network/" + r.site.Ref + "/devices"})
 			}
 		}
 		sections = append(sections, snapshot.Section{Area: Area, Title: title("unifi.devices"), Rows: rows})
+		sections = append(sections, things(r, r.devices)...)
 		devices += len(r.devices)
 		clients, wired, wireless = clients+r.clients, wired+r.wired, wireless+r.wireless
 	}
@@ -318,10 +448,10 @@ func parts(all []read, waiting []pending, app *sysinfo, link string, now time.Ti
 	if len(all) > 0 {
 		ref := all[0].site.Ref
 		for _, p := range waiting {
-			chores = append(chores, snapshot.Chore{Name: p.Model, Note: p.MAC, URL: link + "/network/" + ref + "/devices"})
+			chores = append(chores, snapshot.Chore{Kind: "adopt", Name: p.Model, Note: p.MAC, URL: link + "/network/" + ref + "/devices"})
 		}
 		if app != nil && len(app.Data) > 0 && app.Data[0].Update {
-			chores = append(chores, snapshot.Chore{Name: "Network", Note: app.Data[0].Version + " →", URL: link + "/network/" + ref + "/settings/updates"})
+			chores = append(chores, snapshot.Chore{Kind: "update", Name: "Network", Note: app.Data[0].Version + " →", URL: link + "/network/" + ref + "/settings/updates"})
 		}
 	}
 	slices.SortStableFunc(chores, func(a, b snapshot.Chore) int { return cmp.Compare(a.Name, b.Name) })

@@ -31,6 +31,9 @@ func TestRead(t *testing.T) {
 	if f.Area != "apps" || f.Value != 25019+1205 || !said(f.Detail, "immich.this_week", "n", int64(7+27)) {
 		t.Errorf("today's figure is everyone's photos and videos, +34 this week: %+v %+v", f, f.Detail)
 	}
+	if a := f.Added; a == nil || a.Label.Key != "immich.added" || !reflect.DeepEqual(a.Days, []float64{5, 4, 0, 7, 1, 14, 3}) {
+		t.Errorf("3 added today, after 14 yesterday: %+v", a)
+	}
 	if s := f.Shares; len(s) != 2 || s[1].Label.Name != "Sam" || len(s[1].Rows) != 4 || !said(s[1].Rows[3].Value, "immich.plus", "n", int64(27)) {
 		t.Errorf("each person's share of the room, with their photos, videos, space and week: %+v", s)
 	}
@@ -67,8 +70,8 @@ func TestReadStatisticsOnly(t *testing.T) {
 	write(t, filepath.Join(dir, "api/queues.json"), []byte(`[{"name": "thumbnailGeneration", "statistics": {"active": 0, "waiting": 0}}]`))
 	p := read(t, dir)
 
-	if f := p.Figures[0]; !said(f.Detail, "immich.videos", "n", int64(1205)) {
-		t.Errorf("without the week, the figure's line is the videos: %+v", f.Detail)
+	if f := p.Figures[0]; !said(f.Detail, "immich.videos", "n", int64(1205)) || f.Added != nil {
+		t.Errorf("without the week, the figure's line is the videos, and no day is known: %+v %+v", f.Detail, f.Added)
 	}
 	rows := p.Sections[0].Rows
 	if got, want := titles(rows), []string{"Robin", "Sam", "immich.jobs"}; !reflect.DeepEqual(got, want) {

@@ -83,15 +83,15 @@ func TestRead(t *testing.T) {
 		t.Fatalf("two certificates: %+v", certs)
 	}
 	films, photos := certs[0], certs[1]
-	if films.Title.Name != "films.example.com" || films.Value.Key != "traefik.expires" || films.Tone != "orange" ||
+	if films.Title.Name != "films.example.com" || films.Value.Key != "certificate.expires" || films.Tone != "orange" ||
 		films.Value.Args["ms"] != time.Date(2026, 11, 19, 20, 28, 56, 0, time.UTC).Sub(recorded).Milliseconds() ||
-		films.Detail.Args["issuer"] != "films.example.com" {
+		films.Detail.Name != "films.example.com" {
 		t.Errorf("films' expires first, within 30 days, in orange, self-signed: %+v", films)
 	}
 	if photos.Title.Name != "photos.example.com" || photos.Tone != "" {
 		t.Errorf("photos' is good for a year: %+v", photos)
 	}
-	if len(p.Chores) != 1 || p.Chores[0] != (snapshot.Chore{Name: "films.example.com", From: "2026-10-20", Note: "2026-11-19", URL: src.URL}) {
+	if len(p.Chores) != 1 || p.Chores[0] != (snapshot.Chore{Kind: "certificate", Name: "films.example.com", From: "2026-10-20", Until: "2026-11-19", URL: src.URL}) {
 		t.Errorf("films' certificate is a chore, from 30 days before it expires: %+v", p.Chores)
 	}
 }
@@ -121,7 +121,7 @@ func TestParts(t *testing.T) {
 		t.Errorf("the counts, none in colour, then music's two servers up: %+v", rows)
 	}
 	cert := p.Sections[1].Rows[0]
-	if cert.Title.Name != "*.example.com" || cert.Value.Key != "traefik.expired" || cert.Tone != "red" ||
+	if cert.Title.Name != "*.example.com" || cert.Value.Key != "certificate.expired" || cert.Tone != "red" ||
 		cert.Value.Args["ms"] != (36*time.Hour).Milliseconds() {
 		t.Errorf("a certificate with no common name, by its other name, expired 36 hours ago: %+v", cert)
 	}

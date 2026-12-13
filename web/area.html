@@ -1,6 +1,7 @@
 <!doctype html>
 <!--
-  An area's page, at /servers, /network, /storage and /apps: the area's
+  An area's page, at /servers, /network, /storage, /apps and /security, and each
+  of its lists beneath it, such as /servers/guests: the area's
   state and checks, its charts by the hour, then each section its sources
   add. Drawn by js/area.js
   from the snapshot.
@@ -10,10 +11,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
-<!-- The bar a phone draws above the page, in the panel's colour, light or
+<!-- The bar a phone draws above the page, in the screen's colour, light or
      dark (style.css), as theme.js picks. -->
-<meta name="theme-color" content="#fbfbfc" media="(prefers-color-scheme: light)" data-theme="light">
-<meta name="theme-color" content="#101112" data-theme="dark">
+<meta name="theme-color" content="#f9fbff" media="(prefers-color-scheme: light)" data-theme="light">
+<meta name="theme-color" content="#161616" data-theme="dark">
 <!-- The look the viewer chose, or the system's, before anything is drawn. -->
 <script src="js/theme.js"></script>
 <title></title>
@@ -26,22 +27,63 @@
      login (README, No login). -->
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="custom.css">
 </head>
 <body>
 <main>
-  <header class="head">
+  <header class="screen-head">
     <h1 id="title"></h1>
-    <p id="summary" data-t="loading"></p>
+    <p id="summary"></p>
+    <div id="range"></div>
   </header>
-  <section id="checks" hidden>
-    <h2 class="block-title"><span data-t="palette.checks"></span><span class="hint" data-t="area.checks_hint"></span></h2>
-    <div class="card"><div class="checks"></div></div>
+  <div id="tabs"></div>
+  <section id="nothing" hidden></section>
+  <!-- What the area's sources count for today. -->
+  <section class="lst" id="figures" aria-labelledby="figures-title" hidden>
+    <header class="lst-head"><div><h2 id="figures-title" data-t="today.title"></h2></div></header>
+    <div class="fstrip" id="figures-strip"></div>
+  </section>
+  <!-- How the network hangs together, on the Network's own page. -->
+  <section class="tile plate" id="map" hidden></section>
+  <section class="lst" id="checks" hidden>
+    <header class="lst-head">
+      <div><h2 data-t="palette.checks"></h2><p id="checks-hint"></p></div>
+      <span class="all" id="checks-all"></span>
+    </header>
+    <div class="checks"></div>
+  </section>
+  <!-- What a screen of the Network draws under its tabs: the whole map, or over
+       the ports their switches' fronts. -->
+  <div id="drawn"></div>
+  <!-- An area's lists, as the design's list: its hosts, guests, stacks or a
+       kind of thing it has, the Network area's resolvers and the Security
+       area's routes (js/area.js). -->
+  <section class="lst list" id="hosts" hidden aria-labelledby="hosts-title">
+    <header class="lst-head"></header>
+    <div id="hosts-bar"></div>
+    <div id="hosts-body"></div>
+    <p class="spoken" id="hosts-status" role="status" aria-live="polite"></p>
+  </section>
+  <section class="lst list" id="resolvers" hidden aria-labelledby="resolvers-title">
+    <header class="lst-head"></header>
+    <div id="resolvers-bar"></div>
+    <div id="resolvers-body"></div>
+    <p class="spoken" id="resolvers-status" role="status" aria-live="polite"></p>
+  </section>
+  <section class="lst list" id="routes" hidden aria-labelledby="routes-title">
+    <header class="lst-head"></header>
+    <div id="routes-bar"></div>
+    <div id="routes-body"></div>
+    <p class="spoken" id="routes-status" role="status" aria-live="polite"></p>
   </section>
   <div id="charts"></div>
   <div class="columns" id="sections"></div>
 </main>
+<!-- A thing's close-up, over the lists (js/area.js). -->
+<div class="cu-scrim" id="cu-scrim" hidden></div>
+<aside class="closeup" id="closeup" role="dialog" aria-labelledby="cu-name" hidden></aside>
 <script type="module" src="js/area.js"></script>
 </body>
 </html>

@@ -1,0 +1,39 @@
+{
+  "meta": {
+    "rc": "ok"
+  },
+  "data": [
+    {
+      "_id": "5f00000000000000000000a1",
+      "name": "Home",
+      "enabled": true,
+      "networkconf_id": "5f0000000000000000000001",
+      "wlan_bands": [
+        "2g",
+        "5g"
+      ],
+      "security": "wpapsk"
+    },
+    {
+      "_id": "5f00000000000000000000a2",
+      "name": "IoT",
+      "enabled": true,
+      "networkconf_id": "5f0000000000000000000002",
+      "wlan_bands": [
+        "2g"
+      ],
+      "security": "wpapsk"
+    },
+    {
+      "_id": "5f00000000000000000000a3",
+      "name": "Guest",
+      "enabled": true,
+      "networkconf_id": "5f0000000000000000000003",
+      "wlan_bands": [
+        "2g",
+        "5g"
+      ],
+      "security": "wpapsk"
+    }
+  ]
+}

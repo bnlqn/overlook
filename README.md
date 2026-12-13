@@ -6,13 +6,14 @@
 
 Your whole homelab on one page, laid out for you.
 
-[![The overview of a homelab that doesn't exist: one problem, Standby DNS down, so Network is degraded; today's figures; and each area's checks](docs/overview.png)](https://bnlqn.github.io/overlook/)
+[![The overview of a homelab that doesn't exist, in the light look: "1 problem needs you", Standby DNS down, so Network is degraded; the hours of the last day that went wrong; what needs you; and the five areas, each with one figure](docs/overview.png)](https://bnlqn.github.io/overlook/)
 
 What's wrong, how each area of the homelab is, and what it did today and
 this week, on a page that is the same for every homelab. Overlook reads
-the tools you already run and changes nothing. If you
+the tools you already run, and changes only what you grant it to, from a
+fixed list, and records it. A config with no grants changes nothing. If you
 [turn on MCP](#agents-through-mcp), your AI agent can ask it what the page
-shows, and can't change anything either.
+shows, and can't change anything.
 [See the demo](https://bnlqn.github.io/overlook/), drawn from a homelab
 that doesn't exist.
 
@@ -45,17 +46,20 @@ What it can't read, and why, is under [Can't be read](#cant-be-read).
 - **What's wrong**: the problems, which are the checks your check engine
   alerts on, for as long as they fail. Overlook runs no check and sends no
   alert, so the page and your alerts always agree.
-- **How each area is**: Servers, Network, Storage and Apps, each up,
+- **How each area is**: Servers, Network, Storage, Apps and Security, each up,
   degraded (a problem, but it still works, such as DNS with one of two
-  resolvers down) or down, with its checks' last 30 results and a page of
-  its own with what its sources add, such as a host's guests or a
+  resolvers down) or down, with the one figure that says most of it and the
+  worst there is to say. Each opens a page of its own with its checks' last
+  30 results and what its sources add, such as a host's guests or a
   resolver's top clients.
-- **Today**: a figure from each source, such as guests up, DNS lookups,
-  photos or what the UPS draws.
-- **This week**: each area's problems and events along the last seven days,
-  and the list of what happened, as far as your sources remember it.
-- **Your apps and tools**, each a link with a dot that says whether it
-  answers.
+- **Today**: four figures and the DNS lookups by the hour, and on each area's
+  page a figure from each source, such as guests up, photos or what the UPS
+  draws.
+- **This week**: on the Timeline, each area's problems and events along the
+  last seven days, and the list of what happened, as far as your sources
+  remember it.
+- **Your apps and tools**, each a link with an icon that says whether it
+  answers. The ones you pin on the Apps screen are on the overview too.
 - **The chores**: the ones on your to-do list that are due or come this
   week, the updates waiting for your merge or to be installed, the
   batteries to change, the devices waiting to be adopted, the requests
@@ -70,28 +74,46 @@ Dark, and any of its languages, which your browser keeps for your next
 visit. On a phone, your browser's Add to Home Screen, or Install app, puts
 it there as an app of its own.
 
-It reads without colour or a mouse too. In forced colours, a failed result
+It reads without colour or a mouse too: each chart says its range and its
+highest in words, and unfolds a table of its values. In forced colours, a failed result
 stands taller than a passed one. A screen reader says each state
-that a glyph or a dot shows, and a check's last results in words, such as
+that its icon shows, and a check's last results in words, such as
 28 of 30 passed and the last one failed at 14:02, which the keyboard shows
 on each row it reaches.
 
 ## What it never does
 
-- **It never changes anything.** Overlook sends a source only GET requests,
-  and a login where a source offers no other way in, which changes nothing
-  but a session; it sends NUT only LIST VAR, which reads. The client it
-  reads with refuses every other request. Some keys it holds could do
-  anything (AdGuard Home has no read-only users, and Radarr's and Sonarr's
-  keys are admin keys), and this is what keeps them harmless. Tautulli
-  changes things on GET too, and Gitea and Forgejo for a few paths, so
-  their adapters send only the commands and paths that read, from a list
-  their tests check (ADR 0011).
+- **It changes only what you grant, from a list, and records it.** With no
+  grant in your config, Overlook sends a source only GET requests, and a
+  login where a source offers no other way in, which changes nothing but a
+  session; it sends NUT only LIST VAR, which reads. The client it reads with
+  refuses every other request. Some keys it holds could do anything
+  (AdGuard Home has no read-only users, and Radarr's and Sonarr's keys are
+  admin keys), and this is what keeps them harmless. Tautulli changes
+  things on GET too, and Gitea and Forgejo for a few paths, so their
+  adapters send only the commands and paths that read, from a list their
+  tests check (ADR 0011). A source whose adapter declares controls, such as
+  restarting a container, has them in a fixed list beside the adapter, each
+  with the one method and path it sends, its level (gentle, disruptive or
+  stopping) and how Overlook checks afterwards that it happened. Every one
+  is off until you grant it, in that source's `control:` in the config, by
+  level or by name, with a key that can write, and you signed in with a
+  password (`overlook password`). It is asked for on the page, after a
+  confirmation that says what it will touch, and Overlook reads the source
+  again to say whether it happened. Every control asked for, refused, done
+  or failed, and every sign-in, is in the record, and the Timeline shows it.
+  Deleting anything, changing a source's settings, running a command inside
+  a machine and touching a key are on no list. An agent never takes one
+  (ADR 0021).
 - **It never runs a check or sends an alert.** Your check engine does both.
-- **It remembers nothing.** No database and no volume: it reads every
-  source when the page asks, at most every 30 seconds, so an Overlook
-  nobody looks at sends nothing into your homelab. What happened this week
-  is what your sources remember.
+- **It remembers only what no source keeps.** Today that is the clients it
+  has seen and each store's room by the hour, in a small SQLite file in a folder you give it
+  ([the memory](#configuring)). It reads every other source when the page
+  asks, at most every 30 seconds. The sources that give clients, such as
+  UniFi, it reads every 5 minutes whether anyone looks or not, so that a
+  client that comes and goes is seen; an Overlook nobody looks at sends
+  nothing else into your homelab. What happened this week is what your
+  sources remember.
 - **It never sends a key to the browser.** The server reads every source
   and gives the page a snapshot of what it read, never a key or a source's
   own answer, and gives an agent no more, if you [turn MCP on](#agents-through-mcp).
@@ -120,10 +142,11 @@ services:
     ports:
       - "8080:8080"
     volumes:
-      - ./overlook:/etc/overlook:ro # the config and its keys, read-only: Overlook writes nothing
+      - ./overlook:/etc/overlook:ro # the config and its keys, read-only
+      # - ./memory:/var/lib/overlook # its memory, the one folder it writes in (see "The memory" below)
     environment:
       TZ: Europe/Brussels           # when today starts
-    read_only: true                 # Overlook writes nothing,
+    read_only: true                 # writes only in that folder,
     cap_drop: [ALL]                 # needs no Linux capability,
     security_opt: ["no-new-privileges:true"] # and can gain none
 ```
@@ -239,8 +262,8 @@ adds up, such as two Proxmox hosts' guests, split by source.
 What each adapter reads, its config and the least key it needs are under
 [Adapters](#adapters) below.
 
-**Areas.** The page has four, always the same: Servers, Network, Storage
-and Apps, and an area with nothing in it isn't shown. Each adapter puts
+**Areas.** The page has five, always the same: Servers, Network, Storage,
+Apps and Security, and an area with nothing in it isn't shown. Each adapter puts
 its parts in its own area, such as Proxmox VE in Servers and AdGuard Home
 in Network, but stores and backup runs go in Storage whichever adapter
 reads them, such as Proxmox VE's ZFS pools and its nights' backups, each
@@ -258,9 +281,8 @@ apps:
   - name: Photos                     # the only key besides url it needs
     url: https://photos.example.com
     icon: immich.svg                 # a file in overlook/icons/, one Overlook ships, or a URL
-    check: Photos                    # the check that lights its dot
+    check: Photos                    # the check whose state its icon shows
     description: The family's photos
-    color: "#ED79B5"                 # tints its tile
 tools:
   - name: Proxmox
     url: https://pve.example.com:8006
@@ -270,7 +292,7 @@ tools:
 
 A `check` is a check's name in your check engine. With two check engines
 that both have a check of that name, say which, as `Gatus Outside/Photos`;
-if you don't, the dot shows the worse of the two, and the log says so once.
+if you don't, the icon shows the worse of the two, and the log says so once.
 
 Overlook ships icons for a few common apps (`web/icons`); a file of the
 same name in `icons/` beside the config wins over one of them.
@@ -295,9 +317,102 @@ follows within 30 seconds.
 [Agents, through MCP](#agents-through-mcp) says. It's off until you turn
 it on.
 
+**The memory** is one SQLite file, `overlook.db`, that Overlook writes in the
+folder of the config, or in the folder `memory: path:` names. Today it holds
+the clients Overlook has seen, from [UniFi](#unifi-network): when each was
+first and last seen, and the hours of the last week it was online. A client
+first seen in the last seven days is new. It also holds hourly readings
+where a source keeps none: each store's room, which the store's close-up
+draws as a chart that says when its history began. The config says how many
+days a client not seen again is kept, 90 unless you say, and how many days
+the readings are kept, 30 unless you say:
+
+```yaml
+memory:
+  path: /var/lib/overlook # a folder Overlook can write in; the config's own if left out
+  keep:
+    clients: 90           # days
+    readings: 30          # days
+```
+
+A reading is taken whenever the page reads the store, at most one an hour, so
+an hour nobody looked in draws the last level as it was. A chart starts after
+two hours of readings.
+
+**What you say of things** is kept in the memory too: a client's name, that it
+is known (a named client is), the person it belongs to, the check that
+watches a thing, and the thing it is the same machine as. You set them from a
+thing's close-up, once you have set a password and signed in (with no
+password Overlook keeps none, since a website could otherwise set one through
+your browser, and the page gives you the YAML to write in the config
+instead), and Settings
+› Ties suggests pairs that look like one machine (the same name in two
+sources) and draws one as a tie only once you confirm it. `/things.yaml`
+hands them back as the config's `things:`, to keep in git; put it back and it
+means the same. A thing is named by its address as its close-up has it,
+without the hash, and where `things:` and the memory disagree the config wins
+and the page says so:
+
+```yaml
+things:
+  - thing: guest/Proxmox/105
+    check: Gatus/Photos         # the thing has this check's state
+    same: host/Beszel/photos
+  - thing: client/UniFi/00:00:5e:00:53:52
+    name: Kim's phone
+    person: Kim
+  - thing: person/Kim
+```
+
+With no folder it can write in, Overlook starts and reads everything as
+before, and a client's close-up says why it has no memory. To back the
+memory up, copy `overlook.db` while Overlook runs, or stop it first; to lose
+nothing when you replace the container, keep the folder in a volume.
+Deleting the file loses the history, never your sources, which stay in the
+config. A release that changes the file moves it on at start, after copying
+it beside itself. The Unraid template and Home Assistant's app don't give
+Overlook a folder to write in yet, so there the page says it has no memory.
+
 **Flags.** `-config` names the config (`overlook.yaml` by default), and
 `.env`, `icons/` and `custom.css` are read beside it; `-listen` is the address to
 serve the page on (`:8080`).
+
+## Overlook's findings as checks
+
+Overlook runs no check and sends no alert. What it finds that no check
+engine sees, it offers to yours as four addresses, each of which answers a
+GET with 200 while all is well and 503 while it isn't, with a line saying
+what it found, in the language your engine sends, else English (ADR 0027).
+Add them to Gatus, Uptime Kuma or any engine as you add any check, and they
+come back to the page as checks, with problems and stretches like any other.
+The page lists them, with what each says now, under Checks › Findings.
+
+| Address | Fails while |
+| --- | --- |
+| `/checks/sources`, or `?source=Proxmox` for one | a source doesn't answer |
+| `/checks/new-clients`, or `?segment=IoT` for one segment | a client is new: first seen within seven days. Needs the memory |
+| `/checks/notices/<area>`, such as `servers` | a source says something in that area is wrong, such as an exited container or a failed backup run |
+| `/checks/room?days=14` | a store will be full within that many days, going on at the rate the memory has seen it fill since its first reading. Needs the memory, and at least two hours of readings of a store; until one has them it answers 503 and says so |
+
+A finding that needs the memory answers 503 and says so while there is
+none, so that a missing memory never passes in silence. Each finding names
+what it found; once reading can need you signed in (ADR 0023), they will
+give counts only. For Gatus:
+
+```yaml
+endpoints:
+  - name: New client
+    group: Network
+    url: http://overlook:8080/checks/new-clients?segment=IoT
+    interval: 5m
+    conditions:
+      - "[STATUS] == 200"
+```
+
+For Uptime Kuma, add a monitor of type HTTP(s) with that URL, a heartbeat
+interval of 300 seconds and the accepted status codes 200-299. Your engine
+reads each address on its own schedule, so an Overlook nobody looks at is
+read as often as the engine runs them.
 
 ## Adapters
 
@@ -558,7 +673,8 @@ Recorded from Radicale; Nextcloud and Baïkal give the same iCalendar for
 The photos, on the Apps page: what each person keeps and uploaded this week,
 the space they take on Immich's disk, Immich's version and whether a newer one
 is out, and the jobs queued. Today's figure is everyone's photos and videos,
-with each person's share of the room they take.
+with each person's share of the room they take; on the overview it is the
+photos added today, beside yesterday's, once every person's uploads are read.
 
 ```yaml
 sources:
@@ -689,6 +805,9 @@ sources:
       token: overlook@pve!overlook
       secret: ${PROXMOX_SECRET}
       ca: /etc/overlook/pve-root-ca.pem  # Proxmox's own CA, copied from the host
+      # write_token: overlook@pve!power  # off until given; see Starting and shutting down a guest
+      # write_secret: ${PROXMOX_WRITE_SECRET}
+      # control: [start, shutdown]
 ```
 
 **Key:** an API token of a user with the role **PVEAuditor**, which reads
@@ -708,6 +827,35 @@ the host beside Overlook and name it as `ca`: Overlook then trusts that CA
 alone for this source. There is no way to skip the check, since a key sent
 to whoever answers in Proxmox's place is given away. A host with a
 certificate from a public CA, such as Let's Encrypt, needs no `ca`.
+
+**Starting and shutting down a guest** are Proxmox VE's controls (ADR 0021),
+and are off until you grant them: `control: [start, shutdown]` on the source,
+a second token of its own, and you signed in with a password
+(`overlook password`). Start is gentle and done at once, with an Undo for ten
+seconds; shutting down is a stopping control, so it asks for the guest's name
+to be typed, after saying what depends on it. Each is asked for from a
+guest's close-up. Overlook sends one `POST
+/api2/json/nodes/<node>/<qemu or lxc>/<vmid>/status/start` or `.../shutdown`,
+with no body, and then reads the list of guests again, to say whether the guest
+is running or shut down. Shutting down presses the guest's power button, as
+Proxmox VE's own shutdown does: a guest that ignores it keeps running, and
+forcing it, rebooting it or deleting it are left to Proxmox VE. Both are shown
+for every guest, so one asked for in the wrong state is refused by Proxmox VE
+and Overlook says it didn't take it. The token that reads keeps only
+**PVEAuditor**. The one that writes needs one privilege, **VM.PowerMgmt**,
+which Proxmox VE's API documentation names for `status/start` and
+`status/shutdown` of a VM and of a container. A role of only that:
+
+```bash
+pveum role add OverlookPower --privs VM.PowerMgmt
+pveum user add overlook-power@pve
+pveum acl modify /vms --users overlook-power@pve --roles OverlookPower
+pveum user token add overlook-power@pve power --privsep 0
+```
+
+The last command prints the secret to give as `write_secret`, and the token's
+ID is `overlook-power@pve!power`. Give the role on `/vms/<vmid>` instead of
+`/vms` to let Overlook power only those guests.
 
 ### Radarr
 
@@ -758,8 +906,8 @@ The shows are read at most every 10 minutes, as Radarr's films are.
 
 A UPS, read from NUT's upsd over NUT's own protocol. Servers shows whether it
 runs on mains or on its battery, its model and the voltage it's fed, the
-battery's charge and how long it would last, and what its load draws; the
-overview shows the draw and the battery.
+battery's charge and how long it would last, and what its load draws, with
+the draw and the battery among today's figures.
 
 ```yaml
 sources:
@@ -786,6 +934,14 @@ started, as a spare port with nothing in it is, is grey while another is
 up; one that drops is red. Then each device, the gateway, switches and
 access points: how long it has been up and how busy its processor and how
 full its memory are, or its state, offline in red and interrupted in orange.
+The Network page lists them with the clients, the ports that have something
+plugged in, the Wi-Fi networks and the segments, each with a close-up: a
+client's shows its port or access point, its Wi-Fi network and its segment, as
+the console says them, read from the console's older API, which an upgrade may
+move, so a list the console stops giving is left out and nothing else. A map
+draws how the devices hang together, with the clients on each as a count, a
+switch's ports are drawn as they sit on it, and a segment of 256 addresses or
+fewer shows which are held, kept or free.
 Today shows the clients connected, wired, wireless and on the VPN, every
 console's added up, in orange while a device or a WAN is down. A device
 offline isn't a problem, since Overlook runs no check: give it a check in
@@ -800,13 +956,32 @@ sources:
       key: ${UNIFI_KEY}
       ca: /etc/overlook/unifi.pem    # the console's own certificate
       server_name: unifi.local       # the name it's for
+      # control: [reconnect]         # off until granted; see Blocking and reconnecting a client
 ```
 
 **Key:** an API key, from the Network application's **Integrations**:
 **Create New API Key**, with **Never Expires**. UniFi has no read-only key,
 so it could change anything on the console, every site and device; what
-keeps it harmless is that Overlook only ever sends GET (ADR 0001). It needs
-UniFi OS and Network 10.0 or later.
+keeps it harmless is that Overlook only ever sends GET (ADR 0001), unless
+you grant it a control, below. It needs UniFi OS and Network 10.0 or later.
+
+**Blocking and reconnecting a client** are UniFi's controls (ADR 0021), off
+until you grant them: `control: [block, unblock, reconnect]`, or a level
+(`stopping`, `gentle`, `disruptive`), on the source, and you signed in with a
+password (`overlook password`). Blocking keeps a client off the network until
+it is unblocked, so it is a stopping control: it shows what the client holds
+up and asks for the client's name typed. Reconnecting sends the client away
+so that it joins again, and asks once. Each is one `POST` of a command and the
+client's MAC to `/proxy/network/api/s/default/cmd/stamgr`, the older API's
+command path, which Ubiquiti doesn't document (its documented API has no
+command for it), though the community's client libraries use it, and then
+Overlook reads the console's
+known clients, or its connected ones, again to say whether the client is
+blocked, unblocked or connected again. UniFi's API key is the only fence
+besides the grant and the list, since it is not a read-only key. Two limits:
+the site is the one called `default`, and a console that refuses the API key
+on the older API's writes fails the control in words, which is its answer, not
+a fault in Overlook.
 
 **Certificate:** the console signs its own, for `unifi.local`, and Overlook
 never reads a source it can't check. Save it with
@@ -848,19 +1023,31 @@ sources:
       url: http://dns2.example.com
       user: overlook
       password: ${ADGUARD_PASSWORD}
+      # control: [pause]             # off until granted; see Pausing blocking
 ```
 
 **Key:** a login, as `user` and `password`. AdGuard Home has no
 read-only users, so that login could change anything; what keeps it
-harmless is that Overlook only ever sends GET (ADR 0001). Give Overlook a
+harmless is that Overlook only ever sends GET (ADR 0001), unless you grant
+it a control, below. Give Overlook a
 user of its own: add it under `users:` in `AdGuardHome.yaml`, with its
 password hashed by `htpasswd -B -C 10 -n -b overlook <password>`, and
 restart AdGuard Home.
 
+**Pausing blocking** is its control (ADR 0021), off until you grant it:
+`control: [pause]`, or `control: [gentle]`, on the source, and you signed in with
+a password (`overlook password`). It is asked for from a resolver's close-up and
+done at once, with an Undo for ten seconds, which is `resume`. It sends one
+`POST /control/protection` with `{"enabled":false,"duration":600000}`, and
+AdGuard Home starts blocking again by itself after 10 minutes. Overlook then
+reads `/control/status` again to say whether it is paused; [AdGuard Home's
+API](https://github.com/AdguardTeam/AdGuardHome/blob/master/openapi/openapi.yaml)
+documents the call. The login that reads is the one that writes.
+
 **Today** starts at midnight in Overlook's time zone: set `TZ`, such as
 `TZ=Europe/Brussels`, in its container. AdGuard Home keeps statistics by
 the hour for an interval of up to 7 days; over a longer one it keeps them
-by the day, in UTC, and the Overview shows no figure for it.
+by the day, in UTC, and Network shows no figure for it.
 
 ### Pi-hole
 
@@ -880,6 +1067,7 @@ sources:
     - name: Kids' DNS
       url: http://pihole.example.com
       password: ${PIHOLE_PASSWORD}
+      # control: [pause]             # off until granted; see Pausing blocking
 ```
 
 **Key:** an app password, from Settings, Web interface / API, in expert
@@ -888,9 +1076,20 @@ so Overlook logs in with one POST, keeps the session in memory and sends it
 with each GET, logging in again only when Pi-hole forgets it (ADR 0009). An
 app password logs in without the second factor, if you set one, and Pi-hole
 has no read-only one, so it could change anything; what keeps it harmless is
-that Overlook sends nothing else. With no password set in Pi-hole, leave
-`password` out. Each Overlook keeps one of the sessions Pi-hole allows, 16
-unless you changed `webserver.api.max_sessions`.
+that Overlook sends nothing else, unless you grant it a control, below. With
+no password set in Pi-hole, leave `password` out. Each Overlook keeps one of
+the sessions Pi-hole allows, 16 unless you changed `webserver.api.max_sessions`.
+
+**Pausing blocking** is its control (ADR 0021), off until you grant it:
+`control: [pause]`, or `control: [gentle]`, on the source, and you signed in
+with a password (`overlook password`). It is asked for from a resolver's
+close-up and done at once, with an Undo for ten seconds, which is `resume`.
+It sends one `POST /api/dns/blocking` with
+`{"blocking":false,"timer":600}`, under the session the login gives, and
+Pi-hole starts blocking again by itself after 10 minutes. Overlook then reads
+`/api/dns/blocking` again to say whether it is paused. The app password that
+reads is the one that writes; if your Pi-hole refuses an app password this
+change, the control fails in words and nothing else is touched.
 
 Recorded from a scratch Pi-hole 2026.10 with invented clients and domains
 (ADR 0008), until someone who runs one records it from theirs: the compose
@@ -899,7 +1098,7 @@ file and the scripts that fill and record it are in the adapter's
 
 ### Nginx Proxy Manager
 
-One Nginx Proxy Manager, in Network: each proxy host, redirection, 404 host
+One Nginx Proxy Manager, in Security: each proxy host, redirection, 404 host
 and stream, with where it sends what it receives, grey while it's disabled,
 and in red when nginx refused its config, with what nginx said, since
 Nginx Proxy Manager then serves nothing for it; and its version and whether
@@ -944,7 +1143,7 @@ in the adapter's [`testdata`](internal/adapters/npm/testdata).
 
 ### Traefik
 
-One Traefik, in Network, read from its API. First how many HTTP routers,
+One Traefik, in Security, read from its API. First how many HTTP routers,
 services and middlewares it has, each count in red while one of them is in
 error and in orange while Traefik warns about one; then each it holds in
 error or warns about, with what Traefik says of it, such as a middleware
@@ -1019,6 +1218,7 @@ sources:
   docker:
     - url: http://socket-proxy:2375 # Docker's API, through a socket proxy
       name: Media                   # if you run more than one engine, tell them apart
+      # control: [restart]          # off until granted; see Restarting a container
 ```
 
 **Key:** none, as Docker's API has no login and no read-only access:
@@ -1043,6 +1243,21 @@ services:
 
 Overlook reads only the list of containers, never a container's own
 details, which hold its environment and so its keys.
+
+**Restarting a container** is Docker's one control (ADR 0021), and is off
+until you grant it: `control: [restart]`, or `control: [disruptive]`, on the
+source, and you signed in with a password (`overlook password`). It is
+asked for from a container's close-up, or from several rows selected in the
+list, after a confirmation that names what it touches. It sends one
+`POST /containers/<name>/restart` and then reads the list of containers
+again, to say whether the container is running again, or exited again, and
+with which code. For it the proxy must let restarts through: with
+linuxserver's, add `ALLOW_RESTARTS: "1"`, which its docs say works even
+with `POST` at 0 (Tecnativa's README lists `POST` and `ALLOW_RESTARTS` as
+separate switches, so check there which your image needs). Docker has no key,
+so the proxy's setting, the grant and the list are the only fence. With
+restarts allowed, anyone who reaches the proxy can restart a container, so
+keep its port from anyone else.
 
 ### Portainer
 
@@ -1316,7 +1531,8 @@ approval, how many are on their way and how many are there, the problems
 people reported that are still open, in orange, and whether a newer Seerr
 is out or it waits for a restart. Each request waiting for approval is a
 chore, from the day it was made, by its title and who asked, a link to its
-page in Seerr, where you approve or decline it.
+page in Seerr, where you approve or decline it, or, if you grant it, a button
+that approves it from the Chores screen.
 
 ```yaml
 sources:
@@ -1324,12 +1540,28 @@ sources:
     - url: http://seerr:5055             # where Overlook reads Seerr
       key: ${SEERR_KEY}
       link: https://requests.example.com # where the page sends you, if not the same
+      # control: [approve]               # off until granted; see Approving a request
 ```
 
 **Key:** Seerr's API key, from Settings, General. It's the only key Seerr
 has, and it can do anything an administrator can, approving requests too,
-but Overlook sends it only with GET requests, which change nothing
-(ADR 0001).
+but Overlook sends it only with GET requests, which change nothing,
+unless you grant a control (below, ADR 0001).
+
+**Approving a request** is Seerr's one control (ADR 0021), and is off until
+you grant it: `control: [approve]`, or `control: [gentle]`, on the source, and
+you signed in with a password (`overlook password`). It is a button on each
+request waiting on the Chores screen, done at once with no confirmation, since
+a request approved is one Seerr then sends on to be fetched, which is no
+harm to undo in Seerr. It sends one
+`POST /api/v1/request/<number>/approve`, with no body, and then reads that
+request again to say whether Seerr now shows it approved, or that someone
+declined it first ([Seerr's API](https://api-docs.overseerr.dev), `POST
+/request/{requestId}/{status}`). Seerr needs the key's user to hold the
+*Manage Requests* permission, or be an administrator, which the key from
+Settings, General always is: so Seerr's one key is the only fence there is,
+beside the grant and the list, and Overlook can't be given a key that only
+reads. Declining a request, or anything else in Seerr, stays in Seerr.
 
 A request names its film only by its number on TMDB, so Overlook reads each
 title once from Seerr and keeps it, a title never changing; the 20 newest
@@ -1536,9 +1768,9 @@ Others are left out for a reason of their own:
   which [UniFi](#unifi-network) reads.
 - **Watchtower**: no longer kept, and archived in December 2025.
 
-## No login
+## Sign-in
 
-Overlook has no accounts and no login: anyone who can open the page sees
+Overlook has no accounts, and reading needs no login: anyone who can open the page sees
 all of it. It never shows a key, but it does show your hosts, names and
 what is wrong. Keep it on your LAN or behind your VPN, or put it behind
 your reverse proxy's own authentication, such as forward auth to your
@@ -1548,6 +1780,11 @@ Behind a login, let `/apple-touch-icon.png` through it, and only that: an
 iPhone adds the page to its home screen without your login, so it asks
 for the icon there, and shows a letter if it gets the login page instead.
 It is Overlook's logo and nothing more.
+
+To let Overlook know you, set a password: `overlook password` asks for it
+twice and prints a line for `.env`, `OVERLOOK_PASSWORD_HASH=...`, which
+holds only a hash (in a container, run it with `-it`). Once it is there, `/signin` takes the password, and reading
+stays open to everyone, as above. Nothing in Overlook acts on it yet.
 
 ## Agents, through MCP
 
@@ -1598,18 +1835,26 @@ stylesheet, so it can change any colour, size or font:
 ```css
 /* overlook/custom.css */
 :root {
-  --m-accent-2: #3cad4b;   /* the accent, green */
-  --m-content-max: 1400px; /* a wider page */
+  --o-act-fill: #3cad4b;   /* the filled buttons, green */
+  --o-content-max: 1400px; /* a wider page */
 }
 ```
 
-The page's colours, sizes and fonts are the `--m-` properties at the top
-of [`web/style.css`](web/style.css): the dark page's, then the light
-page's, under `:root:where([data-theme="light"])`, which the page sets
-where your system is light or Light is chosen in its footer. A property
-your custom.css sets changes both; set under the same selector, it changes
-the light page only. The page stays one page: custom.css changes how it looks,
-not what it shows.
+The page's colours, sizes and fonts are the `--o-` properties in
+[`web/tokens.css`](web/tokens.css), which come from the design in
+[`docs/design/`](docs/design/). A colour there is one value for the light
+page and one for the dark, written `light-dark(light, dark)`; a property
+your custom.css sets to one colour changes both pages. The page stays one
+page: custom.css changes how it looks, not what it shows.
+
+**From before v0.10.** The page's old `--m-` properties are gone, so a
+custom.css written for them stops applying until you rename what it sets.
+The two the example above used:
+
+| Before | Now |
+| --- | --- |
+| `--m-accent-2`, the green accent | `--o-act-fill`, the fill of a button, which is ink unless you set it. Ember means a problem and nothing else, so the page no longer has a green accent. |
+| `--m-content-max`, the page's width | `--o-content-max` |
 
 ## Translating
 
@@ -1690,9 +1935,9 @@ leaves a working page:
 The road proposed as v0.8's, which comes after it, lets the owner open
 one thing on the page, such as a host, a guest or a check, in a close-up
 with what it is tied to, as its sources and the config say, and nothing
-guessed (ADR 0018):
+guessed (ADR 0018 (ties)):
 
-1. [ ] Proxmox VE's hosts and guests built by one module (ADR 0019), each
+1. [ ] Proxmox VE's hosts and guests built by one module (ADR 0019 (hosts and guests)), each
        opening in a close-up at an address of its own, such as
        `/servers#guest/Proxmox/105`, with its charts, its host or its
        guests, its node's backup runs and the way into Proxmox VE. ⌘K finds
@@ -1733,8 +1978,9 @@ who takes part keeps to the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## Licence
 
-Overlook is under the [MIT licence](LICENSE). The page ships the Inter
-font, under the SIL Open Font License ([`web/fonts`](web/fonts)), and logos
+Overlook is under the [MIT licence](LICENSE). The page ships the Geist and
+Geist Mono fonts, under the SIL Open Font License ([`web/fonts`](web/fonts)), icons drawn
+after [Lucide](https://lucide.dev)'s, under the ISC licence, and logos
 of common apps, under the Apache License 2.0 but for UniFi's, which is
 Ubiquiti's own, and Checkmate's, adapted from Cburnett's chess set under
 CC BY-SA 3.0 ([`web/icons`](web/icons)), each logo its owner's trademark.

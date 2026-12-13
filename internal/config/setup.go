@@ -47,18 +47,12 @@ func Adapters() ([]Adapter, error) {
 	if err := c.check(); err != nil {
 		return nil, err
 	}
-	icons := map[string]string{}
-	sources := reflect.TypeFor[Sources]()
-	for i := range sources.NumField() {
-		f := sources.Field(i)
-		icons[f.Tag.Get("yaml")] = f.Tag.Get("icon")
-	}
 	for i, a := range c.adapters {
 		asks, err := asks(a.config, "")
 		if err != nil {
 			return nil, err
 		}
-		c.adapters[i].Asks, c.adapters[i].Icon = asks, icons[a.Key]
+		c.adapters[i].Asks, c.adapters[i].Icon = asks, icon(a.Key)
 	}
 	return c.adapters, nil
 }

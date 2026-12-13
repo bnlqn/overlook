@@ -52,18 +52,48 @@ test("every message the page names is in the English table", () => {
     ...readdirSync(new URL("js/", web)).map((file) => read(`js/${file}`)),
     read("index.html"),
     read("area.html"),
+    read("chores.html"),
+    read("timeline.html"),
+    read("people.html"),
+    read("settings.html"),
+    read("setting.html"),
     read("setup.html"),
   ].join("\n");
   const named = [
     ...keysGiven(sources),
     // Texts written as data; a page's shortcut, also a key, is one letter.
-    ...[...sources.matchAll(/\bkey: "([\w.]{2,})"/g)].map((m) => m[1]),
+    ...[...sources.matchAll(/\bkey: "([\w.]{2,})"/g)].map((m) => m[1]).filter((k) => k !== "key"),
     ...[...sources.matchAll(/data-t="([\w.]+)"/g)].map((m) => m[1]),
     ...[...sources.matchAll(/(?:group|pageName)\([^)]*"([\w.]+)"\)/g)].map((m) => m[1]),
+    // Any other written as data, such as a chip's words: a string in a key's shape, but for a selector and what the browser keeps.
+    ...[...sources.matchAll(/"([a-z]+(?:\.[a-z_]+)+)"/g)]
+      .map((m) => m[1])
+      .filter((k) => !/^overlook\.|^a\.name$|_$|\.(css|js|json|svg|yaml)$/.test(k)),
     // The messages the page names by a variable's value.
+    ...["certificate", "expired", "update", "adopt", "accept", "request"].map((k) => `chore.${k}`),
     ...AREAS.map((a) => `area.${a}`),
+    ...AREAS.flatMap((a) => [`empty.${a}`, `empty.${a}_about`]),
     ...["up", "degraded", "failing", "down", "unknown"].map((s) => `state.${s}`),
-    ...["down", "degraded"].flatMap((s) => [`status.areas_${s}`, `status.every_${s}`]),
+    ...["checks", "unwatched", "findings", "guests", "stacks"].map((p) => `page.${p}`),
+    ...["address", "fails_while", "found", "copy"].map((c) => `col.${c}`),
+    // What Overlook's findings say, in Go, and what each fails while.
+    ...["sources", "new_clients", "notices", "room"].map((k) => `finding.while.${k}`),
+    ...[
+      "sources.ok",
+      "sources.fails",
+      "new_clients.ok",
+      "new_clients.fails",
+      "notices.ok",
+      "notices.fails",
+      "nomemory",
+      "room.ok",
+      "room.fails",
+      "room.noreadings",
+    ].map((k) => `finding.${k}`),
+    ...["vm", "lxc", "docker"].map((w) => `what.${w}`),
+    ...["what", "stack", "says", "running"].map((c) => `col.${c}`),
+    ...["app", "tool"].map((k) => `kind.${k}`),
+    ...["failing", "notices", "chores", "clients"].map((f) => `status.fact_${f}`),
     // The setup page's groups past the areas; its adapters', fields' and
     // failures' words are checked by the server's tests, which know them.
     "setup.group.checkengines",

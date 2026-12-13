@@ -12,8 +12,34 @@ import (
 	"testing"
 	"time"
 
+	"github.com/bnlqn/overlook/internal/access"
 	"github.com/bnlqn/overlook/internal/snapshot"
 )
+
+// The password's hash comes from .env, and one that isn't a hash stops
+// Overlook without printing what it was.
+func TestLoadPasswordHash(t *testing.T) {
+	t.Parallel()
+	hash, err := access.Hash("open sesame")
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := write(t, "apps: []")
+	env := filepath.Join(filepath.Dir(path), ".env")
+	if err := os.WriteFile(env, []byte(PasswordHashVar+"="+hash+"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	c, err := Load(path)
+	if err != nil || c.PasswordHash != hash {
+		t.Fatalf("hash %q, error %v", c.PasswordHash, err)
+	}
+	if err := os.WriteFile(env, []byte(PasswordHashVar+"=hunter2\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Load(path); err == nil || strings.Contains(err.Error(), "hunter2") {
+		t.Fatalf("a bad hash is refused without being said: %v", err)
+	}
+}
 
 func write(t *testing.T, yaml string) string {
 	t.Helper()

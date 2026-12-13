@@ -1,19 +1,20 @@
 <!doctype html>
 <!--
-  The overview (CONTEXT.md): how everything is, what is wrong, today's
-  figures, each area and its checks, today by the hour beside what happened
-  (or the week, with no hours to chart), the week, the apps, and the chores. Drawn by js/overview.js from the snapshot (ADR 0002),
-  its words from i18n/.
+  The overview (CONTEXT.md): how everything is, what needs the owner, a tile
+  for each area, today's figures over the lookups by the hour, the notices
+  beside the chores, what changed since this browser last looked, and the apps
+  it pinned. Drawn by js/overview.js from the snapshot (ADR 0002), its words
+  from i18n/.
 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
-<!-- The bar a phone draws above the page, in the panel's colour, light or
+<!-- The bar a phone draws above the page, in the screen's colour, light or
      dark (style.css), as theme.js picks. -->
-<meta name="theme-color" content="#fbfbfc" media="(prefers-color-scheme: light)" data-theme="light">
-<meta name="theme-color" content="#101112" data-theme="dark">
+<meta name="theme-color" content="#f9fbff" media="(prefers-color-scheme: light)" data-theme="light">
+<meta name="theme-color" content="#161616" data-theme="dark">
 <!-- The look the viewer chose, or the system's, before anything is drawn. -->
 <script src="js/theme.js"></script>
 <title data-t="title"></title>
@@ -26,63 +27,62 @@
      login (README, No login). -->
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="custom.css">
 </head>
 <body>
 <main class="overview">
-  <section class="status tone-gray" id="status">
-    <div class="status-row">
-      <span class="status-icon" id="status-icon"></span>
-      <div class="status-copy"><h1 id="headline" data-t="loading"></h1><p id="summary" data-t="status.reading"></p></div>
+  <section class="status" id="status">
+    <div>
+      <p class="eyebrow" id="status-read"></p>
+      <h1 id="headline" aria-live="polite"></h1>
+      <p class="about" id="summary"></p>
+      <p class="status-facts" id="status-facts"></p>
     </div>
-    <div class="actions" id="actions"></div>
+    <div class="last-day" id="status-day" hidden></div>
   </section>
 
-  <section class="block" id="problems" hidden>
-    <h2 class="block-title"><span data-t="problems.title"></span><span class="n" id="problem-n"></span></h2>
-    <div class="inbox" id="problem-list"></div>
+  <section class="lst" id="needs" aria-labelledby="needs-title" hidden>
+    <header class="lst-head"><div><h2 id="needs-title" data-t="needs.title"></h2><p id="needs-n"></p></div></header>
+    <ul class="needs" id="needs-list"></ul>
   </section>
 
-  <section class="block" id="today-block" hidden>
-    <h2 class="block-title" data-t="today.title"></h2>
-    <div class="figures" id="today"></div>
+  <section id="areas-block" aria-labelledby="areas-title" hidden>
+    <h2 class="spoken" id="areas-title" data-t="areas.title"></h2>
+    <div class="area-tiles" id="areas"></div>
   </section>
 
-  <section class="block" id="areas-block" hidden>
-    <h2 class="block-title"><span data-t="areas.title"></span><span class="hint" data-t="areas.hint"></span></h2>
-    <div class="table">
-      <div class="trow thead"><span data-t="areas.name"></span><span data-t="areas.health"></span><span data-t="areas.checks"></span><span data-t="areas.response"></span><span data-t="areas.results"></span></div>
-      <div id="areas"></div>
-    </div>
+  <section class="lst" id="today" aria-labelledby="today-title" hidden>
+    <header class="lst-head"><div><h2 id="today-title" data-t="today.title"></h2><p data-t="today.since"></p></div><span class="all" id="today-all"></span></header>
+    <div class="fstrip" id="today-strip"></div>
+    <div id="today-chart" hidden></div>
   </section>
 
-  <div class="split" id="day">
-    <section class="block" id="hours-block" hidden>
-      <h2 class="block-title"><span data-t="today.title"></span><span class="hint" data-t="chart.by_hour"></span></h2>
-      <div class="hours" id="hours"></div>
+  <div class="pair">
+    <section class="lst" id="notices" aria-labelledby="notices-title" hidden>
+      <header class="lst-head"><div><h2 id="notices-title" data-t="notices.title"></h2><p id="notices-n"></p></div></header>
+      <div id="notices-list"></div>
     </section>
-    <section class="block" id="week-block" hidden>
-      <h2 class="block-title"><span data-t="week.title"></span><span class="hint" data-t="week.hint"></span></h2>
-      <div class="card timeline" id="week"></div>
-    </section>
-    <section class="block" id="events-block">
-      <h2 class="block-title" data-t="events.title"></h2>
-      <ol class="card feed" id="events"></ol>
+    <section class="lst" id="waiting" aria-labelledby="waiting-title">
+      <header class="lst-head"><div><h2 id="waiting-title" data-t="chores.title"></h2><p id="waiting-n"></p></div><span class="all" id="waiting-all"></span></header>
+      <div id="waiting-list"></div>
     </section>
   </div>
 
-  <div class="split">
-    <section class="block" id="apps-block" hidden>
-      <h2 class="block-title" data-t="side.apps"></h2>
-      <div class="launch" id="apps"></div>
-    </section>
-    <section class="block" id="chores-block" hidden>
-      <h2 class="block-title" data-t="chores.title"></h2>
-      <div class="chores" id="chores"></div>
-    </section>
-  </div>
+  <section class="lst" id="since" aria-labelledby="since-title">
+    <header class="lst-head"><div><h2 id="since-title" data-t="since.title"></h2><p id="since-n"></p></div></header>
+    <ol class="feed" id="since-list"></ol>
+  </section>
+
+  <section class="lst" id="pinned" aria-labelledby="pinned-title" hidden>
+    <header class="lst-head"><div><h2 id="pinned-title" data-t="pinned.title"></h2></div><span class="all" id="pinned-all"></span></header>
+    <div class="pinned" id="pinned-list"></div>
+  </section>
 </main>
+<!-- A problem's or a check's close-up, over the page (js/closeup.js). -->
+<div class="cu-scrim" id="cu-scrim" hidden></div>
+<aside class="closeup" id="closeup" role="dialog" aria-labelledby="cu-name" hidden></aside>
 <script type="module" src="js/overview.js"></script>
 </body>
 </html>

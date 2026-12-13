@@ -11,6 +11,14 @@ import (
 // Storage's rows and events of them, so that every backup run looks the
 // same on the page, whichever adapter reads it (ADR 0016).
 type BackupRun struct {
+	// ID is the identifier its source gives the run, such as Proxmox VE's
+	// UPID, which survives a restart. Where the source gives none, its start is
+	// its identifier.
+	//
+	// ponytail: a start is one run's only while a host starts no two in the same
+	// second, which holds for a backup server's nights. A source that can, gives
+	// its own identifier.
+	ID string
 	// Host is the host it ran on, where a source runs them on several, such
 	// as a node of a cluster: each host's newest run gets a row.
 	Host string
@@ -69,7 +77,7 @@ func (b BackupRuns) Parts(now time.Time) Parts {
 		}
 
 		e := Event{At: r.Start, Area: "storage", Icon: "archive"}
-		row := Row{Title: Text{Key: "backuprun.last"}, Detail: Msg(key("backuprun.at", false), args)}
+		row := Row{Title: Text{Key: "backuprun.last"}, Detail: Msg(key("backuprun.at", false), args), Thing: &Thing{Kind: "backuprun", ID: cmp.Or(r.ID, r.Start.UTC().Format(time.RFC3339))}}
 		if r.Host != "" {
 			row.Title = Text{Name: r.Host}
 		}

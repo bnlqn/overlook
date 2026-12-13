@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
   The setup page (CONTEXT.md), served in place of the page while Overlook
-  has no config (ADR 0014): the setup code from the log (ADR 0018), then
+  has no config (ADR 0014): the setup code from the log (ADR 0018 (the setup code)), then
   the sources to read, each tried once, and the two files to save. Drawn by
   js/setup.js, its words from i18n/.
 -->
@@ -10,29 +10,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
-<!-- The bar a phone draws above the page, in the panel's colour, light or
+<!-- The bar a phone draws above the page, in the screen's colour, light or
      dark (style.css), as theme.js picks. -->
-<meta name="theme-color" content="#fbfbfc" media="(prefers-color-scheme: light)" data-theme="light">
-<meta name="theme-color" content="#101112" data-theme="dark">
+<meta name="theme-color" content="#f9fbff" media="(prefers-color-scheme: light)" data-theme="light">
+<meta name="theme-color" content="#161616" data-theme="dark">
 <!-- The look the viewer chose, or the system's, before anything is drawn. -->
 <script src="js/theme.js"></script>
 <title data-t="setup.title"></title>
 <link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body class="setup">
 <main>
-  <section class="status tone-gray">
-    <div class="status-row">
-      <span class="status-icon" id="status-icon"></span>
-      <div class="status-copy"><h1 data-t="setup.title"></h1><p data-t="setup.intro"></p></div>
-    </div>
-  </section>
+  <header class="hello">
+    <span class="hello-mark" id="hello-mark"></span>
+    <h1 data-t="setup.title"></h1>
+    <p data-t="setup.intro"></p>
+  </header>
 
-  <section class="block" id="code">
-    <h2 class="block-title" data-t="setup.code"></h2>
+  <section class="step squares" id="code">
+    <p class="eyebrow"></p>
+    <h2 data-t="setup.code"></h2>
     <p class="block-ask" id="code-ask" data-t="setup.code_ask"></p>
-    <form class="card asks code" id="code-form">
+    <form class="asks code" id="code-form">
       <div class="asks-foot">
         <button class="action strong" type="submit"><span data-t="setup.code_go"></span></button>
         <p class="answer" role="status"></p>
@@ -40,11 +41,17 @@
     </form>
   </section>
 
-  <div id="groups" hidden></div>
+  <section class="step squares" id="read" hidden>
+    <p class="eyebrow"></p>
+    <h2 data-t="setup.read"></h2>
+    <div id="groups"></div>
+  </section>
 
-  <section class="block" id="files" hidden>
-    <h2 class="block-title"><span data-t="setup.files"></span><span class="hint" data-t="setup.files_hint"></span></h2>
-    <div class="card file">
+  <section class="step squares" id="files" hidden>
+    <p class="eyebrow"></p>
+    <h2 data-t="setup.files"></h2>
+    <p class="block-ask" data-t="setup.files_hint"></p>
+    <div class="tile file">
       <div class="file-head">
         <code>overlook.yaml</code>
         <button class="action" type="button" data-copy="yaml"><span data-t="setup.copy"></span></button>
@@ -52,7 +59,7 @@
       </div>
       <pre id="yaml"></pre>
     </div>
-    <div class="card file">
+    <div class="tile file">
       <div class="file-head">
         <code>.env</code>
         <button class="action" type="button" data-copy="env"><span data-t="setup.copy"></span></button>

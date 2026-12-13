@@ -3,7 +3,7 @@
 
 GOVULNCHECK := golang.org/x/vuln/cmd/govulncheck@v1.9.0
 
-.PHONY: check test lint fmt vuln translated
+.PHONY: check test lint fmt vuln translated shots
 
 ## check: everything below, in the order CI runs it
 check: lint test vuln
@@ -31,3 +31,8 @@ vuln:
 ## translated: record the English each translation was made from (ADR 0020)
 translated:
 	node web/test/translated.mjs
+
+## shots: visit the page and leave its screenshots in _shots/, to look at
+shots:
+	node --test web/test/shots.test.js
+	@echo "the screenshots are in _shots/"

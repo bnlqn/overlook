@@ -51,6 +51,9 @@ func TestReader(t *testing.T) {
 	if len(snap.Updates) != 2 || snap.Updates[0].Name != "newer" {
 		t.Errorf("the updates are newest first, whichever source they wait in: %+v", snap.Updates)
 	}
+	if snap.Updates[0].Source != "Forge" || snap.Updates[1].Source != "Up" {
+		t.Errorf("an update is named by the source it waits in: %+v", snap.Updates)
+	}
 	if len(snap.Chores) != 1 || snap.Chores[0].Name != "Dust" || snap.Chores[0].Source != "Up" {
 		t.Errorf("a source's chores are the snapshot's: %+v", snap.Chores)
 	}
@@ -60,7 +63,7 @@ func TestReader(t *testing.T) {
 	if snap.Sources[0].Adapter != "adguard" || snap.Sources[1].Adapter != "adguard" || snap.Sources[0].Area != "network" {
 		t.Errorf("each source says its adapter, answered or not: %+v", snap.Sources)
 	}
-	if snap.Checks[0].State != "unknown" || len(snap.Areas) != len(Areas) || snap.Homelab.State != "up" || snap.Tools[0].State != "unknown" {
+	if snap.Checks[0].State != "unknown" || len(snap.Areas) != len(Areas) || snap.Homelab.State != "unknown" || snap.Tools[0].State != "unknown" {
 		t.Errorf("the states are decided as the read's last step: %+v %+v %+v", snap.Checks, snap.Areas, snap.Homelab)
 	}
 	r.Snapshot()

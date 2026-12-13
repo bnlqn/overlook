@@ -1,0 +1,54 @@
+<!doctype html>
+<!--
+  The Ties page in Settings, at /settings/ties: the pairs Overlook only suggests are the
+  same machine, which the owner confirms or refuses, every tie the owner made
+  or the config gave, and where they are kept, with the YAML to put back in
+  the config (ADR 0028). Drawn by js/settings.js from the snapshot.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<!-- The bar a phone draws above the page, in the screen's colour, light or
+     dark (style.css), as theme.js picks. -->
+<meta name="theme-color" content="#f9fbff" media="(prefers-color-scheme: light)" data-theme="light">
+<meta name="theme-color" content="#161616" data-theme="dark">
+<!-- The look the viewer chose, or the system's, before anything is drawn. -->
+<script src="js/theme.js"></script>
+<title></title>
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="custom.css">
+</head>
+<body>
+<main>
+  <header class="screen-head">
+    <h1 data-t="settings.ties"></h1>
+    <p id="summary"></p>
+  </header>
+  <div class="set">
+  <div id="parts"></div>
+  <div class="set-body">
+  <section class="lst" id="suggestions" aria-labelledby="suggestions-title">
+    <header class="lst-head"></header>
+    <div id="suggestions-body"></div>
+  </section>
+  <section class="lst" id="made" aria-labelledby="made-title">
+    <header class="lst-head"></header>
+    <div id="made-body"></div>
+  </section>
+  <section class="lst" id="kept" aria-labelledby="kept-title">
+    <header class="lst-head"></header>
+    <div id="kept-body"></div>
+  </section>
+  </div>
+  </div>
+  <p class="spoken" id="status" role="status" aria-live="polite"></p>
+</main>
+<script type="module" src="js/settings.js"></script>
+</body>
+</html>

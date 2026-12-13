@@ -31,6 +31,9 @@ func TestProblems(t *testing.T) {
 		Events: []snapshot.Event{{Area: "storage", Text: snapshot.Text{Key: "pbs.backed_up"}}},
 		Checks: []snapshot.Check{{Key: "k", Name: "n", URL: "u", Threshold: 3, Run: 0, Problem: true}},
 	}
+	if got := Problems(snapshot.Parts{Chores: []snapshot.Chore{{Name: "Dust"}, {Name: "n", Kind: "battery"}, {Name: "n", Kind: "dust"}}}, english); len(got) != 1 {
+		t.Errorf("want only the chore of a kind the page has no group for refused, got %q", got)
+	}
 	if got := Problems(bad, english); len(got) != 10 {
 		t.Errorf("want the area, the key, the hours, the tone, the meter's label, tone and total, the missing {n}, the missing time and the problem refused, got %d: %q", len(got), got)
 	}
@@ -43,25 +46,25 @@ func TestProblems(t *testing.T) {
 		t.Errorf("want a figure that adds up with a {n} that isn't a count refused, got %d: %q", len(got), got)
 	}
 
-	english["x.formats"] = "{span:span} {at:when} {size:bytes} {ms:ms} {area:area} {areas:areas} {names:list}"
+	english["x.formats"] = "{span:span} {at:when} {size:bytes} {link:speed} {ms:ms} {area:area} {areas:areas} {names:list}"
 	english["x.nope"] = "{n:nope}"
 	formatted := func(args map[string]any) snapshot.Parts {
 		return snapshot.Parts{Events: []snapshot.Event{{At: time.Now(), Area: "apps", Text: snapshot.Text{Key: "x.formats", Args: args}}}}
 	}
 	suits := formatted(map[string]any{
-		"span": int64(60_000), "at": time.Now(), "size": 1.5e9, "ms": (*float64)(nil),
+		"span": int64(60_000), "at": time.Now(), "size": 1.5e9, "link": 2500, "ms": (*float64)(nil),
 		"area": "apps", "areas": []string{"network", "apps"}, "names": []string{"Sam", "Kim"},
 	})
 	if got := Problems(suits, english); len(got) != 0 {
 		t.Errorf("values that suit their formats are refused: %q", got)
 	}
 	unsuited := formatted(map[string]any{
-		"span": "a minute", "at": "today", "size": nil, "ms": "fast",
+		"span": "a minute", "at": "today", "size": nil, "link": "fast", "ms": "fast",
 		"area": "attic", "areas": []string{"apps", "attic"}, "names": "Sam",
 	})
 	unsuited.Events = append(unsuited.Events, snapshot.Event{At: time.Now(), Area: "apps", Text: snapshot.Text{Key: "x.nope", Args: map[string]any{"n": 1}}})
-	if got := Problems(unsuited, english); len(got) != 8 {
-		t.Errorf("want each of seven values that don't suit their formats, and a format the page doesn't know, refused, got %d: %q", len(got), got)
+	if got := Problems(unsuited, english); len(got) != 9 {
+		t.Errorf("want each of eight values that don't suit their formats, and a format the page doesn't know, refused, got %d: %q", len(got), got)
 	}
 
 	name := snapshot.Text{Name: "x"}

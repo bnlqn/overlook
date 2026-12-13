@@ -2,11 +2,15 @@ package docker
 
 import (
 	"context"
+	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/bnlqn/overlook/internal/adapters/adaptertest"
+	"github.com/bnlqn/overlook/internal/control"
+	"github.com/bnlqn/overlook/internal/fetch"
 	"github.com/bnlqn/overlook/internal/snapshot"
 )
 
@@ -53,6 +57,10 @@ func TestRead(t *testing.T) {
 	}
 	if d := rows[7].Detail.Name; d != "lscr.io/linuxserver/socket-proxy:3.4.7" {
 		t.Errorf("the image, without its digest: %q", d)
+	}
+
+	if th := rows[0].Thing; th.Kind != "guest" || th.ID != "media-bazarr-1" || th.Is != "docker" || th.Stack != "media" {
+		t.Errorf("media-bazarr-1 is a guest by its name, tied to its Compose project as its stack: %+v", th)
 	}
 
 	f := p.Figures[0]
@@ -111,4 +119,62 @@ func TestBend(t *testing.T) {
 		}
 		return Read(context.Background(), c, time.Time{})
 	})
+}
+
+// restart is the one control Docker has: it sends POST to the container's
+// own name, and says it happened only when the list shows the container up
+// again, never from the answer to the request (ADR 0021).
+func TestRestartControl(t *testing.T) {
+	t.Parallel()
+	c := Config{URL: "http://socket-proxy.example.com:2375"}
+	if err := c.Check(); err != nil {
+		t.Fatal(err)
+	}
+	s := Adapter.Source(c)
+	adaptertest.Controls(t, s)
+	adaptertest.ControlWords(t, "docker", s)
+	r := s.Controls[0]
+	if r.ID != "restart" || r.Level != fetch.Disruptive || r.Method != http.MethodPost || r.Path != "/v1.44/containers/{thing}/restart" || r.Kind != "guest" {
+		t.Fatalf("%+v", r)
+	}
+
+	for _, tc := range []struct {
+		name, state, status string
+		done                bool
+		said                string
+	}{
+		{"back", "running", "Up Less than a second", true, "docker.control.restart.done"},
+		{"back", "running", "Up 4 seconds (health: starting)", true, "docker.control.restart.done"},
+		{"back", "running", "Up 3 hours", false, ""},
+		{"back", "exited", "Exited (1) 3 seconds ago", false, "docker.control.restart.exited"},
+		{"back", "restarting", "Restarting (1) 5 seconds ago", false, ""},
+		{"other", "running", "Up 2 seconds", false, ""},
+	} {
+		list := `[{"Names":["/` + tc.name + `"],"State":"` + tc.state + `","Status":"` + tc.status + `"}]`
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write([]byte(list)) }))
+		cc := Config{URL: srv.URL}
+		if err := cc.Check(); err != nil {
+			t.Fatal(err)
+		}
+		got := r.Check(context.Background(), cc.source, "back")
+		srv.Close()
+		if got.Done != tc.done || got.Said != tc.said {
+			t.Errorf("%s %q: %+v", tc.state, tc.status, got)
+		}
+		if tc.said == "docker.control.restart.exited" && got.Args["code"] != 1 {
+			t.Errorf("the exit code: %+v", got.Args)
+		}
+	}
+}
+
+// With no grant nothing is offered, and a name the config grants must exist.
+func TestRestartGrant(t *testing.T) {
+	t.Parallel()
+	c := Config{URL: "http://socket-proxy.example.com:2375", Control: control.Grant{"restart"}}
+	if err := c.Check(); err != nil {
+		t.Fatal(err)
+	}
+	if !Adapter.Source(c).CanWrite() {
+		t.Error("the source can write through its proxy")
+	}
 }

@@ -8,11 +8,13 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"net/url"
 	"strconv"
 	"strings"
 	"sync"
 	"time"
 
+	"github.com/bnlqn/overlook/internal/control"
 	"github.com/bnlqn/overlook/internal/fetch"
 	"github.com/bnlqn/overlook/internal/snapshot"
 )
@@ -21,7 +23,7 @@ import (
 const Area = "apps"
 
 // Adapter says what this adapter is, for the config and its test.
-var Adapter = snapshot.Adapter[Config]{Key: "seerr", Area: Area, Read: Read}
+var Adapter = snapshot.Adapter[Config]{Key: "seerr", Area: Area, Read: Read, Source: func(c Config) fetch.Source { return c.source }}
 
 // waiting is the most requests waiting for approval the page lists.
 const waiting = 20
@@ -36,6 +38,8 @@ type Config struct {
 	// Link is where the page sends the owner to approve a request, if not
 	// URL.
 	Link string `yaml:"link"`
+	// Control is the owner's grant (ADR 0021): approve, or gentle.
+	Control control.Grant `yaml:"control"`
 
 	source fetch.Source
 	titles *titles
@@ -43,7 +47,10 @@ type Config struct {
 
 // Check fills c's defaults and refuses what can't work.
 func (c *Config) Check() error {
-	c.source = fetch.Source{URL: c.URL, Header: http.Header{"X-Api-Key": {c.Key}}}
+	// Seerr's one key reads and writes: whatever the user it belongs to may
+	// do, so the grant and the list are the only fence, and the README says so.
+	key := http.Header{"X-Api-Key": {c.Key}}
+	c.source = fetch.Source{URL: c.URL, Header: key, Write: key, Controls: []fetch.Control{approve}}
 	if err := c.source.Check(); err != nil {
 		return err
 	}
@@ -119,6 +126,7 @@ func Read(ctx context.Context, c Config, _ time.Time) (snapshot.Parts, error) {
 		}
 		pending struct {
 			Results []struct {
+				ID      int       `json:"id"`
 				Created time.Time `json:"createdAt"`
 				Is4K    bool      `json:"is4k"`
 				Media   struct {
@@ -176,11 +184,35 @@ func Read(ctx context.Context, c Config, _ time.Time) (snapshot.Parts, error) {
 			Name: c.titles.of(ctx, c, r.Media.Kind, r.Media.TMDB),
 			From: r.Created.In(time.Local).Format(time.DateOnly),
 			Note: note,
-			URL:  strings.TrimSuffix(c.Link, "/") + "/" + r.Media.Kind + "/" + strconv.Itoa(r.Media.TMDB),
+			Kind: "request", Thing: strconv.Itoa(r.ID),
+			URL: strings.TrimSuffix(c.Link, "/") + "/" + r.Media.Kind + "/" + strconv.Itoa(r.Media.TMDB),
 		})
 	}
 	return snapshot.Parts{
 		Sections: []snapshot.Section{{Area: Area, Title: snapshot.Text{Key: "seerr.requests"}, Rows: rows}},
 		Chores:   chores,
 	}, nil
+}
+
+// approve is Seerr's one control: POST /api/v1/request/{id}/approve, which
+// needs the MANAGE_REQUESTS permission and sends no body. The request's own
+// answer says whether it is approved now: 2 is approved and 5 is available
+// in newer Seerrs, 3 declined, as someone else may have done meanwhile.
+var approve = fetch.Control{
+	ID: "approve", Level: fetch.Gentle, Method: http.MethodPost, Path: "/api/v1/request/{thing}/approve", Kind: "request",
+	Check: func(ctx context.Context, s fetch.Source, thing string) fetch.Outcome {
+		var r struct {
+			Status int `json:"status"`
+		}
+		if err := s.JSON(ctx, "/api/v1/request/"+url.PathEscape(thing), &r); err != nil {
+			return fetch.Outcome{}
+		}
+		switch r.Status {
+		case 2, 5:
+			return fetch.Outcome{Done: true, Said: "seerr.control.approve.done"}
+		case 3:
+			return fetch.Outcome{Said: "seerr.control.approve.declined"}
+		}
+		return fetch.Outcome{}
+	},
 }

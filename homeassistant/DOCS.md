@@ -25,8 +25,8 @@ every key of its config, is in
 On the setup page, give it the code from the app's **Log** tab, then pick
 the tools your homelab runs, give each its address and key, and try it.
 From the sources that answered, the setup page puts together two files,
-`overlook.yaml` and the `.env` that holds their keys. Overlook writes
-nothing, so you save them:
+`overlook.yaml` and the `.env` that holds their keys. Overlook never
+writes its config, so you save them:
 
 - **Where:** in Overlook's own folder, which Home Assistant keeps in
   `app_configs`, named after this repository and the app, such as

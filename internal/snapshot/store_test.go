@@ -32,3 +32,30 @@ func TestStores(t *testing.T) {
 		t.Errorf("no stores, no section: %+v", p)
 	}
 }
+
+// A store is a thing with an identifier of its own, its room and size as
+// facts, and two of one name in a source are told apart.
+func TestStoresAreThings(t *testing.T) {
+	t.Parallel()
+	rows := Stores{
+		{Name: Text{Name: "tank"}, Used: 25, Size: 100, Healthy: true},
+		{Name: Text{Name: "tank"}, Used: 1, Size: 2, Healthy: true},
+		{Name: Text{Key: "proxmox.on_node", Args: map[string]any{"name": "rpool", "node": "alder"}}, Healthy: true},
+	}.Parts().Sections[0].Rows
+	var ids []string
+	for _, r := range rows {
+		if r.Thing == nil || r.Thing.Kind != "store" {
+			t.Fatalf("a store is a thing: %+v", r)
+		}
+		ids = append(ids, r.Thing.ID)
+	}
+	if ids[0] != "tank" || ids[1] != "tank#2" || ids[2] != "rpool/alder" {
+		t.Errorf("ids = %v", ids)
+	}
+	if f := rows[0].Thing.Facts; len(f) != 2 || f[0].Value.Args["n"] != 25.0 || f[1].Value.Args["n"] != int64(100) {
+		t.Errorf("room and size as facts: %+v", f)
+	}
+	if rows[2].Thing.Facts != nil {
+		t.Errorf("a store with no size has no facts: %+v", rows[2].Thing.Facts)
+	}
+}

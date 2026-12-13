@@ -63,8 +63,8 @@ func TestResolverHalfHourZone(t *testing.T) {
 	if f.Hours[23] != 3 || f.Hours[22] != 6 || f.Value != 69 {
 		t.Errorf("11:00, 11:10 and 11:20 this hour, six in the last, 69 since midnight: %v, %v", f.Hours, f.Value)
 	}
-	if p := (Resolver{Over: 30 * 24 * time.Hour, Blocking: true}).Parts("network", now); p.Figures != nil || p.Charts != nil || len(p.Sections) != 4 {
-		t.Errorf("statistics kept by the day: its sections, but no figure and no chart: %+v", p)
+	if p := (Resolver{Over: 30 * 24 * time.Hour, Blocking: true}).Parts("network", now); p.Figures != nil || p.Charts != nil || len(p.Sections) != 3 {
+		t.Errorf("statistics kept by the day: its sections, none for clients nothing read, but no figure and no chart: %+v", p)
 	}
 }
 
