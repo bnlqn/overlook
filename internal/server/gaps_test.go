@@ -2,7 +2,6 @@ package server
 
 import (
 	"slices"
-	"strings"
 	"testing"
 
 	"go.yaml.in/yaml/v3"
@@ -10,6 +9,7 @@ import (
 	"github.com/bnlqn/overlook/internal/config"
 	"github.com/bnlqn/overlook/internal/control"
 	"github.com/bnlqn/overlook/internal/snapshot"
+	"github.com/bnlqn/overlook/web"
 )
 
 // byKind is gaps by their kind, for an Overlook with config c, a password,
@@ -82,13 +82,22 @@ func readGaps(t *testing.T, read []snapshot.SourceRead, targets []control.Target
 // where its fetch can tell why, and its error as it is where it can't.
 func TestAFailingSourceIsAGapFirst(t *testing.T) {
 	t.Parallel()
+	english, err := web.English()
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, c := range []struct{ why, adapter, key string }{
 		{"key", "fixture", "setup.why.key"},
 		{"refused", "fixture", "setup.why.refused"},
 		{"timeout", "fixture", "setup.why.timeout"},
 		{"no_host", "fixture", "setup.why.no_host"},
-		{"certificate", "proxmox", "setup.why.certificate"},
-		{"certificate", "gatus", "setup.why.certificate"},
+		{"plain", "fixture", "setup.why.plain"},
+		{"not_found", "fixture", "setup.why.not_found"},
+		// Where the adapter takes one, the words name the config's own key, ca: or server_name:.
+		{"certificate", "proxmox", "gaps.why.certificate"},
+		{"certificate", "gatus", "setup.why.certificate_none"},
+		{"certificate_name", "pbs", "gaps.why.certificate_name"},
+		{"certificate_name", "proxmox", "setup.why.certificate_name_none"},
 		{"", "fixture", "gaps.source_error"},
 	} {
 		read := []snapshot.SourceRead{
@@ -100,11 +109,14 @@ func TestAFailingSourceIsAGapFirst(t *testing.T) {
 			t.Fatalf("%s: gaps %+v", c.why, gaps)
 		}
 		g := gaps[0]
-		if !strings.HasPrefix(g.How.Key, c.key) || g.Error != "HTTP 401" || g.Say.Key != "gaps.source" {
+		if g.How.Key != c.key || g.How.Args["name"] != c.adapter || g.Error != "HTTP 401" || g.Say.Key != "gaps.source" {
 			t.Errorf("%s: %+v", c.why, g)
 		}
 		if _, ok := g.How.Args["host"]; ok {
 			t.Errorf("%s: the gap names a host: %+v", c.why, g.How)
+		}
+		if _, ok := english[g.How.Key]; !ok {
+			t.Errorf("%s: no words for %s", c.why, g.How.Key)
 		}
 	}
 }

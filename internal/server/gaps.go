@@ -47,10 +47,31 @@ const (
 // source's gap gives: they don't change while Overlook runs.
 var adapters = sync.OnceValues(config.Adapters)
 
-// failing is a gap for each source that didn't answer, with what to do in
-// the setup page's words where its fetch could tell why. It has the
-// adapter's own words for a certificate, but no host: Settings names no
-// address of a source, so a refused source on localhost reads as refused.
+// reason is what Gaps says to do about a source that doesn't read, by its
+// kind (fetch.Why), or where the kind says nothing, to read the error. Where
+// the adapter takes a CA or a certificate's name, the words name the config's
+// own key for it; the rest are the setup page's, which name no field. Gaps
+// names no address of a source, so the setup page's words for localhost and
+// .local, which need the host, never apply here.
+func reason(kind string, a config.Adapter) snapshot.Text {
+	asks := func(field string) bool {
+		return slices.ContainsFunc(a.Asks, func(k config.Ask) bool { return k.Field == field })
+	}
+	key := "setup.why." + kind
+	switch kind {
+	case "certificate":
+		key = map[bool]string{true: "gaps.why.certificate", false: "setup.why.certificate_none"}[asks("ca")]
+	case "certificate_name":
+		key = map[bool]string{true: "gaps.why.certificate_name", false: "setup.why.certificate_name_none"}[asks("server_name")]
+	case "plain", "refused", "no_host", "timeout", "key", "not_found":
+	default:
+		key = "gaps.source_error"
+	}
+	return snapshot.Text{Key: key, Args: map[string]any{"name": a.Key}}
+}
+
+// failing is a gap for each source that didn't answer, with what to do where
+// its fetch could tell why, and its error as it came.
 func failing(read []snapshot.SourceRead) []Gap {
 	all, _ := adapters()
 	out := []Gap{}
@@ -58,20 +79,13 @@ func failing(read []snapshot.SourceRead) []Gap {
 		if x.Answered {
 			continue
 		}
-		var a config.Adapter
+		a := config.Adapter{Key: x.Adapter}
 		if i := slices.IndexFunc(all, func(a config.Adapter) bool { return a.Key == x.Adapter }); i >= 0 {
 			a = all[i]
 		}
-		how := why(x.Why, a, nil)
-		if how == nil {
-			how = &snapshot.Text{Key: "gaps.source_error", Args: map[string]any{"name": x.Adapter}}
-		} else {
-			how.Args["name"] = x.Adapter
-			delete(how.Args, "host")
-		}
 		out = append(out, Gap{
 			Kind: gapSource, Source: x.Name, Error: x.Error,
-			Say: snapshot.Text{Key: "gaps.source", Args: map[string]any{"name": x.Name}}, How: *how,
+			Say: snapshot.Text{Key: "gaps.source", Args: map[string]any{"name": x.Name}}, How: reason(x.Why, a),
 		})
 	}
 	return out
