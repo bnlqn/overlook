@@ -7,7 +7,6 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
-	"github.com/bnlqn/overlook/internal/access"
 	"github.com/bnlqn/overlook/internal/config"
 	"github.com/bnlqn/overlook/internal/control"
 	"github.com/bnlqn/overlook/internal/fetch"
@@ -34,12 +33,12 @@ type Gap struct {
 // levels is the order a grant's levels are written in, gentlest first.
 var levels = []fetch.Level{fetch.Gentle, fetch.Disruptive, fetch.Stopping}
 
-// gaps works out what the config lacks, from what the server already holds:
+// Gaps works out what the config lacks, from what the server already holds:
 // no password, then each source that declares controls none of which is
 // granted, in the config's order.
-func gaps(g *access.Guard, declared []control.Declared) []Gap {
+func Gaps(password bool, declared []control.Declared) []Gap {
 	out := []Gap{}
-	if g == nil {
+	if !password {
 		out = append(out, Gap{
 			Kind: "password", Say: snapshot.Text{Key: "gaps.password"},
 			How:   snapshot.Text{Key: "gaps.password_how", Args: map[string]any{"var": config.PasswordHashVar}},

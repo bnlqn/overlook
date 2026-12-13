@@ -60,7 +60,7 @@ func settings(mux *http.ServeMux, g *access.Guard, m *memory.Memory, svc *contro
 			Memory:   map[string]any{"kept": m != nil, "clients": int(c.Memory.Clients() / (24 * time.Hour)), "readings": int(c.Memory.Readings() / (24 * time.Hour))},
 			Controls: svc.Declared(), Record: []line{}, Runs: runs(),
 		}
-		out.Gaps = gaps(g, out.Controls)
+		out.Gaps = Gaps(g != nil, out.Controls)
 		if m != nil {
 			out.Memory["path"], out.Memory["size"], out.Lookups = m.Path(), m.Size(), m.Lookups()
 			for _, e := range m.Entries(time.Now().Add(-c.Memory.Clients()), recordShown) {
