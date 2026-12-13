@@ -332,6 +332,10 @@ From a 15 px body, with line heights on the 4 px grid.
   title, 2 px, an 18 px line, beside a 40 px box. A close-up's head does the same with its
   heading and its state: 32, 2 and 22 px beside a 56 px logo, 52 on a phone. The two lines
   never drift apart to fill a taller box, and the box never floats between them.
+- **A chart in a stack keeps its line.** Where rows stack, as in a table, a bar list or the
+  Timeline lanes, each chart in them starts at one x or ends at one, whatever the words beside
+  it. Words of varying width beside a chart take a fixed width, as the share after a room
+  meter does, or the chart's number moves to a fixed slot, as a range bar's middle does.
 - **Lines over shadows.** A section or a tile is a surface with a line-1 edge; inside it, rows
   are separated by line-1, and nothing is framed again. The corners of a tile that says
   something about the whole homelab carry a dot each, as in the mockups.

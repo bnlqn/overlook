@@ -1115,6 +1115,12 @@ test("a screen that loses a piece, or breaks a rule of the design, is found out"
       await broken(put(`<svg style="width: 14px; height: 14px"><use href="sprite.svg#i-pin"/></svg>`)),
       /^icon: i-pin at 14px by 14px/,
     );
+    // A chart that leaves the line the others in its stack keep, as the Room
+    // meters did beside shares of different widths.
+    only(
+      await broken(`document.querySelectorAll(".lane-row .lane")[1].style.translate = "7px"`),
+      /^aligned: \.lane .* at .*lane-row > span\.lane$/,
+    );
   } finally {
     await cdp.send("Target.closeTarget", { targetId });
   }
