@@ -288,6 +288,25 @@ test("a problem's close-up: its stretch, what its check watches, what began near
   assert.equal(checkCloseup(m, parseThing("#host/Gatus/dns")), null);
 });
 
+test("a problem's close-up may act on the one thing its check watches, never on several, an app or nothing", () => {
+  const acts = (lab, key) => {
+    const m = homelab(lab);
+    const c = m.checks.find((x) => x.key === key);
+    return checkCloseup(m, { kind: "problem", source: c.source, name: c.key }).acts;
+  };
+  const damson = acts("large", "servers_damson");
+  assert.deepEqual(
+    [damson.kind, damson.source, damson.id, damson.name],
+    ["host", "Cluster", "damson", "damson"],
+    "Damson's check watches one host",
+  );
+  assert.deepEqual(damson.reach, [{ kind: "guest", n: 3, state: "unknown" }], "what it holds up, for the confirmation");
+  assert.equal(acts("snapshot", "apps_films").kind, "guest", "an app beside the one thing has no controls to offer");
+  assert.equal(acts("snapshot", "storage_nas"), null, "several things: the Watches list leads to each");
+  assert.equal(acts("large", "apps_books"), null, "only an app");
+  assert.equal(acts("large", "apps_photos-search"), null, "nothing watched");
+});
+
 test("the large homelab: a problem in every area makes every area degraded", () => {
   const m = homelab("large");
   assert.equal(m.homelab.state, "degraded");
