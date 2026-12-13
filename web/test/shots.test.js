@@ -101,6 +101,9 @@ const CLOSEUPS = {
   // in a homelab whose folder Overlook can't write in, so with no memory.
   "demo-new-client": "network#client/UniFi/00:00:5e:00:53:55",
   "nomemory-client": "nomemory/network#client/UniFi/00:00:5e:00:53:55",
+  // Its Gaps, with the memory's, and About's note on the memory, which leads there.
+  "nomemory-settings-gaps": "nomemory/settings/gaps",
+  "nomemory-settings-about": "nomemory/settings/about",
   // A config that lacks nothing: Settings opens on its parts, and Gaps says there are none.
   "nogaps-settings": "nogaps/settings",
   "nogaps-settings-gaps": "nogaps/settings/gaps",
@@ -370,7 +373,21 @@ before(async () => {
   quietSettings.lookups = false;
   writeFileSync(join(site, "nolookups", "settings.json"), JSON.stringify(quietSettings));
   cpSync(join(scratch, "bare"), join(site, "nogaps"), { recursive: true });
-  writeFileSync(join(site, "nogaps", "settings.json"), JSON.stringify({ ...quietSettings, password: true, gaps: [] }));
+  writeFileSync(
+    join(site, "nogaps", "settings.json"),
+    JSON.stringify({ ...quietSettings, password: true, mcp: true, gaps: [] }),
+  );
+  // The settings of the homelab with no folder: no memory, and its gap before the MCP's, as the server orders them.
+  const unkept = JSON.parse(readFileSync(join(scratch, "bare", "settings.json"), "utf8"));
+  unkept.memory = { kept: false, clients: 90, readings: 30 };
+  unkept.record = [];
+  unkept.gaps.splice(-1, 0, {
+    kind: "memory",
+    say: { key: "gaps.memory" },
+    how: { key: "gaps.memory_how", args: { path: "/etc/overlook" } },
+    lines: "memory:\n  path: /etc/overlook\n",
+  });
+  writeFileSync(join(site, "nomemory", "settings.json"), JSON.stringify(unkept));
 
   const binary = join(scratch, "overlook");
   execFileSync("go", ["build", "-o", binary, "./cmd/overlook"], { cwd: ROOT, stdio: "inherit" });
