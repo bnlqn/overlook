@@ -34,7 +34,8 @@ type line struct {
 
 // settings serves what the pages of Settings need that the snapshot doesn't
 // hold: where Overlook keeps its files, whether MCP, the password and the
-// controls are on, the record, and the switch for lookups, which only the
+// controls are on, the record, the gaps and where Overlook runs, which says
+// how to restart it once one is closed, and the switch for lookups, which only the
 // owner, signed in, can change (ADR 0023, ADR 0025). It is open, as reading
 // is, and says no key, no hash, no address of a source and no session, only
 // whether a password is set. It does say where the config's folder and the
@@ -52,11 +53,14 @@ func settings(mux *http.ServeMux, g *access.Guard, m *memory.Memory, svc *contro
 			Lookups  bool               `json:"lookups"`
 			Controls []control.Declared `json:"controls"`
 			Record   []line             `json:"record"`
+			Gaps     []Gap              `json:"gaps"`
+			Runs     string             `json:"runs,omitempty"`
 		}{
 			Version: snapshot.Version, Folder: dir, MCP: c.MCP, Password: g != nil,
 			Memory:   map[string]any{"kept": m != nil, "clients": int(c.Memory.Clients() / (24 * time.Hour)), "readings": int(c.Memory.Readings() / (24 * time.Hour))},
-			Controls: svc.Declared(), Record: []line{},
+			Controls: svc.Declared(), Record: []line{}, Runs: runs(),
 		}
+		out.Gaps = gaps(g, out.Controls)
 		if m != nil {
 			out.Memory["path"], out.Memory["size"], out.Lookups = m.Path(), m.Size(), m.Lookups()
 			for _, e := range m.Entries(time.Now().Add(-c.Memory.Clients()), recordShown) {

@@ -168,6 +168,19 @@ func nowhere(err error, folder string) *snapshot.Text {
 	return &snapshot.Text{Key: "memory.why.other"}
 }
 
+// runs is where Overlook runs, where that changes how it's restarted: on
+// Unraid, which sets HOST_OS in every container, or in Home Assistant, which
+// gives every app a SUPERVISOR_TOKEN; otherwise "".
+func runs() string {
+	switch {
+	case strings.EqualFold(os.Getenv("HOST_OS"), "unraid"):
+		return "unraid"
+	case os.Getenv("SUPERVISOR_TOKEN") != "":
+		return "homeassistant"
+	}
+	return ""
+}
+
 // Code makes a setup code (ADR 0018 (the setup code)): twelve characters of base32, which
 // leaves out 0, 1 and 8, so that none is taken for O, I or B, in three
 // groups of four.
@@ -194,8 +207,8 @@ func Setup(code string) (http.Handler, error) {
 	// SUPERVISOR_TOKEN, so that it says where to save the files there.
 	asks, err := json.Marshal(map[string]any{
 		"version":       snapshot.Version,
-		"unraid":        strings.EqualFold(os.Getenv("HOST_OS"), "unraid"),
-		"homeassistant": os.Getenv("SUPERVISOR_TOKEN") != "",
+		"unraid":        runs() == "unraid",
+		"homeassistant": runs() == "homeassistant",
 		"adapters":      adapters,
 	})
 	if err != nil {

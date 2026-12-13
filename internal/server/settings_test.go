@@ -3,11 +3,19 @@ package server
 import (
 	"encoding/json"
 	"net/http"
+	"slices"
 	"strings"
 	"testing"
 	"time"
 
+	"go.yaml.in/yaml/v3"
+
+	"github.com/bnlqn/overlook/internal/access"
+	"github.com/bnlqn/overlook/internal/config"
+	"github.com/bnlqn/overlook/internal/control"
+	"github.com/bnlqn/overlook/internal/fetch"
 	"github.com/bnlqn/overlook/internal/memory"
+	"github.com/bnlqn/overlook/internal/snapshot"
 )
 
 func TestLookupsAreTurnedOnByTheOwnerSignedIn(t *testing.T) {
@@ -80,5 +88,107 @@ func TestSettingsNeverHoldASecret(t *testing.T) {
 	}
 	if !strings.Contains(body, `"control":"signin"`) {
 		t.Errorf("the sign-in is not in the record: %s", body)
+	}
+}
+
+// gapsOf is the gaps settings.json answers for an Overlook with targets, and a
+// password when signIn.
+func gapsOf(t *testing.T, signIn bool, targets []control.Target) ([]gapJSON, string) {
+	t.Helper()
+	var g *access.Guard
+	if signIn {
+		hash, err := access.Hash("open sesame")
+		if err != nil {
+			t.Fatal(err)
+		}
+		g = access.New(hash, nil)
+	}
+	mux := http.NewServeMux()
+	settings(mux, g, nil, control.New(t.Context(), targets, nil), config.Config{}, "/etc/overlook")
+	body := get(t, mux, "/settings.json").Body.String()
+	var out struct {
+		Gaps []gapJSON `json:"gaps"`
+	}
+	if err := json.Unmarshal([]byte(body), &out); err != nil {
+		t.Fatal(err)
+	}
+	return out.Gaps, body
+}
+
+type gapJSON struct {
+	Kind, Source, Lines, In string
+	Say, How                snapshot.Text
+}
+
+// target is a source named name that takes a restart and a stop, granted as given.
+func target(name string, grant control.Grant) control.Target {
+	return control.Target{Source: name, Adapter: "fixture", Grant: grant, Src: fetch.Source{
+		URL: "http://fixture.example.com", Write: http.Header{"X-Key": {"PROXMOX_WRITE_SECRET-value"}},
+		Controls: []fetch.Control{
+			{ID: "restart", Level: fetch.Disruptive, Method: "POST", Path: "/{thing}/restart", Kind: "guest"},
+			{ID: "stop", Level: fetch.Stopping, Method: "POST", Path: "/{thing}/stop", Kind: "guest"},
+		},
+	}}
+}
+
+// A gap for no password, one for each source with no control granted, and
+// none from a config that lacks neither.
+func TestSettingsAnswerTheGaps(t *testing.T) {
+	t.Parallel()
+	if gaps, _ := gapsOf(t, true, []control.Target{target("Granted", control.Grant{"restart"})}); len(gaps) != 0 {
+		t.Errorf("nothing lacking: %+v", gaps)
+	}
+	gaps, _ := gapsOf(t, false, []control.Target{target("Shop", nil), target("Granted", control.Grant{"disruptive"}), target("Hall", nil)})
+	var got []string
+	for _, g := range gaps {
+		got = append(got, g.Kind+":"+g.Source)
+		if g.Say.Key == "" || g.How.Key == "" || g.Lines == "" || g.In == "" {
+			t.Errorf("a gap without its words, lines or place: %+v", g)
+		}
+	}
+	if want := []string{"password:", "controls:Shop", "controls:Hall"}; !slices.Equal(got, want) {
+		t.Errorf("gaps %v, want %v", got, want)
+	}
+}
+
+// A grant's lines are YAML that grant the source's declared levels, placed
+// under the source.
+func TestAGrantsLinesNameTheLevels(t *testing.T) {
+	t.Parallel()
+	gaps, _ := gapsOf(t, true, []control.Target{target("Shop", nil)})
+	if len(gaps) != 1 {
+		t.Fatalf("gaps %+v", gaps)
+	}
+	var grant struct {
+		Control []string `yaml:"control"`
+	}
+	if err := yaml.Unmarshal([]byte(gaps[0].Lines), &grant); err != nil {
+		t.Fatalf("lines %q: %v", gaps[0].Lines, err)
+	}
+	if !slices.Equal(grant.Control, []string{"disruptive", "stopping"}) {
+		t.Errorf("grant %v from %q", grant.Control, gaps[0].Lines)
+	}
+	if gaps[0].In != "sources.fixture" {
+		t.Errorf("in %q", gaps[0].In)
+	}
+}
+
+// No gap carries a key, a hash or a password: only the names of the
+// variables that hold them.
+func TestGapsNeverHoldASecret(t *testing.T) {
+	t.Parallel()
+	_, body := gapsOf(t, false, []control.Target{target("Shop", nil)})
+	var raw struct{ Gaps json.RawMessage }
+	if err := json.Unmarshal([]byte(body), &raw); err != nil {
+		t.Fatal(err)
+	}
+	out := raw.Gaps
+	for _, secret := range []string{"pbkdf2", "open sesame", "-value", "X-Key", "fixture.example.com"} {
+		if strings.Contains(string(out), secret) {
+			t.Errorf("gaps say %q: %s", secret, out)
+		}
+	}
+	if !strings.Contains(string(out), "OVERLOOK_PASSWORD_HASH") {
+		t.Errorf("the password's gap doesn't name its variable: %s", out)
 	}
 }
