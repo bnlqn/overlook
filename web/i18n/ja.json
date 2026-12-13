@@ -970,6 +970,7 @@
   "store.section": "保存先",
   "store.room": "{used:bytes} / {size:bytes}",
   "store.room_used": "{n}% 使用 · 空き {free:bytes} / {size:bytes}",
+  "store.full_in": "約{n}日で満杯",
   "store.healthy": "正常",
   "store.unhealthy": "異常",
   "store.fact.room": "使用率",

@@ -1058,6 +1058,7 @@
   "store.section": "Spazi di archiviazione",
   "store.room": "{used:bytes} su {size:bytes}",
   "store.room_used": "{n}% usato · {free:bytes} liberi su {size:bytes}",
+  "store.full_in": { "one": "pieno tra circa {n} giorno", "other": "pieno tra circa {n} giorni" },
   "store.healthy": "Integro",
   "store.unhealthy": "Non integro",
   "store.fact.room": "Occupazione",

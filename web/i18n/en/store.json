@@ -2,6 +2,7 @@
   "store.section": "Stores",
   "store.room": "{used:bytes} of {size:bytes}",
   "store.room_used": "{n}% used · {free:bytes} free of {size:bytes}",
+  "store.full_in": { "one": "full in about {n} day", "other": "full in about {n} days" },
   "store.healthy": "Healthy",
   "store.unhealthy": "Unhealthy",
   "store.fact.room": "Room",

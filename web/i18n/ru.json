@@ -1272,6 +1272,12 @@
   "store.section": "Хранилища",
   "store.room": "{used:bytes} из {size:bytes}",
   "store.room_used": "занято {n}% · свободно {free:bytes} из {size:bytes}",
+  "store.full_in": {
+    "one": "заполнится примерно через {n} день",
+    "few": "заполнится примерно через {n} дня",
+    "many": "заполнится примерно через {n} дней",
+    "other": "заполнится примерно через {n} дня"
+  },
   "store.healthy": "Исправно",
   "store.unhealthy": "Неисправно",
   "store.fact.room": "Занято",

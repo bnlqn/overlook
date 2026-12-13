@@ -1061,6 +1061,7 @@
   "store.section": "Espaces de stockage",
   "store.room": "{used:bytes} sur {size:bytes}",
   "store.room_used": "{n} % utilisé · {free:bytes} libres sur {size:bytes}",
+  "store.full_in": { "one": "plein dans environ {n} jour", "other": "plein dans environ {n} jours" },
   "store.healthy": "Sain",
   "store.unhealthy": "Défaillant",
   "store.fact.room": "Occupation",

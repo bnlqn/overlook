@@ -1055,6 +1055,7 @@
   "store.section": "Armazenamentos",
   "store.room": "{used:bytes} de {size:bytes}",
   "store.room_used": "{n}% usado · {free:bytes} livres de {size:bytes}",
+  "store.full_in": { "one": "cheio em cerca de {n} dia", "other": "cheio em cerca de {n} dias" },
   "store.healthy": "Saudável",
   "store.unhealthy": "Não saudável",
   "store.fact.room": "Ocupação",
