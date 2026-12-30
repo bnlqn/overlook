@@ -69,7 +69,8 @@ their apps, and the library to Media.
      "Start dns-standby" `control`, then "Open in Gatus ↗" `now`.
    The row opens the [problem's close-up](checks.md#problem-close-up). Problems are
    listed by when they began, oldest first. A problem whose start and check are
-   known can be snoozed for an hour in this browser. It stays counted and visible
+   known can be snoozed in this browser for 1, 4 or 24 hours or until a date and
+   time the owner chooses. It stays counted and visible
    below the other rows, with the time and Undo. A pass ends the snooze. A new
    stretch starts in its usual place. A thin gap separates two that began
    more than ten minutes apart. The page never groups them under a word, and never

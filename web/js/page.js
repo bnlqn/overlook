@@ -2024,7 +2024,7 @@ function needs(checks, areas, things, links, now) {
 }
 
 /**
- * What this browser snoozed for an hour on the overview. Keep only stretches
+ * What this browser snoozed on the overview, until the chosen time. Keep only stretches
  * still going, even across a reload that missed a pass and another failure.
  * A broken or implausible record leaves the problem in its usual place.
  */
@@ -2038,10 +2038,22 @@ export function snoozes(needs, text, now, change) {
   const live = {};
   for (const { stretch } of needs?.problems ?? []) {
     if (!stretch) continue;
-    const until = change?.stretch === stretch ? (change.undo ? 0 : now + HOUR) : saved?.[stretch];
-    if (Number.isSafeInteger(until) && now < until && until <= now + HOUR) live[stretch] = until;
+    const until = change?.stretch === stretch ? change.until : saved?.[stretch];
+    if (Number.isSafeInteger(until) && now < until && new Date(until).getFullYear() <= 9999) live[stretch] = until;
   }
   return live;
+}
+
+/** The local minute a date and time field takes, without a UTC offset. */
+export function localMinute(at) {
+  const d = new Date(at);
+  return new Date(at - d.getTimezoneOffset() * 60e3).toISOString().slice(0, 16);
+}
+
+/** A clock change can skip a minute. Refuse it instead of silently choosing another. */
+export function snoozeUntil(value, now) {
+  const at = Date.parse(value);
+  return at > now && localMinute(at) === value ? at : null;
 }
 
 /**

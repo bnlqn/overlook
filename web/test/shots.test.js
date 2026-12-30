@@ -1176,7 +1176,13 @@ test("snoozing a problem leaves it counted, last and still down until undone, ev
     const last = `document.querySelector("#needs-list > :last-child [data-undo]")`;
     const before = await run(count);
     const stretch = await run(`${first}.dataset.snooze`);
-    await run(`${first}.focus(); ${first}.click()`);
+    const choose = `${first}.focus(); ${first}.click()`;
+    await run(choose);
+    assert.equal(await run(`document.querySelectorAll("dialog[open] [data-hours]").length`), 3);
+    await run(`document.querySelector("dialog[open] [data-cancel]").click()`);
+    assert.equal(await run(`!!document.querySelector("[data-undo]")`), false);
+    await run(choose);
+    await run(`document.querySelector('[data-hours="4"]').click()`);
     assert.equal(await run(`document.activeElement.dataset.snooze`), stretch);
     assert.equal(await run("location.hash"), "");
     await open();
@@ -1186,6 +1192,15 @@ test("snoozing a problem leaves it counted, last and still down until undone, ev
     await run(`${last}.click()`);
     assert.equal(await run(`${first}.dataset.snooze`), stretch);
     assert.equal(await run(`!!document.querySelector("[data-undo]")`), false);
+    await run(choose);
+    const input = `document.querySelector('dialog[open] input[type="datetime-local"]')`;
+    const go = `document.querySelector("dialog[open] [data-go]").click()`;
+    await run(`${input}.value="2000-01-01T10:00"; ${go}`);
+    assert.equal(await run(`${input}.validity.valid`), false);
+    const year = new Date().getFullYear() + 1;
+    await run(`${input}.value="${year}-03-05T14:30"; ${go}`);
+    assert.ok(await run(`${last}.closest("li").textContent.includes("${year}")`));
+    await run(`${last}.click()`);
     assert.ok(!asked.some((r) => /snooz/i.test(r)));
   } finally {
     await cdp.send("Target.closeTarget", { targetId });

@@ -19,6 +19,7 @@ import {
   guestCloseup,
   hostCloseup,
   hostList,
+  localMinute,
   narrow,
   narrowTimeline,
   nextSort,
@@ -35,6 +36,7 @@ import {
   searchThings,
   since,
   snoozes,
+  snoozeUntil,
   stackCloseup,
   thingAddress,
   thingCloseup,
@@ -230,7 +232,7 @@ test("what needs the owner: the problems, then the checks failing, each with the
   assert.equal(needs.problems[0].holds, 0, "nothing says what the offsite copy's check watches");
 });
 
-test("a snooze lasts one hour, until undone or until this stretch ends, whichever comes first", () => {
+test("a snooze lasts until its chosen time, Undo or the end of its stretch", () => {
   const at = "2026-10-28T09:58:00Z";
   const problem = check("desk", "network", "down", { since: at });
   const needs = (...checks) => page(snap(checks), NOW).needs;
@@ -238,18 +240,29 @@ test("a snooze lasts one hour, until undone or until this stretch ends, whicheve
   const [{ stretch }, other] = both.problems;
   assert.ok(stretch);
   assert.notEqual(stretch, other.stretch);
-  const one = snoozes(both, "", NOW, { stretch });
+  const one = snoozes(both, "", NOW, { stretch, until: NOW + 3600e3 });
   assert.deepEqual(one, { [stretch]: NOW + 3600e3 });
   const text = JSON.stringify(one);
   assert.deepEqual(snoozes(both, text, NOW + 3599999), one);
   assert.deepEqual(snoozes(both, text, NOW + 3600e3), {});
-  assert.deepEqual(snoozes(both, text, NOW, { stretch, undo: true }), {});
+  assert.deepEqual(snoozes(both, text, NOW, { stretch, until: null }), {});
   assert.deepEqual(snoozes(needs(check("desk", "network", "up")), text, NOW), {});
   assert.deepEqual(snoozes(null, text, NOW), {});
   // A pass can come and go between readings, even in that same minute.
   assert.deepEqual(snoozes(needs({ ...problem, since: "2026-10-28T09:58:40Z" }), text, NOW), {});
   assert.equal(both.problems.length, 2);
   assert.equal(both.problems[0].check.state, "down");
+});
+
+test("a custom time is a future local minute and can be beyond a browser timer", () => {
+  const later = NOW + 40 * 864e5;
+  assert.equal(snoozeUntil(localMinute(later), NOW), later);
+  for (const value of ["", "bad", "2027-02-30T10:00", localMinute(NOW), localMinute(NOW - 60e3)])
+    assert.equal(snoozeUntil(value, NOW), null);
+  const needs = { problems: [{ stretch: "desk" }] };
+  const text = JSON.stringify(snoozes(needs, "", NOW, { stretch: "desk", until: later }));
+  assert.deepEqual(snoozes(needs, text, later - 1), { desk: later });
+  assert.deepEqual(snoozes(needs, text, later), {});
 });
 
 test("no snooze for a missing start, a shared key or a broken record", () => {
@@ -260,7 +273,7 @@ test("no snooze for a missing start, a shared key or a broken record", () => {
   const needs = page(snap([problem]), NOW).needs;
   const stretch = first(problem);
   const saved = (until) => JSON.stringify({ [stretch]: until });
-  for (const text of ["{", "null", "[]", saved("later"), saved(NOW + 0.5), saved(NOW + 3600001)])
+  for (const text of ["{", "null", "[]", saved("later"), saved(NOW + 0.5), saved(Number.MAX_SAFE_INTEGER)])
     assert.deepEqual(snoozes(needs, text, NOW), {});
 });
 

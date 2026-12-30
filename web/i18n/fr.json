@@ -374,8 +374,9 @@
   "needs.none": "Aucun contrôle en panne ni en échec",
   "needs.failing_of": "en échec, {run} sur {threshold}",
   "needs.since": "depuis {at:stamp}",
-  "needs.snooze": "Reporter d’une heure",
-  "needs.snoozed": "En attente jusqu’à {at:clock}",
+  "needs.snooze": "Reporter",
+  "needs.snoozed": "En attente jusqu’à {at:deadline}",
+  "needs.future": "Choisissez une date et une heure à venir.",
   "needs.holds": {
     "one": "{n} élément en dépend",
     "other": "{n} éléments en dépendent"

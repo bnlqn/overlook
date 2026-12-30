@@ -324,8 +324,8 @@ filter.
   people using it"). At the right: "Around 14:02" as an outlined pill and a chevron in
   `ink-ash`. No wash and no edge: the icon and the word are enough.
 - **Behaves:** opens the problem's close-up. Never dismissed: it leaves when the check passes,
-  and goes to the timeline. On the overview, “Snooze 1 h” moves the row below the others
-  in this browser. It still says “down”, with “Snoozed until 15:30” on its second line
+  and goes to the timeline. On the overview, “Snooze” offers 1, 4 or 24 hours or a local date and time.
+  Choosing one moves the row below the others in this browser. It still says “down”, with “Snoozed until 15:30” on its second line
   and “Undo” in place of the snooze button. On a phone, the button sits below the text.
 - **Reads aloud:** "Problem: Photos down since 14:02, 18 minutes, Gatus".
 - **Phone:** the reach goes to a third line; the pill under ⋯.

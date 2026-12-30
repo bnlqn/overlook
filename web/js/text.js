@@ -262,6 +262,10 @@ const FORMAT = {
   clock,
   second,
   stamp: (d) => stamp(d, moment),
+  deadline: (d) =>
+    d.toDateString() === new Date(moment).toDateString()
+      ? clock(d)
+      : d.toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" }),
   bytes,
   speed,
   ms,

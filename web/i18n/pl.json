@@ -455,8 +455,9 @@
   "needs.none": "Żaden test nie zgłasza awarii ani błędów",
   "needs.failing_of": "zawodzi, {run} z {threshold}",
   "needs.since": "od {at:stamp}",
-  "needs.snooze": "Odłóż na 1 godz.",
-  "needs.snoozed": "Odłożono do {at:clock}",
+  "needs.snooze": "Odłóż",
+  "needs.snoozed": "Odłożono do {at:deadline}",
+  "needs.future": "Wybierz datę i godzinę w przyszłości.",
   "needs.holds": {
     "one": "zależy od tego {n} element",
     "few": "zależą od tego {n} elementy",
