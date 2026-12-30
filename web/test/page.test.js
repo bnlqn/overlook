@@ -34,6 +34,7 @@ import {
   rememberOpened,
   searchThings,
   since,
+  snoozes,
   stackCloseup,
   thingAddress,
   thingCloseup,
@@ -227,6 +228,47 @@ test("what needs the owner: the problems, then the checks failing, each with the
   assert.equal(needs.failing[0].href, "#check/Prometheus/blackbox%2FCertificate%20expiry");
   assert.equal(needs.problems[1].holds, 3, "Damson watches a host, which its three guests run on");
   assert.equal(needs.problems[0].holds, 0, "nothing says what the offsite copy's check watches");
+});
+
+test("a snooze lasts one hour, until undone or until this stretch ends, whichever comes first", () => {
+  const at = "2026-10-28T09:58:00Z";
+  const problem = check("desk", "network", "down", { since: at });
+  const needs = (...checks) => page(snap(checks), NOW).needs;
+  const both = needs(problem, { ...problem, source: "Outside" });
+  const [{ stretch }, other] = both.problems;
+  assert.ok(stretch);
+  assert.notEqual(stretch, other.stretch);
+  const one = snoozes(both, "", NOW, { stretch });
+  assert.deepEqual(one, { [stretch]: NOW + 3600e3 });
+  const text = JSON.stringify(one);
+  assert.deepEqual(snoozes(both, text, NOW + 3599999), one);
+  assert.deepEqual(snoozes(both, text, NOW + 3600e3), {});
+  assert.deepEqual(snoozes(both, text, NOW, { stretch, undo: true }), {});
+  assert.deepEqual(snoozes(needs(check("desk", "network", "up")), text, NOW), {});
+  assert.deepEqual(snoozes(null, text, NOW), {});
+  // A pass can come and go between readings, even in that same minute.
+  assert.deepEqual(snoozes(needs({ ...problem, since: "2026-10-28T09:58:40Z" }), text, NOW), {});
+  assert.equal(both.problems.length, 2);
+  assert.equal(both.problems[0].check.state, "down");
+});
+
+test("no snooze for a missing start, a shared key or a broken record", () => {
+  const problem = check("desk", "network", "down", { since: "2026-10-28T09:58:00Z" });
+  const first = (...checks) => page(snap(checks), NOW).needs.problems[0].stretch;
+  for (const since of [null, new Date(NOW + 1)]) assert.equal(first({ ...problem, since }), null);
+  assert.equal(first(problem, check("desk", "network", "up")), null);
+  const needs = page(snap([problem]), NOW).needs;
+  const stretch = first(problem);
+  const saved = (until) => JSON.stringify({ [stretch]: until });
+  for (const text of ["{", "null", "[]", saved("later"), saved(NOW + 0.5), saved(NOW + 3600001)])
+    assert.deepEqual(snoozes(needs, text, NOW), {});
+});
+
+test("the demo's stretch stays the same as the demo moves with the clock", () => {
+  const read = JSON.parse(readFileSync(new URL("../../demo/large.json", import.meta.url), "utf8"));
+  const stretch = (now) => page(asIfNow(read, now), now).needs.problems[0].stretch;
+  assert.ok(stretch(NOW));
+  assert.equal(stretch(NOW), stretch(NOW + 60e3));
 });
 
 test("with nothing down or failing it needs nothing, and with no check nothing can say so", () => {

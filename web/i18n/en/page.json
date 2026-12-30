@@ -342,6 +342,8 @@
   "needs.none": "No check is down or failing",
   "needs.failing_of": "failing {run} of {threshold}",
   "needs.since": "since {at:stamp}",
+  "needs.snooze": "Snooze 1 h",
+  "needs.snoozed": "Snoozed until {at:clock}",
   "needs.holds": { "one": "{n} thing relies on it", "other": "{n} things rely on it" },
   "today.title": "Today",
   "today.since": "since midnight",

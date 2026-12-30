@@ -1079,10 +1079,13 @@ export function appCloseup(c) {
  * What the owner needs to see to, as rows: the problems, then the checks
  * failing that aren't yet problems. A row opens its close-up wherever it is
  * pressed but on a problem's way to the Timeline at its start. Past five of
- * either, the rest are on Checks. needs is what page() says.
+ * either, the rest are on Checks. A snoozed problem stays in sight after
+ * them, so the owner can always undo it.
  */
-export function needRows({ problems, failing }, now) {
-  const row = ({ check: c, href, around, holds }) => {
+export function needRows({ problems, failing }, now, snoozed = {}) {
+  const row = ({ check: c, href, around, holds, stretch }) => {
+    const until = snoozed[stretch];
+    const action = stretch && t(until ? "control.undo" : "needs.snooze");
     const state = c.problem ? "down" : "failing";
     // A check whose engine doesn't say how many failures make a problem says how many it had.
     const how = c.problem
@@ -1097,8 +1100,13 @@ export function needRows({ problems, failing }, now) {
       since.length && `<span>${since.join(" · ")}</span>`,
       esc(c.source),
       c.problem && holds > 0 && t("needs.holds", { n: holds }),
+      until && t("needs.snoozed", { at: new Date(until) }),
     ].filter(Boolean);
     return `<li class="need${c.problem ? " two" : ""}">${stateIcon(state)}<div class="copy"><span><a class="title strong" href="${esc(href)}">${esc(c.name)}</a> <span class="state tone-${TONE[state]}">${how}</span></span><span class="detail">${said.join(" · ")}</span></div>${
+      stretch
+        ? `<button class="action" type="button" data-snooze="${esc(stretch)}"${until ? " data-undo" : ""} aria-label="${action} · ${esc(c.name)} · ${esc(c.source)}">${action}</button>`
+        : ""
+    }${
       c.problem && around ? `<a class="action" href="${to(around)}">${t("timeline.around", { at: c.since })}</a>` : ""
     }${svg("chevron", "ic chevron")}</li>`;
   };
@@ -1107,7 +1115,15 @@ export function needRows({ problems, failing }, now) {
     (rows.length > NEEDS
       ? `<li class="need"><a class="title strong" href="${to("checks")}?state=${state}">${t("list.more", { n: rows.length - NEEDS })}</a>${svg("chevron", "ic chevron")}</li>`
       : "");
-  return some(problems, "down") + some(failing, "failing");
+  const waiting = ({ stretch }) => !!snoozed[stretch];
+  return (
+    some(
+      problems.filter((p) => !waiting(p)),
+      "down",
+    ) +
+    some(failing, "failing") +
+    problems.filter(waiting).map(row).join("")
+  );
 }
 
 /** How many problems, and how many failing checks, the overview lists before the rest. */

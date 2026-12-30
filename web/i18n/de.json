@@ -374,6 +374,8 @@
   "needs.none": "Kein Check ist ausgefallen oder fehlerhaft",
   "needs.failing_of": "schlägt fehl, {run} von {threshold}",
   "needs.since": "seit {at:stamp}",
+  "needs.snooze": "1 Std. zurückstellen",
+  "needs.snoozed": "Zurückgestellt bis {at:clock}",
   "needs.holds": {
     "one": "{n} Objekt hängt davon ab",
     "other": "{n} Objekte hängen davon ab"

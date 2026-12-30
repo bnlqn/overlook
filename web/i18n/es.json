@@ -374,6 +374,8 @@
   "needs.none": "Ninguna comprobación está caída ni fallando",
   "needs.failing_of": "fallando, {run} de {threshold}",
   "needs.since": "desde {at:stamp}",
+  "needs.snooze": "Posponer 1 h",
+  "needs.snoozed": "Se ha pospuesto hasta las {at:clock}",
   "needs.holds": {
     "one": "{n} elemento depende de esto",
     "other": "{n} elementos dependen de esto"

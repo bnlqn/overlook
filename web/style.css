@@ -1707,8 +1707,20 @@ a.chore:hover,
   color: var(--o-ink-ash);
 }
 @media (max-width: 720px) {
-  .need .action {
+  .need a.action {
     display: none;
+  }
+}
+@media (max-width: 600px) {
+  /* A long word for snoozing leaves the name and state too little room beside it. */
+  .need:has([data-snooze]) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    row-gap: var(--o-space-1);
+  }
+  .need [data-snooze] {
+    grid-area: 2 / 2;
+    justify-self: start;
   }
 }
 

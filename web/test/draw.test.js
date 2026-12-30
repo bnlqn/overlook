@@ -1324,6 +1324,8 @@ test("what needs the owner: a row opens its close-up and leads to its moment, an
       "needs.failing_of": "failing {run} of {threshold}",
       "needs.since": "since {at:clock}",
       "needs.holds": "{n} rely on it",
+      "needs.snoozed": "Snoozed until {at:clock}",
+      "control.undo": "Undo",
       "timeline.around": "Around {at:clock}",
       "list.more": "{n} more",
       "span.minutes": "{n} min",
@@ -1356,6 +1358,12 @@ test("what needs the owner: a row opens its close-up and leads to its moment, an
   const many = needRows({ problems: "abcdefg".split("").map((n) => row(n)), failing: [] }, now);
   assert.equal(many.match(/href="#problem/g).length, 5);
   assert.match(many, /href="checks\?state=down"[^>]*>2 more/);
+  const problems = [row("<desk>", { stretch: 'a"b' }), ...["b", "c", "d", "e", "f", "g"].map((n) => row(n))];
+  const waiting = needRows({ problems, failing: [] }, now, { 'a"b': now + 3600e3 });
+  assert.match(waiting, /href="checks\?state=down"[^>]*>1 more/);
+  assert.ok(waiting.indexOf("1 more") < waiting.indexOf("&lt;desk&gt;"), "a snooze leaves all five places free");
+  assert.match(waiting, /data-snooze="a&quot;b" data-undo/);
+  assert.match(waiting, /Snoozed until 10:29/);
 });
 
 test("a problem's close-up leads to its check engine, and says why only while it goes on", () => {

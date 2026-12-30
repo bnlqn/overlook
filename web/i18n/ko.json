@@ -351,6 +351,8 @@
   "needs.none": "다운되거나 실패 중인 검사 없음",
   "needs.failing_of": "실패 중, {threshold}회 중 {run}회",
   "needs.since": "{at:stamp}부터",
+  "needs.snooze": "1시간 미루기",
+  "needs.snoozed": "{at:clock}까지 미룸",
   "needs.holds": {
     "other": "{n}개 항목이 이것에 의존"
   },

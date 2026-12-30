@@ -1201,6 +1201,9 @@ export function asIfNow(snap, now) {
     if (DATE.test(v)) return new Date(Date.parse(v) + days * DAY).toISOString().slice(0, 10);
     return v;
   });
+  // A problem in the demo is the same stretch on every visit, even though
+  // the clock moves with the visitor.
+  for (const [i, c] of (moved.checks ?? []).entries()) c.demoSince = snap.checks[i].since;
   const sinceMidnight = (hours) => hours.slice(-hoursToday(now)).reduce((sum, v) => sum + v, 0);
   for (const f of moved.figures ?? []) {
     if (!f.hours?.length) continue;
@@ -1997,12 +2000,20 @@ const pick = (kind, source, id, r) => ({
  */
 function needs(checks, areas, things, links, now) {
   if (!checks.length) return null;
+  // A close-up's address only knows the minute. Two stretches of the same
+  // check can begin in it, so keep the full start for a snooze.
+  const stretch = (c) => {
+    if (!c.problem || !c.source || !c.key || !(+c.since > 0 && +c.since <= now)) return null;
+    if (checks.some((o) => o !== c && o.source === c.source && o.key === c.key)) return null;
+    return JSON.stringify([c.source, c.key, c.demoSince ?? +c.since]);
+  };
   const rows = (some) =>
     some
       .toSorted((a, b) => (a.since ?? Number.POSITIVE_INFINITY) - (b.since ?? Number.POSITIVE_INFINITY) || 0)
       .map((c) => ({
         check: c,
         href: trouble(c),
+        stretch: stretch(c),
         around: c.since && now - c.since < 7 * DAY ? `timeline${timelineQuery({ at: +c.since })}` : null,
         holds: heldUp(watchedBy(c, things, links), areas),
       }));
@@ -2010,6 +2021,27 @@ function needs(checks, areas, things, links, now) {
     problems: rows(checks.filter((c) => c.problem)),
     failing: rows(checks.filter((c) => c.state === "failing" && !c.problem)),
   };
+}
+
+/**
+ * What this browser snoozed for an hour on the overview. Keep only stretches
+ * still going, even across a reload that missed a pass and another failure.
+ * A broken or implausible record leaves the problem in its usual place.
+ */
+export function snoozes(needs, text, now, change) {
+  let saved;
+  try {
+    saved = JSON.parse(text || "{}");
+  } catch {
+    saved = {};
+  }
+  const live = {};
+  for (const { stretch } of needs?.problems ?? []) {
+    if (!stretch) continue;
+    const until = change?.stretch === stretch ? (change.undo ? 0 : now + HOUR) : saved?.[stretch];
+    if (Number.isSafeInteger(until) && now < until && until <= now + HOUR) live[stretch] = until;
+  }
+  return live;
 }
 
 /**

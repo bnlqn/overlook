@@ -470,6 +470,8 @@
   "needs.none": "Ни одна проверка не сообщает о сбоях",
   "needs.failing_of": "сбоит, {run} из {threshold}",
   "needs.since": "с {at:stamp}",
+  "needs.snooze": "Отложить на 1 ч",
+  "needs.snoozed": "Отложено до {at:clock}",
   "needs.holds": {
     "one": "от этого зависит {n} объект",
     "few": "от этого зависят {n} объекта",

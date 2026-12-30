@@ -351,6 +351,8 @@
   "needs.none": "ダウンや失敗中のチェックはありません",
   "needs.failing_of": "失敗中 {run}/{threshold}",
   "needs.since": "{at:stamp}から",
+  "needs.snooze": "1時間スヌーズ",
+  "needs.snoozed": "{at:clock}までスヌーズ中",
   "needs.holds": {
     "other": "{n}件がこれに依存"
   },

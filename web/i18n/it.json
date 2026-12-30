@@ -377,6 +377,8 @@
   "needs.none": "Nessun controllo è down o in errore",
   "needs.failing_of": "in errore, {run} su {threshold}",
   "needs.since": "da: {at:stamp}",
+  "needs.snooze": "Rimanda di 1 h",
+  "needs.snoozed": "Rimandato alle {at:clock}",
   "needs.holds": {
     "one": "{n} elemento ne dipende",
     "other": "{n} elementi ne dipendono"
