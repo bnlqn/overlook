@@ -1152,6 +1152,61 @@ test("a row of Checks and of the Timeline opens its close-up, whose trail names 
   }
 });
 
+test("snoozing a problem leaves it counted, last and still down until undone, even across a reload", {
+  skip,
+}, async () => {
+  const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank" });
+  const { sessionId } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });
+  const to = (method, params) => cdp.send(method, params, sessionId);
+  const run = async (expression) => (await to("Runtime.evaluate", { expression })).result.value;
+  const open = async () => {
+    await to("Page.navigate", { url: `http://127.0.0.1:${server.address().port}/large/` });
+    await cdp.event("Page.loadEventFired", sessionId);
+    for (let i = 0; i < 200; i++) {
+      if (await run(`!!document.querySelector("[data-snooze]")`)) return;
+      await new Promise((r) => setTimeout(r, 50));
+    }
+    assert.fail("the problems never drew");
+  };
+  try {
+    await to("Page.enable");
+    await open();
+    const count = `document.getElementById("needs-n").textContent`;
+    const first = `document.querySelector("[data-snooze]")`;
+    const last = `document.querySelector("#needs-list > :last-child [data-undo]")`;
+    const before = await run(count);
+    const stretch = await run(`${first}.dataset.snooze`);
+    const choose = `${first}.focus(); ${first}.click()`;
+    await run(choose);
+    assert.equal(await run(`document.querySelectorAll("dialog[open] [data-hours]").length`), 3);
+    await run(`document.querySelector("dialog[open] [data-cancel]").click()`);
+    assert.equal(await run(`!!document.querySelector("[data-undo]")`), false);
+    await run(choose);
+    await run(`document.querySelector('[data-hours="4"]').click()`);
+    assert.equal(await run(`document.activeElement.dataset.snooze`), stretch);
+    assert.equal(await run("location.hash"), "");
+    await open();
+    assert.equal(await run(count), before);
+    assert.equal(await run(`${last}.dataset.snooze`), stretch);
+    assert.match(await run(`${last}.closest("li").textContent`), /down.*Snoozed until/i);
+    await run(`${last}.click()`);
+    assert.equal(await run(`${first}.dataset.snooze`), stretch);
+    assert.equal(await run(`!!document.querySelector("[data-undo]")`), false);
+    await run(choose);
+    const input = `document.querySelector('dialog[open] input[type="datetime-local"]')`;
+    const go = `document.querySelector("dialog[open] [data-go]").click()`;
+    await run(`${input}.value="2000-01-01T10:00"; ${go}`);
+    assert.equal(await run(`${input}.validity.valid`), false);
+    const year = new Date().getFullYear() + 1;
+    await run(`${input}.value="${year}-03-05T14:30"; ${go}`);
+    assert.ok(await run(`${last}.closest("li").textContent.includes("${year}")`));
+    await run(`${last}.click()`);
+    assert.ok(!asked.some((r) => /snooz/i.test(r)));
+  } finally {
+    await cdp.send("Target.closeTarget", { targetId });
+  }
+});
+
 test("an app is pinned, kept across a reload, and nothing kept is sent to the server", { skip }, async () => {
   const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank" });
   const { sessionId } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });

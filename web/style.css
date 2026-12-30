@@ -1707,8 +1707,20 @@ a.chore:hover,
   color: var(--o-ink-ash);
 }
 @media (max-width: 720px) {
-  .need .action {
+  .need a.action {
     display: none;
+  }
+}
+@media (max-width: 600px) {
+  /* A long word for snoozing leaves the name and state too little room beside it. */
+  .need:has([data-snooze]) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    row-gap: var(--o-space-1);
+  }
+  .need [data-snooze] {
+    grid-area: 2 / 2;
+    justify-self: start;
   }
 }
 
@@ -5387,6 +5399,18 @@ a.tn:hover {
   justify-content: flex-end;
   gap: var(--o-space-2);
   margin-top: 6px;
+}
+/* The overview offers elapsed hours and a local date and time. */
+.snooze-times {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--o-space-2);
+}
+.snooze-times .action {
+  flex: 1;
+}
+.ctl .ask input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+  opacity: 1;
 }
 /* A toast: bottom right, over everything; across the bottom, above the bar, on a phone. */
 .toasts {

@@ -351,6 +351,9 @@
   "needs.none": "没有检查故障或异常",
   "needs.failing_of": "异常，已失败{run}/{threshold}次",
   "needs.since": "自{at:stamp}起",
+  "needs.snooze": "推迟",
+  "needs.snoozed": "已推迟至 {at:deadline}",
+  "needs.future": "请选择未来的时间。",
   "needs.holds": {
     "other": "{n}个对象依赖它"
   },

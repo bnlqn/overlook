@@ -5,7 +5,7 @@
 
 import { keep, kept } from "./choices.js";
 import { judgedDraw } from "./closeup.js";
-import { answerChores, choreControls } from "./controls.js";
+import { addDialog, answerChores, choreControls } from "./controls.js";
 import {
   areaTile,
   badge,
@@ -21,7 +21,17 @@ import {
   todayChart,
   waitingRows,
 } from "./draw.js";
-import { PINNED, readLooked, readPins, since, timelineQuery, visit } from "./page.js";
+import {
+  localMinute,
+  PINNED,
+  readLooked,
+  readPins,
+  since,
+  snoozes,
+  snoozeUntil,
+  timelineQuery,
+  visit,
+} from "./page.js";
 import { to } from "./pages.js";
 import { start } from "./shell.js";
 import { esc, say, sideBySide, stamp, t } from "./text.js";
@@ -45,7 +55,25 @@ function renderStatus({ lit, headline, summary: about, facts, day }, read) {
 // What needs the owner: the problems, then the checks failing, counted in the
 // section's head, or one line that there is none. With no check, nothing can
 // say so, and the headline says why.
-function renderNeeds(needs, now) {
+// Keep two pages on the same origin apart. Never save the path of a page
+// framed by Home Assistant, whose ingress address can carry a session.
+const SNOOZED = window.top === window ? `overlook.snoozed:${location.pathname}` : null;
+let expiry;
+let inTab = SNOOZED ? null : "";
+function renderNeeds(needs, now, change, write = true) {
+  clearTimeout(expiry);
+  const text = inTab ?? kept(SNOOZED);
+  const live = snoozes(needs, text, now, change);
+  const ends = Object.values(live);
+  const next = ends.length ? JSON.stringify(live) : "";
+  if (write && next !== text) {
+    if (SNOOZED) keep(SNOOZED, next);
+    // If this browser keeps nothing, the snooze still lasts in the open tab.
+    inTab = SNOOZED && kept(SNOOZED) === next ? null : next;
+  }
+  // A custom end may be months away, beyond the limit of a browser timer.
+  if (ends.length)
+    expiry = setTimeout(() => renderNeeds(last.needs, Date.now()), Math.min(864e5, Math.min(...ends) - now));
   $("needs").hidden = !needs;
   if (!needs) return;
   const { problems, failing } = needs;
@@ -54,8 +82,56 @@ function renderNeeds(needs, now) {
     failing.length && t("needs.failing", { n: failing.length }),
   ].filter(Boolean);
   $("needs-n").textContent = counts.length ? sideBySide(counts) : "";
-  $("needs-list").innerHTML = needRows(needs, now) || `<li>${quiet(t("needs.none"))}</li>`;
+  const list = $("needs-list");
+  const focused = document.activeElement?.dataset.snooze;
+  list.innerHTML = needRows(needs, now, live) || `<li>${quiet(t("needs.none"))}</li>`;
+  if (focused) [...list.querySelectorAll("[data-snooze]")].find((b) => b.dataset.snooze === focused)?.focus();
 }
+
+$("needs-list").addEventListener("click", (e) => {
+  const button = e.target.closest("[data-snooze]");
+  if (!button || !last) return;
+  const stretch = button.dataset.snooze;
+  if (button.hasAttribute("data-undo")) renderNeeds(last.needs, Date.now(), { stretch, until: null });
+  else chooseSnooze(stretch);
+});
+
+// Keep the exact stretch the owner chose even if the page reads again while
+// the dialog is open. A pass or a new stretch makes the choice harmless.
+function chooseSnooze(stretch) {
+  const row = last.needs?.problems.find((p) => p.stretch === stretch);
+  if (!row) return;
+  const { box, close } = addDialog(
+    "snooze-title",
+    `<h2 id="snooze-title">${t("needs.snooze")} · ${esc(row.check.name)}</h2>
+     <p class="detail">${esc(row.check.source)}</p>
+     <div class="snooze-times">${[1, 4, 24].map((n) => `<button type="button" class="action" data-hours="${n}">${t("span.hours", { n })}</button>`).join("")}</div>
+     <label class="ask"><span>${t("closeup.until")}</span><input type="datetime-local" required min="${localMinute(Date.now() + 60e3)}" max="9999-12-31T23:59"></label>
+     <div class="ctl-foot"><button type="button" class="action" data-cancel>${t("control.cancel")}</button>
+       <button type="button" class="action strong" data-go>${t("needs.snooze")}</button></div>`,
+  );
+  const apply = (until) => {
+    close();
+    renderNeeds(last.needs, Date.now(), { stretch, until });
+  };
+  for (const button of box.querySelectorAll("[data-hours]"))
+    button.addEventListener("click", () => apply(Date.now() + Number(button.dataset.hours) * 3600e3));
+  const field = box.querySelector("input");
+  field.addEventListener("input", () => field.setCustomValidity(""));
+  box.querySelector("[data-go]").addEventListener("click", () => {
+    const until = snoozeUntil(field.value, Date.now());
+    field.setCustomValidity(until ? "" : t("needs.future"));
+    if (field.reportValidity()) apply(until);
+  });
+  box.showModal();
+}
+
+addEventListener("storage", (e) => {
+  if (!last || !SNOOZED || (e.key !== SNOOZED && e.key !== null)) return;
+  // Another tab may have a newer reading. Don't overwrite it with this one.
+  inTab = null;
+  renderNeeds(last.needs, Date.now(), null, false);
+});
 
 // ── The areas: a tile each, opening its page ─────────────────────────────
 

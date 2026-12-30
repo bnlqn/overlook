@@ -68,7 +68,11 @@ their apps, and the library to Media.
    - its controls: the one control most likely to help the thing it watches, such as
      "Start dns-standby" `control`, then "Open in Gatus ↗" `now`.
    The row opens the [problem's close-up](checks.md#problem-close-up). Problems are
-   listed by when they began, oldest first. A thin gap separates two that began
+   listed by when they began, oldest first. A problem whose start and check are
+   known can be snoozed in this browser for 1, 4 or 24 hours or until a date and
+   time the owner chooses. It stays counted and visible
+   below the other rows, with the time and Undo. A pass ends the snooze. A new
+   stretch starts in its usual place. A thin gap separates two that began
    more than ten minutes apart. The page never groups them under a word, and never
    says one caused another.
 3. **Needs you.** The chores, counted by kind: updates, requests, devices to adopt,
@@ -119,8 +123,9 @@ their apps, and the library to Media.
 - **There are problems.** The headline's full stop turns ember, or yellow for a check
   that is only failing, and the headline says how many. Problems
   come straight under it, before Needs you. Since you looked moves below the areas.
-- **More than five problems.** The first five show, then "and 6 more", which opens
-  [Checks](checks.md#checks) filtered to problems.
+- **More than five problems.** The first five that aren't snoozed show, then
+  "and 6 more", which opens [Checks](checks.md#checks) filtered to problems.
+  A snoozed row takes none of the five places.
 - **A source didn't answer.** A band above the headline says "Overlook can't read
   Proxmox VE: timeout. Servers and Storage are missing what it gives". It opens the
   source. The areas that miss it say so in their block.
